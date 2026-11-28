@@ -35,15 +35,44 @@ Onboarding asks whether to enable automatic checks and saves that choice. Update
 
 ## Grammar and Spell Checking
 
-### English dialect
+### Grammar engine
 
-Choose American, British, Canadian, Australian, or Indian English. The dialect changes Harper's spelling and grammar rules.
+Open **Preferences → Grammar → Grammar engine** and choose **Harper** or **LanguageTool**. The choice applies to supported apps, the browser extension, and Sketch Pad. If you enabled the external server in an earlier preview, TextWarden selects LanguageTool and keeps your server settings.
+
+- **Harper** is the default. It checks English on your Mac and is ready to use immediately.
+- **LanguageTool** checks writing with a LanguageTool-compatible HTTP server on your Mac. It can proofread other languages supported by your server.
+
+#### Set up LanguageTool on macOS
+
+If you use Homebrew, run these commands in Terminal:
+
+```sh
+brew install languagetool
+brew services start languagetool
+```
+
+Choose **LanguageTool** in Grammar settings, leave **Server address** at `http://localhost:8081`, then click **Test Connection**. TextWarden checks a sample sentence. A connected server can return zero suggestions depending on the selected language and rules.
+
+Homebrew starts the service again at login. For the current login only, use `brew services run languagetool`. Stop it with `brew services stop languagetool`. TextWarden leaves the server under your control when you switch engines or quit. Other installation methods are described in the [LanguageTool HTTP server guide](https://dev.languagetool.org/http-server).
+
+| Setting | How LanguageTool uses it |
+| --- | --- |
+| Server address | Accepts a local HTTP or HTTPS address, including a full `/v2/check` URL. TextWarden uses loopback, bypasses system proxies and refuses redirects. If you point it at a compatible local proxy, that proxy controls where it forwards the text. |
+| Language | The default, `auto`, asks the server to detect the language and sends your preferred English dialect. Enter `en` to always use that dialect, or an explicit server-supported code such as `en-GB` or `de-DE` to override detection. |
+| English dialect | American, British, Canadian and Australian English use their corresponding variants. TextWarden uses British English for Indian English with LanguageTool because the Homebrew server has no Indian English variant. Harper supports all five dialects. |
+| Maximum text size | The default is 20,000 characters per field or Sketch Pad document. Longer text skips the grammar check. Increase the limit in Grammar settings or select Harper to check longer text in process. The supported range is 1,000–1,000,000 characters. |
+
+TextWarden waits for a pause in typing and checks the current text. A later edit, field change or engine switch discards obsolete answers. If the server stops, the grammar check becomes unavailable. Start the service and click **Test Connection** to retry immediately, or select **Harper**. After a failed check, automatic requests with the same settings pause for 30 seconds.
+
+#### Which preferences carry over?
+
+Both engines respect enabled categories, ignored rules and text, custom vocabulary, enabled word lists, and optional macOS learned words. With LanguageTool, TextWarden sends the text being checked, the language and dialect, disabled server categories and ignored LanguageTool rule IDs. TextWarden applies dictionary membership on your Mac. The server sees accepted words when they occur in the passage being checked. TextWarden filters spelling suggestions locally, so adding a project name still lets LanguageTool flag a grammar mistake in a phrase containing that name. The API’s `dicts` parameter selects dictionaries already configured on the server. [LanguageTool API reference](https://languagetool.org/http-api/languagetool-swagger.json)
 
 ### Grammar categories
 
-Under **Preferences → Grammar**, you can enable or disable Harper categories individually. They cover spelling, typos, grammar and agreement, punctuation, capitalization, repetition, word choice, usage, regional forms, formatting, and style-related rules.
+Under **Preferences → Grammar**, you can enable or disable grammar categories individually. They cover spelling, typos, grammar and agreement, punctuation, capitalization, repetition, word choice, usage, regional forms, formatting, and style-related rules.
 
-All categories are enabled by default. The punctuation category also exposes four rule switches:
+All categories are enabled by default. The list shows categories used by the selected engine. Switching engines preserves hidden category choices. With Harper selected, the punctuation category also exposes four rule switches:
 
 - Oxford comma
 - Ellipsis formatting
@@ -69,63 +98,17 @@ Matching is case-insensitive. You can also enable **Import macOS learned words**
 
 ### Language detection
 
-Language detection is off by default. Enable **Ignore selected languages** to prevent English grammar checks in passages confidently detected as a selected language.
+Language detection is off by default. Enable **Ignore selected languages** to hide grammar suggestions in passages confidently detected as a selected language.
 
 The searchable selector contains all 69 non-English languages supported by the bundled detector. Search by English name, native name, or ISO 639-3 code. Selected languages appear first when the search field is empty.
 
-TextWarden detects language once per semantic segment, such as a sentence, paragraph, or list item. If more than 60% of all substantive segments are reliably detected as any selected language, it skips Harper and English readability analysis for the document. Otherwise it suppresses Harper errors only inside reliably matched segments. English and unselected passages in mixed-language documents remain checked.
+TextWarden detects language once per semantic segment, such as a sentence, paragraph, or list item. If more than 60% of all substantive segments are reliably detected as any selected language, it skips the selected grammar engine and English readability analysis for the document. Otherwise it suppresses grammar findings inside reliably matched segments. English and unselected passages in mixed-language documents remain checked.
 
-Uncertain detections fail open: TextWarden keeps checking the passage. This is most likely with very short, ambiguous, or closely related language samples. The feature prevents false positives; it does not translate or proofread non-English text.
+TextWarden keeps checking when detection is uncertain. This is most likely with very short samples or closely related languages. To proofread in a language other than English, choose LanguageTool and leave that language off the exclusion list. Grammar settings show a warning beside the language field if its language is also on the list.
 
-### External grammar source
+With LanguageTool, a document skipped in full does not produce a checking request. Mixed documents are sent as a whole for context. TextWarden suppresses findings in excluded passages locally.
 
-TextWarden can add results from a LanguageTool-compatible server that you run on this Mac. The setting is off by default, and TextWarden neither bundles nor starts a server.
-
-#### Running a server on this Mac
-
-The quickest route on macOS is [Homebrew](https://brew.sh):
-
-```sh
-brew install languagetool
-brew services start languagetool
-```
-
-The formula listens on `http://localhost:8081`, which is the address TextWarden uses by default, and `brew services` starts it again at login. To run the server once instead of as a background service:
-
-```sh
-"$(brew --prefix)/opt/languagetool/bin/languagetool-server" \
-  --config "$(brew --prefix)/etc/languagetool/server.properties" \
-  --port 8081 --allow-origin
-```
-
-Homebrew is one option among several. For other installation methods, server configuration, n-gram data, and the full API, see LanguageTool's [HTTP server guide](https://dev.languagetool.org/http-server).
-
-#### Enabling it in TextWarden
-
-Under **Preferences → Grammar**, turn on **Use an external LanguageTool server**, then check the fields below and click **Test Connection**.
-
-| Field | Meaning |
-|---|---|
-| Use an external LanguageTool server | Turns the source on. While it is off, TextWarden makes no network requests for grammar checking. |
-| Server address | Base URL of your server, such as `http://localhost:8081`. An address already ending in `/v2/check` is also accepted. |
-| Language | Language code sent with each request. Use `auto` to let the server decide, or a code such as `en-US`. |
-| Maximum text size | Longest text worth sending, in characters. The built-in engine reads the whole document in process; this source re-sends it after every pause in typing, so the cost grows with the document while the benefit does not. Longer text is checked by the built-in engine alone. The default is 20,000, and values outside 1,000–1,000,000 are brought back into range. |
-
-Only addresses on this Mac are accepted: `localhost`, any `127.0.0.0/8` address, or `::1`. A LAN or remote address is rejected, so the text being checked never leaves the device.
-
-#### How results are combined
-
-Results are added to the built-in checks rather than replacing them. Where both engines flag the same text, the built-in result is kept, so the external source contributes only what Harper did not report. Suggestions from the server are labelled **LanguageTool** so you can tell them apart.
-
-Requests wait for a short pause in typing, and TextWarden keeps at most one open at a time. While a check is outstanding it waits for the answer rather than sending another, because a server that has begun a check finishes it whether or not anyone is still waiting for the result. When the answer arrives, the next request covers whatever you have written by then.
-
-If you have carried on typing by the time an answer arrives, TextWarden keeps the part of it your edit cannot have changed: everything before the first difference, and never a word you were still in the middle of typing. Results from the server therefore stay on screen between round trips instead of disappearing at every keystroke. They are replaced in full by the next answer.
-
-How long TextWarden waits grows with the text, from four seconds for a short passage up to fifteen for a very long one, because a chapter legitimately takes a server longer than a sentence.
-
-If the server is unreachable or slow, TextWarden keeps the built-in results and adds nothing. After a failure it leaves that server alone for 30 seconds rather than waiting out a timeout at every pause, so a server that is not running costs one delay, not one per pause. Changing the address, or clicking **Test Connection**, clears that wait immediately.
-
-#### Category mapping
+### LanguageTool categories
 
 LanguageTool groups its rules differently from Harper, so each match is folded into a category TextWarden already has. No new category appears in **Preferences → Grammar**, and the category switches you have already set apply to both engines.
 
@@ -153,7 +136,7 @@ These Harper categories have no LanguageTool equivalent and stay Harper-only: Ag
 
 ## Readability
 
-Readability analysis is on by default and does not require Apple Intelligence. For text with at least 30 words, TextWarden calculates a Flesch Reading Ease score and checks sentence complexity against the selected audience.
+Readability analysis is on by default and uses English Flesch scoring with either grammar engine. Choosing another LanguageTool language changes grammar and spelling. You can turn off readability separately when writing in another language. For text with at least 30 words, TextWarden calculates a Flesch Reading Ease score and checks sentence complexity against the selected audience.
 
 ### Target audience
 
@@ -221,7 +204,7 @@ Sketch Pad is TextWarden's built-in editor. Open it from the menu bar or press `
 
 It provides:
 
-- Real-time Harper grammar and spell checking
+- Real-time grammar and spell checking with your selected grammar engine
 - Readability scores and sentence analysis
 - Apple Intelligence style suggestions and quick rewrites when available
 - An insights sidebar grouped by correctness, style, and clarity

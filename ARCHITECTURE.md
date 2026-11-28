@@ -1,6 +1,6 @@
 # TextWarden Architecture
 
-TextWarden is a native macOS writing assistant. It checks spelling, grammar, punctuation, readability, and optional writing style while someone types in another application or in TextWarden's own Sketch Pad. The app combines Swift and SwiftUI, the macOS Accessibility API, a Rust grammar engine built on Harper, and Apple's on-device Foundation Models framework.
+TextWarden is a native macOS writing assistant. It checks spelling, grammar, punctuation, readability, and optional writing style while someone types in another application or in TextWarden's own Sketch Pad. The app combines Swift and SwiftUI, the macOS Accessibility API, a choice of bundled Harper or local LanguageTool, and Apple's on-device Foundation Models framework.
 
 This document explains the current code boundaries and the safest places to extend them.
 
@@ -13,7 +13,7 @@ flowchart LR
     App["Active macOS app"] --> Monitor["ApplicationTracker + TextMonitor"]
     Monitor --> Parser["ContentParserFactory"]
     Parser --> Coordinator["AnalysisCoordinator"]
-    Coordinator --> Grammar["Swift-Rust bridge + Harper"]
+    Coordinator --> Grammar["Harper via Swift-Rust bridge or LanguageTool via loopback HTTP"]
     Coordinator --> Readability["ReadabilityCalculator"]
     Coordinator --> AI["Apple Foundation Models"]
     Grammar --> Presentation["Underlines, indicator, popovers"]
@@ -23,7 +23,7 @@ flowchart LR
     Replacement --> App
 ```
 
-The grammar engine and Apple Foundation Models run on the device. TextWarden does not need a hosted grammar or LanguageTool server. An optional, off-by-default source can add results from a locally hosted LanguageTool-compatible server; its endpoint is restricted to loopback, so the text being checked stays on the device. Sparkle handles app updates separately from text analysis.
+Harper runs in process by default. Selecting LanguageTool routes grammar checks to a user-managed server over loopback. Apple Foundation Models run on device. Sparkle handles app updates separately.
 
 ## Repository Layout
 
@@ -87,7 +87,7 @@ The current factory includes dedicated parsers for Slack, Claude, browsers, Noti
 
 ### 3. Run grammar analysis
 
-`AnalysisCoordinator` stores the current `TextSegment`, captures the user's grammar settings on the main actor, then dispatches Harper analysis to `analysisQueue`.
+`AnalysisCoordinator` stores the current `TextSegment`, captures the user's grammar settings on the main actor, then dispatches Harper analysis to `analysisQueue` or schedules a cancellable LanguageTool check. Sketch Pad and the browser extension use the same engine selection.
 
 Each background request carries a `GrammarAnalysisRequest` with four identity checks:
 
@@ -115,7 +115,9 @@ For each analysis, Rust detects the language of semantic segments once and recor
 
 ### 4. Filter and enrich results
 
-`GrammarErrorFilter` runs in Swift after Harper. It removes disabled categories and ignored rules, then checks the user's custom vocabulary, the macOS learned-word dictionary, and globally ignored error text. Keeping these user-controlled filters outside the Rust dictionary makes changes visible without rebuilding the merged dictionary.
+`LanguageToolProfile` snapshots the language, English variant, enabled categories, ignored server rules, language exclusions and six wordlist switches. `LanguageToolClient` posts to the loopback server and maps UTF-16 matches to validated Unicode-scalar ranges. The profile uses the bundled word lists to suppress spelling matches and the local detector to suppress findings in excluded passages.
+
+`GrammarErrorFilter` runs in Swift after either engine. It removes disabled categories and ignored rules, then checks the user's custom vocabulary, the macOS learned-word dictionary, and globally ignored error text. Keeping these user-controlled filters outside the Rust dictionary makes changes visible without rebuilding the merged dictionary.
 
 `ReadabilityCalculator` calculates Flesch Reading Ease for English text. `AnalysisCoordinator` only runs the document readability path when the feature is enabled and the text has at least 30 words. Sentence-level results are evaluated against the selected target audience.
 
@@ -203,7 +205,7 @@ The resolver checks visibility and the AX watchdog before trying a strategy. It 
 
 Accessibility geometry normally arrives in Quartz coordinates, whose origin is at the top left. AppKit and SwiftUI use Cocoa screen coordinates, whose origin is at the bottom left. Use `CoordinateMapper` for those conversions.
 
-Harper reports Unicode-scalar offsets. Target AX APIs may expect grapheme-cluster or UTF-16 offsets. Use `TextIndexConverter`; do not duplicate conversion code. Emoji and zero-width-joiner sequences are the common failure cases.
+The grammar bridge supplies Unicode-scalar offsets for both engines. Target AX APIs may expect grapheme-cluster or UTF-16 offsets. Use `TextIndexConverter`; do not duplicate conversion code. Emoji and zero-width-joiner sequences are the common failure cases.
 
 ## Text Replacement
 
@@ -214,7 +216,7 @@ Harper reports Unicode-scalar offsets. Target AX APIs may expect grapheme-cluste
 | `.standard` | `StandardReplacement` | Apps where AX value replacement works |
 | `.browserStyle` | `KeyboardReplacement` | Browser, Electron, WebKit, and Office cases that require selection plus paste |
 
-`ReplacementContext` starts with Harper's Unicode-scalar range and converts it to UTF-16 or grapheme indices according to `AppBehavior.usesUTF16TextIndices`. A failed conversion or source-text mismatch stops the replacement.
+`ReplacementContext` starts with the grammar engine’s Unicode-scalar range and converts it to UTF-16 or grapheme indices according to `AppBehavior.usesUTF16TextIndices`. A failed conversion or source-text mismatch stops the replacement.
 
 Some applications still need additional coordination in `AnalysisCoordinator+TextReplacement.swift`, including WebKit markers, Slack formatting preservation, focus-bounce recovery, and forced reanalysis after a paste. New code should use `TextReplacementCoordinator` for the common path before adding an app-specific exception.
 

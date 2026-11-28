@@ -31,6 +31,19 @@ log show \
 
 For a local development build, use [BUILD.md](BUILD.md) and make sure the build completed before launching.
 
+## LanguageTool cannot check my writing
+
+Open **Preferences → Grammar**, select **LanguageTool**, and click **Test Connection**. TextWarden checks a sample sentence, so you can diagnose the connection without opening a document.
+
+| What you see | What to check |
+| --- | --- |
+| LanguageTool unavailable | Run `brew services info languagetool` if you installed it with Homebrew. Start it with `brew services start languagetool`, confirm the server address, and click **Test Connection** again. |
+| LanguageTool rejected the check | Set **Language** to `auto` or a language code supported by your installation. |
+| Text exceeds the limit | Increase **Maximum text size** or switch to Harper. Browser-extension editors also have their own 20,000 UTF-16-unit limit. |
+| Connected, but I expected a suggestion | Check the English dialect, enabled categories, accepted words, ignored rules and excluded languages. A successful connection can produce zero suggestions. |
+
+The floating indicator and menu bar can open Grammar settings when LanguageTool is unavailable. Sketch Pad shows the reason in Insights. See [Grammar engine setup](CONFIGURATION.md#grammar-engine).
+
 ## Accessibility Permission
 
 TextWarden needs Accessibility permission to monitor and edit text in other apps.
