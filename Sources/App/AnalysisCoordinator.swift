@@ -247,32 +247,7 @@ class AnalysisCoordinator: ObservableObject {
 
     /// Debounce timer for style analysis - prevents queue buildup during rapid typing
     var styleDebounceTimer: Timer?
-
-    /// Debounce timer for the optional external grammar source, so typing does
-    /// not produce one HTTP request per keystroke
-    var externalGrammarSourceTimer: Timer?
-
-    /// Identifies the most recently armed debounce timer. A fired timer carries
-    /// its own generation, so it can tell whether a newer one replaced it
-    /// without capturing the non-Sendable `Timer` across an actor hop.
-    var externalGrammarSourceTimerGeneration = 0
-
-    /// The external request currently in flight, held so that monitoring
-    /// stopping can abandon it.
-    var externalGrammarSourceTask: Task<Void, Never>?
-
-    /// Identifies the most recently started external request, so a reply that
-    /// a newer request has superseded cannot clear the in-flight flag or
-    /// overwrite the cache behind it.
-    var externalGrammarSourceRequestGeneration = 0
-
-    /// Whether an external request is outstanding. A second request is never
-    /// started while this is true; see `armExternalGrammarSourceTimer`.
-    var externalGrammarSourceInFlight = false
-
-    /// The last answer from the external source, kept so that the part of it
-    /// the user's latest edit did not touch survives until the next reply.
-    var externalGrammarResultCache: ExternalGrammarResultCache?
+    var languageToolTask: Task<Void, Never>?
 
     /// Debounce delay for style analysis (seconds) - wait for typing to pause
     let styleDebounceDelay: TimeInterval = TimingConstants.styleDebounce
@@ -789,9 +764,6 @@ class AnalysisCoordinator: ObservableObject {
         hoverSwitchTimer = nil
         textValidationTimer?.invalidate()
         textValidationTimer = nil
-        // The whole teardown, not just the timer and task: a reply already
-        // decoding would otherwise still write the cache after cleanup.
-        cancelExternalGrammarSource()
         styleDebounceTimer?.invalidate()
         styleDebounceTimer = nil
         electronLayoutTimer?.invalidate()
@@ -1587,6 +1559,14 @@ class AnalysisCoordinator: ObservableObject {
             }
         }
 
+        NotificationCenter.default.publisher(for: .grammarEngineSettingsChanged)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                invalidateGrammarAnalysis()
+                triggerReanalysis()
+            }
+            .store(in: &cancellables)
+
         // Monitor permission changes
         // Use .removeDuplicates() to avoid triggering resumeMonitoring() when permission polling
         // sets isPermissionGranted to the same value (true -> true). Without this, permission
@@ -1762,7 +1742,6 @@ class AnalysisCoordinator: ObservableObject {
     /// Stop monitoring
     private func stopMonitoring() {
         invalidateGrammarAnalysis()
-        cancelExternalGrammarSource()
         textMonitor.stopMonitoring()
         currentErrors = []
         currentSegment = nil
@@ -2592,17 +2571,12 @@ class AnalysisCoordinator: ObservableObject {
 
     /// Apply filters based on user preferences - internal for extension access
     /// - Parameter isFromReplacementUI: If true, this call is from `removeErrorAndUpdateUI` and should not be skipped during replacement mode
-    func applyFilters(to errors: [GrammarErrorModel], sourceText: String, element: AXUIElement?, isFromReplacementUI: Bool = false) {
+    func applyFilters(to errors: [GrammarErrorModel], sourceText: String, element: AXUIElement?, isFromReplacementUI: Bool = false, recordSuccessfulCheck: Bool = true) {
         // Performance profiling for error filtering
         let (profilingState, profilingStartTime) = PerformanceProfiler.shared.beginInterval(.errorFiltering, context: "errors:\(errors.count)")
         defer { PerformanceProfiler.shared.endInterval(.errorFiltering, state: profilingState, startTime: profilingStartTime) }
 
         Logger.debug("AnalysisCoordinator: applyFilters called with \(errors.count) errors", category: Logger.analysis)
-
-        // Log error categories
-        for error in errors {
-            Logger.debug("  Error category: '\(error.category)', message: '\(error.message)'", category: Logger.analysis)
-        }
 
         // Apply standard filters using shared GrammarErrorFilter
         // This includes: Readability exclusion, category filter, deduplication,
@@ -2723,7 +2697,7 @@ class AnalysisCoordinator: ObservableObject {
         currentErrorSourceStore.replace(errors: filteredErrors, sourceText: sourceText)
         currentErrors = filteredErrors
 
-        if let context = monitoredContext {
+        if recordSuccessfulCheck, let context = monitoredContext {
             RuntimeHealthStore.shared.recordSuccessfulCheck(
                 for: context,
                 capabilities: capabilities(for: context)
@@ -2844,7 +2818,7 @@ class AnalysisCoordinator: ObservableObject {
         let hasStyleSuggestions = !currentStyleSuggestions.isEmpty
 
         // Check if we should always show the indicator (provides visual confirmation even with no issues)
-        let shouldAlwaysShowIndicator = UserPreferences.shared.alwaysShowCapsule
+        let shouldAlwaysShowIndicator = UserPreferences.shared.alwaysShowCapsule || RuntimeHealthStore.shared.snapshot.grammarFailure != nil
 
         // Check if we have readability underlines that should be preserved
         let hasReadabilityUnderlines = currentReadabilityAnalysis?.complexSentenceCount ?? 0 > 0

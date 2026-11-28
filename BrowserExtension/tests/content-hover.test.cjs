@@ -181,7 +181,7 @@ test("reconnecting content hides its pill until fresh results restore checking",
   const item = () => ({ classList: { toggle() {} }, setAttribute() {}, replaceChildren() {} });
   const styleButton = item();
   const context = vm.createContext({
-    enabled: true, field: {}, reconnectNeeded: false, issues: [{ id: 1 }], checkingEnabled: true,
+    enabled: true, field: {}, reconnectNeeded: false, issues: [{ id: 1 }], checkingEnabled: true, grammarFailure: null,
     presentation: { styleEnabled: true }, toolbar: { classList: { toggle() {} }, style: { setProperty() {} } },
     suggestions: item(), styleButton, toolButtons: [[styleButton, "style"]], status: { textContent: "" },
     host: { style: { setProperty() {} } }, pageState: () => ({}), lastPageState: {},
@@ -193,6 +193,9 @@ test("reconnecting content hides its pill until fresh results restore checking",
   context.updateUI(); assert.equal(context.toolbar.hidden, true, "do not overlay a disabled pill on the native fallback");
   context.reconnectNeeded = false; context.checkingEnabled = true; context.issues = [{ id: 1 }];
   context.updateUI(); assert.equal(context.toolbar.hidden, false, "fresh results restore the extension pill");
+  context.issues = []; context.grammarFailure = "Start LanguageTool."; context.presentation.styleEnabled = false;
+  context.updateUI(); assert.equal(context.toolbar.hidden, false);
+  assert.equal(context.suggestions.textContent, "!"); assert.equal(context.suggestions.disabled, false);
   context.enabled = false;
   context.updateUI(); assert.equal(context.toolbar.hidden, true, "page pauses still hide it");
 });

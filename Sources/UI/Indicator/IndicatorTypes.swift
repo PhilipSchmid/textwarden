@@ -21,6 +21,7 @@ enum CapsuleSectionType: Int, CaseIterable {
 enum SectionDisplayState: Equatable {
     // Grammar states
     case grammarCount(Int) // Show error count
+    case grammarUnavailable(InactiveReason)
     case grammarSuccess // Green tick (0 errors, stays visible)
 
     // Style+Clarity states (combined section)
@@ -119,6 +120,7 @@ enum IndicatorMode {
 
 /// Display mode for the indicator view (visual state)
 enum IndicatorDisplayMode {
+    case grammarUnavailable(InactiveReason)
     case count(Int)
     case sparkle
     case sparkleWithCount(Int)

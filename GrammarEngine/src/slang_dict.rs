@@ -79,32 +79,30 @@ impl WordlistCategory {
     /// Returns a Vec of (CharString, DictWordMetadata) tuples
     /// All words are stored in lowercase - Harper's spell checker will match any case automatically
     pub fn load_words(&self) -> Vec<(CharString, DictWordMetadata)> {
+        load_words_lowercase_only(self.source())
+    }
+
+    fn source(self) -> &'static str {
         match self {
-            WordlistCategory::InternetAbbreviations => {
-                const ABBREVIATIONS: &str = include_str!("../wordlists/internet_abbreviations.txt");
-                load_words_lowercase_only(ABBREVIATIONS)
-            }
-            WordlistCategory::GenZSlang => {
-                const GENZ_SLANG: &str = include_str!("../wordlists/genz_slang.txt");
-                load_words_lowercase_only(GENZ_SLANG)
-            }
-            WordlistCategory::ITTerminology => {
-                const IT_TERMS: &str = include_str!("../wordlists/it_terminology.txt");
-                load_words_lowercase_only(IT_TERMS)
-            }
-            WordlistCategory::BrandNames => {
-                const BRAND_NAMES: &str = include_str!("../wordlists/brand_names.txt");
-                load_words_lowercase_only(BRAND_NAMES)
-            }
-            WordlistCategory::PersonNames => {
-                const PERSON_NAMES: &str = include_str!("../wordlists/person_names.txt");
-                load_words_lowercase_only(PERSON_NAMES)
-            }
-            WordlistCategory::LastNames => {
-                const LAST_NAMES: &str = include_str!("../wordlists/last_names.txt");
-                load_words_lowercase_only(LAST_NAMES)
-            }
+            Self::InternetAbbreviations => include_str!("../wordlists/internet_abbreviations.txt"),
+            Self::GenZSlang => include_str!("../wordlists/genz_slang.txt"),
+            Self::ITTerminology => include_str!("../wordlists/it_terminology.txt"),
+            Self::BrandNames => include_str!("../wordlists/brand_names.txt"),
+            Self::PersonNames => include_str!("../wordlists/person_names.txt"),
+            Self::LastNames => include_str!("../wordlists/last_names.txt"),
         }
+    }
+
+    fn contains(self, lowercase: &str) -> bool {
+        use std::{collections::HashSet, sync::OnceLock};
+        static WORDS: [OnceLock<HashSet<String>>; 6] = [const { OnceLock::new() }; 6];
+        WORDS[self as usize]
+            .get_or_init(|| {
+                wordlist_entries(self.source())
+                    .map(str::to_lowercase)
+                    .collect()
+            })
+            .contains(lowercase)
     }
 }
 
@@ -113,23 +111,46 @@ impl WordlistCategory {
 /// This works because SpellCheck checks both exact match and to_lower() match
 /// Returns a Vec of (CharString, DictWordMetadata) tuples
 fn load_words_lowercase_only(text: &str) -> Vec<(CharString, DictWordMetadata)> {
-    text.lines()
-        .filter_map(|line| {
-            let trimmed = line.trim();
-            // Skip empty lines and comments
-            if trimmed.is_empty() || trimmed.starts_with('#') {
-                return None;
-            }
-
+    wordlist_entries(text)
+        .map(|trimmed| {
             // Convert to lowercase CharString (Vec<char>)
             let lowercase: CharString = trimmed.to_lowercase().chars().collect();
 
             // Create default metadata for the word
             let metadata = DictWordMetadata::default();
 
-            Some((lowercase, metadata))
+            (lowercase, metadata)
         })
         .collect()
+}
+
+fn wordlist_entries(text: &str) -> impl Iterator<Item = &str> {
+    text.lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+}
+
+pub fn wordlist_accepts(
+    word: String,
+    abbreviations: bool,
+    slang: bool,
+    it: bool,
+    brands: bool,
+    names: bool,
+    surnames: bool,
+) -> bool {
+    use WordlistCategory::*;
+    let lowercase = word.to_lowercase();
+    [
+        (abbreviations, InternetAbbreviations),
+        (slang, GenZSlang),
+        (it, ITTerminology),
+        (brands, BrandNames),
+        (names, PersonNames),
+        (surnames, LastNames),
+    ]
+    .into_iter()
+    .any(|(enabled, category)| enabled && category.contains(&lowercase))
 }
 
 #[cfg(test)]

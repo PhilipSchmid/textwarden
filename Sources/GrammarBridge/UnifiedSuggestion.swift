@@ -74,7 +74,7 @@ public enum SuggestionSource: String, Sendable {
 
     public var displayName: String {
         switch self {
-        case .harper: "Grammar Check"
+        case .harper: "Harper"
         case .appleIntelligence: "Apple Intelligence"
         case .languageTool: "LanguageTool"
         }

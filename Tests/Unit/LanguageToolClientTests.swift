@@ -628,7 +628,7 @@ final class LanguageToolClientTests: XCTestCase {
 
 /// Builds `LanguageToolClient` instances whose requests are served by
 /// `StubURLProtocol` rather than a real server.
-private enum StubbedClient {
+enum StubbedClient {
     static func make() -> LanguageToolClient {
         StubURLProtocol.reset()
         let configuration = URLSessionConfiguration.ephemeral
@@ -651,7 +651,7 @@ private enum StubbedClient {
     }
 }
 
-private class StubURLProtocol: URLProtocol {
+final class StubURLProtocol: URLProtocol {
     nonisolated(unsafe) static var handler: (@Sendable (URLRequest) throws -> (HTTPURLResponse, Data))?
     nonisolated(unsafe) static var requestCount = 0
     /// Every URL the session actually attempted, in order.

@@ -6,6 +6,7 @@
 #![allow(non_camel_case_types)]
 
 use crate::analyzer;
+use crate::slang_dict::wordlist_accepts;
 use crate::swift_logger::{register_swift_callback, SwiftLogCallback, SwiftLoggerLayer};
 use std::sync::Once;
 use sysinfo::{Pid, ProcessesToUpdate, System};
@@ -70,6 +71,16 @@ mod ffi {
 
     extern "Rust" {
         fn initialize_logging(log_level: String);
+        fn grammar_excluded_ranges(text: String, excluded_languages: Vec<String>) -> Vec<usize>;
+        fn wordlist_accepts(
+            word: String,
+            abbreviations: bool,
+            slang: bool,
+            it: bool,
+            brands: bool,
+            names: bool,
+            surnames: bool,
+        ) -> bool;
 
         fn analyze_text(
             text: String,
@@ -90,6 +101,10 @@ mod ffi {
             check_dashes: bool,
         ) -> AnalysisResult;
     }
+}
+
+fn grammar_excluded_ranges(text: String, excluded_languages: Vec<String>) -> Vec<usize> {
+    crate::language_filter::LanguageFilter::new(true, excluded_languages).excluded_ranges(&text)
 }
 
 /// Lightweight helper to read current process memory in bytes

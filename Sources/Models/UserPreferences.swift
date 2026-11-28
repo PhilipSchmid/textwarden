@@ -43,6 +43,10 @@ class UserPreferences: ObservableObject {
         }
     }
 
+    private func grammarSettingChanged<T: Equatable>(_ value: T, from previous: T) {
+        if value != previous { NotificationCenter.default.post(name: .grammarEngineSettingsChanged, object: self) }
+    }
+
     /// Current pause state for grammar checking
     @Published var pauseDuration: PauseDuration {
         didSet {
@@ -160,6 +164,7 @@ class UserPreferences: ObservableObject {
     @Published var ignoredRules: Set<String> {
         didSet {
             persist(ignoredRules, forKey: Keys.ignoredRules)
+            grammarSettingChanged(ignoredRules, from: oldValue)
         }
     }
 
@@ -168,6 +173,7 @@ class UserPreferences: ObservableObject {
     @Published var ignoredErrorTexts: Set<String> {
         didSet {
             persist(ignoredErrorTexts, forKey: Keys.ignoredErrorTexts)
+            grammarSettingChanged(ignoredErrorTexts, from: oldValue)
         }
     }
 
@@ -175,6 +181,7 @@ class UserPreferences: ObservableObject {
     @Published var enabledCategories: Set<String> {
         didSet {
             persist(enabledCategories, forKey: Keys.enabledCategories)
+            grammarSettingChanged(enabledCategories, from: oldValue)
         }
     }
 
@@ -209,23 +216,35 @@ class UserPreferences: ObservableObject {
     /// Enforce Oxford comma (serial comma) in lists
     /// When enabled, flags lists like "apples, bananas and oranges" as needing a comma before "and"
     @Published var enforceOxfordComma: Bool {
-        didSet { defaults.set(enforceOxfordComma, forKey: Keys.enforceOxfordComma) }
+        didSet {
+            defaults.set(enforceOxfordComma, forKey: Keys.enforceOxfordComma)
+            grammarSettingChanged(enforceOxfordComma, from: oldValue)
+        }
     }
 
     /// Check for proper ellipsis formatting
     /// When enabled, suggests using proper ellipsis character (…) instead of three dots (...)
     @Published var checkEllipsis: Bool {
-        didSet { defaults.set(checkEllipsis, forKey: Keys.checkEllipsis) }
+        didSet {
+            defaults.set(checkEllipsis, forKey: Keys.checkEllipsis)
+            grammarSettingChanged(checkEllipsis, from: oldValue)
+        }
     }
 
     /// Check for unclosed quotation marks
     @Published var checkUnclosedQuotes: Bool {
-        didSet { defaults.set(checkUnclosedQuotes, forKey: Keys.checkUnclosedQuotes) }
+        didSet {
+            defaults.set(checkUnclosedQuotes, forKey: Keys.checkUnclosedQuotes)
+            grammarSettingChanged(checkUnclosedQuotes, from: oldValue)
+        }
     }
 
     /// Check dash usage (em-dash vs en-dash vs hyphen)
     @Published var checkDashes: Bool {
-        didSet { defaults.set(checkDashes, forKey: Keys.checkDashes) }
+        didSet {
+            defaults.set(checkDashes, forKey: Keys.checkDashes)
+            grammarSettingChanged(checkDashes, from: oldValue)
+        }
     }
 
     /// Always open settings window in foreground on launch
@@ -255,6 +274,7 @@ class UserPreferences: ObservableObject {
     @Published var selectedDialect: String {
         didSet {
             defaults.set(selectedDialect, forKey: Keys.selectedDialect)
+            grammarSettingChanged(selectedDialect, from: oldValue)
         }
     }
 
@@ -283,6 +303,7 @@ class UserPreferences: ObservableObject {
     @Published var enableInternetAbbreviations: Bool {
         didSet {
             defaults.set(enableInternetAbbreviations, forKey: Keys.enableInternetAbbreviations)
+            grammarSettingChanged(enableInternetAbbreviations, from: oldValue)
         }
     }
 
@@ -290,6 +311,7 @@ class UserPreferences: ObservableObject {
     @Published var enableGenZSlang: Bool {
         didSet {
             defaults.set(enableGenZSlang, forKey: Keys.enableGenZSlang)
+            grammarSettingChanged(enableGenZSlang, from: oldValue)
         }
     }
 
@@ -297,6 +319,7 @@ class UserPreferences: ObservableObject {
     @Published var enableITTerminology: Bool {
         didSet {
             defaults.set(enableITTerminology, forKey: Keys.enableITTerminology)
+            grammarSettingChanged(enableITTerminology, from: oldValue)
         }
     }
 
@@ -304,6 +327,7 @@ class UserPreferences: ObservableObject {
     @Published var enableBrandNames: Bool {
         didSet {
             defaults.set(enableBrandNames, forKey: Keys.enableBrandNames)
+            grammarSettingChanged(enableBrandNames, from: oldValue)
         }
     }
 
@@ -311,6 +335,7 @@ class UserPreferences: ObservableObject {
     @Published var enablePersonNames: Bool {
         didSet {
             defaults.set(enablePersonNames, forKey: Keys.enablePersonNames)
+            grammarSettingChanged(enablePersonNames, from: oldValue)
         }
     }
 
@@ -318,6 +343,7 @@ class UserPreferences: ObservableObject {
     @Published var enableLastNames: Bool {
         didSet {
             defaults.set(enableLastNames, forKey: Keys.enableLastNames)
+            grammarSettingChanged(enableLastNames, from: oldValue)
         }
     }
 
@@ -325,16 +351,16 @@ class UserPreferences: ObservableObject {
     @Published var enableMacOSDictionary: Bool {
         didSet {
             defaults.set(enableMacOSDictionary, forKey: Keys.enableMacOSDictionary)
+            grammarSettingChanged(enableMacOSDictionary, from: oldValue)
         }
     }
 
-    // MARK: - External Grammar Source
+    // MARK: - Grammar Engine
 
-    /// Send text to a LanguageTool-compatible server the user runs themselves.
-    /// Off by default; TextWarden bundles no server and starts no process.
-    @Published var enableLanguageToolSource: Bool {
+    @Published var selectedGrammarEngine: GrammarEngineSelection {
         didSet {
-            defaults.set(enableLanguageToolSource, forKey: Keys.enableLanguageToolSource)
+            defaults.set(selectedGrammarEngine.rawValue, forKey: Keys.selectedGrammarEngine)
+            grammarSettingChanged(selectedGrammarEngine, from: oldValue)
         }
     }
 
@@ -342,6 +368,7 @@ class UserPreferences: ObservableObject {
     @Published var languageToolEndpoint: String {
         didSet {
             defaults.set(languageToolEndpoint, forKey: Keys.languageToolEndpoint)
+            grammarSettingChanged(languageToolEndpoint, from: oldValue)
         }
     }
 
@@ -349,6 +376,7 @@ class UserPreferences: ObservableObject {
     @Published var languageToolLanguage: String {
         didSet {
             defaults.set(languageToolLanguage, forKey: Keys.languageToolLanguage)
+            grammarSettingChanged(languageToolLanguage, from: oldValue)
         }
     }
 
@@ -360,6 +388,7 @@ class UserPreferences: ObservableObject {
     @Published var languageToolCharacterLimit: Int {
         didSet {
             defaults.set(languageToolCharacterLimit, forKey: Keys.languageToolCharacterLimit)
+            grammarSettingChanged(languageToolCharacterLimit, from: oldValue)
         }
     }
 
@@ -369,14 +398,24 @@ class UserPreferences: ObservableObject {
     @Published var enableLanguageDetection: Bool {
         didSet {
             defaults.set(enableLanguageDetection, forKey: Keys.enableLanguageDetection)
+            grammarSettingChanged(enableLanguageDetection, from: oldValue)
         }
     }
 
-    /// ISO 639-3 language codes to exclude from English grammar checking.
+    /// ISO 639-3 language codes excluded from grammar checking.
     @Published var excludedLanguages: Set<String> {
         didSet {
             persist(excludedLanguages, forKey: Keys.excludedLanguages)
+            grammarSettingChanged(excludedLanguages, from: oldValue)
         }
+    }
+
+    var ignoredLanguageToolLanguage: String? {
+        let language = languageToolLanguage.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard enableLanguageDetection,
+              let code = Locale.Language(identifier: language).languageCode?.identifier(.alpha3),
+              excludedLanguages.contains(code) else { return nil }
+        return Self.languageDisplayName(for: code)
     }
 
     /// All non-English languages exposed by the Rust detector.
@@ -775,7 +814,7 @@ class UserPreferences: ObservableObject {
         enablePersonNames = true
         enableLastNames = true
         enableMacOSDictionary = true // Uses NSSpellChecker API, no special permissions
-        enableLanguageToolSource = false // Opt-in; requires a server the user runs
+        selectedGrammarEngine = .harper // Opt-in; requires a server the user runs
         languageToolEndpoint = LanguageToolConfiguration.defaultEndpointString
         languageToolLanguage = LanguageToolConfiguration.defaultLanguage
         languageToolCharacterLimit = LanguageToolConfiguration.defaultCharacterLimit
@@ -927,7 +966,11 @@ class UserPreferences: ObservableObject {
         enablePersonNames = defaults.object(forKey: Keys.enablePersonNames) as? Bool ?? true
         enableLastNames = defaults.object(forKey: Keys.enableLastNames) as? Bool ?? true
         enableMacOSDictionary = defaults.object(forKey: Keys.enableMacOSDictionary) as? Bool ?? true
-        enableLanguageToolSource = defaults.object(forKey: Keys.enableLanguageToolSource) as? Bool ?? false
+        if let stored = defaults.string(forKey: Keys.selectedGrammarEngine) {
+            selectedGrammarEngine = GrammarEngineSelection(rawValue: stored) ?? .harper
+        } else {
+            selectedGrammarEngine = defaults.bool(forKey: Keys.enableLanguageToolSource) ? .languageTool : .harper
+        }
         languageToolEndpoint = defaults.string(forKey: Keys.languageToolEndpoint) ?? LanguageToolConfiguration.defaultEndpointString
         languageToolLanguage = defaults.string(forKey: Keys.languageToolLanguage) ?? LanguageToolConfiguration.defaultLanguage
         languageToolCharacterLimit = defaults.object(forKey: Keys.languageToolCharacterLimit) as? Int
@@ -1426,7 +1469,7 @@ class UserPreferences: ObservableObject {
         enablePersonNames = true
         enableLastNames = true
         enableMacOSDictionary = true
-        enableLanguageToolSource = false
+        selectedGrammarEngine = .harper
         languageToolEndpoint = LanguageToolConfiguration.defaultEndpointString
         languageToolLanguage = LanguageToolConfiguration.defaultLanguage
         languageToolCharacterLimit = LanguageToolConfiguration.defaultCharacterLimit
@@ -1478,6 +1521,7 @@ class UserPreferences: ObservableObject {
         static let enablePersonNames = "enablePersonNames"
         static let enableLastNames = "enableLastNames"
         static let enableMacOSDictionary = "enableMacOSDictionary"
+        static let selectedGrammarEngine = "selectedGrammarEngine"
         static let enableLanguageToolSource = "enableLanguageToolSource"
         static let languageToolEndpoint = "languageToolEndpoint"
         static let languageToolLanguage = "languageToolLanguage"

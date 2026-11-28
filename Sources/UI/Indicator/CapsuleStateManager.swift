@@ -127,8 +127,11 @@ class CapsuleStateManager {
     }
 
     /// Update grammar section state based on errors
-    func updateGrammar(errors: [GrammarErrorModel]) {
-        if errors.isEmpty {
+    func updateGrammar(errors: [GrammarErrorModel], failure: InactiveReason? = nil) {
+        if let failure {
+            grammarState.displayState = .grammarUnavailable(failure)
+            grammarState.ringColor = .systemOrange
+        } else if errors.isEmpty {
             // Show success state (green tick) instead of hiding
             grammarState.displayState = .grammarSuccess
             grammarState.ringColor = .systemGreen

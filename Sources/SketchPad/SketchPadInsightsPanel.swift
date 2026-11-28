@@ -36,6 +36,7 @@ struct SketchPadInsightsPanel: View {
                     insights: viewModel.unifiedInsights,
                     dismissedCount: viewModel.dismissedSuggestionsCount,
                     isAnalyzingStyle: viewModel.isAnalyzingStyle,
+                    grammarCheckMessage: viewModel.grammarCheckMessage,
                     selectedId: $viewModel.selectedInsightId,
                     onApply: { insight, suggestion in
                         viewModel.applyFix(for: insight, withSuggestion: suggestion)
@@ -488,6 +489,7 @@ private struct InsightsSection: View {
     let insights: [UnifiedSuggestion]
     let dismissedCount: Int
     let isAnalyzingStyle: Bool
+    let grammarCheckMessage: String?
     @Binding var selectedId: String?
     let onApply: (UnifiedSuggestion, String?) -> Void
     let onIgnore: (UnifiedSuggestion) -> Void
@@ -527,6 +529,7 @@ private struct InsightsSection: View {
                 }
             }
 
+            if let grammarCheckMessage { Label(grammarCheckMessage, systemImage: "exclamationmark.triangle").font(.caption) }
             if !insights.isEmpty {
                 // Show insights (even if style analysis is still running)
                 // Insight cards (parent ScrollView handles scrolling)
@@ -552,7 +555,7 @@ private struct InsightsSection: View {
             } else if isAnalyzingStyle {
                 // No insights yet, style analysis in progress - show beautiful card
                 AnalyzingCard.style
-            } else {
+            } else if grammarCheckMessage == nil {
                 // No insights and not analyzing - success state card
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 10) {

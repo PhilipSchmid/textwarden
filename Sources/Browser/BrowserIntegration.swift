@@ -118,6 +118,7 @@ final class BrowserIntegration: ObservableObject {
                 }
             }
             UserPreferences.shared.objectWillChange
+                .merge(with: NotificationCenter.default.publisher(for: .grammarEngineSettingsChanged).map { _ in () })
                 .debounce(for: .milliseconds(50), scheduler: RunLoop.main)
                 .sink { [weak self] in
                     guard let self else { return }
@@ -680,20 +681,21 @@ final class BrowserIntegration: ObservableObject {
             return
         }
         tasks[session] = Task { [weak self] in
-            let result = await GrammarEngine.shared.analyzeText(text,
-                                                                dialect: preferences.selectedDialect,
-                                                                enableInternetAbbrev: preferences.enableInternetAbbreviations,
-                                                                enableGenZSlang: preferences.enableGenZSlang,
-                                                                enableITTerminology: preferences.enableITTerminology,
-                                                                enableBrandNames: preferences.enableBrandNames,
-                                                                enablePersonNames: preferences.enablePersonNames,
-                                                                enableLastNames: preferences.enableLastNames,
-                                                                enableLanguageDetection: preferences.enableLanguageDetection,
-                                                                excludedLanguages: Array(preferences.excludedLanguages),
-                                                                enforceOxfordComma: preferences.enforceOxfordComma,
-                                                                checkEllipsis: preferences.checkEllipsis,
-                                                                checkUnclosedQuotes: preferences.checkUnclosedQuotes,
-                                                                checkDashes: preferences.checkDashes)
+            let result: GrammarAnalysisResult
+            do {
+                result = try await GrammarEngine.analyzeWithSelectedEngine(text, preferences: preferences)
+            } catch {
+                guard let self, !Task.isCancelled, snapshots[session]?.revision == snapshot.revision else { return }
+                results.removeValue(forKey: session)
+                if shownSession == session { popover.hide() }
+                connection.send(BrowserMessage(kind: "result", session: session, revision: snapshot.revision, errors: [],
+                                               status: (error as? LanguageToolError)?.userMessage ?? "Grammar checking is unavailable.",
+                                               action: "grammarUnavailable", theme: preferences.overlayTheme, checkingEnabled: true,
+                                               presentation: browserPresentation(session: session, errors: [])))
+                if pendingApply?.session == session { finishApply(success: true) }
+                tasks.removeValue(forKey: session)
+                return
+            }
             guard let self, !Task.isCancelled,
                   snapshots[session]?.revision == snapshot.revision,
                   snapshots[session]?.text == text

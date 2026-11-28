@@ -43,6 +43,7 @@ final class RuntimeHealthTests: XCTestCase {
 
     func testCapabilityLabelsDescribeTheAvailableInteraction() {
         XCTAssertEqual(CapabilitySet.full.supportLabel, "Full support")
+        XCTAssertEqual(CapabilitySet.full.subtracting(.grammar).supportLabel, "Unavailable")
         XCTAssertEqual(CapabilitySet.indicatorOnly.supportLabel, "Indicator only")
         XCTAssertEqual(
             CapabilitySet([.textReading, .grammar, .inlinePositioning]).supportLabel,
@@ -59,6 +60,21 @@ final class RuntimeHealthTests: XCTestCase {
 
     func testConsentPromptIsConcise() {
         XCTAssertEqual(InactiveReason.consentRequired.displayMessage, "Choose how TextWarden works here.")
+    }
+
+    @MainActor
+    func testUnavailableGrammarEngineShowsTheReasonAndClearsAfterRecovery() {
+        let manager = CapsuleStateManager()
+        for reason in [InactiveReason.grammarEngineUnavailable, .grammarTextLimit] {
+            let snapshot = RuntimeHealthSnapshot(state: .limited, reason: reason, capabilities: [.textReading],
+                                                 applicationName: nil, bundleIdentifier: nil, lastSuccessfulCheck: nil, action: .openSettings)
+            XCTAssertEqual(snapshot.menuTitle, reason.menuMessage)
+            XCTAssertEqual(snapshot.title, reason.displayMessage)
+            manager.updateGrammar(errors: [], failure: snapshot.grammarFailure)
+            XCTAssertEqual(manager.grammarState.displayState, .grammarUnavailable(reason))
+        }
+        manager.updateGrammar(errors: [])
+        XCTAssertEqual(manager.grammarState.displayState, .grammarSuccess)
     }
 
     func testMenuHealthMessageStaysCompact() {

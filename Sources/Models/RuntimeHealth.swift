@@ -34,6 +34,8 @@ enum InactiveReason: String, Codable, Equatable {
     case unsupportedField
     case unsupportedApplication
     case noEditableField
+    case grammarEngineUnavailable
+    case grammarTextLimit
 
     var displayMessage: String {
         switch self {
@@ -45,6 +47,8 @@ enum InactiveReason: String, Codable, Equatable {
         case .secureField: "TextWarden never reads password or protected fields."
         case .unsupportedField: "This field does not provide the information TextWarden needs."
         case .unsupportedApplication: "TextWarden is not used in this app."
+        case .grammarEngineUnavailable: "LanguageTool could not check this text. Test the connection in Settings → Grammar or choose Harper."
+        case .grammarTextLimit: "This text exceeds the LanguageTool limit in Settings → Grammar."
         case .noEditableField: "Move the cursor to an editable text field to start checking."
         }
     }
@@ -60,6 +64,8 @@ enum InactiveReason: String, Codable, Equatable {
         case .secureField: "Protected field"
         case .unsupportedField: "Unsupported text field"
         case .unsupportedApplication: "Not used in this app"
+        case .grammarEngineUnavailable: "LanguageTool unavailable"
+        case .grammarTextLimit: "Text exceeds grammar engine limit"
         case .noEditableField: "No editable text field"
         }
     }
@@ -78,13 +84,9 @@ struct CapabilitySet: OptionSet, Codable, Equatable {
     static let indicatorOnly: CapabilitySet = [.textReading, .grammar]
 
     var supportLabel: String {
-        if contains(.inlinePositioning), contains(.safeReplacement) {
-            return "Full support"
-        }
-        if contains(.textReading), contains(.grammar) {
-            return contains(.inlinePositioning) ? "Limited support" : "Indicator only"
-        }
-        return "Unavailable"
+        guard contains(.textReading), contains(.grammar) else { return "Unavailable" }
+        guard contains(.inlinePositioning) else { return "Indicator only" }
+        return contains(.safeReplacement) ? "Full support" : "Limited support"
     }
 }
 
@@ -232,12 +234,19 @@ struct RuntimeHealthSnapshot: Equatable {
         action: nil
     )
 
+    var grammarFailure: InactiveReason? {
+        switch reason {
+        case .grammarEngineUnavailable, .grammarTextLimit: reason
+        default: nil
+        }
+    }
+
     var title: String {
         switch state {
         case .active:
             capabilities.supportLabel
         case .limited:
-            capabilities.supportLabel
+            grammarFailure?.displayMessage ?? capabilities.supportLabel
         case .recovering:
             "Recovering"
         case .inactive:
@@ -248,7 +257,7 @@ struct RuntimeHealthSnapshot: Equatable {
     var menuTitle: String {
         switch state {
         case .active, .limited:
-            capabilities.supportLabel
+            grammarFailure?.menuMessage ?? capabilities.supportLabel
         case .recovering:
             "Recovering"
         case .inactive:
@@ -266,7 +275,7 @@ struct RuntimeHealthSnapshot: Equatable {
             guard let bundleIdentifier else { return nil }
             return .application(bundleIdentifier)
         case .permission, .siteDisabled, .consentRequired, .secureField,
-             .unsupportedField, .unsupportedApplication, .noEditableField, nil:
+             .unsupportedField, .unsupportedApplication, .noEditableField, .grammarEngineUnavailable, .grammarTextLimit, nil:
             return nil
         }
     }

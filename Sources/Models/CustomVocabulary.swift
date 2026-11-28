@@ -16,7 +16,11 @@ class CustomVocabulary: ObservableObject {
     private let fileURL: URL
     private let maxWords = 1000
 
-    @Published private(set) var words: Set<String> = []
+    @Published private(set) var words: Set<String> = [] {
+        didSet {
+            if oldValue != words { NotificationCenter.default.post(name: .grammarEngineSettingsChanged, object: self) }
+        }
+    }
 
     private init() {
         // Setup file URL in Application Support

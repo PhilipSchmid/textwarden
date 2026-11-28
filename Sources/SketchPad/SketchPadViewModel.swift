@@ -158,6 +158,9 @@ class SketchPadViewModel: ObservableObject {
     // MARK: - Analysis State
 
     /// Grammar errors from analysis
+    @Published private(set) var grammarCheckMessage: String?
+    private var grammarSettingsObserver: AnyCancellable?
+    private var grammarSettingsGeneration = 0
     @Published var grammarErrors: [GrammarErrorModel] = []
 
     /// Style suggestions from analysis
@@ -725,6 +728,15 @@ class SketchPadViewModel: ObservableObject {
 
         isInitializing = false
 
+        grammarSettingsObserver = NotificationCenter.default.publisher(for: .grammarEngineSettingsChanged)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                grammarSettingsGeneration &+= 1
+                analysisCache.removeAll()
+                clearGrammarFindings()
+                scheduleAnalysis()
+            }
+
         // Run initial analysis if we have content
         if !attributedContent.string.isEmpty {
             scheduleAnalysis()
@@ -781,6 +793,7 @@ class SketchPadViewModel: ObservableObject {
         hoveredUnderline = nil
 
         // Clear analysis (new document has no content)
+        grammarCheckMessage = nil
         grammarErrors = []
         styleSuggestions = []
         readabilityResult = nil
@@ -834,6 +847,7 @@ class SketchPadViewModel: ObservableObject {
         isLoadingDocument = true
         defer { isLoadingDocument = false }
 
+        grammarCheckMessage = nil
         currentDocument = document
         documentTitle = document.title
 
@@ -936,7 +950,8 @@ class SketchPadViewModel: ObservableObject {
     /// Restore analysis results from cache if valid
     /// Returns true if cache was restored, false if analysis needs to run
     private func restoreAnalysisFromCache(for documentId: UUID, contentHash: Int) -> Bool {
-        guard let cached = analysisCache[documentId] else {
+        // A local server may have restarted or changed its rules since this draft was open.
+        guard UserPreferences.shared.selectedGrammarEngine == .harper, let cached = analysisCache[documentId] else {
             Logger.debug("No analysis cache for document \(documentId)", category: Logger.analysis)
             return false
         }
@@ -1179,9 +1194,17 @@ class SketchPadViewModel: ObservableObject {
         updateUnderlineRects()
     }
 
+    private func clearGrammarFindings() {
+        grammarErrors = []
+        unifiedInsights.removeAll { $0.source == .harper || $0.source == .languageTool }
+        grammarCheckMessage = nil
+        updateUnderlineRects()
+    }
+
     /// Schedule analysis after a delay (debounced)
     private func scheduleAnalysis() {
         analysisTask?.cancel()
+        if UserPreferences.shared.selectedGrammarEngine == .languageTool { clearGrammarFindings() }
         Logger.debug("Scheduling Sketch Pad analysis", category: Logger.analysis)
         analysisTask = Task {
             try? await Task.sleep(nanoseconds: 300_000_000) // 300ms debounce
@@ -1223,6 +1246,7 @@ class SketchPadViewModel: ObservableObject {
         let targetAudience = TargetAudience(fromDisplayName: targetAudienceName) ?? .general
         let customVocab = CustomVocabulary.shared
         let contentHash = text.hashValue
+        let generation = grammarSettingsGeneration
 
         // Run analysis asynchronously - the async grammar analysis runs on a background thread
         // and returns to main actor after completion, allowing UI to remain responsive
@@ -1230,7 +1254,23 @@ class SketchPadViewModel: ObservableObject {
             guard let self else { return }
 
             // Run grammar analysis asynchronously (uses Task.detached internally for background processing)
-            let grammarResult = await GrammarEngine.shared.analyzeText(text)
+            let grammarResult: GrammarAnalysisResult
+            var failure: String?
+            do {
+                grammarResult = try await GrammarEngine.analyzeWithSelectedEngine(text, preferences: .shared)
+            } catch {
+                failure = (error as? LanguageToolError)?.userMessage ?? "Grammar checking is unavailable."
+                grammarResult = GrammarAnalysisResult(errors: [], wordCount: 0, analysisTimeMs: 0)
+            }
+            analysisInProgressForDocuments.remove(documentId)
+            let isStillActiveDocument = currentDocument?.id == documentId
+            guard generation == grammarSettingsGeneration, !isStillActiveDocument || plainTextContent.utf8.elementsEqual(text.utf8) else {
+                if isStillActiveDocument { scheduleAnalysis() }
+                return
+            }
+            if isStillActiveDocument {
+                grammarCheckMessage = failure
+            } else if failure != nil { return }
 
             // After await, we're back on main actor - apply filtering
             let filteredErrors = GrammarErrorFilter.filter(
@@ -1241,13 +1281,7 @@ class SketchPadViewModel: ObservableObject {
             )
 
             // Run readability analysis (synchronous but fast)
-            let readabilityAnalysis = ReadabilityCalculator.shared.analyzeForTargetAudience(text, targetAudience: targetAudience)
-
-            // Remove from in-progress set
-            analysisInProgressForDocuments.remove(documentId)
-
-            // Check if this document is still active
-            let isStillActiveDocument = currentDocument?.id == documentId
+            let readabilityAnalysis = grammarResult.isNonEnglishDocument ? nil : ReadabilityCalculator.shared.analyzeForTargetAudience(text, targetAudience: targetAudience)
 
             if isStillActiveDocument {
                 // Update UI state directly

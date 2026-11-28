@@ -96,43 +96,8 @@ struct SpellCheckingView: View {
 
     var body: some View {
         Form {
-            // MARK: Grammar Categories Group
-
+            GrammarEngineSettingsView()
             FilteringPreferencesContent(preferences: preferences)
-
-            // MARK: Language Settings
-
-            Section {
-                Picker("English dialect:", selection: $preferences.selectedDialect) {
-                    ForEach(UserPreferences.availableDialects, id: \.self) { dialect in
-                        Text(dialect).tag(dialect)
-                    }
-                }
-                .help("Select the English dialect for grammar checking")
-
-                Text("Choose your preferred English variant for spelling and grammar rules")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            } header: {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "globe")
-                            .font(.title2)
-                            .foregroundColor(.accentColor)
-                        Text("Language")
-                            .font(.title3)
-                            .fontWeight(.semibold)
-                    }
-
-                    Text("Configure language and dialect settings for grammar checking")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-
-                    Text("Dialect")
-                        .font(.headline)
-                        .padding(.top, 8)
-                }
-            }
 
             // MARK: Custom Vocabulary Group Header
 
@@ -191,20 +156,31 @@ private struct FilteringPreferencesContent: View {
         )
     }
 
+    private var availableCategories: Set<String> {
+        preferences.selectedGrammarEngine == .harper ? UserPreferences.allCategories : LanguageToolClient.supportedCategories
+    }
+
+    @ViewBuilder
+    private func categoryToggle(_ title: String, category: String, help: String) -> some View {
+        if availableCategories.contains(category) {
+            Toggle(title, isOn: categoryBinding(category)).help(help)
+        }
+    }
+
     var body: some View {
         Group {
             // Quick Actions
             Section {
                 HStack {
                     Button("Enable All") {
-                        preferences.enabledCategories = UserPreferences.allCategories
+                        preferences.enabledCategories.formUnion(availableCategories)
                     }
                     .buttonStyle(.bordered)
 
                     Spacer()
 
                     Button("Disable All") {
-                        preferences.enabledCategories = []
+                        preferences.enabledCategories.subtract(availableCategories)
                     }
                     .buttonStyle(.bordered)
                 }
@@ -231,26 +207,20 @@ private struct FilteringPreferencesContent: View {
 
             // Core Grammar Checks
             Section {
-                Toggle("Spelling", isOn: categoryBinding("Spelling"))
-                    .help("When your brain doesn't know the right spelling")
+                categoryToggle("Spelling", category: "Spelling", help: "When your brain doesn't know the right spelling")
 
-                Toggle("Typos", isOn: categoryBinding("Typo"))
-                    .help("When your brain knows the right spelling but your fingers made a mistake")
+                categoryToggle("Typos", category: "Typo", help: "When your brain knows the right spelling but your fingers made a mistake")
 
-                Toggle("Grammar", isOn: categoryBinding("Grammar"))
-                    .help("Detect grammatical errors and incorrect sentence structure")
+                categoryToggle("Grammar", category: "Grammar", help: "Detect grammatical errors and incorrect sentence structure")
 
-                Toggle("Word Order", isOn: categoryBinding("WordOrder"))
-                    .help("Check for words in the wrong order")
+                categoryToggle("Word Order", category: "WordOrder", help: "Check for words in the wrong order")
 
-                Toggle("Agreement", isOn: categoryBinding("Agreement"))
-                    .help("Check subject-verb and pronoun agreement (e.g., 'he go' → 'he goes')")
+                categoryToggle("Agreement", category: "Agreement", help: "Check subject-verb and pronoun agreement (e.g., 'he go' → 'he goes')")
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Toggle("Punctuation", isOn: categoryBinding("Punctuation"))
-                        .help("Check punctuation usage, including hyphenation in compound adjectives")
+                    categoryToggle("Punctuation", category: "Punctuation", help: "Check punctuation usage, including hyphenation in compound adjectives")
 
-                    if preferences.enabledCategories.contains("Punctuation") {
+                    if preferences.enabledCategories.contains("Punctuation"), preferences.selectedGrammarEngine == .harper {
                         VStack(alignment: .leading, spacing: 6) {
                             Toggle("Oxford comma", isOn: $preferences.enforceOxfordComma)
                                 .help("Flag lists that are missing the serial comma")
@@ -269,8 +239,7 @@ private struct FilteringPreferencesContent: View {
                     }
                 }
 
-                Toggle("Capitalization", isOn: categoryBinding("Capitalization"))
-                    .help("Check proper capitalization of words and sentences")
+                categoryToggle("Capitalization", category: "Capitalization", help: "Check proper capitalization of words and sentences")
             } header: {
                 Text("Core Checks")
                     .font(.headline)
@@ -278,20 +247,16 @@ private struct FilteringPreferencesContent: View {
 
             // Writing Style
             Section {
-                Toggle("Style", isOn: categoryBinding("Style"))
-                    .help("Check cases where multiple options are correct but one is preferred")
+                categoryToggle("Style", category: "Style", help: "Check cases where multiple options are correct but one is preferred")
 
                 // Note: Harper's "Readability" category is disabled - we use our own
                 // ReadabilityCalculator with Flesch Reading Ease and AI simplification
 
-                Toggle("Enhancement", isOn: categoryBinding("Enhancement"))
-                    .help("Suggest improvements that enhance clarity or impact without fixing errors")
+                categoryToggle("Enhancement", category: "Enhancement", help: "Suggest improvements that enhance clarity or impact without fixing errors")
 
-                Toggle("Redundancy", isOn: categoryBinding("Redundancy"))
-                    .help("Detect cases where words duplicate meaning that's already expressed")
+                categoryToggle("Redundancy", category: "Redundancy", help: "Detect cases where words duplicate meaning that's already expressed")
 
-                Toggle("Repetition", isOn: categoryBinding("Repetition"))
-                    .help("Detect repeated words or phrases in nearby sentences")
+                categoryToggle("Repetition", category: "Repetition", help: "Detect repeated words or phrases in nearby sentences")
             } header: {
                 Text("Style & Clarity")
                     .font(.headline)
@@ -299,17 +264,13 @@ private struct FilteringPreferencesContent: View {
 
             // Word Usage
             Section {
-                Toggle("Word Choice", isOn: categoryBinding("WordChoice"))
-                    .help("Suggest choosing between different words or phrases in a given context")
+                categoryToggle("Word Choice", category: "WordChoice", help: "Suggest choosing between different words or phrases in a given context")
 
-                Toggle("Usage", isOn: categoryBinding("Usage"))
-                    .help("Check conventional word usage and standard collocations")
+                categoryToggle("Usage", category: "Usage", help: "Check conventional word usage and standard collocations")
 
-                Toggle("Eggcorns", isOn: categoryBinding("Eggcorn"))
-                    .help("Detect cases where a word or phrase is misused for a similar-sounding word or phrase (e.g., 'for all intensive purposes' → 'for all intents and purposes')")
+                categoryToggle("Eggcorns", category: "Eggcorn", help: "Detect cases where a word or phrase is misused for a similar-sounding word or phrase (e.g., 'for all intensive purposes' → 'for all intents and purposes')")
 
-                Toggle("Malapropisms", isOn: categoryBinding("Malapropism"))
-                    .help("Detect cases where a word is mistakenly used for a similar-sounding word with a different meaning (e.g., 'escape goat' → 'scapegoat')")
+                categoryToggle("Malapropisms", category: "Malapropism", help: "Detect cases where a word is mistakenly used for a similar-sounding word with a different meaning (e.g., 'escape goat' → 'scapegoat')")
             } header: {
                 Text("Word Usage")
                     .font(.headline)
@@ -317,20 +278,15 @@ private struct FilteringPreferencesContent: View {
 
             // Advanced
             Section {
-                Toggle("Formatting", isOn: categoryBinding("Formatting"))
-                    .help("Check text formatting issues such as spacing and special characters")
+                categoryToggle("Formatting", category: "Formatting", help: "Check text formatting issues such as spacing and special characters")
 
-                Toggle("Boundary Errors", isOn: categoryBinding("BoundaryError"))
-                    .help("Detect errors where words are joined or split at the wrong boundaries (e.g., 'each and everyone' → 'each and every one')")
+                categoryToggle("Boundary Errors", category: "BoundaryError", help: "Detect errors where words are joined or split at the wrong boundaries (e.g., 'each and everyone' → 'each and every one')")
 
-                Toggle("Regionalism", isOn: categoryBinding("Regionalism"))
-                    .help("Detect variations that are standard in some regions or dialects but not others")
+                categoryToggle("Regionalism", category: "Regionalism", help: "Detect variations that are standard in some regions or dialects but not others")
 
-                Toggle("Nonstandard", isOn: categoryBinding("Nonstandard"))
-                    .help("Detect non-standard language usage that may be informal or colloquial")
+                categoryToggle("Nonstandard", category: "Nonstandard", help: "Detect non-standard language usage that may be informal or colloquial")
 
-                Toggle("Miscellaneous", isOn: categoryBinding("Miscellaneous"))
-                    .help("Check for any other grammar issues that don't fit neatly into other categories")
+                categoryToggle("Miscellaneous", category: "Miscellaneous", help: "Check for any other grammar issues that don't fit neatly into other categories")
             } header: {
                 Text("Advanced")
                     .font(.headline)
@@ -515,9 +471,9 @@ private struct CustomVocabularyContent: View {
 
             Section {
                 Toggle("Ignore selected languages", isOn: $preferences.enableLanguageDetection)
-                    .help("Skip English grammar checks in confidently detected passages")
+                    .help("Hide grammar suggestions in confidently detected passages")
 
-                Text("Skip English grammar checks in documents and passages confidently detected as a selected language.")
+                Text("Hide grammar suggestions in documents and passages confidently detected as a selected language.")
                     .font(.caption)
                     .foregroundColor(.secondary)
 
@@ -535,10 +491,6 @@ private struct CustomVocabularyContent: View {
                 Text("Language Detection")
                     .font(.headline)
             }
-
-            // MARK: - External Grammar Source Section
-
-            LanguageToolSettingsView()
 
             // MARK: - System Dictionary Section
 
@@ -838,7 +790,7 @@ struct FilteringPreferencesView: View {
                     Toggle("Punctuation", isOn: categoryBinding("Punctuation"))
                         .help("Check punctuation usage, including hyphenation in compound adjectives")
 
-                    if preferences.enabledCategories.contains("Punctuation") {
+                    if preferences.enabledCategories.contains("Punctuation"), preferences.selectedGrammarEngine == .harper {
                         VStack(alignment: .leading, spacing: 6) {
                             Toggle("Oxford comma", isOn: $preferences.enforceOxfordComma)
                                 .help("Flag lists that are missing the serial comma")
@@ -1137,9 +1089,9 @@ struct CustomVocabularyView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 Toggle("Ignore selected languages", isOn: $preferences.enableLanguageDetection)
-                    .help("Skip English grammar checks in confidently detected passages")
+                    .help("Hide grammar suggestions in confidently detected passages")
 
-                Text("Skip English grammar checks in documents and passages confidently detected as a selected language.")
+                Text("Hide grammar suggestions in documents and passages confidently detected as a selected language.")
                     .font(.caption)
                     .foregroundColor(.secondary)
 

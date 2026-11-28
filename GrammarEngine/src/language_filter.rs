@@ -123,6 +123,29 @@ impl LanguageFilter {
         summary.is_primarily_selected(&self.excluded_languages)
     }
 
+    fn ignores_segment(&self, segment: &DetectedSegment) -> bool {
+        segment.reliable
+            && segment
+                .language
+                .is_some_and(|language| self.excluded_languages.contains(&language))
+    }
+
+    /// Alternating start and end scalar offsets for use by the Swift engine adapter.
+    pub fn excluded_ranges(&self, text: &str) -> Vec<usize> {
+        let Some(summary) = self.analyze(text) else {
+            return Vec::new();
+        };
+        if self.should_skip_harper(&summary) {
+            return vec![0, text.chars().count()];
+        }
+        summary
+            .segments
+            .iter()
+            .filter(|segment| self.ignores_segment(segment))
+            .flat_map(|segment| [segment.range.scalar_start, segment.range.scalar_end])
+            .collect()
+    }
+
     /// Filter errors using a summary already calculated before Harper ran.
     pub fn filter_errors_with_summary(
         &self,
@@ -152,10 +175,7 @@ impl LanguageFilter {
 
                 match detected_segment {
                     Some(segment) => {
-                        let should_ignore = segment.reliable
-                            && segment.language.is_some_and(|language| {
-                                self.excluded_languages.contains(&language)
-                            });
+                        let should_ignore = self.ignores_segment(segment);
 
                         if should_ignore {
                             tracing::debug!(
