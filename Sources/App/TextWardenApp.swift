@@ -793,33 +793,20 @@ extension AppDelegate: NSWindowDelegate {
         }
 
         // Quick apply shortcuts (configurable in Settings)
-        KeyboardShortcuts.onKeyUp(for: .applySuggestion1) {
-            Task { @MainActor in
-                let preferences = UserPreferences.shared
-                guard preferences.keyboardShortcutsEnabled else { return }
-                guard SuggestionPopover.keyboardTarget.isVisible else { return }
-                Logger.debug("Keyboard shortcut: Apply suggestion 1", category: Logger.ui)
-                SuggestionPopover.keyboardTarget.applySuggestion(at: 0)
+        for (index, name) in KeyboardShortcuts.Name.quickApplyShortcuts.enumerated() {
+            KeyboardShortcuts.onKeyUp(for: name) {
+                Task { @MainActor in
+                    let target = SuggestionPopover.keyboardTarget
+                    guard UserPreferences.shared.keyboardShortcutsEnabled, target.isVisible else { return }
+                    target.applySuggestion(at: index)
+                }
             }
         }
-
-        KeyboardShortcuts.onKeyUp(for: .applySuggestion2) {
+        KeyboardShortcuts.onKeyUp(for: .chooseSuggestionByNumber) {
             Task { @MainActor in
-                let preferences = UserPreferences.shared
-                guard preferences.keyboardShortcutsEnabled else { return }
-                guard SuggestionPopover.keyboardTarget.isVisible else { return }
-                Logger.debug("Keyboard shortcut: Apply suggestion 2", category: Logger.ui)
-                SuggestionPopover.keyboardTarget.applySuggestion(at: 1)
-            }
-        }
-
-        KeyboardShortcuts.onKeyUp(for: .applySuggestion3) {
-            Task { @MainActor in
-                let preferences = UserPreferences.shared
-                guard preferences.keyboardShortcutsEnabled else { return }
-                guard SuggestionPopover.keyboardTarget.isVisible else { return }
-                Logger.debug("Keyboard shortcut: Apply suggestion 3", category: Logger.ui)
-                SuggestionPopover.keyboardTarget.applySuggestion(at: 2)
+                let target = SuggestionPopover.keyboardTarget
+                guard UserPreferences.shared.keyboardShortcutsEnabled, target.isVisible else { return }
+                target.chooseSuggestionByNumber()
             }
         }
     }

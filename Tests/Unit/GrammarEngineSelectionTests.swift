@@ -173,4 +173,26 @@ final class GrammarEngineSelectionTests: XCTestCase {
         XCTAssertTrue(harper.errors.contains { $0.suggestions.contains("sentence") })
         XCTAssertFalse(harper.errors.contains { $0.lintId.hasPrefix("LanguageTool::") })
     }
+
+    func testBothEnginesUseTheEditorLimitAndFindErrorsAtTheEndOfLongDrafts() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["TEXTWARDEN_TEST_LANGUAGETOOL"] == "1", "Requires a local LanguageTool server.")
+        let preferences = try UserPreferences(defaults: defaults())
+        preferences.languageToolLanguage = "en"
+        let sentence = "This is a sentnce."
+        let paragraph = "The park has a lake and a quiet place to sit.\n"
+        for engine in GrammarEngineSelection.allCases {
+            preferences.selectedGrammarEngine = engine
+            for length in [20000, 20001, GrammarTextLimit.maximum] {
+                let padding = length - sentence.utf16.count
+                let document = String(repeating: paragraph, count: padding / paragraph.utf16.count) +
+                    String(repeating: " ", count: padding % paragraph.utf16.count) + sentence
+                let result = try await GrammarEngine.analyzeWithSelectedEngine(document, preferences: preferences)
+                XCTAssertTrue(result.errors.contains { $0.start == length - 8 && $0.suggestions.contains("sentence") }, "\(engine) at \(length)")
+            }
+            do {
+                _ = try await GrammarEngine.analyzeWithSelectedEngine(String(repeating: "a", count: GrammarTextLimit.maximum + 1), preferences: preferences)
+                XCTFail("Expected a size notice for \(engine)")
+            } catch GrammarTextLimit.exceeded {}
+        }
+    }
 }

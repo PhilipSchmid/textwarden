@@ -51,16 +51,25 @@ brew install languagetool
 brew services start languagetool
 ```
 
-Choose **LanguageTool** in Grammar settings, leave **Server address** at `http://localhost:8081`, then click **Test Connection**. TextWarden checks a sample sentence. A connected server can return zero suggestions depending on the selected language and rules.
+Choose **LanguageTool** in Grammar settings. Expand **Set up a local server** to copy the Terminal commands. Leave **Server address** at `http://localhost:8081`, then click **Test Connection**. TextWarden checks a sample sentence and displays the result with its date and time. A connected server can return zero suggestions depending on the selected language and rules.
 
 Homebrew starts the service again at login. For the current login only, use `brew services run languagetool`. Stop it with `brew services stop languagetool`. TextWarden leaves the server under your control when you switch engines or quit. Other installation methods are described in the [LanguageTool HTTP server guide](https://dev.languagetool.org/http-server).
 
 | Setting | How LanguageTool uses it |
 | --- | --- |
 | Server address | Keep `http://localhost:8081` for on-device checking. If you edit the address, choose **Save Address** to use it. The saved server receives the text being checked. TextWarden accepts a base URL or the full `/v2/check` path and refuses redirects. |
-| Language | The default, `auto`, asks the server to detect the language and sends your preferred English dialect. Enter `en` to always use that dialect, or an explicit server-supported code such as `en-GB` or `de-DE` to override detection. |
-| English dialect | American, British, Canadian and Australian English use their corresponding variants. TextWarden uses British English for Indian English with LanguageTool because the Homebrew server has no Indian English variant. Harper supports all five dialects. |
-| Maximum text size | The default is 20,000 characters per field or Sketch Pad document. Longer text skips the grammar check. Increase the limit in Grammar settings or select Harper to check longer text in process. The supported range is 1,000–1,000,000 characters. |
+| Writing language | **Automatic** detects the language of each text. To check every passage in one language, choose its name from the list supplied by your server. Previously saved language overrides remain selected. |
+| English dialect | Appears beneath **Writing language** when **Automatic** or **English** is selected. It controls regional spelling and usage when checking English, such as American *color* or British *colour*. American, British, Canadian and Australian English use their corresponding variants. LanguageTool uses British English for Indian English. Harper supports all five dialects. |
+| Size per request | On localhost the default is 20,000 UTF-16 units per request. LanguageTool checks longer text in consecutive parts. TextWarden places each suggestion at its original position and displays results once all parts succeed. Rules that depend on context across a split can miss a suggestion. |
+| Maximum document size | For an off-device server, the same saved number limits the entire document. Above it, TextWarden sends none of the document. Both size settings accept 1,000–100,000 UTF-16 units. |
+
+#### How much text can TextWarden check?
+
+Harper and LanguageTool check up to **100,000 UTF-16 units** per native text field, browser-extension editor or Sketch Pad document, inclusive. Most letters count as one unit. Some emoji use two or more. Above the limit, grammar checking pauses for the whole editor. Your writing stays intact, and Sketch Pad can still save the draft and show its readability score. Grammar checking resumes when the text fits again. For longer drafts, work in separate sections or Sketch Pad documents.
+
+For example, a 25,000-letter draft is eligible for Harper in one check. With the default local LanguageTool settings it takes multiple requests. With a 20,000-unit off-device cap the same draft stays on your Mac.
+
+TextWarden keeps up to 2,000 LanguageTool findings per check. In a draft with more findings, correcting some lets later suggestions appear on the next check.
 
 TextWarden waits for a pause in typing and checks the current text. A later edit, field change or engine switch discards obsolete answers. If the server stops or is still starting, the indicator shows that grammar checking is unavailable. TextWarden tries a sample sentence after 2 seconds, then 4, 8, 16 and up to 30 seconds between attempts. A server-requested wait can be longer. When the sample succeeds, TextWarden checks the current text again, even if you have stopped typing. **Test Connection** retries immediately unless the server has asked TextWarden to wait.
 
@@ -98,13 +107,15 @@ Matching is case-insensitive. You can also enable **Import macOS learned words**
 
 ### Language detection
 
+Under **Preferences → Grammar → Language preferences**, LanguageTool shows **Writing language** first. Both engines share your saved English dialect and ignored languages. Harper checks English, so it shows the dialect directly.
+
 Language detection is off by default. Enable **Ignore selected languages** to hide grammar suggestions in passages confidently detected as a selected language.
 
 The searchable selector contains all 69 non-English languages supported by the bundled detector. Search by English name, native name, or ISO 639-3 code. Selected languages appear first when the search field is empty.
 
 TextWarden detects language once per semantic segment, such as a sentence, paragraph, or list item. If more than 60% of all substantive segments are reliably detected as any selected language, it skips the selected grammar engine and English readability analysis for the document. Otherwise it suppresses grammar findings inside reliably matched segments. English and unselected passages in mixed-language documents remain checked.
 
-TextWarden keeps checking when detection is uncertain. This is most likely with very short samples or closely related languages. To proofread in a language other than English, choose LanguageTool and leave that language off the exclusion list. Grammar settings show a warning beside the language field if its language is also on the list.
+TextWarden keeps checking when detection is uncertain. This is most likely with very short samples or closely related languages. To proofread in a language other than English, choose LanguageTool and leave that language off the exclusion list. Grammar settings show a warning below the writing-language picker if its language is also on the list.
 
 With LanguageTool, a document skipped in full does not produce a checking request. Mixed documents are sent as a whole for context. TextWarden suppresses findings in excluded passages locally.
 
@@ -306,7 +317,10 @@ When a suggestion popover is open:
 | Dismiss the popover | `⌥Esc` |
 | Previous suggestion | `⌥←` |
 | Next suggestion | `⌥→` |
-| Apply suggestion 1, 2, or 3 | `⌥1`, `⌥2`, or `⌥3` |
+| Apply suggestions 1 through 9 | `⌥1` through `⌥9` |
+| Choose by number (10 or more suggestions) | `⌥0`, type the number, then press Return |
+
+Harper and LanguageTool show every available correction in engine order. Scroll longer lists or use the shortcut shown beside a suggestion. In the numbered menu, Escape cancels. Clearing a Quick Apply shortcut removes its hint.
 
 ## Diagnostics and Logging
 

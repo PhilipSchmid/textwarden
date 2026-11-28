@@ -15,7 +15,7 @@ function harness({ beforeinput = () => true, throws = false } = {}) {
   }
   const field = new Textarea();
   const context = vm.createContext({
-    field, session: "editor", revision: 2, checkedText: original, policySession: "policy",
+    field, session: "editor", revision: 2, checkedText: original, policySession: "policy", editorLimit: 100000,
     location: { origin: "https://example.com", pathname: "/editor" }, policyURL: "https://example.com/editor",
     eligible: element => element.sensitive ? null : element,
     extract: () => ({ text: field.value }), selectionRange: () => ({ start: field.start, end: field.end }),
@@ -51,6 +51,15 @@ test("stale source, revision, page, and AI selection never execute an edit", () 
   }
   const h = harness(); h.context.policyURL = "https://example.com/old"; h.apply();
   assert.equal(h.commands.length, 0);
+});
+
+test("a correction crossing the editor limit applies without sending the oversized text", () => {
+  const h = harness();
+  h.context.editorLimit = h.context.field.value.length;
+  h.apply({ replacement: "have" });
+  assert.ok(h.context.field.value.includes("We have reviewed"));
+  assert.equal(h.sent.at(-1).status, "overLimit");
+  assert.equal(h.sent.at(-1).text, undefined);
 });
 
 test("beforeinput cancellation and editor changes cannot be overwritten", () => {

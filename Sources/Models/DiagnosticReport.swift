@@ -614,14 +614,13 @@ struct SettingsDump: Codable {
         if let shortcut = KeyboardShortcuts.getShortcut(for: .nextSuggestion) {
             shortcutsDict["Next Suggestion"] = shortcut.description
         }
-        if let shortcut = KeyboardShortcuts.getShortcut(for: .applySuggestion1) {
-            shortcutsDict["Apply Suggestion 1"] = shortcut.description
+        for (index, name) in KeyboardShortcuts.Name.quickApplyShortcuts.enumerated() {
+            if let shortcut = KeyboardShortcuts.getShortcut(for: name) {
+                shortcutsDict["Apply Suggestion \(index + 1)"] = shortcut.description
+            }
         }
-        if let shortcut = KeyboardShortcuts.getShortcut(for: .applySuggestion2) {
-            shortcutsDict["Apply Suggestion 2"] = shortcut.description
-        }
-        if let shortcut = KeyboardShortcuts.getShortcut(for: .applySuggestion3) {
-            shortcutsDict["Apply Suggestion 3"] = shortcut.description
+        if let shortcut = KeyboardShortcuts.getShortcut(for: .chooseSuggestionByNumber) {
+            shortcutsDict["Choose Suggestion by Number"] = shortcut.description
         }
 
         return shortcutsDict

@@ -7,6 +7,7 @@
 //
 
 import AppKit
+import KeyboardShortcuts
 import STTextView
 import SwiftUI
 
@@ -112,6 +113,7 @@ private struct EdgeFadeIndicators: View {
 class SketchPopoverController: NSObject, NSPopoverDelegate {
     static let shared = SketchPopoverController()
 
+    private var shortcutMonitor: Any?
     private var popover: NSPopover?
     private var currentBaseUnderlineId: String? // Base ID without line index suffix
     private var hideTimer: Timer?
@@ -323,6 +325,34 @@ class SketchPopoverController: NSObject, NSPopoverDelegate {
         popover.show(relativeTo: bottomSegment.rect, of: view, preferredEdge: .maxY)
 
         self.popover = popover
+        if underline.category == .grammar {
+            shortcutMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self, weak popover] event in
+                guard let self, let popover, popover.isShown, UserPreferences.shared.keyboardShortcutsEnabled,
+                      event.window === view.window || event.window === popover.contentViewController?.view.window,
+                      let shortcut = KeyboardShortcuts.Shortcut(event: event)
+                else { return event }
+                let choices = underline.suggestions.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+                let names = KeyboardShortcuts.Name.quickApplyShortcuts
+                let index: Int?
+                if let slot = names.firstIndex(where: { KeyboardShortcuts.getShortcut(for: $0) == shortcut }),
+                   choices.indices.contains(slot)
+                {
+                    index = slot
+                } else if KeyboardShortcuts.getShortcut(for: .chooseSuggestionByNumber) == shortcut,
+                          choices.count > names.count, let anchor = popover.contentViewController?.view
+                {
+                    cancelHide()
+                    index = NumberedSuggestionMenu.choose(from: choices, in: anchor)
+                } else {
+                    return event
+                }
+                if let index, popover.isShown, self.popover === popover {
+                    viewModel.applySuggestionFromPopover(choices[index], for: underline)
+                    closeImmediately()
+                }
+                return nil
+            }
+        }
     }
 
     /// Schedule hiding with a delay (gives user time to move mouse to popover)
@@ -356,6 +386,7 @@ class SketchPopoverController: NSObject, NSPopoverDelegate {
     func closeImmediately() {
         cancelHide()
         cancelPendingShow()
+        removeShortcutMonitor()
         popover?.close()
         popover = nil
         currentBaseUnderlineId = nil
@@ -366,10 +397,15 @@ class SketchPopoverController: NSObject, NSPopoverDelegate {
 
     // MARK: - NSPopoverDelegate
 
-    nonisolated func popoverDidClose(_: Notification) {
-        Task { @MainActor [weak self] in
-            self?.currentBaseUnderlineId = nil
-        }
+    private func removeShortcutMonitor() {
+        if let shortcutMonitor { NSEvent.removeMonitor(shortcutMonitor) }
+        shortcutMonitor = nil
+    }
+
+    func popoverDidClose(_ notification: Notification) {
+        guard let closed = notification.object as? NSPopover, closed === popover else { return }
+        removeShortcutMonitor()
+        currentBaseUnderlineId = nil
     }
 }
 
@@ -433,7 +469,6 @@ private struct SketchGrammarPopoverContent: View {
 
     @ObservedObject private var preferences = UserPreferences.shared
     @Environment(\.colorScheme) private var systemColorScheme
-    @State private var hoveredSuggestion: String?
 
     private var effectiveColorScheme: ColorScheme {
         switch preferences.overlayTheme {
@@ -498,32 +533,8 @@ private struct SketchGrammarPopoverContent: View {
             // Content area - suggestions or message
             VStack(alignment: .leading, spacing: 2) {
                 if !validSuggestions.isEmpty {
-                    // Clickable suggestions with hover effect
-                    ForEach(Array(validSuggestions.prefix(5).enumerated()), id: \.offset) { _, suggestion in
-                        Button(action: { applySuggestion(suggestion) }) {
-                            Text(suggestion)
-                                .font(.system(size: baseTextSize, weight: .medium))
-                                .foregroundColor(colors.link)
-                                .underline(
-                                    hoveredSuggestion != suggestion,
-                                    pattern: .dot,
-                                    color: colors.linkSubtle
-                                )
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 6)
-                                        .fill(hoveredSuggestion == suggestion ? colors.link.opacity(0.15) : Color.clear)
-                                )
-                        }
-                        .buttonStyle(.plain)
-                        .onHover { isHovered in
-                            withAnimation(.easeInOut(duration: 0.15)) {
-                                hoveredSuggestion = isHovered ? suggestion : nil
-                            }
-                        }
-                    }
+                    GrammarSuggestionList(suggestions: validSuggestions, colors: colors, textSize: baseTextSize,
+                                          shortcutsEnabled: preferences.keyboardShortcutsEnabled, apply: applySuggestion)
                 } else {
                     // No suggestions - show the error message
                     Text(underline.message)

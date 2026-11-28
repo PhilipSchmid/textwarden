@@ -108,6 +108,10 @@ See the [Configuration Guide](CONFIGURATION.md) for every setting and the [Troub
   <em>General settings · Check that Accessibility permission is granted before you start typing.</em>
 </p>
 
+### Choose a grammar engine
+
+**Harper** checks English offline and is ready on first launch. For multilingual proofreading, open **Preferences → Grammar**, choose **LanguageTool**, and expand **Set up a local server**. It gives you the Homebrew commands to run on your Mac. Keep the address at `http://localhost:8081` and select **Test Connection**. Leave **Writing language** on **Automatic** to detect each text and use your existing dialect for English. [LanguageTool setup and shared preferences](CONFIGURATION.md#grammar-engine)
+
 ## Browser Extension (Preview)
 
 The extension adds precise underlines and TextWarden’s writing tools to Chrome, Brave, Firefox, Zen, and Safari. It uses the grammar engine selected in TextWarden. Google Docs and complex web editors are not supported yet.
@@ -148,6 +152,8 @@ Click the toolbar feather on a page to start checking. To draft from an instruct
 ## How It Works
 
 After you grant permission, TextWarden reads the text field you are typing in and checks it with the grammar engine selected in Preferences (Harper by default). Suggestions appear as underlines or in a small floating indicator beside the app. If you enable **Ignore selected languages**, TextWarden hides grammar suggestions in passages it confidently identifies as one of those languages.
+
+Both engines check up to **100,000 UTF-16 units** per native text field, browser-extension editor, or Sketch Pad document. Most letters count as one unit. Some emoji count as several. Above the limit, checking pauses and your writing stays intact. Local LanguageTool checks eligible drafts in parts of up to 20,000 units by default. For off-device servers, that setting limits the whole document and oversized drafts stay on your Mac. [Grammar checking limits](CONFIGURATION.md#how-much-text-can-textwarden-check)
 
 When Apple Intelligence features are enabled, TextWarden gives the current text or selection to Apple's on-device AI. With LanguageTool selected, TextWarden sends the current text to the server saved in Grammar settings.
 
@@ -210,7 +216,7 @@ Logs can contain parts of your writing, especially with Debug or Trace logging e
 
 ## Known Limitations
 
-- Grammar checking is English-only. Language detection can suppress checks for 69 selected non-English languages, but it does not proofread or translate them. Very short or ambiguous passages remain checked when detection is uncertain.
+- Harper checks English. LanguageTool checks the languages supported by your server. Language detection can suppress suggestions for 69 selected non-English languages. Very short or ambiguous passages remain eligible for checking.
 - Some custom text editors do not give macOS enough information for accurate underlines or safe corrections.
 - A correction can remove formatting in apps that only let TextWarden replace the entire text field.
 - Apple Intelligence style and composition features are unavailable on Intel Macs and on macOS releases before 26.

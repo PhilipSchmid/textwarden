@@ -6,6 +6,7 @@ import Foundation
 final class LanguageToolConnection: ObservableObject {
     private struct Entry {
         var sequence: UInt64 = 0
+        var checkedAt = Date.now
         var failure: LanguageToolError?
         var delay: TimeInterval = 0
         var nextAttempt = ContinuousClock.now
@@ -29,6 +30,10 @@ final class LanguageToolConnection: ObservableObject {
         entries[configuration]?.failure
     }
 
+    func lastChecked(for configuration: LanguageToolConfiguration) -> Date? {
+        entries[configuration]?.checkedAt
+    }
+
     func begin(_ configuration: LanguageToolConfiguration, automatic: Bool) throws -> UInt64 {
         let now = ContinuousClock.now
         entries = entries.filter { $0.key == configuration || $0.value.probe != nil || $0.value.nextAttempt.advanced(by: .seconds(120)) > now }
@@ -45,10 +50,10 @@ final class LanguageToolConnection: ObservableObject {
         var entry = entries[configuration] ?? Entry()
         guard sequence >= entry.sequence else { return }
         let wasUnavailable = entry.failure != nil && entry.delay > 0
-        let oldMessage = message(for: configuration)
         entry.probe?.cancel()
         entry.probe = nil
         entry.sequence = sequence
+        entry.checkedAt = .now
         entry.failure = error
         entry.serverRequestedWait = false
         entry.nextAttempt = .now
@@ -80,8 +85,8 @@ final class LanguageToolConnection: ObservableObject {
         } else {
             entry.delay = 0
         }
+        objectWillChange.send()
         entries[configuration] = entry
-        if oldMessage != message(for: configuration) { objectWillChange.send() }
         if wasUnavailable || successfulProbe, error == nil, client.isSelected?(configuration) == true {
             NotificationCenter.default.post(name: .grammarEngineSettingsChanged, object: self)
         }

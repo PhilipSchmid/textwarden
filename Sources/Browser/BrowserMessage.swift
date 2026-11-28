@@ -1,5 +1,22 @@
 import Foundation
 
+/// Shared by the app, browser host and Safari extension. JavaScript counts UTF-16 units too.
+enum GrammarTextLimit: LocalizedError {
+    case exceeded
+    static let maximum = 100_000
+    static var message: String {
+        "Grammar checking pauses above \(maximum.formatted()) characters. Shorten the text to resume."
+    }
+
+    var errorDescription: String? {
+        Self.message
+    }
+
+    static func allows(_ text: String) -> Bool {
+        text.utf16.count <= maximum
+    }
+}
+
 /// Browser offsets are UTF-16. Never interpret them as Harper's scalar offsets.
 struct BrowserMessage: Codable, Sendable {
     var version = 1
@@ -37,6 +54,7 @@ struct BrowserMessage: Codable, Sendable {
     var presentation: BrowserPresentation?
     var indicator: BrowserIndicatorGeometry?
     var browserBundleID: String?
+    var editorLimit: Int?
 
     func isInvalidated(bySelection selection: BrowserMessage) -> Bool {
         guard selection.session == session else { return false }
@@ -50,8 +68,8 @@ struct BrowserMessage: Codable, Sendable {
               ["snapshot", "invalidate", "show", "applied", "release", "result", "replace", "status", "compose", "rewrite", "readability", "selection", "focus", "blur", "request", "configuration", "pausePage", "hoverEnd", "hoverKeep"].contains(kind),
               session.map({ UUID(uuidString: $0) != nil }) ?? true,
               revision.map({ $0 >= 0 }) ?? true,
-              text.map({ $0.utf16.count <= 20000 }) ?? true,
-              replacement.map({ $0.utf16.count <= 20000 }) ?? true,
+              text.map(GrammarTextLimit.allows) ?? true,
+              replacement.map(GrammarTextLimit.allows) ?? true,
               underlineThickness.map({ $0.isFinite && (1 ... 5).contains($0) }) ?? true
         else { throw BrowserWireError.invalidMessage }
         if kind == "configuration" {
@@ -100,7 +118,7 @@ struct BrowserMessage: Codable, Sendable {
         }
         if ["compose", "rewrite", "readability", "selection"].contains(kind) {
             guard session != nil, revision != nil, let start, let end,
-                  start >= 0, end >= start, end <= (text?.utf16.count ?? 20000)
+                  start >= 0, end >= start, end <= (text?.utf16.count ?? GrammarTextLimit.maximum)
             else { throw BrowserWireError.invalidMessage }
         }
     }

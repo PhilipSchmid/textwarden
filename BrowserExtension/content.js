@@ -15,6 +15,8 @@
   let field, session, revision = 0, checkedText = "", issues = [], timer, composing = false, frame, editFailure;
   let grammarFailure;
   let showUnderlines = true, underlineThickness = 2, checkingEnabled = true;
+  let editorLimit = 20000; // Used with older native hosts.
+  const limitMessage = () => `Grammar checking pauses above ${editorLimit.toLocaleString()} characters. Shorten the text to resume.`;
   let presentation = { width: 36, sectionHeight: 36, cornerRadius: 12, hoverEnabled: true, hoverDelay: 0, styleEnabled: true, alwaysShow: true, grammarColor: "orange" };
   let hoverTimer, hoveredIssue, drag, position, suppressClick = false, wordTargets = [];
   const style = document.createElement("style");
@@ -411,7 +413,10 @@
       if (!field?.isConnected || document.hidden) return;
       if (eligible(field) !== field) { release(); return; }
       const { text } = extract();
-      if (text.length > 20000) { status.textContent = "This editor is too large for the browser preview."; return; }
+      if (text.length > editorLimit) {
+        checkedText = ""; grammarFailure = limitMessage(); status.textContent = grammarFailure; updateUI(); scheduleRender(); return;
+      }
+      grammarFailure = null;
       checkedText = text;
       status.textContent = "Checking locally…"; updateUI();
       send("snapshot", { text });
@@ -452,7 +457,8 @@
       status.textContent = "Click a supported text field first."; return;
     }
     const selection = selectionRange(), { text } = extract();
-    if (!selection || text.length > 20000) { status.textContent = "Select text in a supported editor of up to 20,000 characters."; return; }
+    if (text.length > editorLimit) { status.textContent = limitMessage(); return; }
+    if (!selection) { status.textContent = "Select text in a supported editor."; return; }
     if (text !== checkedText) changed();
     clearTimeout(timer); checkedText = text;
     send(kind, { text, ...selection });
@@ -498,7 +504,7 @@
       left: `${Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, left - menu.offsetWidth - 8))}px`,
       top: `${Math.max(8, Math.min(innerHeight - menu.offsetHeight - 8, top))}px`,
     });
-    if (!showUnderlines || !pageUnderlines) return;
+    if (!showUnderlines || !pageUnderlines || !issues.length) return;
     const measured = measure();
     try {
       if (measured.text !== checkedText) { changed(); return; }
@@ -541,7 +547,10 @@
       return;
     }
     if (message.kind === "configuration" && message.session === policySession) {
-      if (message.pageURL === location.origin + location.pathname) setEnabled(message.pageEnabled !== false);
+      if (message.pageURL === location.origin + location.pathname) {
+        editorLimit = Number.isSafeInteger(message.editorLimit) && message.editorLimit > 0 ? message.editorLimit : 20000;
+        setEnabled(message.pageEnabled !== false);
+      }
       return;
     }
     if (message.kind === "request" && message.action === "refresh") {
@@ -626,7 +635,10 @@
       finally { observer.takeRecords(); applyingReplacement = false; }
       if (applied) {
         revision++; checkedText = expected; issues = []; clearTimeout(timer); marks.replaceChildren();
-        send("applied", { status: "ok", text: expected });
+        if (expected.length > editorLimit) {
+          send("applied", { status: "overLimit" });
+          changed();
+        } else { send("applied", { status: "ok", text: expected }); }
         updateUI();
       } else { send("applied", { status: "failed" }); changed(); }
       if (!applied) { editFailure = "This editor could not apply the correction safely."; status.textContent = editFailure; menu.hidden = false; updateUI(); scheduleRender(); }
@@ -636,7 +648,7 @@
   document.addEventListener("focusin", (event) => { if (event.target !== host) focus(event.target); }, true);
   document.addEventListener("selectionchange", () => {
     const selection = selectionRange();
-    if (selection) send("selection", selection);
+    if (selection && selection.end <= editorLimit) send("selection", selection);
     updateUI();
   });
   document.addEventListener("input", () => { if (!applyingReplacement && field && document.activeElement === field) changed(); }, true);

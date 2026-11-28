@@ -97,6 +97,7 @@ struct SpellCheckingView: View {
     var body: some View {
         Form {
             GrammarEngineSettingsView()
+            GrammarLanguageSettingsView(preferences: preferences)
             FilteringPreferencesContent(preferences: preferences)
 
             // MARK: Custom Vocabulary Group Header
@@ -464,31 +465,6 @@ private struct CustomVocabularyContent: View {
 
             } header: {
                 Text("Predefined Wordlists")
-                    .font(.headline)
-            }
-
-            // MARK: - Language Detection Section
-
-            Section {
-                Toggle("Ignore selected languages", isOn: $preferences.enableLanguageDetection)
-                    .help("Hide grammar suggestions in confidently detected passages")
-
-                Text("Hide grammar suggestions in documents and passages confidently detected as a selected language.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-
-                if preferences.enableLanguageDetection {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Languages to ignore")
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .padding(.top, 4)
-
-                        LanguageSelectorView(selectedLanguageCodes: $preferences.excludedLanguages)
-                    }
-                }
-            } header: {
-                Text("Language Detection")
                     .font(.headline)
             }
 

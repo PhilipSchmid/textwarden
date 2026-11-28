@@ -79,6 +79,19 @@ enum TextIndexConverter {
 
     // MARK: - Unicode Scalar ↔ UTF-16
 
+    /// Convert a batch of grammar ranges without rescanning the editor for each finding.
+    static func utf16OffsetsByScalarOffset(in text: String) -> [Int: Int] {
+        var offsets = [0: 0]
+        var scalar = 0
+        var utf16 = 0
+        for character in text {
+            scalar += character.unicodeScalars.count
+            utf16 += character.utf16.count
+            offsets[scalar] = utf16
+        }
+        return offsets
+    }
+
     /// Convert Unicode scalar indices to UTF-16 code unit indices.
     /// Harper uses Unicode scalars, macOS accessibility APIs use UTF-16 code units.
     /// - Parameters:

@@ -815,7 +815,6 @@ struct PopoverContentView: View {
     @ObservedObject var preferences = UserPreferences.shared
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
     @Environment(\.colorScheme) var systemColorScheme
-    @State private var hoveredSuggestion: String?
 
     /// Effective color scheme based on user preference (overlay theme for popovers)
     private var effectiveColorScheme: ColorScheme {
@@ -876,18 +875,6 @@ struct PopoverContentView: View {
         default:
             category
         }
-    }
-
-    private func quickApplyShortcutDescription(at index: Int) -> String? {
-        guard preferences.keyboardShortcutsEnabled,
-              KeyboardShortcuts.Name.quickApplyShortcuts.indices.contains(index),
-              let shortcut = KeyboardShortcuts.getShortcut(
-                  for: KeyboardShortcuts.Name.quickApplyShortcuts[index]
-              )
-        else {
-            return nil
-        }
-        return shortcut.description
     }
 
     var body: some View {
@@ -1016,7 +1003,7 @@ struct PopoverContentView: View {
                         // AI rephrase - show before/after
                         let originalText = validSuggestions[0]
                         let rephraseText = validSuggestions[1]
-                        let shortcutDescription = quickApplyShortcutDescription(at: 0)
+                        let shortcutDescription = preferences.keyboardShortcutsEnabled ? KeyboardShortcuts.Name.quickApplyDescription(at: 0) : nil
 
                         VStack(alignment: .leading, spacing: 6) {
                             Text(originalText)
@@ -1048,41 +1035,9 @@ struct PopoverContentView: View {
                         .padding(.vertical, 4)
 
                     } else if !validSuggestions.isEmpty {
-                        // Vertical list of clickable suggestions
-                        ForEach(Array(validSuggestions.prefix(5).enumerated()), id: \.offset) { index, suggestion in
-                            let shortcutDescription = quickApplyShortcutDescription(at: index)
-
-                            Button(action: { popover.applySuggestion(suggestion) }) {
-                                HStack(spacing: 8) {
-                                    Text(suggestion)
-                                        .font(.system(size: bodyTextSize, weight: .medium))
-                                        .foregroundColor(colors.link)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-
-                                    if let shortcutDescription {
-                                        Text(shortcutDescription)
-                                            .font(.system(size: captionTextSize - 1, weight: .medium))
-                                            .foregroundColor(colors.textTertiary)
-                                    }
-                                }
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 7)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 6)
-                                        .fill(hoveredSuggestion == suggestion ? colors.link.opacity(0.12) : Color.clear)
-                                )
-                            }
-                            .buttonStyle(.plain)
+                        GrammarSuggestionList(suggestions: validSuggestions, colors: colors, textSize: bodyTextSize,
+                                              shortcutsEnabled: preferences.keyboardShortcutsEnabled, apply: popover.applySuggestion)
                             .disabled(popover.isProcessing)
-                            .help(shortcutDescription.map { "Apply suggestion (\($0))" } ?? "Apply suggestion")
-                            .accessibilityLabel("Replace with \(suggestion)")
-                            .onHover { isHovered in
-                                withAnimation(.easeInOut(duration: 0.15)) {
-                                    hoveredSuggestion = isHovered ? suggestion : nil
-                                }
-                            }
-                        }
-
                     } else {
                         // No suggestions - show the error message
                         Text(error.message)
@@ -1237,5 +1192,80 @@ struct PopoverContentView: View {
         case .info:
             "Info: Style recommendation"
         }
+    }
+}
+
+/// The same ranked choices and shortcuts appear in host apps and Sketch Pad.
+struct GrammarSuggestionList: View {
+    let suggestions: [String]
+    let colors: AppColors
+    let textSize: CGFloat
+    let shortcutsEnabled: Bool
+    let apply: (String) -> Void
+    @State private var hoveredIndex: Int?
+
+    var body: some View {
+        if suggestions.count > 6 {
+            ScrollView { LazyVStack(alignment: .leading, spacing: 2) { rows } }
+                .frame(height: 200)
+        } else {
+            ViewThatFits(in: .vertical) {
+                VStack(alignment: .leading, spacing: 2) { rows }.fixedSize(horizontal: false, vertical: true)
+                ScrollView { VStack(alignment: .leading, spacing: 2) { rows } }.frame(height: 200)
+            }
+            .frame(maxHeight: 200)
+        }
+    }
+
+    private var rows: some View {
+        ForEach(suggestions.indices, id: \.self) { index in
+            let suggestion = suggestions[index]
+            let shortcut = shortcutsEnabled ? KeyboardShortcuts.Name.quickApplyDescription(at: index) : nil
+            Button { apply(suggestion) } label: {
+                HStack(spacing: 8) {
+                    Text(suggestion)
+                        .font(.system(size: textSize, weight: .medium))
+                        .foregroundStyle(colors.link)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if let shortcut {
+                        Text(shortcut)
+                            .font(.system(size: textSize * 0.85 - 1, weight: .medium))
+                            .foregroundStyle(colors.textTertiary)
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(RoundedRectangle(cornerRadius: 6).fill(hoveredIndex == index ? colors.link.opacity(0.12) : .clear))
+            }
+            .buttonStyle(.plain)
+            .help(shortcut.map { "Apply suggestion (\($0))" } ?? "Apply suggestion")
+            .accessibilityLabel("Replace with \(suggestion)")
+            .onHover { hovering in hoveredIndex = hovering ? index : nil }
+        }
+    }
+}
+
+/// AppKit menus support typing a numbered title, Return to choose, and Escape to cancel.
+@MainActor
+private final class NumberedMenuSelection: NSObject {
+    var index: Int?
+    @objc func selectItem(_ item: NSMenuItem) {
+        index = item.tag
+    }
+}
+
+@MainActor
+enum NumberedSuggestionMenu {
+    static func choose(from suggestions: [String], in view: NSView) -> Int? {
+        guard suggestions.count > KeyboardShortcuts.Name.quickApplyShortcuts.count else { return nil }
+        let selection = NumberedMenuSelection()
+        let menu = NSMenu()
+        for (index, suggestion) in suggestions.enumerated() {
+            let item = menu.addItem(withTitle: "\(index + 1). \(suggestion)", action: #selector(NumberedMenuSelection.selectItem(_:)), keyEquivalent: "")
+            item.target = selection
+            item.tag = index
+        }
+        menu.popUp(positioning: nil, at: NSPoint(x: view.bounds.midX, y: view.bounds.midY), in: view)
+        return selection.index
     }
 }

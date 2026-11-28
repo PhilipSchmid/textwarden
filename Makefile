@@ -294,6 +294,7 @@ help-book: ## Build Help Book from markdown documentation
 	@command -v pandoc >/dev/null 2>&1 || { echo "$(RED)❌ pandoc not found. Install: brew install pandoc$(NC)"; exit 1; }
 	@echo "  Converting CONFIGURATION.md..."
 	@pandoc CONFIGURATION.md \
+		--lua-filter=Scripts/help-links.lua \
 		--from=gfm \
 		--to=html5 \
 		--template=$(HELP_TEMPLATE) \
@@ -301,6 +302,7 @@ help-book: ## Build Help Book from markdown documentation
 		--output=$(HELP_DIR)/configuration.html
 	@echo "  Converting TROUBLESHOOTING.md..."
 	@pandoc TROUBLESHOOTING.md \
+		--lua-filter=Scripts/help-links.lua \
 		--from=gfm \
 		--to=html5 \
 		--template=$(HELP_TEMPLATE) \

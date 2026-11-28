@@ -1229,11 +1229,11 @@ class SketchPadViewModel: ObservableObject {
         Logger.debug("Running Sketch Pad analysis on \(text.count) characters", category: Logger.analysis)
 
         guard !text.isEmpty else {
-            grammarErrors = []
+            clearGrammarFindings()
             styleSuggestions = []
             readabilityResult = nil
+            documentReadabilityTips = []
             unifiedInsights = []
-            Logger.debug("Sketch Pad analysis skipped: empty text", category: Logger.analysis)
             return
         }
 
@@ -1259,7 +1259,7 @@ class SketchPadViewModel: ObservableObject {
             do {
                 grammarResult = try await GrammarEngine.analyzeWithSelectedEngine(text, preferences: .shared)
             } catch {
-                failure = (error as? LanguageToolError)?.checkMessage ?? "Grammar checking is unavailable."
+                failure = (error as? LanguageToolError)?.checkMessage ?? (error as? GrammarTextLimit)?.errorDescription ?? "Grammar checking is unavailable."
                 grammarResult = GrammarAnalysisResult(errors: [], wordCount: 0, analysisTimeMs: 0)
             }
             analysisInProgressForDocuments.remove(documentId)

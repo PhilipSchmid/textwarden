@@ -856,7 +856,7 @@ private struct TutorialSuggestionPopover: View {
 
     private var shortcutDescription: String? {
         guard preferences.keyboardShortcutsEnabled,
-              let shortcut = KeyboardShortcuts.getShortcut(for: .applySuggestion1)
+              let shortcut = KeyboardShortcuts.getShortcut(for: KeyboardShortcuts.Name.quickApplyShortcuts[0])
         else {
             return nil
         }
