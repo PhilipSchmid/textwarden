@@ -1562,6 +1562,8 @@ class AnalysisCoordinator: ObservableObject {
         NotificationCenter.default.publisher(for: .grammarEngineSettingsChanged)
             .sink { [weak self] _ in
                 guard let self else { return }
+                let preferences = UserPreferences.shared
+                LanguageToolClient.shared.connection.cancelObsoleteProbes(keeping: preferences.selectedGrammarEngine == .languageTool ? LanguageToolProfile(preferences).configuration : nil)
                 invalidateGrammarAnalysis()
                 triggerReanalysis()
             }

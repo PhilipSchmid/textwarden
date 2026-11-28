@@ -1,17 +1,8 @@
-//
-//  LanguageToolClient.swift
-//  TextWarden
-//
-//  Optional client for a LanguageTool-compatible HTTP endpoint on this Mac.
-//
-//  Sends checks to a user-managed loopback server implementing /v2/check.
-//
-
 import Foundation
 
 /// Connection settings for an optional LanguageTool-compatible endpoint.
 struct LanguageToolConfiguration: Sendable, Hashable {
-    /// Base URL of the server. Always loopback; see `isLoopback(_:)`.
+    /// Base URL explicitly chosen in Grammar settings.
     let endpoint: URL
 
     /// Language code sent with each request. `auto` defers to the server.
@@ -76,26 +67,13 @@ struct LanguageToolConfiguration: Sendable, Hashable {
     /// results are worth.
     static let characterLimitRange = 1000 ... 1_000_000
 
-    /// Build a configuration, rejecting anything that is not a loopback URL.
-    ///
-    /// Restricting to loopback is what keeps the product's privacy promise
-    /// intact: traffic to 127.0.0.0/8, ::1, or localhost never leaves the Mac.
-    /// It also sidesteps App Transport Security, which exempts loopback but
-    /// would block cleartext to a LAN or remote host.
     init?(
         endpointString: String,
         language: String,
         timeout: TimeInterval,
         characterLimit: Int = defaultCharacterLimit
     ) {
-        guard let endpoint = URL(string: endpointString),
-              let scheme = endpoint.scheme?.lowercased(),
-              scheme == "http" || scheme == "https",
-              let host = endpoint.host,
-              Self.isLoopback(host)
-        else {
-            return nil
-        }
+        guard let endpoint = Self.serverURL(endpointString) else { return nil }
         self.endpoint = endpoint
         self.language = language.isEmpty ? Self.defaultLanguage : language
         self.timeout = timeout
@@ -105,8 +83,16 @@ struct LanguageToolConfiguration: Sendable, Hashable {
         self.characterLimit = min(max(characterLimit, Self.characterLimitRange.lowerBound), Self.characterLimitRange.upperBound)
     }
 
-    /// Loopback by literal form only. A name that merely *resolves* to loopback
-    /// is not accepted, because that resolution can change between checks.
+    static func serverURL(_ address: String) -> URL? {
+        let address = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: address, encodingInvalidCharacters: false),
+              let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
+              let host = url.host, !host.isEmpty, url.user == nil, url.password == nil,
+              url.query == nil, url.fragment == nil, (1 ... 65535).contains(url.port ?? 80)
+        else { return nil }
+        return url
+    }
+
     static func isLoopback(_ host: String) -> Bool {
         let normalized = host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
 
@@ -144,13 +130,8 @@ struct LanguageToolConfiguration: Sendable, Hashable {
     /// LanguageTool's own documentation shows the full `/v2/check` URL, so a
     /// user pasting it must not end up requesting `/v2/check/v2/check`.
     var checkURL: URL {
-        var base = endpoint
-        base = URL(string: base.absoluteString.split(separator: "?").first.map(String.init) ?? base.absoluteString) ?? base
-        let path = base.path.lowercased()
-        if path.hasSuffix("/v2/check") {
-            return base
-        }
-        return base.appendingPathComponent("v2/check")
+        if endpoint.pathComponents.suffix(2).map({ $0.lowercased() }) == ["v2", "check"] { return endpoint }
+        return endpoint.appendingPathComponent(endpoint.lastPathComponent.lowercased() == "v2" ? "check" : "v2/check")
     }
 }
 
@@ -162,8 +143,8 @@ enum LanguageToolError: Error {
     case decoding(Error)
     /// Text longer than the configured limit; nothing was sent.
     case textTooLong(characters: Int, limit: Int)
-    /// A recent failure against this endpoint is still being waited out.
-    case cooldown
+    case busy(status: Int, retryAfter: TimeInterval?)
+    case incomplete
     /// Superseded by a newer analysis before the reply arrived.
     case cancelled
     /// Reply larger than `LanguageToolConfiguration.maximumResponseBytes`.
@@ -175,15 +156,55 @@ enum LanguageToolError: Error {
 extension LanguageToolError {
     var userMessage: String {
         switch self {
-        case .invalidEndpoint: "Use a server address on this Mac, such as http://localhost:8081."
+        case .invalidEndpoint: "Enter a server address such as http://localhost:8081."
         case .badStatus(400): "LanguageTool rejected the check. Verify the language code or try auto."
-        case let .badStatus(code): "LanguageTool returned HTTP \(code). Check the server address and configuration."
+        case .badStatus(401), .badStatus(403): "The server denied access. Check its access settings."
+        case .badStatus(404): "The server could not find /v2/check. Verify the server address."
+        case .badStatus(413): "The server cannot check a passage this long. Try a shorter passage."
+        case let .busy(status, retryAfter):
+            if let retryAfter, retryAfter > 0 {
+                "The server requested a wait of \(Duration.seconds(retryAfter).formatted(.units(allowed: [.days, .hours, .minutes, .seconds], maximumUnitCount: 2)))."
+            } else {
+                status == 429 ? "LanguageTool is limiting requests." : "LanguageTool is temporarily unavailable."
+            }
+        case .badStatus(408), .badStatus(500 ... 599): "The LanguageTool server could not complete the request."
+        case let .badStatus(code): "LanguageTool returned HTTP \(code). Check the server configuration."
         case let .textTooLong(_, limit): "This text exceeds the \(limit)-character LanguageTool limit in Grammar settings."
-        case .transport, .cooldown: "LanguageTool is unavailable. Start the local server, then choose Test Connection in Grammar settings."
+        case let .transport(error):
+            switch (error as? URLError)?.code {
+            case .timedOut: "LanguageTool took too long to respond. It may still be starting."
+            case .cannotFindHost, .dnsLookupFailed: "The server name could not be found. Verify the address and network connection."
+            case .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate,
+                 .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid, .clientCertificateRequired, .clientCertificateRejected:
+                "The secure connection failed. Check the server’s certificate."
+            case .appTransportSecurityRequiresSecureConnection: "macOS requires HTTPS for this server address."
+            case .networkConnectionLost: "The connection to LanguageTool was interrupted."
+            case .dataNotAllowed: "macOS has restricted the connection. Check Local Network access in System Settings."
+            case .notConnectedToInternet: "The network is unavailable. Check your connection to the server."
+            default: "LanguageTool is unreachable. Check that the server is running."
+            }
         case .decoding: "The server returned an invalid LanguageTool response. Check its address."
-        case .redirectRefused: "The server redirected the check. Enter its direct local address."
-        case .responseTooLarge: "The server response was too large. Check a shorter passage."
+        case .incomplete: "LanguageTool returned an incomplete check. Try a shorter passage or check the server limits."
+        case .redirectRefused: "The server redirected the check. Enter the final server address directly."
+        case .responseTooLarge: "The server response was too large. Try a shorter passage."
         case .cancelled: "The check was cancelled."
+        }
+    }
+
+    var checkMessage: String {
+        retriesAutomatically ? userMessage + " Retrying automatically." : userMessage
+    }
+
+    var retriesAutomatically: Bool {
+        switch self {
+        case .busy, .badStatus(408), .badStatus(500 ... 599), .decoding: true
+        case let .transport(error):
+            switch (error as? URLError)?.code {
+            case .timedOut, .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed, .networkConnectionLost,
+                 .notConnectedToInternet, .resourceUnavailable, .dataNotAllowed: true
+            default: false
+            }
+        default: false
         }
     }
 }
@@ -223,7 +244,7 @@ struct LanguageToolResponse: Decodable {
     let matches: [LanguageToolMatch]
 
     private enum CodingKeys: String, CodingKey {
-        case matches
+        case matches, warnings
     }
 
     private struct Skippable: Decodable {
@@ -236,29 +257,15 @@ struct LanguageToolResponse: Decodable {
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        struct Warnings: Decodable { let incompleteResults: Bool? }
+        if try container.decodeIfPresent(Warnings.self, forKey: .warnings)?.incompleteResults == true {
+            throw LanguageToolError.incomplete
+        }
         let skippable = try container.decode([Skippable].self, forKey: .matches)
         matches = skippable.compactMap(\.match)
-    }
-}
-
-// MARK: - Failure Cooldown
-
-/// Editing the address, dialect or rules retries immediately, even after a rejected request.
-private actor FailureCooldown {
-    private var expiries: [LanguageToolConfiguration: Date] = [:]
-
-    func isActive(for configuration: LanguageToolConfiguration) -> Bool {
-        expiries[configuration].map { $0 > Date() } ?? false
-    }
-
-    func recordFailure(for configuration: LanguageToolConfiguration, duration: TimeInterval) {
-        let now = Date()
-        expiries = expiries.filter { $0.value > now }
-        expiries[configuration] = now.addingTimeInterval(duration)
-    }
-
-    func clear(for configuration: LanguageToolConfiguration) {
-        expiries[configuration] = nil
+        if !skippable.isEmpty, matches.isEmpty {
+            throw DecodingError.dataCorruptedError(forKey: .matches, in: container, debugDescription: "No readable matches")
+        }
     }
 }
 
@@ -269,36 +276,72 @@ private actor FailureCooldown {
 final class LanguageToolClient: Sendable {
     /// Namespace for rule identifiers so dismissals cannot collide with Harper's.
     static let lintIdPrefix = "LanguageTool"
+    static let probeText = "She dont like it."
 
     /// Shared instance, so the connection pool is reused across analyses.
-    static let shared = LanguageToolClient()
+    static let shared = LanguageToolClient(isSelected: { configuration in
+        let preferences = UserPreferences.shared
+        return preferences.selectedGrammarEngine == .languageTool && LanguageToolProfile(preferences).configuration == configuration
+    })
 
     private let session: URLSession
-    private let cooldown = FailureCooldown()
+    let connection = LanguageToolConnection()
+    let isSelected: (@MainActor @Sendable (LanguageToolConfiguration) -> Bool)?
 
-    /// Refuses every redirect.
-    ///
-    /// The loopback guarantee is enforced once, against the address the user
-    /// configured. URLSession follows redirects by default, so a server
-    /// answering 3xx could otherwise have the document body resent to any host
-    /// it named, defeating that check entirely. Passing nil to the completion
-    /// handler ends the task with the redirect response rather than following
-    /// it. Stateless, so sharing one instance across tasks is safe.
-    private final class RedirectRefusing: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-        func urlSession(
-            _: URLSession,
-            task _: URLSessionTask,
-            willPerformHTTPRedirection _: HTTPURLResponse,
-            newRequest _: URLRequest,
-            completionHandler: @escaping (URLRequest?) -> Void
-        ) {
+    /// URLSession serializes a task's delegate callbacks. Check headers and chunks before buffering.
+    private final class ResponseReader: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+        let result = AsyncThrowingStream<Data, Error>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        private var body = Data()
+
+        func urlSession(_: URLSession, task _: URLSessionTask, willPerformHTTPRedirection _: HTTPURLResponse,
+                        newRequest _: URLRequest, completionHandler: @escaping (URLRequest?) -> Void)
+        {
             completionHandler(nil)
+        }
+
+        func urlSession(_: URLSession, dataTask _: URLSessionDataTask, didReceive response: URLResponse,
+                        completionHandler: @escaping (URLSession.ResponseDisposition) -> Void)
+        {
+            do {
+                guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+                switch http.statusCode {
+                case 200 ..< 300: break
+                case 300 ..< 400: throw LanguageToolError.redirectRefused
+                case 429, 503:
+                    throw LanguageToolError.busy(status: http.statusCode, retryAfter: LanguageToolClient.retryAfter(http.value(forHTTPHeaderField: "Retry-After")))
+                default: throw LanguageToolError.badStatus(http.statusCode)
+                }
+                guard response.expectedContentLength <= LanguageToolConfiguration.maximumResponseBytes else {
+                    throw LanguageToolError.responseTooLarge(bytes: Int(clamping: response.expectedContentLength))
+                }
+                completionHandler(.allow)
+            } catch {
+                result.continuation.finish(throwing: error)
+                completionHandler(.cancel)
+            }
+        }
+
+        func urlSession(_: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+            guard data.count <= LanguageToolConfiguration.maximumResponseBytes - body.count else {
+                result.continuation.finish(throwing: LanguageToolError.responseTooLarge(bytes: body.count + data.count))
+                dataTask.cancel()
+                return
+            }
+            body.append(data)
+        }
+
+        func urlSession(_: URLSession, task _: URLSessionTask, didCompleteWithError error: Error?) {
+            if let error {
+                result.continuation.finish(throwing: error)
+            } else {
+                result.continuation.yield(body)
+                result.continuation.finish()
+            }
         }
     }
 
-    private static let redirectRefusing = RedirectRefusing()
-
-    init(session: URLSession? = nil) {
+    init(session: URLSession? = nil, isSelected: (@MainActor @Sendable (LanguageToolConfiguration) -> Bool)? = nil) {
+        self.isSelected = isSelected
         if let session {
             self.session = session
         } else {
@@ -307,11 +350,8 @@ final class LanguageToolClient: Sendable {
             configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
             configuration.httpCookieAcceptPolicy = .never
             configuration.httpShouldSetCookies = false
-            // No proxy, ever. A session inherits the system proxy settings, so
-            // a configured HTTP proxy without a bypass entry for the loopback
-            // would receive the cleartext POST before the request ever reached
-            // the local server. The loopback check would then be guarding an
-            // address the body never travelled to.
+            configuration.urlCredentialStorage = nil
+            // Keep document checks on the direct route to the configured server.
             configuration.connectionProxyDictionary = [:]
             self.session = URLSession(configuration: configuration)
         }
@@ -336,51 +376,47 @@ final class LanguageToolClient: Sendable {
             throw LanguageToolError.textTooLong(characters: characters, limit: configuration.characterLimit)
         }
 
-        if respectCooldown, await cooldown.isActive(for: configuration) {
-            throw LanguageToolError.cooldown
-        }
-
-        let request = Self.makeRequest(text: text, configuration: configuration)
-
-        let data: Data
-        let response: URLResponse
+        let sequence = try await connection.begin(configuration, automatic: respectCooldown)
         do {
-            (data, response) = try await session.data(for: request, delegate: Self.redirectRefusing)
-        } catch {
-            // Being superseded says nothing about the server, so it must not
-            // start a cooldown that would suppress the next real check.
-            if error is CancellationError || (error as? URLError)?.code == .cancelled {
-                throw LanguageToolError.cancelled
-            }
-            await cooldown.recordFailure(for: configuration, duration: TimingConstants.languageToolFailureCooldown)
-            throw LanguageToolError.transport(error)
-        }
-
-        if let http = response as? HTTPURLResponse, !(200 ..< 300).contains(http.statusCode) {
-            await cooldown.recordFailure(for: configuration, duration: TimingConstants.languageToolFailureCooldown)
-            // A 3xx reached here only because the redirect was refused, so say
-            // that rather than reporting a status the user cannot act on.
-            if (300 ..< 400).contains(http.statusCode) {
-                throw LanguageToolError.redirectRefused
-            }
-            throw LanguageToolError.badStatus(http.statusCode)
-        }
-
-        guard data.count <= LanguageToolConfiguration.maximumResponseBytes else {
-            await cooldown.recordFailure(for: configuration, duration: TimingConstants.languageToolFailureCooldown)
-            throw LanguageToolError.responseTooLarge(bytes: data.count)
-        }
-
-        do {
-            let errors = try Self.convert(responseData: data, in: text)
-            await cooldown.clear(for: configuration)
+            let errors = try await performCheck(text, configuration: configuration)
+            try Task.checkCancellation()
+            await connection.finish(configuration, sequence: sequence, error: nil, client: self, successfulProbe: !respectCooldown)
             return errors
         } catch {
-            // A reply TextWarden cannot read means this endpoint is not
-            // speaking the expected contract, which retrying will not change.
-            await cooldown.recordFailure(for: configuration, duration: TimingConstants.languageToolFailureCooldown)
-            throw error
+            if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
+                throw LanguageToolError.cancelled
+            }
+            let failure = error as? LanguageToolError ?? .transport(error)
+            await connection.finish(configuration, sequence: sequence, error: failure, client: self)
+            throw failure
         }
+    }
+
+    private func performCheck(_ text: String, configuration: LanguageToolConfiguration) async throws -> [GrammarErrorModel] {
+        let reader = ResponseReader()
+        let task = session.dataTask(with: Self.makeRequest(text: text, configuration: configuration))
+        task.delegate = reader
+        let data = try await withTaskCancellationHandler {
+            try Task.checkCancellation()
+            task.resume()
+            var iterator = reader.result.stream.makeAsyncIterator()
+            guard let data = try await iterator.next() else { throw CancellationError() }
+            return data
+        } onCancel: {
+            task.cancel()
+        }
+        try Task.checkCancellation()
+        return try Self.convert(responseData: data, in: text)
+    }
+
+    static func retryAfter(_ header: String?, now: Date = Date()) -> TimeInterval? {
+        guard let value = header?.trimmingCharacters(in: .whitespaces) else { return nil }
+        if let seconds = UInt32(value) { return TimeInterval(seconds) }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "EEE',' dd MMM yyyy HH':'mm':'ss 'GMT'"
+        return formatter.date(from: value).map { max(0, $0.timeIntervalSince(now)) }
     }
 
     // MARK: - Request
@@ -423,6 +459,8 @@ final class LanguageToolClient: Sendable {
         let decoded: LanguageToolResponse
         do {
             decoded = try JSONDecoder().decode(LanguageToolResponse.self, from: responseData)
+        } catch let failure as LanguageToolError {
+            throw failure
         } catch {
             throw LanguageToolError.decoding(error)
         }

@@ -689,7 +689,7 @@ final class BrowserIntegration: ObservableObject {
                 results.removeValue(forKey: session)
                 if shownSession == session { popover.hide() }
                 connection.send(BrowserMessage(kind: "result", session: session, revision: snapshot.revision, errors: [],
-                                               status: (error as? LanguageToolError)?.userMessage ?? "Grammar checking is unavailable.",
+                                               status: (error as? LanguageToolError)?.checkMessage ?? "Grammar checking is unavailable.",
                                                action: "grammarUnavailable", theme: preferences.overlayTheme, checkingEnabled: true,
                                                presentation: browserPresentation(session: session, errors: [])))
                 if pendingApply?.session == session { finishApply(success: true) }

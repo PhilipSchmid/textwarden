@@ -40,7 +40,7 @@ Onboarding asks whether to enable automatic checks and saves that choice. Update
 Open **Preferences → Grammar → Grammar engine** and choose **Harper** or **LanguageTool**. The choice applies to supported apps, the browser extension, and Sketch Pad. If you enabled the external server in an earlier preview, TextWarden selects LanguageTool and keeps your server settings.
 
 - **Harper** is the default. It checks English on your Mac and is ready to use immediately.
-- **LanguageTool** checks writing with a LanguageTool-compatible HTTP server on your Mac. It can proofread other languages supported by your server.
+- **LanguageTool** checks writing with a LanguageTool-compatible server. We recommend running it on your Mac. It can proofread other languages supported by your server.
 
 #### Set up LanguageTool on macOS
 
@@ -57,12 +57,12 @@ Homebrew starts the service again at login. For the current login only, use `bre
 
 | Setting | How LanguageTool uses it |
 | --- | --- |
-| Server address | Accepts a local HTTP or HTTPS address, including a full `/v2/check` URL. TextWarden uses loopback, bypasses system proxies and refuses redirects. If you point it at a compatible local proxy, that proxy controls where it forwards the text. |
+| Server address | Keep `http://localhost:8081` for on-device checking. If you edit the address, choose **Save Address** to use it. The saved server receives the text being checked. TextWarden accepts a base URL or the full `/v2/check` path and refuses redirects. |
 | Language | The default, `auto`, asks the server to detect the language and sends your preferred English dialect. Enter `en` to always use that dialect, or an explicit server-supported code such as `en-GB` or `de-DE` to override detection. |
 | English dialect | American, British, Canadian and Australian English use their corresponding variants. TextWarden uses British English for Indian English with LanguageTool because the Homebrew server has no Indian English variant. Harper supports all five dialects. |
 | Maximum text size | The default is 20,000 characters per field or Sketch Pad document. Longer text skips the grammar check. Increase the limit in Grammar settings or select Harper to check longer text in process. The supported range is 1,000–1,000,000 characters. |
 
-TextWarden waits for a pause in typing and checks the current text. A later edit, field change or engine switch discards obsolete answers. If the server stops, the grammar check becomes unavailable. Start the service and click **Test Connection** to retry immediately, or select **Harper**. After a failed check, automatic requests with the same settings pause for 30 seconds.
+TextWarden waits for a pause in typing and checks the current text. A later edit, field change or engine switch discards obsolete answers. If the server stops or is still starting, the indicator shows that grammar checking is unavailable. TextWarden tries a sample sentence after 2 seconds, then 4, 8, 16 and up to 30 seconds between attempts. A server-requested wait can be longer. When the sample succeeds, TextWarden checks the current text again, even if you have stopped typing. **Test Connection** retries immediately unless the server has asked TextWarden to wait.
 
 #### Which preferences carry over?
 

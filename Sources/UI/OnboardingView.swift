@@ -174,7 +174,7 @@ struct OnboardingView: View {
                 FeatureRow(icon: "pencil.and.outline", title: "AI Compose", description: "Generate text from natural language instructions")
                 FeatureRow(icon: "doc.text", title: "Sketch Pad", description: "Built-in writing space with full AI integration — works for any text")
                 FeatureRow(icon: "textformat.size", title: "Readability Score", description: "Real-time Flesch Reading Ease score for your text")
-                FeatureRow(icon: "lock.shield.fill", title: "100% Private", description: "Everything runs locally — your text never leaves your device")
+                FeatureRow(icon: "lock.shield.fill", title: "On-device by default", description: "Harper checks your writing directly on your Mac")
                 FeatureRow(icon: "macwindow.on.rectangle", title: "Works Everywhere", description: "Slack, Mail, Notes, browsers, and many more")
             }
             .padding(.vertical, 8)
@@ -196,7 +196,7 @@ struct OnboardingView: View {
                 .foregroundColor(.secondary)
 
             VStack(alignment: .leading, spacing: 14) {
-                FeatureRow(icon: "lock.shield.fill", title: "100% Local & Private", description: "All processing on your Mac — no cloud, no data leaves your device")
+                FeatureRow(icon: "lock.shield.fill", title: "On-device by default", description: "The built-in grammar engine works offline")
                 FeatureRow(icon: "sparkles", title: "AI Style & Compose", description: "Apple Intelligence for style suggestions and text generation")
                 FeatureRow(icon: "macwindow.on.rectangle", title: "Works in Every App", description: "Slack, Notion, Word, Mail, and many more")
             }
@@ -349,7 +349,7 @@ struct OnboardingView: View {
                     .font(.body)
                     .foregroundColor(.secondary)
 
-                Text("TextWarden uses this to detect grammar and spelling errors in real-time, showing suggestions right where you're writing. All processing happens locally on your Mac - your text is never sent anywhere.")
+                Text("TextWarden uses this to detect grammar and spelling errors in real-time, showing suggestions right where you're writing. The default grammar engine checks your text on your Mac.")
                     .font(.body)
                     .foregroundColor(.secondary)
             }

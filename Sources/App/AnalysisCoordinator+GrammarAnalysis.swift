@@ -294,7 +294,7 @@ extension AnalysisCoordinator {
                     let tooLong = if case LanguageToolError.textTooLong = error { true } else { false }
                     RuntimeHealthStore.shared.update(state: .limited, reason: tooLong ? .grammarTextLimit : .grammarEngineUnavailable,
                                                      capabilities: capabilities(for: segment.context).subtracting(.grammar),
-                                                     context: segment.context, action: .openSettings)
+                                                     context: segment.context, action: .openSettings, grammarFailureDetail: (error as? LanguageToolError)?.checkMessage)
                     handleGrammarResults(empty, segment: segment, text: text, element: element, completedCheck: false)
                 }
             }

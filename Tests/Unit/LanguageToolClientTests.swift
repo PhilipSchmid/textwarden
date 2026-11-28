@@ -24,42 +24,21 @@ final class LanguageToolClientTests: XCTestCase {
         try LanguageToolClient.convert(responseData: json(matches), in: text)
     }
 
-    // MARK: - Endpoint Restriction
-
-    /// Loopback is what keeps "your writing never leaves your Mac" true, so the
-    /// restriction is enforced in the model rather than only hinted at in the UI.
-    func testLoopbackHostsAreAccepted() {
-        for host in [
-            "http://localhost:8081",
-            "https://localhost:8081",
-            "http://127.0.0.1:8081",
-            "http://127.1.2.3:8081",
-            "http://lt.localhost:8081",
-            "http://[::1]:8081",
-        ] {
-            XCTAssertNotNil(
-                LanguageToolConfiguration(endpointString: host, language: "auto", timeout: 2),
-                "\(host) should be accepted"
-            )
+    func testConfiguredServersAndPrefixedEndpointsAreAccepted() {
+        for address in ["http://localhost:8081", "http://127.1.2.3:8081", "http://[::1]:8081", "http://lt.local:8081",
+                        "http://192.168.1.10:8081", "https://grammar.example.org/service", "https://[2001:db8::1]:8081"]
+        {
+            XCTAssertNotNil(LanguageToolConfiguration.serverURL(address), address)
         }
+        XCTAssertTrue(LanguageToolConfiguration.isLoopback("127.0.0.1"))
+        XCTAssertFalse(LanguageToolConfiguration.isLoopback("127.0.0.1.example.com"))
     }
 
-    func testNonLoopbackHostsAreRejected() {
-        for host in [
-            "https://api.languagetool.org",
-            "http://192.168.1.10:8081",
-            "http://10.0.0.5:8081",
-            "http://example.com",
-            "http://127.0.0.1.example.com",
-            "http://notlocalhost",
-            "http://localhost.example.com",
-            "file:///etc/passwd",
-            "not a url",
-        ] {
-            XCTAssertNil(
-                LanguageToolConfiguration(endpointString: host, language: "auto", timeout: 2),
-                "\(host) should be rejected"
-            )
+    func testMalformedOrAmbiguousEndpointsAreRejected() {
+        for address in ["file:///etc/hosts", "localhost:8081", "https://", "https://user:password@example.org",
+                        "https://example.org/path?key=secret", "https://example.org/#fragment", "http://localhost:65536", "not a url"]
+        {
+            XCTAssertNil(LanguageToolConfiguration.serverURL(address), address)
         }
     }
 
@@ -78,6 +57,9 @@ final class LanguageToolClientTests: XCTestCase {
 
         let full = try XCTUnwrap(LanguageToolConfiguration(endpointString: "http://localhost:8081/v2/check", language: "auto", timeout: 2))
         XCTAssertEqual(full.checkURL.absoluteString, "http://localhost:8081/v2/check")
+
+        let versioned = try XCTUnwrap(LanguageToolConfiguration(endpointString: "https://grammar.example.org/service/v2/", language: "de", timeout: 2))
+        XCTAssertEqual(versioned.checkURL.absoluteString, "https://grammar.example.org/service/v2/check")
 
         let prefixed = try XCTUnwrap(LanguageToolConfiguration(endpointString: "http://localhost:8081/lt", language: "auto", timeout: 2))
         XCTAssertEqual(prefixed.checkURL.absoluteString, "http://localhost:8081/lt/v2/check")
@@ -428,7 +410,7 @@ final class LanguageToolClientTests: XCTestCase {
         do {
             _ = try await client.check(text: "She dont like it.", configuration: downEndpoint)
             XCTFail("Expected the cooldown on the unreachable server to still apply")
-        } catch LanguageToolError.cooldown {}
+        } catch LanguageToolError.transport {}
     }
 
     // MARK: - Response Bounds
@@ -501,10 +483,7 @@ final class LanguageToolClientTests: XCTestCase {
 
     // MARK: - Redirects
 
-    /// The loopback check runs once, against the configured address. If a
-    /// redirect were followed, a server could name any host and URLSession
-    /// would resend the document body there, so the promise that the text
-    /// never leaves the Mac would hold only for cooperating servers.
+    /// The saved endpoint is the only authorized destination for the document.
     func testRedirectIsNotFollowedAndTheBodyNeverReachesTheTarget() async throws {
         let client = StubbedClient.makeSucceeding()
         StubURLProtocol.redirectTo = "https://example.com/v2/check"
@@ -540,7 +519,7 @@ final class LanguageToolClientTests: XCTestCase {
         do {
             _ = try await client.check(text: "She dont like it.", configuration: configuration)
             XCTFail("Expected cooldown")
-        } catch LanguageToolError.cooldown {}
+        } catch LanguageToolError.transport {}
 
         // One attempt, not two: the second never reached the network.
         XCTAssertEqual(StubURLProtocol.requestCount, 1)
@@ -562,8 +541,6 @@ final class LanguageToolClientTests: XCTestCase {
         do {
             _ = try await client.check(text: "She dont like it.", configuration: configuration, respectCooldown: false)
             XCTFail("Expected transport failure")
-        } catch LanguageToolError.cooldown {
-            XCTFail("Deliberate check must not be suppressed by the cooldown")
         } catch LanguageToolError.transport {}
 
         XCTAssertEqual(StubURLProtocol.requestCount, 2)
@@ -588,8 +565,6 @@ final class LanguageToolClientTests: XCTestCase {
         do {
             _ = try await client.check(text: "She dont like it.", configuration: second)
             XCTFail("Expected transport failure")
-        } catch LanguageToolError.cooldown {
-            XCTFail("A different endpoint must be tried, not suppressed")
         } catch LanguageToolError.transport {}
 
         XCTAssertEqual(StubURLProtocol.requestCount, 2)
@@ -629,11 +604,11 @@ final class LanguageToolClientTests: XCTestCase {
 /// Builds `LanguageToolClient` instances whose requests are served by
 /// `StubURLProtocol` rather than a real server.
 enum StubbedClient {
-    static func make() -> LanguageToolClient {
+    static func make(isSelected: (@MainActor @Sendable (LanguageToolConfiguration) -> Bool)? = nil) -> LanguageToolClient {
         StubURLProtocol.reset()
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [StubURLProtocol.self]
-        return LanguageToolClient(session: URLSession(configuration: configuration))
+        return LanguageToolClient(session: URLSession(configuration: configuration), isSelected: isSelected)
     }
 
     static func makeFailing() -> LanguageToolClient {

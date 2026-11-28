@@ -26,6 +26,13 @@
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>TextWarden connects to the LanguageTool server you chose in Grammar settings to check your writing.</string>
 	<key>NSAppleIntelligenceUsageDescription</key>
 	<string>TextWarden uses Apple Intelligence to suggest style improvements for your writing. All processing happens on your device.</string>
 	<key>NSHumanReadableCopyright</key>

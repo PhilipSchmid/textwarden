@@ -1,6 +1,6 @@
 # TextWarden Architecture
 
-TextWarden is a native macOS writing assistant. It checks spelling, grammar, punctuation, readability, and optional writing style while someone types in another application or in TextWarden's own Sketch Pad. The app combines Swift and SwiftUI, the macOS Accessibility API, a choice of bundled Harper or local LanguageTool, and Apple's on-device Foundation Models framework.
+TextWarden is a native macOS writing assistant. It checks spelling, grammar, punctuation, readability, and optional writing style while someone types in another application or in TextWarden's own Sketch Pad. The app combines Swift and SwiftUI, the macOS Accessibility API, a choice of bundled Harper or user-configured LanguageTool, and Apple's on-device Foundation Models framework.
 
 This document explains the current code boundaries and the safest places to extend them.
 
@@ -13,7 +13,7 @@ flowchart LR
     App["Active macOS app"] --> Monitor["ApplicationTracker + TextMonitor"]
     Monitor --> Parser["ContentParserFactory"]
     Parser --> Coordinator["AnalysisCoordinator"]
-    Coordinator --> Grammar["Harper via Swift-Rust bridge or LanguageTool via loopback HTTP"]
+    Coordinator --> Grammar["Harper via Swift-Rust bridge or LanguageTool via HTTP(S)"]
     Coordinator --> Readability["ReadabilityCalculator"]
     Coordinator --> AI["Apple Foundation Models"]
     Grammar --> Presentation["Underlines, indicator, popovers"]
@@ -23,7 +23,7 @@ flowchart LR
     Replacement --> App
 ```
 
-Harper runs in process by default. Selecting LanguageTool routes grammar checks to a user-managed server over loopback. Apple Foundation Models run on device. Sparkle handles app updates separately.
+Harper runs in process by default. Selecting LanguageTool routes grammar checks to the explicitly saved server (localhost by default). Apple Foundation Models run on device. Sparkle handles app updates separately.
 
 ## Repository Layout
 
@@ -115,7 +115,7 @@ For each analysis, Rust detects the language of semantic segments once and recor
 
 ### 4. Filter and enrich results
 
-`LanguageToolProfile` snapshots the language, English variant, enabled categories, ignored server rules, language exclusions and six wordlist switches. `LanguageToolClient` posts to the loopback server and maps UTF-16 matches to validated Unicode-scalar ranges. The profile uses the bundled word lists to suppress spelling matches and the local detector to suppress findings in excluded passages.
+`LanguageToolProfile` snapshots the language, English variant, enabled categories, ignored server rules, language exclusions and six wordlist switches. `LanguageToolClient` posts directly to the configured server and maps UTF-16 matches to validated Unicode-scalar ranges. The client bounds the response while reading and refuses redirects. `LanguageToolConnection` shares failure state among editors and Settings. After a transient failure it uses a fixed sample to probe the selected server with backoff, then invalidates editor results on recovery. The profile uses the bundled word lists to suppress spelling matches and the local detector to suppress findings in excluded passages.
 
 `GrammarErrorFilter` runs in Swift after either engine. It removes disabled categories and ignored rules, then checks the user's custom vocabulary, the macOS learned-word dictionary, and globally ignored error text. Keeping these user-controlled filters outside the Rust dictionary makes changes visible without rebuilding the merged dictionary.
 
