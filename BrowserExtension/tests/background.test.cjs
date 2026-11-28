@@ -61,6 +61,19 @@ test("private pages, privileged URLs, and oversized text do not reach the native
   assert.equal(h.sent.length, 0);
 });
 
+test("the host advertises the inclusive editor limit in UTF-16 units", async () => {
+  const h = harness(), port = h.port(1);
+  await h.chrome.runtime.onConnect.emit(port);
+  const snapshot = { version: 1, kind: "snapshot", session: "12345678-1234-4234-8234-123456789012", revision: 1, text: "test" };
+  await port.onMessage.emit(snapshot);
+  await h.ready();
+  await h.native.onMessage.emit({ version: 1, kind: "configuration", session: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", editorLimit: 100000 });
+  const exact = "😀".repeat(50000);
+  await port.onMessage.emit({ ...snapshot, text: exact });
+  await port.onMessage.emit({ ...snapshot, text: exact + "x" });
+  assert.deepEqual(h.sent.map(message => message.text), [exact]);
+});
+
 test("replacements and grammar shortcuts require the active tab and window", async () => {
   const h = harness();
   const p = h.port(1);

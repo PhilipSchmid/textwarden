@@ -380,7 +380,7 @@ class UserPreferences: ObservableObject {
         }
     }
 
-    /// Longest text worth sending to that server, in characters.
+    /// Maximum local request or off-device document size in UTF-16 units.
     ///
     /// Stored as typed and clamped where it is used, so a half-entered number
     /// does not disable the source mid-keystroke. See
@@ -978,8 +978,9 @@ class UserPreferences: ObservableObject {
         }
         languageToolEndpoint = defaults.string(forKey: Keys.languageToolServerAddress) ?? previousLocalAddress ?? LanguageToolConfiguration.defaultEndpointString
         languageToolLanguage = defaults.string(forKey: Keys.languageToolLanguage) ?? LanguageToolConfiguration.defaultLanguage
-        languageToolCharacterLimit = defaults.object(forKey: Keys.languageToolCharacterLimit) as? Int
-            ?? LanguageToolConfiguration.defaultCharacterLimit
+        let savedLimit = defaults.object(forKey: Keys.languageToolCharacterLimit) as? Int ?? LanguageToolConfiguration.defaultCharacterLimit
+        let sizeRange = LanguageToolConfiguration.characterLimitRange
+        languageToolCharacterLimit = min(max(savedLimit, sizeRange.lowerBound), sizeRange.upperBound)
         enableLanguageDetection = defaults.object(forKey: Keys.enableLanguageDetection) as? Bool ?? false
         if let data = defaults.data(forKey: Keys.excludedLanguages),
            let set = try? decoder.decode(Set<String>.self, from: data)

@@ -234,6 +234,10 @@ final class BrowserMessageTests: XCTestCase {
         XCTAssertEqual(fcntl(descriptor, F_GETFL) & O_NONBLOCK, 0)
     }
 
+    func testBrowserOffsetsOnlyIncludeWholeWrittenCharacters() {
+        XCTAssertEqual(TextIndexConverter.utf16OffsetsByScalarOffset(in: "a👩🏽‍💻e\u{301}"), [0: 0, 1: 1, 5: 8, 7: 10])
+    }
+
     func testFramingAndValidation() throws {
         let message = BrowserMessage(kind: "snapshot", session: UUID().uuidString, revision: 2, origin: "https://example.com", text: "😀 We has a report.")
         let packet = try BrowserWire.encode(message)
@@ -252,7 +256,10 @@ final class BrowserMessageTests: XCTestCase {
         invalid.origin = "file:///private/secret"
         XCTAssertThrowsError(try BrowserWire.encode(invalid))
         invalid = message
-        invalid.text = String(repeating: "x", count: 20001)
+        let atLimit = String(repeating: "😀", count: GrammarTextLimit.maximum / 2)
+        invalid.text = atLimit
+        XCTAssertNoThrow(try BrowserWire.encode(invalid))
+        invalid.text = atLimit + "x"
         XCTAssertThrowsError(try BrowserWire.encode(invalid))
         var oversized = Data([255, 255, 255, 127])
         XCTAssertThrowsError(try BrowserWire.takeMessage(from: &oversized))

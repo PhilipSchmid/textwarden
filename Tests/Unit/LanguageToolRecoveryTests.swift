@@ -65,7 +65,9 @@ final class LanguageToolRecoveryTests: XCTestCase {
         let older = try client.connection.begin(config, automatic: true)
         let newer = try client.connection.begin(config, automatic: true)
         client.connection.finish(config, sequence: newer, error: nil, client: client)
+        let checkedAt = try XCTUnwrap(client.connection.lastChecked(for: config))
         client.connection.finish(config, sequence: older, error: .transport(URLError(.timedOut)), client: client)
+        XCTAssertEqual(client.connection.lastChecked(for: config), checkedAt)
         XCTAssertEqual(client.connection.message(for: config), "Last check succeeded")
     }
 

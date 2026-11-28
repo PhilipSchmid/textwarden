@@ -3,6 +3,7 @@ const sessions = new Map(), clients = new Set();
 const toolbarStates = new Map();
 let native, retryTimer, attempts = 0, ready = false;
 const handshake = crypto.randomUUID();
+let editorLimit = 20000; // Older native hosts do not advertise their editor limit.
 const configurationActions = new Set(["status", "connect", "pausePageRule", "resumePage", "pauseSite", "resumeSite", "pauseBrowser", "resumeBrowser", "settings", "websites", "globalPause", "browserPause"]);
 
 function address(value) {
@@ -109,6 +110,7 @@ function connectNative(launch = false) {
   connection.onMessage.addListener(async (message) => {
     if (native !== connection) return;
     if (message.version === 1 && message.session === handshake && message.kind === "configuration") {
+      editorLimit = Number.isSafeInteger(message.editorLimit) && message.editorLimit > 0 ? message.editorLimit : 20000;
       clearTimeout(healthTimer);
       const recovering = !ready;
       ready = true; attempts = 0;
@@ -191,7 +193,7 @@ extensionAPI.runtime.onConnect.addListener((port) => {
       return;
     }
     if (!["pageStatus", "snapshot", "invalidate", "show", "hoverEnd", "hoverKeep", "applied", "release", "compose", "rewrite", "readability", "selection", "focus", "blur", "pausePage"].includes(message.kind)) return;
-    if (message.text !== undefined && (typeof message.text !== "string" || message.text.length > 20000)) return;
+    if (message.text !== undefined && (typeof message.text !== "string" || message.text.length > editorLimit)) return;
     const tab = await extensionAPI.tabs.get(sender.tab.id).catch(() => null);
     if (!clients.has(port) || !tab || (message.kind !== "release" && message.kind !== "blur" && !tab.active)) return;
     let current;

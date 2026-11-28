@@ -18,11 +18,11 @@ struct LanguageToolConfiguration: Sendable, Hashable {
     /// sentence. See `timeout(forCharacters:)`.
     let timeout: TimeInterval
 
-    /// Longest text, in characters, that is worth sending.
-    ///
-    /// Harper reads the whole document in process; this source re-sends it over
-    /// HTTP after every pause in typing, so the limit bounds work on the server.
+    /// UTF-16 units per local request, or per whole document for an off-device server.
     let characterLimit: Int
+    var isLocal: Bool {
+        endpoint.host.map(Self.isLoopback) == true
+    }
 
     /// Largest reply worth decoding.
     ///
@@ -62,10 +62,7 @@ struct LanguageToolConfiguration: Sendable, Hashable {
     /// rather than a hard constraint.
     static let defaultCharacterLimit = 20000
 
-    /// Bounds for a user-supplied limit. Below the floor the source would never
-    /// fire on real writing; above the ceiling the request costs more than the
-    /// results are worth.
-    static let characterLimitRange = 1000 ... 1_000_000
+    static let characterLimitRange = 1000 ... GrammarTextLimit.maximum
 
     init?(
         endpointString: String,
@@ -141,7 +138,7 @@ enum LanguageToolError: Error {
     case transport(Error)
     case badStatus(Int)
     case decoding(Error)
-    /// Text longer than the configured limit; nothing was sent.
+    /// The document cannot be sent within the configured limit.
     case textTooLong(characters: Int, limit: Int)
     case busy(status: Int, retryAfter: TimeInterval?)
     case incomplete
@@ -157,10 +154,10 @@ extension LanguageToolError {
     var userMessage: String {
         switch self {
         case .invalidEndpoint: "Enter a server address such as http://localhost:8081."
-        case .badStatus(400): "LanguageTool rejected the check. Verify the language code or try auto."
+        case .badStatus(400): "LanguageTool rejected the check. Try Automatic under Writing language."
         case .badStatus(401), .badStatus(403): "The server denied access. Check its access settings."
         case .badStatus(404): "The server could not find /v2/check. Verify the server address."
-        case .badStatus(413): "The server cannot check a passage this long. Try a shorter passage."
+        case .badStatus(413): "The server rejected the request size. Use a smaller request size in Grammar settings or check a shorter passage."
         case let .busy(status, retryAfter):
             if let retryAfter, retryAfter > 0 {
                 "The server requested a wait of \(Duration.seconds(retryAfter).formatted(.units(allowed: [.days, .hours, .minutes, .seconds], maximumUnitCount: 2)))."
@@ -169,7 +166,7 @@ extension LanguageToolError {
             }
         case .badStatus(408), .badStatus(500 ... 599): "The LanguageTool server could not complete the request."
         case let .badStatus(code): "LanguageTool returned HTTP \(code). Check the server configuration."
-        case let .textTooLong(_, limit): "This text exceeds the \(limit)-character LanguageTool limit in Grammar settings."
+        case let .textTooLong(_, limit): "This text exceeds the \(limit.formatted())-character LanguageTool limit in Grammar settings."
         case let .transport(error):
             switch (error as? URLError)?.code {
             case .timedOut: "LanguageTool took too long to respond. It may still be starting."
@@ -210,6 +207,15 @@ extension LanguageToolError {
 }
 
 // MARK: - Wire Format
+
+struct LanguageToolLanguage: Decodable, Sendable {
+    let longCode: String
+    let name: String
+
+    var displayName: String {
+        Locale.current.localizedString(forIdentifier: longCode) ?? name
+    }
+}
 
 /// One match from `/v2/check`.
 struct LanguageToolMatch: Decodable {
@@ -369,16 +375,19 @@ final class LanguageToolClient: Sendable {
     ) async throws -> [GrammarErrorModel] {
         guard !text.isEmpty else { return [] }
 
-        // Counted before anything is encoded or sent, so an oversized document
-        // costs one length check rather than a round trip.
-        let characters = text.count
-        guard characters <= configuration.characterLimit else {
+        let characters = text.utf16.count
+        guard characters <= GrammarTextLimit.maximum else { throw GrammarTextLimit.exceeded }
+        guard configuration.isLocal || characters <= configuration.characterLimit else {
             throw LanguageToolError.textTooLong(characters: characters, limit: configuration.characterLimit)
         }
 
         let sequence = try await connection.begin(configuration, automatic: respectCooldown)
         do {
-            let errors = try await performCheck(text, configuration: configuration)
+            let errors: [GrammarErrorModel] = if characters <= configuration.characterLimit {
+                try await performCheck(text, configuration: configuration)
+            } else {
+                try await checkLocalPassages(text, configuration: configuration)
+            }
             try Task.checkCancellation()
             await connection.finish(configuration, sequence: sequence, error: nil, client: self, successfulProbe: !respectCooldown)
             return errors
@@ -386,15 +395,73 @@ final class LanguageToolClient: Sendable {
             if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
                 throw LanguageToolError.cancelled
             }
+            if case LanguageToolError.textTooLong = error { throw error }
             let failure = error as? LanguageToolError ?? .transport(error)
             await connection.finish(configuration, sequence: sequence, error: failure, client: self)
             throw failure
         }
     }
 
-    private func performCheck(_ text: String, configuration: LanguageToolConfiguration) async throws -> [GrammarErrorModel] {
+    private func checkLocalPassages(_ text: String, configuration: LanguageToolConfiguration) async throws -> [GrammarErrorModel] {
+        var remaining = text[...]
+        var scalarOffset = 0
+        var errors: [GrammarErrorModel] = []
+        while !remaining.isEmpty {
+            try Task.checkCancellation()
+            let end = try Self.passageEnd(in: remaining, limit: configuration.characterLimit)
+            let passage = String(remaining[..<end])
+            let matches = try await performCheck(passage, configuration: configuration, scalarOffset: scalarOffset)
+            errors.append(contentsOf: matches.prefix(LanguageToolConfiguration.maximumMatches - errors.count))
+            scalarOffset += passage.unicodeScalars.count
+            remaining = remaining[end...]
+        }
+        return errors
+    }
+
+    /// Keep sentences together where possible. Never cut inside a grapheme.
+    private static func passageEnd(in text: Substring, limit: Int) throws -> String.Index {
+        var end = text.startIndex
+        var sentenceEnd: String.Index?
+        var wordEnd: String.Index?
+        var units = 0
+        var previous: Character?
+        while end < text.endIndex {
+            let character = text[end]
+            units += character.utf16.count
+            guard units <= limit else {
+                guard end > text.startIndex else { throw LanguageToolError.textTooLong(characters: units, limit: limit) }
+                return sentenceEnd ?? wordEnd ?? end
+            }
+            end = text.index(after: end)
+            if character.isWhitespace {
+                wordEnd = end
+                if character.isNewline || previous.map({ ".!?。！？".contains($0) }) == true { sentenceEnd = end }
+            }
+            previous = character
+        }
+        return end
+    }
+
+    private func performCheck(_ text: String, configuration: LanguageToolConfiguration, scalarOffset: Int = 0) async throws -> [GrammarErrorModel] {
+        let data = try await responseData(for: Self.makeRequest(text: text, configuration: configuration))
+        return try Self.convert(responseData: data, in: text, scalarOffset: scalarOffset)
+    }
+
+    func availableLanguages(for configuration: LanguageToolConfiguration) async throws -> [LanguageToolLanguage] {
+        let url = configuration.checkURL.deletingLastPathComponent().appendingPathComponent("languages")
+        var request = URLRequest(url: url, timeoutInterval: configuration.timeout)
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        let data = try await responseData(for: request)
+        let languages = try JSONDecoder().decode([LanguageToolLanguage].self, from: data)
+        var seen: Set = ["auto"]
+        return languages.prefix(1000)
+            .filter { !$0.longCode.isEmpty && !$0.name.isEmpty && seen.insert($0.longCode).inserted }
+            .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
+    }
+
+    private func responseData(for request: URLRequest) async throws -> Data {
         let reader = ResponseReader()
-        let task = session.dataTask(with: Self.makeRequest(text: text, configuration: configuration))
+        let task = session.dataTask(with: request)
         task.delegate = reader
         let data = try await withTaskCancellationHandler {
             try Task.checkCancellation()
@@ -406,7 +473,7 @@ final class LanguageToolClient: Sendable {
             task.cancel()
         }
         try Task.checkCancellation()
-        return try Self.convert(responseData: data, in: text)
+        return data
     }
 
     static func retryAfter(_ header: String?, now: Date = Date()) -> TimeInterval? {
@@ -455,7 +522,7 @@ final class LanguageToolClient: Sendable {
     // MARK: - Conversion
 
     /// Decode a `/v2/check` reply and convert it to TextWarden's model.
-    static func convert(responseData: Data, in text: String) throws -> [GrammarErrorModel] {
+    static func convert(responseData: Data, in text: String, scalarOffset: Int = 0) throws -> [GrammarErrorModel] {
         let decoded: LanguageToolResponse
         do {
             decoded = try JSONDecoder().decode(LanguageToolResponse.self, from: responseData)
@@ -464,12 +531,12 @@ final class LanguageToolClient: Sendable {
         } catch {
             throw LanguageToolError.decoding(error)
         }
-        return convert(matches: Array(decoded.matches.prefix(LanguageToolConfiguration.maximumMatches)), in: text)
+        return convert(matches: Array(decoded.matches.prefix(LanguageToolConfiguration.maximumMatches)), in: text, scalarOffset: scalarOffset)
     }
 
     /// Convert matches, dropping any whose range cannot be mapped safely onto
     /// the analyzed text.
-    static func convert(matches: [LanguageToolMatch], in text: String) -> [GrammarErrorModel] {
+    static func convert(matches: [LanguageToolMatch], in text: String, scalarOffset: Int = 0) -> [GrammarErrorModel] {
         guard !matches.isEmpty else { return [] }
         let scalarByUTF16 = scalarOffsets(in: text)
         // Downstream positioning and replacement need Character boundaries, not
@@ -494,8 +561,8 @@ final class LanguageToolClient: Sendable {
             let category = category(forCategory: match.rule.category.id, issueType: match.rule.issueType)
 
             return GrammarErrorModel(
-                start: start,
-                end: end,
+                start: scalarOffset + start,
+                end: scalarOffset + end,
                 message: match.message,
                 severity: severity(forTextWardenCategory: category),
                 category: category,

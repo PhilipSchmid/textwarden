@@ -2,6 +2,22 @@
 import XCTest
 
 final class LanguageToolClientTests: XCTestCase {
+    func testLanguageListUsesTheSavedServerWithoutSendingWriting() async throws {
+        let configuration = try XCTUnwrap(LanguageToolConfiguration(endpointString: "http://localhost:8081/service/v2/check", language: "auto", timeout: 4))
+        let client = StubbedClient.make()
+        StubURLProtocol.handler = { request in
+            XCTAssertEqual(request.httpMethod, "GET")
+            XCTAssertNil(request.httpBody)
+            XCTAssertNil(request.httpBodyStream)
+            let url = try XCTUnwrap(request.url?.absoluteString)
+            XCTAssertEqual(url, "http://localhost:8081/service/v2/languages")
+            let data = #"[{"name":"German","longCode":"de-CH"},{"name":"French","longCode":"fr"},{"name":"Duplicate","longCode":"fr"}]"#
+            return (StubURLProtocol.okResponse(for: url), Data(data.utf8))
+        }
+        let languages = try await client.availableLanguages(for: configuration)
+        XCTAssertEqual(languages.map(\.longCode).sorted(), ["de-CH", "fr"])
+    }
+
     private func json(_ matches: String) -> Data {
         Data("{\"matches\":[\(matches)]}".utf8)
     }
@@ -361,23 +377,70 @@ final class LanguageToolClientTests: XCTestCase {
         XCTAssertEqual(inRange.characterLimit, 5000)
     }
 
-    /// The point of the limit is to avoid the round trip, not to discard the
-    /// reply after paying for it.
-    func testTextAboveTheLimitIsNeverSent() async throws {
+    func testRemoteLimitAllowsExactlyTheLimitAndSendsNothingAboveIt() async throws {
         let client = StubbedClient.makeSucceeding()
         let configuration = try XCTUnwrap(
-            LanguageToolConfiguration(endpointString: "http://localhost:8081", language: "auto", timeout: 2, characterLimit: 1000)
+            LanguageToolConfiguration(endpointString: "https://grammar.example.org", language: "en", timeout: 2)
         )
-
+        _ = try await client.check(text: String(repeating: "a", count: 20000), configuration: configuration)
+        XCTAssertEqual(StubURLProtocol.requestCount, 1)
         do {
-            _ = try await client.check(text: String(repeating: "a", count: 1001), configuration: configuration)
+            _ = try await client.check(text: String(repeating: "a", count: 20001), configuration: configuration)
             XCTFail("Expected textTooLong")
         } catch let LanguageToolError.textTooLong(characters, limit) {
-            XCTAssertEqual(characters, 1001)
-            XCTAssertEqual(limit, 1000)
+            XCTAssertEqual(characters, 20001)
+            XCTAssertEqual(limit, 20000)
         }
+        XCTAssertEqual(StubURLProtocol.requestCount, 1)
+    }
 
-        XCTAssertEqual(StubURLProtocol.requestCount, 0)
+    func testLocalRequestsPreserveTextAndUnicodeRangesAcrossTheDefaultLimit() async throws {
+        let config = try XCTUnwrap(LanguageToolConfiguration(endpointString: "http://[::1]:8081", language: "en-GB", timeout: 2))
+        let first = String(repeating: "a", count: 19999) + "\n"
+        let second = "👩🏽‍💻 Cafe\u{301} sentnce."
+        for parts in [[first], [first, "b"], [first, second]] {
+            let client = StubbedClient.make()
+            StubURLProtocol.handler = { request in
+                let chunk = try XCTUnwrap(parts.dropFirst(StubURLProtocol.requestCount - 1).first)
+                let expectedBody = try XCTUnwrap(LanguageToolClient.makeRequest(text: chunk, configuration: config).httpBody)
+                if let stream = request.httpBodyStream {
+                    stream.open()
+                    defer { stream.close() }
+                    var body = Data()
+                    var buffer = [UInt8](repeating: 0, count: 4096)
+                    while true {
+                        let count = stream.read(&buffer, maxLength: buffer.count)
+                        guard count > 0 else { XCTAssertEqual(count, 0); break }
+                        body.append(contentsOf: buffer.prefix(count))
+                    }
+                    XCTAssertEqual(body, expectedBody)
+                } else {
+                    XCTAssertEqual(request.httpBody, expectedBody)
+                }
+                let range = (chunk as NSString).range(of: "sentnce")
+                let matches = range.location == NSNotFound ? "" : #"{"offset":\#(range.location),"length":7,"message":"Spelling","replacements":[],"rule":{"id":"TYPO","category":{"id":"TYPOS"}}}"#
+                return (StubURLProtocol.okResponse(for: config.checkURL.absoluteString), Data("{\"matches\":[\(matches)]}".utf8))
+            }
+            let document = parts.joined()
+            let errors = try await client.check(text: document, configuration: config)
+            XCTAssertEqual(StubURLProtocol.requestCount, parts.count)
+            XCTAssertEqual(errors.map { TextIndexConverter.extractErrorText(start: $0.start, end: $0.end, from: document) },
+                           parts.contains(second) ? ["sentnce"] : [])
+        }
+    }
+
+    func testFailedMiddlePartStopsTheLocalCheck() async throws {
+        let client = StubbedClient.make()
+        let config = try XCTUnwrap(LanguageToolConfiguration(endpointString: "http://localhost", language: "en", timeout: 2, characterLimit: 1000))
+        StubURLProtocol.handler = { _ in
+            if StubURLProtocol.requestCount == 2 { throw URLError(.networkConnectionLost) }
+            return (StubURLProtocol.okResponse(for: config.checkURL.absoluteString), Data(#"{"matches":[]}"#.utf8))
+        }
+        do {
+            _ = try await client.check(text: String(repeating: "word ", count: 610), configuration: config)
+            XCTFail("A partial document must not count as a successful check")
+        } catch LanguageToolError.transport {}
+        XCTAssertEqual(StubURLProtocol.requestCount, 2)
     }
 
     /// A success against one server must not clear a different server's

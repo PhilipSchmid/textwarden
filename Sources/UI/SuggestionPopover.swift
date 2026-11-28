@@ -361,7 +361,7 @@ class SuggestionPopover: NSObject, ObservableObject {
 
         // Enable popover keyboard shortcuts (Tab to accept, etc.)
         // These are disabled globally and only active when popover is visible
-        KeyboardShortcuts.Name.enablePopoverShortcuts()
+        updatePopoverShortcuts()
 
         setupClickOutsideMonitor()
 
@@ -752,9 +752,19 @@ class SuggestionPopover: NSObject, ObservableObject {
 
     /// Rebuild the content view from scratch for clean rendering
     /// This ensures no artifacts when switching between errors of different sizes
+    private func updatePopoverShortcuts() {
+        if UserPreferences.shared.keyboardShortcutsEnabled {
+            KeyboardShortcuts.Name.enablePopoverShortcuts(suggestionCount: displayedSuggestions.count)
+        } else {
+            KeyboardShortcuts.Name.disablePopoverShortcuts()
+        }
+    }
+
     private func rebuildContentView() {
         guard let panel,
               let trackingView = panel.contentView as? PopoverTrackingView else { return }
+
+        if Self.activePopover === self { updatePopoverShortcuts() }
 
         // Increment counter to force SwiftUI to treat this as a completely new view
         // This prevents cached layout from LiquidGlass background
@@ -984,19 +994,27 @@ class SuggestionPopover: NSObject, ObservableObject {
 
     // MARK: - Grammar Error Actions
 
-    /// Apply the suggestion shown at a numbered quick-action position.
+    private var displayedSuggestions: [String] {
+        guard let error = currentError, !showingCopyFallback else { return [] }
+        let choices = error.suggestions.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        return error.category == "Readability" && choices.count == 2 ? [choices[1]] : choices
+    }
+
     func applySuggestion(at index: Int) {
-        guard let error = currentError else { return }
-        let validSuggestions = error.suggestions.filter {
-            !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let choices = displayedSuggestions
+        guard choices.indices.contains(index) else { return }
+        applySuggestion(choices[index])
+    }
+
+    func chooseSuggestionByNumber() {
+        guard !isProcessing, let error = currentError, let anchor = panel?.contentView else { return }
+        cancelHide()
+        let choices = displayedSuggestions
+        if let index = NumberedSuggestionMenu.choose(from: choices, in: anchor),
+           isVisible, currentError === error, !showingCopyFallback
+        {
+            applySuggestion(choices[index])
         }
-        let displayedSuggestions = if error.category == "Readability", validSuggestions.count == 2 {
-            [validSuggestions[1]]
-        } else {
-            validSuggestions
-        }
-        guard displayedSuggestions.indices.contains(index) else { return }
-        applySuggestion(displayedSuggestions[index])
     }
 
     /// Apply suggestion

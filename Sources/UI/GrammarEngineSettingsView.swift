@@ -11,123 +11,96 @@ struct GrammarEngineSettingsView: View {
         address != preferences.languageToolEndpoint
     }
 
+    private var usesLocalServer: Bool {
+        LanguageToolConfiguration.serverURL(preferences.languageToolEndpoint)?.host.map(LanguageToolConfiguration.isLoopback) == true
+    }
+
     var body: some View {
         Section {
-            Picker("Check writing with", selection: $preferences.selectedGrammarEngine) {
+            HStack(spacing: 10) {
                 ForEach(GrammarEngineSelection.allCases, id: \.self) { engine in
-                    Text(engine.rawValue).tag(engine)
+                    engineCard(engine)
                 }
             }
-            .pickerStyle(.segmented)
-            Text(preferences.selectedGrammarEngine == .harper
-                ? "Harper checks English on this Mac and is ready to use."
-                : "For on-device LanguageTool checks, use a server on localhost.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            if preferences.selectedGrammarEngine == .harper || ["", "auto", "en"].contains(preferences.languageToolLanguage) {
-                Picker("English dialect", selection: $preferences.selectedDialect) {
-                    ForEach(UserPreferences.availableDialects, id: \.self) { Text($0).tag($0) }
-                }
-                if preferences.selectedGrammarEngine == .languageTool, preferences.selectedDialect == "Indian" {
-                    Text("LanguageTool uses British English because it has no Indian English variant.").font(.caption).foregroundStyle(.secondary)
-                }
-            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Grammar engine")
 
             if preferences.selectedGrammarEngine == .languageTool {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
+                Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 14) {
+                    GridRow(alignment: .top) {
                         Text("Server address")
-                            .foregroundColor(.secondary)
-                        LeftAlignedTextField(
-                            text: $address,
-                            placeholder: LanguageToolConfiguration.defaultEndpointString
-                        )
-                        .frame(height: 22)
-                        .accessibilityLabel("Server address")
-                        if addressChanged {
-                            Button("Save Address") {
-                                preferences.languageToolEndpoint = address.trimmingCharacters(in: .whitespacesAndNewlines)
+                            .padding(.top, 3)
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                LeftAlignedTextField(text: $address, placeholder: LanguageToolConfiguration.defaultEndpointString)
+                                    .frame(height: 22)
+                                    .accessibilityLabel("Server address")
+                                if addressChanged {
+                                    Button("Save Address") {
+                                        preferences.languageToolEndpoint = address.trimmingCharacters(in: .whitespacesAndNewlines)
+                                    }
+                                    .disabled(LanguageToolConfiguration.serverURL(address) == nil)
+                                }
                             }
-                            .disabled(LanguageToolConfiguration.serverURL(address) == nil)
-                        }
-                    }
-                    if let host = LanguageToolConfiguration.serverURL(address)?.host, !LanguageToolConfiguration.isLoopback(host) {
-                        Text(addressChanged ? "Saving this address sends future grammar checks to \(host)." : "Grammar checks send your writing to \(host).")
-                            .font(.caption)
-                    } else if addressChanged, LanguageToolConfiguration.serverURL(address) == nil {
-                        Text(LanguageToolError.invalidEndpoint.userMessage).font(.caption)
-                    }
-
-                    HStack {
-                        Text("Language")
-                            .foregroundColor(.secondary)
-                        LeftAlignedTextField(
-                            text: $preferences.languageToolLanguage,
-                            placeholder: LanguageToolConfiguration.defaultLanguage
-                        )
-                        .frame(height: 22)
-                        .accessibilityLabel("Language code")
-                    }
-
-                    Text("Use auto to detect the language and apply your English dialect, or enter a code such as de-DE.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-
-                    if let ignored = preferences.ignoredLanguageToolLanguage {
-                        Label("\(ignored) is in Languages to ignore. Remove it under Language Detection below to see suggestions in this language.",
-                              systemImage: "exclamationmark.triangle")
-                            .font(.caption)
-                    }
-
-                    HStack {
-                        Text("Maximum text size")
-                            .foregroundColor(.secondary)
-                        TextField(
-                            "",
-                            value: $preferences.languageToolCharacterLimit,
-                            format: .number
-                        )
-                        .frame(width: 90)
-                        .focused($editingLimit)
-                        .onSubmit { clampCharacterLimit() }
-                        .accessibilityLabel("Maximum text size in characters")
-                        Text("characters")
-                            .foregroundColor(.secondary)
-                    }
-
-                    Text("Longer text skips grammar checking. Values outside \(LanguageToolConfiguration.characterLimitRange.lowerBound)–\(LanguageToolConfiguration.characterLimitRange.upperBound) are brought back into range.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-
-                    DisclosureGroup("Set up a local server") {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("With Homebrew installed, run these commands in Terminal. Then test the connection.")
-                            Text("brew install languagetool\nbrew services start languagetool")
-                                .font(.system(.caption, design: .monospaced))
-                                .textSelection(.enabled)
-                            if let guide = URL(string: "https://dev.languagetool.org/http-server") {
-                                Link("LanguageTool server guide", destination: guide)
+                            if let host = LanguageToolConfiguration.serverURL(address)?.host, !LanguageToolConfiguration.isLoopback(host) {
+                                Text(addressChanged ? "Saving this address sends future grammar checks to \(host)." : "Grammar checks send your writing to \(host).")
+                                    .font(.caption)
+                            } else if addressChanged, LanguageToolConfiguration.serverURL(address) == nil {
+                                Text(LanguageToolError.invalidEndpoint.userMessage).font(.caption)
                             }
                         }
-                        .font(.caption)
                     }
-                    HStack(spacing: 8) {
-                        Button("Test Connection") {
-                            testConnection()
-                        }
-                        .disabled(connectionTest != nil || addressChanged)
-                        .help("Check a sample sentence with the current server and language.")
 
-                        statusLabel
+                    GridRow(alignment: .top) {
+                        Text(usesLocalServer ? "Size per request" : "Maximum document size")
+                            .padding(.top, 3)
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack {
+                                TextField(usesLocalServer ? "Characters per local request" : "Maximum document size in characters", value: $preferences.languageToolCharacterLimit, format: .number)
+                                    .labelsHidden()
+                                    .textFieldStyle(.roundedBorder)
+                                    .multilineTextAlignment(.leading)
+                                    .frame(width: 110)
+                                    .focused($editingLimit)
+                                    .onSubmit { clampCharacterLimit() }
+                                Text("characters")
+                                    .foregroundStyle(.secondary)
+                            }
+                            Text(usesLocalServer
+                                ? "Longer text is checked in parts, up to the \(GrammarTextLimit.maximum)-character editor limit."
+                                : "Documents over this size stay on your Mac and skip grammar checking.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
                     }
-                    .padding(.top, 4)
                 }
-                .padding(.leading, 20)
+                .padding(.vertical, 4)
+
+                LocalServerSetup()
+
+                HStack(spacing: 12) {
+                    Button(action: testConnection) {
+                        HStack(spacing: 6) {
+                            if connectionTest != nil {
+                                ProgressView().controlSize(.small)
+                            } else {
+                                Image(systemName: "arrow.triangle.2.circlepath")
+                            }
+                            Text("Test Connection")
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(connectionTest != nil || addressChanged)
+                    .help("Check a sample sentence with the current server and language.")
+
+                    Spacer(minLength: 4)
+                    statusLabel
+                }
             }
         } header: {
-            Label("Grammar engine", systemImage: "text.magnifyingglass")
-                .font(.headline)
+            GrammarSettingsHeader(title: "Grammar engine", icon: "text.badge.checkmark",
+                                  detail: "Choose what checks spelling and grammar in your apps, browser, and Sketch Pad.")
         }
         .onChange(of: editingLimit) { if !editingLimit { clampCharacterLimit() } }
         .onAppear { address = preferences.languageToolEndpoint }
@@ -139,6 +112,51 @@ struct GrammarEngineSettingsView: View {
         }
         .onChange(of: preferences.languageToolLanguage) { stopTest() }
         .onChange(of: preferences.selectedDialect) { stopTest() }
+    }
+
+    private func engineCard(_ engine: GrammarEngineSelection) -> some View {
+        let selected = preferences.selectedGrammarEngine == engine
+        let detail: LocalizedStringKey = engine == .harper
+            ? "Built into TextWarden. Checks English offline on your Mac."
+            : "Checks multiple languages. Set up a server on this Mac to get started."
+        let outline = RoundedRectangle(cornerRadius: 9, style: .continuous)
+
+        return Button {
+            preferences.selectedGrammarEngine = engine
+        } label: {
+            VStack(alignment: .leading, spacing: 7) {
+                HStack(spacing: 8) {
+                    Image(systemName: engine == .harper ? "laptopcomputer" : "server.rack")
+                        .font(.title3)
+                        .foregroundStyle(selected ? Color.accentColor : .secondary)
+                        .accessibilityHidden(true)
+                    Text(engine.rawValue)
+                        .font(.headline)
+                    Spacer(minLength: 4)
+                    if selected {
+                        Image(systemName: "checkmark")
+                            .font(.headline)
+                            .foregroundStyle(.tint)
+                            .accessibilityHidden(true)
+                    }
+                }
+                Text(detail)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(selected ? Color.accentColor.opacity(0.09) : Color(nsColor: .controlBackgroundColor), in: outline)
+            .overlay {
+                outline.strokeBorder(selected ? Color.accentColor : Color(nsColor: .separatorColor), lineWidth: selected ? 1.5 : 1)
+            }
+            .contentShape(outline)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(engine.rawValue))
+        .accessibilityHint(Text(detail))
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func clampCharacterLimit() {
@@ -157,12 +175,19 @@ struct GrammarEngineSettingsView: View {
             if connectionTest != nil {
                 Text("Checking…").font(.caption)
             } else if let configuration = LanguageToolProfile(preferences).configuration {
-                if let message = connection.message(for: configuration) {
+                if let message = connection.message(for: configuration), let date = connection.lastChecked(for: configuration) {
                     let failed = connection.failure(for: configuration) != nil
-                    Label(message, systemImage: failed ? "exclamationmark.triangle" : "checkmark.circle")
-                        .font(.caption)
-                        .foregroundStyle(failed ? Color.primary : Color.secondary)
-                        .accessibilityLabel(message)
+                    Label {
+                        Text("\(message) (\(date.formatted(date: .numeric, time: .shortened)))")
+                            .foregroundStyle(failed ? Color.red : .primary)
+                    } icon: {
+                        Image(systemName: failed ? "xmark.circle.fill" : "checkmark.circle.fill")
+                            .foregroundStyle(failed ? .red : .green)
+                    }
+                    .font(.caption)
+                    .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text("No checks yet").font(.caption).foregroundStyle(.secondary)
                 }
             } else {
                 Text(LanguageToolError.invalidEndpoint.userMessage).font(.caption)
@@ -175,6 +200,210 @@ struct GrammarEngineSettingsView: View {
         connectionTest = Task {
             _ = try? await LanguageToolClient.shared.check(text: LanguageToolClient.probeText, configuration: configuration, respectCooldown: false)
             if !Task.isCancelled { connectionTest = nil }
+        }
+    }
+}
+
+private struct GrammarSettingsHeader: View {
+    let title: LocalizedStringKey
+    let icon: String
+    let detail: LocalizedStringKey
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                Image(systemName: icon)
+                    .font(.title2)
+                    .foregroundColor(.accentColor)
+                Text(title)
+                    .font(.title3)
+                    .fontWeight(.semibold)
+            }
+            Text(detail)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+    }
+}
+
+struct GrammarLanguageSettingsView: View {
+    @ObservedObject var preferences: UserPreferences
+
+    private var writingLanguage: String {
+        let code = preferences.languageToolLanguage.trimmingCharacters(in: .whitespacesAndNewlines)
+        return code.isEmpty ? LanguageToolConfiguration.defaultLanguage : code
+    }
+
+    var body: some View {
+        Section {
+            if preferences.selectedGrammarEngine == .languageTool {
+                WritingLanguagePicker(preferences: preferences, selectedCode: writingLanguage)
+                    .id(preferences.languageToolEndpoint)
+            }
+            if preferences.selectedGrammarEngine == .harper || [LanguageToolConfiguration.defaultLanguage, "en"].contains(writingLanguage) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Picker("English dialect", selection: $preferences.selectedDialect) {
+                        ForEach(UserPreferences.availableDialects, id: \.self) { Text($0).tag($0) }
+                    }
+                    Text("Sets English spelling and usage, such as “color” in American English or “colour” in British English.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if preferences.selectedGrammarEngine == .languageTool, preferences.selectedDialect == "Indian" {
+                        Text("LanguageTool uses British English because it has no Indian English variant.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Toggle("Ignore selected languages", isOn: $preferences.enableLanguageDetection)
+                .help("Hide grammar suggestions in confidently detected passages")
+
+            Text("Hide grammar suggestions in documents and passages confidently detected as a selected language.")
+                .font(.caption)
+                .foregroundColor(.secondary)
+
+            if preferences.enableLanguageDetection {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Languages to ignore")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .padding(.top, 4)
+
+                    LanguageSelectorView(selectedLanguageCodes: $preferences.excludedLanguages)
+                }
+            }
+        } header: {
+            GrammarSettingsHeader(title: "Language preferences", icon: "globe",
+                                  detail: "Choose which languages to check and which to ignore.")
+        }
+    }
+}
+
+private struct WritingLanguagePicker: View {
+    @ObservedObject var preferences: UserPreferences
+    let selectedCode: String
+    @State private var languages: [LanguageToolLanguage]?
+    @State private var reload = 0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            LabeledContent("Writing language") {
+                Picker("Writing language", selection: Binding(get: { selectedCode }, set: { preferences.languageToolLanguage = $0 })) {
+                    Text("Automatic").tag(LanguageToolConfiguration.defaultLanguage)
+                    let options = languages ?? []
+                    if selectedCode != LanguageToolConfiguration.defaultLanguage, !options.contains(where: { $0.longCode == selectedCode }) {
+                        Text(Locale.current.localizedString(forIdentifier: selectedCode) ?? selectedCode).tag(selectedCode)
+                    }
+                    if !options.isEmpty {
+                        Divider()
+                        ForEach(options, id: \.longCode) { language in
+                            Text(language.displayName)
+                                .tag(language.longCode)
+                        }
+                    }
+                }
+                .labelsHidden()
+                .fixedSize()
+            }
+
+            if selectedCode == LanguageToolConfiguration.defaultLanguage {
+                Text("LanguageTool detects the language of each text.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            if let ignored = preferences.ignoredLanguageToolLanguage {
+                Label("\(ignored) is in Languages to ignore below. Remove it to see suggestions in this language.",
+                      systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+            }
+            if languages?.isEmpty == true {
+                Text("The server’s language list is unavailable. Test the connection to refresh it.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .task(id: reload) {
+            guard let configuration = LanguageToolProfile(preferences).configuration else { return }
+            let client = LanguageToolClient.shared
+            guard client.connection.failure(for: configuration)?.retriesAutomatically != true else {
+                languages = []
+                return
+            }
+            let options = try? await client.availableLanguages(for: configuration)
+            guard !Task.isCancelled else { return }
+            let sharedDialects = Set(UserPreferences.availableDialects.map(LanguageToolProfile.englishVariant(for:)))
+            languages = options?.filter { !sharedDialects.contains($0.longCode) } ?? []
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .grammarEngineSettingsChanged, object: LanguageToolClient.shared.connection)) { _ in
+            if languages?.isEmpty == true { reload += 1 }
+        }
+    }
+}
+
+private struct LocalServerSetup: View {
+    @State private var expanded = false
+    @State private var copied = false
+
+    private let install = "brew install languagetool"
+    private let start = "brew services start languagetool"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button {
+                expanded.toggle()
+            } label: {
+                HStack {
+                    Label("Set up a local server", systemImage: "terminal")
+                    Spacer()
+                    Image(systemName: expanded ? "chevron.down" : "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(expanded ? "Expanded" : "Collapsed")
+
+            if expanded {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Run these commands in Terminal to install LanguageTool with Homebrew. The second command starts the server now and at login.")
+                    Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
+                        GridRow {
+                            Text("Install").foregroundStyle(.secondary)
+                            Text(install).monospaced().textSelection(.enabled)
+                        }
+                        GridRow {
+                            Text("Start").foregroundStyle(.secondary)
+                            Text(start).monospaced().textSelection(.enabled)
+                        }
+                    }
+                    .padding(10)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(.background, in: RoundedRectangle(cornerRadius: 6))
+
+                    HStack(spacing: 14) {
+                        Button {
+                            ClipboardManager.copy([install, start].joined(separator: "\n"))
+                            copied = true
+                        } label: {
+                            Label(copied ? "Copied" : "Copy commands", systemImage: copied ? "checkmark" : "doc.on.doc")
+                        }
+                        if let guide = URL(string: "https://dev.languagetool.org/http-server") {
+                            Link("LanguageTool server guide", destination: guide)
+                        }
+                    }
+                    Text("Keep the server address at \(LanguageToolConfiguration.defaultEndpointString), then select Test Connection.")
+                        .foregroundStyle(.secondary)
+                }
+                .font(.callout)
+                .padding(.vertical, 6)
+            }
+        }
+        .task(id: copied) {
+            guard copied else { return }
+            do { try await Task.sleep(for: .seconds(2)) } catch { return }
+            copied = false
         }
     }
 }

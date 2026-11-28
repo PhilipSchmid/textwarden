@@ -89,6 +89,8 @@ The current factory includes dedicated parsers for Slack, Claude, browsers, Noti
 
 `AnalysisCoordinator` stores the current `TextSegment`, captures the user's grammar settings on the main actor, then dispatches Harper analysis to `analysisQueue` or schedules a cancellable LanguageTool check. Sketch Pad and the browser extension use the same engine selection.
 
+`GrammarTextLimit` defines the inclusive 100,000 UTF-16-unit editor limit. The Mac app advertises it during the extension handshake. Local LanguageTool requests run sequentially within the configured request size, and each response is mapped back to the original document’s Unicode-scalar offsets. Off-device checks enforce the configured whole-document cap before sending any text.
+
 Each background request carries a `GrammarAnalysisRequest` with four identity checks:
 
 - generation number;

@@ -311,6 +311,12 @@ final class BrowserIntegration: ObservableObject {
             snapshots.removeValue(forKey: session); results.removeValue(forKey: session); styleResults.removeValue(forKey: session)
             if shownSession == session { popover.hide(); shownSession = nil }
         case "applied":
+            if message.status == "overLimit", message.text == nil {
+                if let pending = pendingApply, pending.session == session {
+                    finishApply(success: message.revision == pending.revision + 1 && !GrammarTextLimit.allows(pending.expected))
+                }
+                return
+            }
             guard let previous = snapshots[session], let revision = message.revision,
                   message.status == "ok", let text = message.text,
                   revision == (previous.revision ?? -1) + 1
@@ -428,7 +434,7 @@ final class BrowserIntegration: ObservableObject {
                                        appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
                                        appBuild: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
                                        browserPause: preferences.getPauseDuration(for: browser).rawValue,
-                                       globalPause: preferences.pauseDuration.rawValue, browserBundleID: browser))
+                                       globalPause: preferences.pauseDuration.rawValue, browserBundleID: browser, editorLimit: GrammarTextLimit.maximum))
     }
 
     private func cancelTool() {
@@ -657,7 +663,7 @@ final class BrowserIntegration: ObservableObject {
     private func replaceSelection(_ replacement: String, target: BrowserMessage) async {
         guard isCurrent(target), !Task.isCancelled, UserPreferences.shared.enableStyleChecking,
               let session = target.session, let owner = owners[session], let connection = connections[owner],
-              replacement.utf16.count <= 20000,
+              GrammarTextLimit.allows(replacement),
               [browserID(for: session), Bundle.main.bundleIdentifier].contains(NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
         else { return }
         NSRunningApplication.runningApplications(withBundleIdentifier: browserID(for: session)).first?.activate()
@@ -719,9 +725,11 @@ final class BrowserIntegration: ObservableObject {
         guard let snapshot = snapshots[session], let text = snapshot.text,
               let owner = owners[session], let connection = connections[owner]
         else { return }
-        let issues = (results[session] ?? []).enumerated().compactMap { index, error -> BrowserIssue? in
-            guard let range = TextIndexConverter.scalarRangeToUTF16CFRange(start: error.start, end: error.end, in: text) else { return nil }
-            var issue = BrowserIssue(id: index, start: range.location, end: range.location + range.length, message: error.message, suggestions: error.suggestions)
+        let findings = results[session] ?? []
+        let offsets = findings.isEmpty ? [:] : TextIndexConverter.utf16OffsetsByScalarOffset(in: text)
+        let issues = findings.enumerated().compactMap { index, error -> BrowserIssue? in
+            guard let start = offsets[error.start], let end = offsets[error.end] else { return nil }
+            var issue = BrowserIssue(id: index, start: start, end: max(start + 1, end), message: error.message, suggestions: error.suggestions)
             NSApp.effectiveAppearance.performAsCurrentDrawingAppearance {
                 if let color = ErrorOverlayWindow.underlineColor(for: error.category).usingColorSpace(.sRGB) {
                     let rgb = "\(color.redComponent * 255),\(color.greenComponent * 255),\(color.blueComponent * 255)"

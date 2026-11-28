@@ -50,9 +50,7 @@ struct LanguageToolProfile: Sendable {
 
     func analyze(_ text: String, client: LanguageToolClient = .shared) async throws -> GrammarAnalysisResult {
         guard let configuration else { throw LanguageToolError.invalidEndpoint }
-        guard text.count <= configuration.characterLimit else {
-            throw LanguageToolError.textTooLong(characters: text.count, limit: configuration.characterLimit)
-        }
+        guard GrammarTextLimit.allows(text) else { throw GrammarTextLimit.exceeded }
         let started = DispatchTime.now().uptimeNanoseconds
         let excluded = excludedRanges(in: text)
         let skip = excluded.count == 1 && excluded[0] == 0 ..< text.unicodeScalars.count
@@ -84,6 +82,7 @@ struct LanguageToolProfile: Sendable {
 extension GrammarEngine {
     /// Shared entry point for the browser extension and Sketch Pad. Native monitoring also injects Harper for testing.
     static func analyzeWithSelectedEngine(_ text: String, preferences: UserPreferences) async throws -> GrammarAnalysisResult {
+        guard GrammarTextLimit.allows(text) else { throw GrammarTextLimit.exceeded }
         if preferences.selectedGrammarEngine == .languageTool {
             return try await LanguageToolProfile(preferences).analyze(text)
         }

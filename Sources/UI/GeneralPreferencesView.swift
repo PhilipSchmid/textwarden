@@ -354,11 +354,12 @@ struct GeneralPreferencesView: View {
             }
 
             Section {
-                KeyboardShortcuts.Recorder("Apply 1st Suggestion:", name: .applySuggestion1)
-                KeyboardShortcuts.Recorder("Apply 2nd Suggestion:", name: .applySuggestion2)
-                KeyboardShortcuts.Recorder("Apply 3rd Suggestion:", name: .applySuggestion3)
+                ForEach(Array(KeyboardShortcuts.Name.quickApplyShortcuts.enumerated()), id: \.offset) { index, name in
+                    KeyboardShortcuts.Recorder("Apply Suggestion \(index + 1):", name: name)
+                }
+                KeyboardShortcuts.Recorder("Choose by Number:", name: .chooseSuggestionByNumber)
 
-                Text("Quickly apply suggestions by number from the popover")
+                Text("For lists with ten or more suggestions, use Choose by Number, type the suggestion number, and press Return.")
                     .font(.caption)
                     .foregroundColor(.secondary)
                     .padding(.top, 4)

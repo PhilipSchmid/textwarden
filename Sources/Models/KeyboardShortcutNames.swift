@@ -59,20 +59,22 @@ extension KeyboardShortcuts.Name {
 
     // MARK: - Quick Actions
 
-    /// Apply first suggestion (⌥1)
-    static let applySuggestion1 = Self("applySuggestion1", default: .init(.one, modifiers: .option))
+    static let quickApplyShortcuts: [Self] = {
+        let keys: [KeyboardShortcuts.Key] = [.one, .two, .three, .four, .five, .six, .seven, .eight, .nine]
+        return keys.enumerated().map { index, key in
+            Self("applySuggestion\(index + 1)", default: .init(key, modifiers: .option))
+        }
+    }()
 
-    /// Apply second suggestion (⌥2)
-    static let applySuggestion2 = Self("applySuggestion2", default: .init(.two, modifiers: .option))
+    static let chooseSuggestionByNumber = Self("chooseSuggestionByNumber", default: .init(.zero, modifiers: .option))
 
-    /// Apply third suggestion (⌥3)
-    static let applySuggestion3 = Self("applySuggestion3", default: .init(.three, modifiers: .option))
-
-    static let quickApplyShortcuts: [KeyboardShortcuts.Name] = [
-        .applySuggestion1,
-        .applySuggestion2,
-        .applySuggestion3,
-    ]
+    @MainActor
+    static func quickApplyDescription(at index: Int) -> String? {
+        if quickApplyShortcuts.indices.contains(index) {
+            return KeyboardShortcuts.getShortcut(for: quickApplyShortcuts[index])?.description
+        }
+        return KeyboardShortcuts.getShortcut(for: .chooseSuggestionByNumber).map { "\($0.description)  \(index + 1)↩" }
+    }
 
     // MARK: - Popover Shortcuts Management
 
@@ -83,19 +85,21 @@ extension KeyboardShortcuts.Name {
         .dismissSuggestion,
         .previousSuggestion,
         .nextSuggestion,
-    ] + quickApplyShortcuts
+    ]
 
     /// Enable all popover-specific shortcuts
-    static func enablePopoverShortcuts() {
-        for shortcut in popoverShortcuts {
-            KeyboardShortcuts.enable(shortcut)
+    static func enablePopoverShortcuts(suggestionCount: Int) {
+        KeyboardShortcuts.enable(popoverShortcuts)
+        KeyboardShortcuts.enable(Array(quickApplyShortcuts.prefix(suggestionCount)))
+        KeyboardShortcuts.disable(Array(quickApplyShortcuts.dropFirst(suggestionCount)))
+        if suggestionCount > quickApplyShortcuts.count {
+            KeyboardShortcuts.enable(.chooseSuggestionByNumber)
+        } else {
+            KeyboardShortcuts.disable(.chooseSuggestionByNumber)
         }
     }
 
-    /// Disable all popover-specific shortcuts
     static func disablePopoverShortcuts() {
-        for shortcut in popoverShortcuts {
-            KeyboardShortcuts.disable(shortcut)
-        }
+        KeyboardShortcuts.disable(popoverShortcuts + quickApplyShortcuts + [.chooseSuggestionByNumber])
     }
 }

@@ -48,7 +48,15 @@ final class BrowserConnection: @unchecked Sendable {
             lock.unlock()
             guard canWrite else { return }
             do {
-                try BrowserSocket.write(BrowserWire.encode(message), to: descriptor)
+                let packet: Data
+                do {
+                    packet = try BrowserWire.encode(message)
+                } catch BrowserWireError.oversizedMessage where message.kind == "result" {
+                    let notice = BrowserMessage(kind: "result", session: message.session, revision: message.revision, errors: [],
+                                                status: "Too many suggestions to display at once. Check a shorter section.", action: "grammarUnavailable")
+                    packet = try BrowserWire.encode(notice)
+                }
+                try BrowserSocket.write(packet, to: descriptor)
             } catch {
                 shutdown(descriptor, SHUT_RDWR)
             }

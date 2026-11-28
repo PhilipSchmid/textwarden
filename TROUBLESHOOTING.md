@@ -43,8 +43,8 @@ Open **Preferences → Grammar**, select **LanguageTool**, and click **Test Conn
 | Redirect or missing /v2/check | Check the saved address. It should identify the server directly. After correcting it, save the address and click **Test Connection**. |
 | Incomplete check or oversized reply | Try a shorter passage and check the server’s limits. The editor shows the failure until it receives a complete check. |
 | Secure connection failed or access denied | Check the certificate or server access settings. For an on-device installation, use the recommended `http://localhost:8081` address. |
-| LanguageTool rejected the check | Set **Language** to `auto` or a language code supported by your installation. |
-| Text exceeds the limit | Increase **Maximum text size** or switch to Harper. Browser-extension editors also have their own 20,000 UTF-16-unit limit. |
+| LanguageTool rejected the check | Choose **Automatic** under **Writing language**, or select a language offered by your server. **Test Connection** refreshes an unavailable language list after the server recovers. |
+| Text exceeds the limit | Both engines pause above 100,000 UTF-16 units per editor. Split the draft into smaller documents to resume. Local LanguageTool automatically checks eligible drafts in parts. If your saved server is off-device, its **Maximum document size** can be lower. Above that setting, none of the document is sent. |
 | Connected, but I expected a suggestion | Check the English dialect, enabled categories, accepted words, ignored rules and excluded languages. A successful connection can produce zero suggestions. |
 
 The floating indicator and menu bar can open Grammar settings when LanguageTool is unavailable. Sketch Pad shows the reason in Insights. See [Grammar engine setup](CONFIGURATION.md#grammar-engine).
@@ -150,7 +150,7 @@ Open **Preferences → Style** to see the current availability state. **Model No
 
 Style suggestions are off by default. After you enable them, automatic analysis waits for at least 50 characters, a three-second typing pause, and the 30-second rate limit. Press `⌥⌃S` for a manual style check.
 
-Harper grammar and spelling, language detection, and Flesch readability scoring do not require Apple Intelligence.
+Harper and LanguageTool can both check grammar and spelling when Apple Intelligence is unavailable. Language detection and Flesch readability scoring also work independently.
 
 ## High CPU or Memory Use
 

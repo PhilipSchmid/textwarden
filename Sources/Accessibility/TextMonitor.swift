@@ -961,9 +961,6 @@ class TextMonitor: ObservableObject {
 
     // MARK: - Text Extraction
 
-    /// Maximum text length to analyze (prevent analyzing huge terminal buffers)
-    private let maxTextLength = 100_000
-
     /// Extract text from UI element
     func extractText(from element: AXUIElement) {
         // Performance profiling for text extraction
@@ -1085,8 +1082,11 @@ class TextMonitor: ObservableObject {
             }
 
             // Skip analyzing huge text buffers (terminals, logs, etc.)
-            if text.count > maxTextLength {
-                Logger.debug("TextMonitor: Text too long (\(text.count) chars) - skipping analysis", category: Logger.accessibility)
+            if !GrammarTextLimit.allows(text), let context = currentContext {
+                debounceTimer?.invalidate()
+                currentText = ""
+                onTextChange?("", context, .grammarTextLimit)
+                RuntimeHealthStore.shared.update(state: .inactive, reason: .grammarTextLimit, context: context)
                 return
             }
 

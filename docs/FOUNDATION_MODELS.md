@@ -1,6 +1,6 @@
 # Apple Foundation Models Integration
 
-TextWarden uses Apple's [Foundation Models framework](https://developer.apple.com/documentation/FoundationModels) for optional, on-device writing assistance. Harper remains the grammar and spell-checking engine; Foundation Models handles style suggestions, composition, sentence simplification, and readability tips.
+TextWarden uses Apple's [Foundation Models framework](https://developer.apple.com/documentation/FoundationModels) for optional, on-device style suggestions, composition, sentence simplification, and readability tips. Spelling and grammar use the engine selected in Preferences, either bundled Harper or a configured LanguageTool server. [Grammar engine settings](../CONFIGURATION.md#grammar-engine)
 
 ## Availability
 
@@ -157,7 +157,7 @@ All operations throw `FoundationModelsError`:
 | `analysisError(String)` | Another request or conversion failure |
 | `selectionTooLong` | The selected passage exceeds the input budget; no truncation or replacement occurs |
 
-Callers log the failure and keep Harper grammar results available. Foundation Models failures do not disable local grammar checking.
+Callers log the failure and keep results from the selected grammar engine available.
 
 ## Privacy and Logging
 
@@ -169,7 +169,7 @@ Foundation Models request errors use fixed messages rather than framework debug 
 
 When changing the integration:
 
-1. Test every availability state and confirm Harper still works when AI is unavailable.
+1. Test each availability state and confirm grammar checking still works with Harper and with a local LanguageTool server.
 2. Test selected-text and full-field manual checks.
 3. Confirm stale automatic results are discarded after editing or changing focus.
 4. Test all sampling presets and regeneration paths.

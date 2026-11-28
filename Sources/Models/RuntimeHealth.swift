@@ -48,7 +48,7 @@ enum InactiveReason: String, Codable, Equatable {
         case .unsupportedField: "This field does not provide the information TextWarden needs."
         case .unsupportedApplication: "TextWarden is not used in this app."
         case .grammarEngineUnavailable: "LanguageTool could not check this text. Test the connection in Settings → Grammar or choose Harper."
-        case .grammarTextLimit: "This text exceeds the LanguageTool limit in Settings → Grammar."
+        case .grammarTextLimit: GrammarTextLimit.message
         case .noEditableField: "Move the cursor to an editable text field to start checking."
         }
     }
