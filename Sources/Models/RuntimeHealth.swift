@@ -223,6 +223,7 @@ struct RuntimeHealthSnapshot: Equatable {
     let bundleIdentifier: String?
     let lastSuccessfulCheck: Date?
     let action: RecoveryAction?
+    var grammarFailureDetail: String?
 
     static let idle = RuntimeHealthSnapshot(
         state: .inactive,
@@ -246,7 +247,7 @@ struct RuntimeHealthSnapshot: Equatable {
         case .active:
             capabilities.supportLabel
         case .limited:
-            grammarFailure?.displayMessage ?? capabilities.supportLabel
+            grammarFailureDetail ?? grammarFailure?.displayMessage ?? capabilities.supportLabel
         case .recovering:
             "Recovering"
         case .inactive:
@@ -296,6 +297,7 @@ final class RuntimeHealthStore: ObservableObject {
         capabilities: CapabilitySet = [],
         context: ApplicationContext? = nil,
         action: RecoveryAction? = nil,
+        grammarFailureDetail: String? = nil,
         successfulAt: Date? = nil
     ) {
         snapshot = RuntimeHealthSnapshot(
@@ -307,7 +309,8 @@ final class RuntimeHealthStore: ObservableObject {
             lastSuccessfulCheck: successfulAt ?? (
                 context?.bundleIdentifier == snapshot.bundleIdentifier ? snapshot.lastSuccessfulCheck : nil
             ),
-            action: action
+            action: action,
+            grammarFailureDetail: grammarFailureDetail
         )
     }
 

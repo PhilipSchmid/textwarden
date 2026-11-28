@@ -1259,7 +1259,7 @@ class SketchPadViewModel: ObservableObject {
             do {
                 grammarResult = try await GrammarEngine.analyzeWithSelectedEngine(text, preferences: .shared)
             } catch {
-                failure = (error as? LanguageToolError)?.userMessage ?? "Grammar checking is unavailable."
+                failure = (error as? LanguageToolError)?.checkMessage ?? "Grammar checking is unavailable."
                 grammarResult = GrammarAnalysisResult(errors: [], wordCount: 0, analysisTimeMs: 0)
             }
             analysisInProgressForDocuments.remove(documentId)

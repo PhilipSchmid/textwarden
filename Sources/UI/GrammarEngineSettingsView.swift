@@ -3,16 +3,12 @@ import SwiftUI
 struct GrammarEngineSettingsView: View {
     @ObservedObject private var preferences = UserPreferences.shared
     @FocusState private var editingLimit: Bool
-    @State private var connectionState: ConnectionState = .untested
-    /// Identifies the newest connection test. A slow test against the previous
-    /// address must not report its result over a newer one.
-    @State private var connectionTestGeneration = 0
+    @ObservedObject private var connection = LanguageToolClient.shared.connection
+    @State private var address = ""
+    @State private var connectionTest: Task<Void, Never>?
 
-    private enum ConnectionState: Equatable {
-        case untested
-        case checking
-        case reachable
-        case unreachable(String)
+    private var addressChanged: Bool {
+        address != preferences.languageToolEndpoint
     }
 
     var body: some View {
@@ -25,7 +21,7 @@ struct GrammarEngineSettingsView: View {
             .pickerStyle(.segmented)
             Text(preferences.selectedGrammarEngine == .harper
                 ? "Harper checks English on this Mac and is ready to use."
-                : "LanguageTool checks writing through a server you run on this Mac.")
+                : "For on-device LanguageTool checks, use a server on localhost.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -44,11 +40,23 @@ struct GrammarEngineSettingsView: View {
                         Text("Server address")
                             .foregroundColor(.secondary)
                         LeftAlignedTextField(
-                            text: $preferences.languageToolEndpoint,
+                            text: $address,
                             placeholder: LanguageToolConfiguration.defaultEndpointString
                         )
                         .frame(height: 22)
                         .accessibilityLabel("Server address")
+                        if addressChanged {
+                            Button("Save Address") {
+                                preferences.languageToolEndpoint = address.trimmingCharacters(in: .whitespacesAndNewlines)
+                            }
+                            .disabled(LanguageToolConfiguration.serverURL(address) == nil)
+                        }
+                    }
+                    if let host = LanguageToolConfiguration.serverURL(address)?.host, !LanguageToolConfiguration.isLoopback(host) {
+                        Text(addressChanged ? "Saving this address sends future grammar checks to \(host)." : "Grammar checks send your writing to \(host).")
+                            .font(.caption)
+                    } else if addressChanged, LanguageToolConfiguration.serverURL(address) == nil {
+                        Text(LanguageToolError.invalidEndpoint.userMessage).font(.caption)
                     }
 
                     HStack {
@@ -108,7 +116,7 @@ struct GrammarEngineSettingsView: View {
                         Button("Test Connection") {
                             testConnection()
                         }
-                        .disabled(connectionState == .checking)
+                        .disabled(connectionTest != nil || addressChanged)
                         .help("Check a sample sentence with the current server and language.")
 
                         statusLabel
@@ -122,10 +130,15 @@ struct GrammarEngineSettingsView: View {
                 .font(.headline)
         }
         .onChange(of: editingLimit) { if !editingLimit { clampCharacterLimit() } }
-        .onChange(of: preferences.selectedGrammarEngine) { resetConnectionTest() }
-        .onChange(of: preferences.languageToolEndpoint) { resetConnectionTest() }
-        .onChange(of: preferences.languageToolLanguage) { resetConnectionTest() }
-        .onChange(of: preferences.selectedDialect) { resetConnectionTest() }
+        .onAppear { address = preferences.languageToolEndpoint }
+        .onDisappear { stopTest() }
+        .onChange(of: preferences.selectedGrammarEngine) { stopTest() }
+        .onChange(of: preferences.languageToolEndpoint) {
+            address = preferences.languageToolEndpoint
+            stopTest()
+        }
+        .onChange(of: preferences.languageToolLanguage) { stopTest() }
+        .onChange(of: preferences.selectedDialect) { stopTest() }
     }
 
     private func clampCharacterLimit() {
@@ -133,69 +146,35 @@ struct GrammarEngineSettingsView: View {
         preferences.languageToolCharacterLimit = min(max(preferences.languageToolCharacterLimit, range.lowerBound), range.upperBound)
     }
 
-    private func resetConnectionTest() {
-        connectionTestGeneration &+= 1
-        connectionState = .untested
+    private func stopTest() {
+        connectionTest?.cancel()
+        connectionTest = nil
     }
 
     @ViewBuilder
     private var statusLabel: some View {
-        switch connectionState {
-        case .untested:
-            EmptyView()
-        case .checking:
-            Text("Checking…")
-                .font(.caption)
-                .foregroundColor(.secondary)
-        case .reachable:
-            Text("Connected to LanguageTool")
-                .font(.caption)
-                .foregroundColor(.green)
-        case let .unreachable(reason):
-            Text(reason)
-                .font(.caption)
-                .foregroundColor(.red)
+        if !addressChanged {
+            if connectionTest != nil {
+                Text("Checking…").font(.caption)
+            } else if let configuration = LanguageToolProfile(preferences).configuration {
+                if let message = connection.message(for: configuration) {
+                    let failed = connection.failure(for: configuration) != nil
+                    Label(message, systemImage: failed ? "exclamationmark.triangle" : "checkmark.circle")
+                        .font(.caption)
+                        .foregroundStyle(failed ? Color.primary : Color.secondary)
+                        .accessibilityLabel(message)
+                }
+            } else {
+                Text(LanguageToolError.invalidEndpoint.userMessage).font(.caption)
+            }
         }
     }
 
-    /// A valid response can be empty for the selected language and rules.
     private func testConnection() {
-        guard let configuration = LanguageToolProfile(preferences).configuration else {
-            connectionState = .unreachable("Must be a server on this Mac, such as http://localhost:8081.")
-            return
-        }
-
-        connectionTestGeneration &+= 1
-        let generation = connectionTestGeneration
-        connectionState = .checking
-        Task {
-            let outcome: ConnectionState
-            do {
-                _ = try await LanguageToolClient.shared.check(
-                    text: "She dont like it.",
-                    configuration: configuration,
-                    // A deliberate act by the user, so it must reach a server
-                    // they have just started rather than report the cooldown
-                    // left over from before they started it.
-                    respectCooldown: false
-                )
-                outcome = .reachable
-            } catch LanguageToolError.redirectRefused {
-                outcome = .unreachable("Server tried to redirect the check elsewhere. Redirects are never followed, because the text must stay on this Mac.")
-            } catch let LanguageToolError.responseTooLarge(bytes) {
-                outcome = .unreachable("Server sent an unexpectedly large reply (\(bytes) bytes).")
-            } catch let LanguageToolError.badStatus(code) {
-                outcome = .unreachable(LanguageToolError.badStatus(code).userMessage)
-            } catch {
-                outcome = .unreachable((error as? LanguageToolError)?.userMessage ?? "Start the server on this Mac and check its address.")
-            }
-
-            // The address or language may have changed while this ran, which
-            // already reset the status; reporting now would describe a server
-            // the user is no longer asking about.
-            guard connectionTestGeneration == generation else { return }
-            connectionState = outcome
-            if case .reachable = outcome { NotificationCenter.default.post(name: .grammarEngineSettingsChanged, object: preferences) }
+        guard let configuration = LanguageToolProfile(preferences).configuration else { return }
+        connectionTest = Task {
+            _ = try? await LanguageToolClient.shared.check(text: LanguageToolClient.probeText, configuration: configuration, respectCooldown: false)
+            if !Task.isCancelled { connectionTest = nil }
         }
     }
 }

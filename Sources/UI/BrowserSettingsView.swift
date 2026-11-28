@@ -134,7 +134,7 @@ struct BrowserSettingsView: View {
                                 .fontWeight(.semibold)
                         }
 
-                        Text("Add precise underlines and native writing tools to web editors. Text stays on your Mac.")
+                        Text("Add precise underlines and native writing tools to web editors. Uses the grammar engine selected in Settings.")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

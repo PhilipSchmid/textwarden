@@ -367,7 +367,7 @@ class UserPreferences: ObservableObject {
     /// Base URL of that server. Any endpoint speaking `/v2/check` works.
     @Published var languageToolEndpoint: String {
         didSet {
-            defaults.set(languageToolEndpoint, forKey: Keys.languageToolEndpoint)
+            defaults.set(languageToolEndpoint, forKey: Keys.languageToolServerAddress)
             grammarSettingChanged(languageToolEndpoint, from: oldValue)
         }
     }
@@ -971,7 +971,12 @@ class UserPreferences: ObservableObject {
         } else {
             selectedGrammarEngine = defaults.bool(forKey: Keys.enableLanguageToolSource) ? .languageTool : .harper
         }
-        languageToolEndpoint = defaults.string(forKey: Keys.languageToolEndpoint) ?? LanguageToolConfiguration.defaultEndpointString
+        // The preview saved every keystroke, even addresses it refused to use.
+        let previousAddress = defaults.string(forKey: Keys.languageToolEndpoint)
+        let previousLocalAddress = previousAddress.flatMap { address in
+            URL(string: address)?.host.map(LanguageToolConfiguration.isLoopback) == true ? address : nil
+        }
+        languageToolEndpoint = defaults.string(forKey: Keys.languageToolServerAddress) ?? previousLocalAddress ?? LanguageToolConfiguration.defaultEndpointString
         languageToolLanguage = defaults.string(forKey: Keys.languageToolLanguage) ?? LanguageToolConfiguration.defaultLanguage
         languageToolCharacterLimit = defaults.object(forKey: Keys.languageToolCharacterLimit) as? Int
             ?? LanguageToolConfiguration.defaultCharacterLimit
@@ -1524,6 +1529,7 @@ class UserPreferences: ObservableObject {
         static let selectedGrammarEngine = "selectedGrammarEngine"
         static let enableLanguageToolSource = "enableLanguageToolSource"
         static let languageToolEndpoint = "languageToolEndpoint"
+        static let languageToolServerAddress = "languageToolServerAddress"
         static let languageToolLanguage = "languageToolLanguage"
         static let languageToolCharacterLimit = "languageToolCharacterLimit"
         static let enableLanguageDetection = "enableLanguageDetection"

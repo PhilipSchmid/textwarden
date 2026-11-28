@@ -766,7 +766,7 @@ class FloatingErrorIndicator: NSPanel {
         // - Mode is empty (no errors/suggestions) AND
         // - Always show indicator is off
         // When alwaysShowIndicator is on, show indicator with success state (green checkmark)
-        contentView?.toolTip = grammarFailure?.displayMessage
+        contentView?.toolTip = grammarFailure == nil ? nil : RuntimeHealthStore.shared.snapshot.title
         guard !mode.isEmpty || alwaysShowIndicator || grammarFailure != nil else {
             Logger.debug("FloatingErrorIndicator: No errors or suggestions, hiding", category: Logger.ui)
             hide()

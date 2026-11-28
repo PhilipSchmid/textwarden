@@ -23,6 +23,18 @@ final class GrammarEngineSelectionTests: XCTestCase {
         XCTAssertEqual(UserPreferences(defaults: store).selectedGrammarEngine, .harper)
     }
 
+    func testOnlyPreviouslySupportedAddressesMigrateUntilANewAddressIsSaved() throws {
+        let store = try defaults()
+        store.set("http://127.0.0.1:8089/tool", forKey: "languageToolEndpoint")
+        XCTAssertEqual(UserPreferences(defaults: store).languageToolEndpoint, "http://127.0.0.1:8089/tool")
+        store.removeObject(forKey: "languageToolServerAddress")
+        store.set("https://unconfirmed.example.org", forKey: "languageToolEndpoint")
+        let preferences = UserPreferences(defaults: store)
+        XCTAssertEqual(preferences.languageToolEndpoint, LanguageToolConfiguration.defaultEndpointString)
+        preferences.languageToolEndpoint = "https://grammar.example.org"
+        XCTAssertEqual(UserPreferences(defaults: store).languageToolEndpoint, "https://grammar.example.org")
+    }
+
     func testRequestInheritsDialectCategoriesAndNamespacedRules() throws {
         let preferences = try UserPreferences(defaults: defaults())
         preferences.selectedDialect = "British"

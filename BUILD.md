@@ -115,6 +115,8 @@ make fmt
 
 Local Swift tests skip the visible Quick Rewrite, Compose, and onboarding checks by default, including when run from Xcode or `make ci-check`. Both macOS CI test jobs enable those checks. Use `make test-desktop` to include them in a local Swift run. See the [live testing guide](docs/testing/README.md) for checks that drive other apps.
 
+With the Homebrew LanguageTool service listening on localhost:8081, run `TEST_RUNNER_TEXTWARDEN_TEST_LANGUAGETOOL=1 make test-swift` to exercise dialects, dictionaries and connection recovery. The suite also starts a temporary HTTP server to test timeouts, cancellations, redirects and invalid or oversized replies.
+
 ## Clean Builds
 
 ```bash

@@ -37,7 +37,12 @@ Open **Preferences → Grammar**, select **LanguageTool**, and click **Test Conn
 
 | What you see | What to check |
 | --- | --- |
-| LanguageTool unavailable | Run `brew services info languagetool` if you installed it with Homebrew. Start it with `brew services start languagetool`, confirm the server address, and click **Test Connection** again. |
+| Unreachable or taking too long | LanguageTool may still be starting. TextWarden retries automatically. For a Homebrew installation, check `brew services info languagetool` and start it with `brew services start languagetool`. |
+| Temporarily unavailable or limiting requests | TextWarden waits for the server, then checks the current draft again. A server that specifies a retry time controls how soon it receives the next request. |
+| Invalid response | A starting server can briefly return a loading page. TextWarden retries with a sample sentence. If the message persists, verify the saved address. |
+| Redirect or missing /v2/check | Check the saved address. It should identify the server directly. After correcting it, save the address and click **Test Connection**. |
+| Incomplete check or oversized reply | Try a shorter passage and check the server’s limits. The editor shows the failure until it receives a complete check. |
+| Secure connection failed or access denied | Check the certificate or server access settings. For an on-device installation, use the recommended `http://localhost:8081` address. |
 | LanguageTool rejected the check | Set **Language** to `auto` or a language code supported by your installation. |
 | Text exceeds the limit | Increase **Maximum text size** or switch to Harper. Browser-extension editors also have their own 20,000 UTF-16-unit limit. |
 | Connected, but I expected a suggestion | Check the English dialect, enabled categories, accepted words, ignored rules and excluded languages. A successful connection can produce zero suggestions. |
