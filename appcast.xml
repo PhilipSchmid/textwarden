@@ -3,6 +3,28 @@
     <channel>
         <title>TextWarden Releases</title>
         <item>
+            <title>0.7.0-beta.1</title>
+            <pubDate>Sat, 28 Nov 2026 16:57:38 +0100</pubDate>
+            <sparkle:version>46</sparkle:version>
+            <sparkle:shortVersionString>0.7.0-beta.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <sparkle:channel>experimental</sparkle:channel>
+            <description>&lt;h3&gt;What&amp;#x27;s Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;docs(site): feature the grammar engine chooser (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/967bd09&quot;&gt;&lt;code&gt;967bd09&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;feat: unify grammar limits and suggestion shortcuts (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/5862129&quot;&gt;&lt;code&gt;5862129&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix: recover LanguageTool checks after outages (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/637ea0f&quot;&gt;&lt;code&gt;637ea0f&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;docs: explain grammar engine setup and recovery (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/d0e0314&quot;&gt;&lt;code&gt;d0e0314&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;feat: choose the grammar engine in settings (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/86feeb8&quot;&gt;&lt;code&gt;86feeb8&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix: Complete the external source teardown and stop mapping whole documents (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/8648b26&quot;&gt;&lt;code&gt;8648b26&lt;/code&gt;&lt;/a&gt;) by @cmore-zz&lt;/li&gt;
+&lt;li&gt;fix: Harden the external grammar source against hostile and changing conditions (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/05c9e0b&quot;&gt;&lt;code&gt;05c9e0b&lt;/code&gt;&lt;/a&gt;) by @cmore-zz&lt;/li&gt;
+&lt;li&gt;feat: Make the external grammar source resilient on slow servers (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/3907d99&quot;&gt;&lt;code&gt;3907d99&lt;/code&gt;&lt;/a&gt;) by @cmore-zz&lt;/li&gt;
+&lt;li&gt;feat: Add optional LanguageTool-compatible grammar source (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/749ce72&quot;&gt;&lt;code&gt;749ce72&lt;/code&gt;&lt;/a&gt;) by @cmore-zz&lt;/li&gt;
+&lt;li&gt;fix: align Apple Mail underlines after emoji (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/62effa5&quot;&gt;&lt;code&gt;62effa5&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;/ul&gt;</description>
+            <enclosure url="https://github.com/PhilipSchmid/textwarden/releases/download/v0.7.0-beta.1/TextWarden-0.7.0-beta.1-Universal.dmg" length="29658027" type="application/octet-stream" sparkle:edSignature="v1xwaoafX6wMaiekkVsSrLRQoYwkgB3ezgBc/umOAg3asfZPUu4+VWn1JKEo78qnWt4zDh4Z7pC9h8KIy7WTBw=="/>
+        </item>
+        <item>
             <title>0.6.5</title>
             <pubDate>Sat, 28 Nov 2026 12:22:54 +0100</pubDate>
             <sparkle:version>45</sparkle:version>

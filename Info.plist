@@ -19,9 +19,9 @@
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.6.5</string>
+	<string>0.7.0-beta.1</string>
 	<key>CFBundleVersion</key>
-	<string>45</string>
+	<string>46</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSUIElement</key>
@@ -31,12 +31,12 @@
 		<key>NSAllowsLocalNetworking</key>
 		<true/>
 	</dict>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>TextWarden connects to the LanguageTool server you chose in Grammar settings to check your writing.</string>
 	<key>NSAppleIntelligenceUsageDescription</key>
 	<string>TextWarden uses Apple Intelligence to suggest style improvements for your writing. All processing happens on your device.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2025 Philip Schmid. All rights reserved.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>TextWarden connects to the LanguageTool server you chose in Grammar settings to check your writing.</string>
 	<key>NSSupportsAutomaticTermination</key>
 	<true/>
 	<key>NSSupportsSuddenTermination</key>
