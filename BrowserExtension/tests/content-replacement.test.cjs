@@ -69,3 +69,14 @@ test("an editing command failure releases suppression and reports failure", () =
   assert.equal(h.sent.at(-1).status, "failed");
   assert.equal(h.context.menu.hidden, false);
 });
+
+test("a grammar engine failure keeps the page enabled and clears when the server recovers", () => {
+  const h = harness();
+  Object.assign(h.context, { suggestions: {}, enabled: true, setEnabled() { assert.fail("The engine cannot pause this page"); } });
+  h.apply({ kind: "result", errors: [], action: "grammarUnavailable", status: "Start the local server.", checkingEnabled: true });
+  assert.equal(h.context.grammarFailure, "Start the local server.");
+  assert.equal(h.context.status.textContent, h.context.grammarFailure);
+  h.apply({ kind: "result", errors: [], checkingEnabled: true });
+  assert.equal(h.context.grammarFailure, null);
+  assert.equal(h.context.status.textContent, "No grammar issues found");
+});

@@ -22,6 +22,18 @@ final class GrammarErrorFilterTests: XCTestCase {
         GrammarErrorModel(start: start, end: end, message: lint, severity: .warning, category: "Spelling", lintId: lint)
     }
 
+    func testLanguageToolAcceptedSpellingKeepsContextualFindings() {
+        let word = "Writely"
+        let vocabulary = Vocabulary()
+        vocabulary.words = [word]
+        let spelling = error(0, word.count, lint: "LanguageTool::SPELLING")
+        let grammar = GrammarErrorModel(start: 0, end: word.count, message: "Check agreement", severity: .warning,
+                                        category: "Grammar", lintId: "LanguageTool::AGREEMENT")
+        let config = GrammarFilterConfig(enabledCategories: ["Spelling", "Grammar"], ignoredRules: [], ignoredErrorTexts: [], useMacOSDictionary: false)
+        let result = GrammarErrorFilter.filter(errors: [spelling, grammar], sourceText: word, config: config, customVocabulary: vocabulary)
+        XCTAssertEqual(result.map(\.category), ["Grammar"])
+    }
+
     func testHarperSplitFollowsCategoriesAndIgnoredRules() throws {
         let text = "👩🏽‍💻 I found thebest example."
         let start = "👩🏽‍💻 I found ".unicodeScalars.count

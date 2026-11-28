@@ -899,7 +899,7 @@ struct PopoverContentView: View {
                 // Readability errors without suggestions just display the error message like any other error
 
                 WritingAssistantHeader(
-                    title: formatCategory(error.category),
+                    title: error.lintId.hasPrefix("LanguageTool::") ? "\(formatCategory(error.category)) · LanguageTool" : formatCategory(error.category),
                     accentColor: colors.categoryColor(for: error.category),
                     colors: colors,
                     textSize: captionTextSize,

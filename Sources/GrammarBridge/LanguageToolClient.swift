@@ -4,22 +4,21 @@
 //
 //  Optional client for a LanguageTool-compatible HTTP endpoint on this Mac.
 //
-//  TextWarden never bundles, downloads, or launches LanguageTool. This talks to
-//  a server the user already runs, it is disabled by default, and the endpoint
-//  is restricted to loopback so the text being checked never leaves the device.
-//  Anything speaking LanguageTool's /v2/check contract works, including a local
-//  proxy that merges in further sources before replying.
+//  Sends checks to a user-managed loopback server implementing /v2/check.
 //
 
 import Foundation
 
 /// Connection settings for an optional LanguageTool-compatible endpoint.
-struct LanguageToolConfiguration: Sendable, Equatable {
+struct LanguageToolConfiguration: Sendable, Hashable {
     /// Base URL of the server. Always loopback; see `isLoopback(_:)`.
     let endpoint: URL
 
     /// Language code sent with each request. `auto` defers to the server.
     let language: String
+    var preferredVariant: String?
+    var disabledRules: [String] = []
+    var disabledCategories: [String] = []
 
     /// Base allowance for a response before the request is abandoned.
     ///
@@ -31,9 +30,7 @@ struct LanguageToolConfiguration: Sendable, Equatable {
     /// Longest text, in characters, that is worth sending.
     ///
     /// Harper reads the whole document in process; this source re-sends it over
-    /// HTTP after every pause in typing, so the cost grows with the document
-    /// while the benefit does not. Above the limit the request is skipped and
-    /// Harper's results stand on their own.
+    /// HTTP after every pause in typing, so the limit bounds work on the server.
     let characterLimit: Int
 
     /// Largest reply worth decoding.
@@ -44,11 +41,7 @@ struct LanguageToolConfiguration: Sendable, Equatable {
     /// be decoded in full before anything could reject it.
     static let maximumResponseBytes = 4 * 1024 * 1024
 
-    /// Most matches worth converting from one reply.
-    ///
-    /// The overlay hides underlines past `maxErrorsForUnderlines`, two orders
-    /// of magnitude below this, so nothing a user can see is lost. It caps the
-    /// per-match conversion and the merge, both of which run on the main actor.
+    /// Bound conversion work for unusually large replies.
     static let maximumMatches = 2000
 
     static let defaultEndpointString = "http://localhost:8081"
@@ -161,9 +154,9 @@ struct LanguageToolConfiguration: Sendable, Equatable {
     }
 }
 
-/// Failure modes for an external check. All of them are non-fatal: the caller
-/// keeps the results it already has.
+/// A failed check has no findings for the current document revision.
 enum LanguageToolError: Error {
+    case invalidEndpoint
     case transport(Error)
     case badStatus(Int)
     case decoding(Error)
@@ -177,6 +170,22 @@ enum LanguageToolError: Error {
     case responseTooLarge(bytes: Int)
     /// The server answered with a redirect, which is never followed.
     case redirectRefused
+}
+
+extension LanguageToolError {
+    var userMessage: String {
+        switch self {
+        case .invalidEndpoint: "Use a server address on this Mac, such as http://localhost:8081."
+        case .badStatus(400): "LanguageTool rejected the check. Verify the language code or try auto."
+        case let .badStatus(code): "LanguageTool returned HTTP \(code). Check the server address and configuration."
+        case let .textTooLong(_, limit): "This text exceeds the \(limit)-character LanguageTool limit in Grammar settings."
+        case .transport, .cooldown: "LanguageTool is unavailable. Start the local server, then choose Test Connection in Grammar settings."
+        case .decoding: "The server returned an invalid LanguageTool response. Check its address."
+        case .redirectRefused: "The server redirected the check. Enter its direct local address."
+        case .responseTooLarge: "The server response was too large. Check a shorter passage."
+        case .cancelled: "The check was cancelled."
+        }
+    }
 }
 
 // MARK: - Wire Format
@@ -234,39 +243,22 @@ struct LanguageToolResponse: Decodable {
 
 // MARK: - Failure Cooldown
 
-/// Remembers a recent failure so a server that is not running costs one timeout
-/// rather than one per pause in typing.
-///
-/// Keyed by endpoint, because pointing TextWarden at a different server is a
-/// deliberate act that must take effect at once rather than after the wait.
-/// Tracks, per endpoint, how long to leave a failing server alone.
-///
-/// Keyed by endpoint rather than holding a single slot: requests against the
-/// old and new addresses overlap whenever the user edits the setting while a
-/// check is running, and whichever finishes last must not speak for the other.
+/// Editing the address, dialect or rules retries immediately, even after a rejected request.
 private actor FailureCooldown {
-    private var expiries: [URL: Date] = [:]
+    private var expiries: [LanguageToolConfiguration: Date] = [:]
 
-    func isActive(for endpoint: URL, now: Date = Date()) -> Bool {
-        guard let expiry = expiries[endpoint] else { return false }
-        guard now < expiry else {
-            expiries[endpoint] = nil
-            return false
-        }
-        return true
+    func isActive(for configuration: LanguageToolConfiguration) -> Bool {
+        expiries[configuration].map { $0 > Date() } ?? false
     }
 
-    func recordFailure(for endpoint: URL, duration: TimeInterval, now: Date = Date()) {
-        // Expired entries are dropped on the way past, so editing the address
-        // repeatedly cannot accumulate them.
+    func recordFailure(for configuration: LanguageToolConfiguration, duration: TimeInterval) {
+        let now = Date()
         expiries = expiries.filter { $0.value > now }
-        expiries[endpoint] = now.addingTimeInterval(duration)
+        expiries[configuration] = now.addingTimeInterval(duration)
     }
 
-    /// Clears the cooldown for one endpoint. A check against a server that
-    /// works says nothing about a different server that is still down.
-    func clear(for endpoint: URL) {
-        expiries[endpoint] = nil
+    func clear(for configuration: LanguageToolConfiguration) {
+        expiries[configuration] = nil
     }
 }
 
@@ -344,8 +336,7 @@ final class LanguageToolClient: Sendable {
             throw LanguageToolError.textTooLong(characters: characters, limit: configuration.characterLimit)
         }
 
-        let endpoint = configuration.checkURL
-        if respectCooldown, await cooldown.isActive(for: endpoint) {
+        if respectCooldown, await cooldown.isActive(for: configuration) {
             throw LanguageToolError.cooldown
         }
 
@@ -361,12 +352,12 @@ final class LanguageToolClient: Sendable {
             if error is CancellationError || (error as? URLError)?.code == .cancelled {
                 throw LanguageToolError.cancelled
             }
-            await cooldown.recordFailure(for: endpoint, duration: TimingConstants.externalGrammarSourceFailureCooldown)
+            await cooldown.recordFailure(for: configuration, duration: TimingConstants.languageToolFailureCooldown)
             throw LanguageToolError.transport(error)
         }
 
         if let http = response as? HTTPURLResponse, !(200 ..< 300).contains(http.statusCode) {
-            await cooldown.recordFailure(for: endpoint, duration: TimingConstants.externalGrammarSourceFailureCooldown)
+            await cooldown.recordFailure(for: configuration, duration: TimingConstants.languageToolFailureCooldown)
             // A 3xx reached here only because the redirect was refused, so say
             // that rather than reporting a status the user cannot act on.
             if (300 ..< 400).contains(http.statusCode) {
@@ -376,18 +367,18 @@ final class LanguageToolClient: Sendable {
         }
 
         guard data.count <= LanguageToolConfiguration.maximumResponseBytes else {
-            await cooldown.recordFailure(for: endpoint, duration: TimingConstants.externalGrammarSourceFailureCooldown)
+            await cooldown.recordFailure(for: configuration, duration: TimingConstants.languageToolFailureCooldown)
             throw LanguageToolError.responseTooLarge(bytes: data.count)
         }
 
         do {
             let errors = try Self.convert(responseData: data, in: text)
-            await cooldown.clear(for: endpoint)
+            await cooldown.clear(for: configuration)
             return errors
         } catch {
             // A reply TextWarden cannot read means this endpoint is not
             // speaking the expected contract, which retrying will not change.
-            await cooldown.recordFailure(for: endpoint, duration: TimingConstants.externalGrammarSourceFailureCooldown)
+            await cooldown.recordFailure(for: configuration, duration: TimingConstants.languageToolFailureCooldown)
             throw error
         }
     }
@@ -400,7 +391,11 @@ final class LanguageToolClient: Sendable {
         request.timeoutInterval = configuration.timeout(forCharacters: text.count)
         request.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.httpBody = formEncodedBody([("text", text), ("language", configuration.language)])
+        var fields = [("text", text), ("language", configuration.language)]
+        if configuration.language == "auto", let variant = configuration.preferredVariant { fields.append(("preferredVariants", variant)) }
+        if !configuration.disabledRules.isEmpty { fields.append(("disabledRules", configuration.disabledRules.joined(separator: ","))) }
+        if !configuration.disabledCategories.isEmpty { fields.append(("disabledCategories", configuration.disabledCategories.joined(separator: ","))) }
+        request.httpBody = formEncodedBody(fields)
         return request
     }
 
@@ -431,8 +426,6 @@ final class LanguageToolClient: Sendable {
         } catch {
             throw LanguageToolError.decoding(error)
         }
-        // Capped before conversion, which is per match and runs on the main
-        // actor by the time the results are merged.
         return convert(matches: Array(decoded.matches.prefix(LanguageToolConfiguration.maximumMatches)), in: text)
     }
 
@@ -490,22 +483,34 @@ final class LanguageToolClient: Sendable {
 
     /// Fold LanguageTool's categories into the names TextWarden already shows,
     /// so existing per-category preferences keep working without migration.
+    static let categories = [
+        "TYPOS": "Spelling",
+        "MISSPELLING": "Spelling",
+        "COMPOUNDING": "Spelling",
+        "GRAMMAR": "Grammar",
+        "PUNCTUATION": "Punctuation",
+        "TYPOGRAPHY": "Formatting",
+        "CASING": "Capitalization",
+        "CONFUSED_WORDS": "WordChoice",
+        "FALSE_FRIENDS": "WordChoice",
+        "COLLOCATIONS": "WordChoice",
+        "REDUNDANCY": "Redundancy",
+        "STYLE": "Style",
+        "PLAIN_ENGLISH": "Style",
+        "CREATIVE_WRITING": "Style",
+        "SEMANTICS": "Usage",
+        "IDIOMS": "Usage",
+        "REPETITIONS": "Repetition",
+        "REPETITIONS_STYLE": "Repetition",
+        "REGIONALISMS": "Regionalism",
+        "NONSTANDARD_PHRASES": "Nonstandard",
+        "BARBARISM": "Nonstandard",
+    ]
+
+    static let supportedCategories = Set(categories.values).union(["Miscellaneous"])
+
     static func category(forLanguageToolCategory id: String) -> String {
-        switch id.uppercased() {
-        case "TYPOS", "MISSPELLING", "COMPOUNDING": "Spelling"
-        case "GRAMMAR": "Grammar"
-        case "PUNCTUATION": "Punctuation"
-        case "TYPOGRAPHY": "Formatting"
-        case "CASING": "Capitalization"
-        case "CONFUSED_WORDS", "FALSE_FRIENDS", "COLLOCATIONS": "WordChoice"
-        case "REDUNDANCY": "Redundancy"
-        case "STYLE", "PLAIN_ENGLISH", "CREATIVE_WRITING": "Style"
-        case "SEMANTICS", "IDIOMS": "Usage"
-        case "REPETITIONS", "REPETITIONS_STYLE": "Repetition"
-        case "REGIONALISMS": "Regionalism"
-        case "NONSTANDARD_PHRASES", "BARBARISM": "Nonstandard"
-        default: "Miscellaneous"
-        }
+        categories[id.uppercased()] ?? "Miscellaneous"
     }
 
     /// Second signal for a rule whose category TextWarden does not recognise.

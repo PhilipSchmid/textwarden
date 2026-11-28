@@ -13,6 +13,7 @@
   const shadow = host.attachShadow({ mode: "closed" });
   let enabled = false, pageUnderlines = true, pendingTool, lastPageState, reconnectNeeded = false;
   let field, session, revision = 0, checkedText = "", issues = [], timer, composing = false, frame, editFailure;
+  let grammarFailure;
   let showUnderlines = true, underlineThickness = 2, checkingEnabled = true;
   let presentation = { width: 36, sectionHeight: 36, cornerRadius: 12, hoverEnabled: true, hoverDelay: 0, styleEnabled: true, alwaysShow: true, grammarColor: "orange" };
   let hoverTimer, hoveredIssue, drag, position, suppressClick = false, wordTargets = [];
@@ -77,7 +78,7 @@
     element.addEventListener("mousedown", (event) => event.preventDefault());
     element.addEventListener("click", action); parent.append(element); return element;
   }
-  function grammar() { if (issues.length) send("show", { errorID: issues[0].id, action: "indicator" }); }
+  function grammar() { if (grammarFailure) { status.textContent = grammarFailure; menu.hidden = false; scheduleRender(); } else if (issues.length) send("show", { errorID: issues[0].id, action: "indicator" }); }
   const suggestions = button(toolbar, "Suggestions", grammar, null, "grammar");
   const toolButtons = [];
   for (const [title, kind] of [["Style & Clarity", "style"], ["AI Compose", "compose"]]) {
@@ -153,10 +154,10 @@
   styleButton.addEventListener("pointermove", () => startHover({ id: "style" }, "style"));
   styleButton.addEventListener("pointerleave", endHover);
   function updateUI() {
-    toolbar.hidden = !enabled || !field || reconnectNeeded || (!issues.length && !presentation.alwaysShow && !presentation.styleEnabled);
-    suggestions.disabled = !issues.length; suggestions.textContent = !checkingEnabled ? "Ⅱ" : issues.length ? (issues.length > 9 ? "9+" : String(issues.length)) : "✓";
-    suggestions.title = status.textContent || "Suggestions";
-    suggestions.setAttribute("aria-label", issues.length ? `${issues.length} grammar ${issues.length === 1 ? "suggestion" : "suggestions"}` : checkingEnabled ? "No grammar suggestions" : "Checking is paused");
+    toolbar.hidden = !enabled || !field || reconnectNeeded || (!grammarFailure && !issues.length && !presentation.alwaysShow && !presentation.styleEnabled);
+    suggestions.disabled = !issues.length && !grammarFailure; suggestions.textContent = grammarFailure ? "!" : !checkingEnabled ? "Ⅱ" : issues.length ? (issues.length > 9 ? "9+" : String(issues.length)) : "✓";
+    suggestions.title = grammarFailure || status.textContent || "Suggestions";
+    suggestions.setAttribute("aria-label", grammarFailure || (issues.length ? `${issues.length} grammar ${issues.length === 1 ? "suggestion" : "suggestions"}` : checkingEnabled ? "No grammar suggestions" : "Checking is paused"));
     for (const [item] of toolButtons) item.disabled = !field || !checkingEnabled;
     for (const [item, kind] of toolButtons) { item.hidden = !presentation.styleEnabled; item.classList.toggle("working", kind === "style" && presentation.styleLoading); }
     const count = presentation.styleCount;
@@ -381,7 +382,7 @@
   }
 
   function release() {
-    endHover(); send("release"); field = null; session = null; checkedText = ""; pendingTool = null; issues = []; suggestions.disabled = true;
+    endHover(); send("release"); grammarFailure = null; field = null; session = null; checkedText = ""; pendingTool = null; issues = []; suggestions.disabled = true;
     observer.disconnect(); resizeObserver.disconnect();
     clearTimeout(timer); marks.replaceChildren();
     status.textContent = "Click a supported text field."; menu.hidden = true; updateUI();
@@ -481,7 +482,7 @@
       if (/(auto|scroll|hidden|clip)/.test(css.overflowX)) { clip.left = Math.max(clip.left, rect.left); clip.right = Math.min(clip.right, rect.right); }
       if (/(auto|scroll|hidden|clip)/.test(css.overflowY)) { clip.top = Math.max(clip.top, rect.top); clip.bottom = Math.min(clip.bottom, rect.bottom); }
     }
-    toolbar.hidden = clip.bottom <= clip.top || clip.right <= clip.left || (!issues.length && !presentation.alwaysShow && !presentation.styleEnabled);
+    toolbar.hidden = clip.bottom <= clip.top || clip.right <= clip.left || (!grammarFailure && !issues.length && !presentation.alwaysShow && !presentation.styleEnabled);
     if (toolbar.hidden) { menu.hidden = true; return; }
     if (!drag?.moved) toolbar.classList.toggle("horizontal", Boolean(position && ["top", "bottom"].includes(position.edge)));
     let left = Math.max(8, Math.min(innerWidth - toolbar.offsetWidth - 8, clip.right + 8));
@@ -552,7 +553,7 @@
     if (message.session !== session) return;
     if (field && eligible(field) !== field) { release(); return; }
     if (message.kind === "request" && message.action === "grammar") {
-      if (issues.length) grammar();
+      if (grammarFailure || issues.length) grammar();
       else status.textContent = "No suggestions are available yet.";
       return;
     }
@@ -571,6 +572,7 @@
       if (extract().text !== checkedText) return;
       issues = message.errors ?? []; rewriting = false;
       if (!editFailure) menu.hidden = true;
+      grammarFailure = message.action === "grammarUnavailable" ? message.status : null;
       checkingEnabled = message.checkingEnabled !== false; reconnectNeeded = false;
       if (!checkingEnabled) { setEnabled(false); return; }
       suggestions.disabled = !issues.length;

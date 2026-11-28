@@ -82,9 +82,11 @@ enum GrammarErrorFilter {
                 return true // Keep error if indices are invalid
             }
 
+            // A learned spelling can still be part of a LanguageTool grammar or style finding.
+            if error.lintId.hasPrefix(LanguageToolClient.lintIdPrefix + "::"), error.category != "Spelling" { return true }
+
             // Check custom vocabulary
             if customVocabulary.containsAnyWord(in: errorText) {
-                Logger.debug("GrammarErrorFilter: Filtering error for custom vocabulary word: '\(errorText)'", category: Logger.analysis)
                 return false
             }
 

@@ -247,6 +247,8 @@ class MenuBarController: NSObject, NSMenuDelegate {
             item = NSMenuItem(title: "Retry Now", action: #selector(retryCurrentCheck), keyEquivalent: "")
         case .resetIndicatorPosition:
             item = NSMenuItem(title: "Reset Indicator Position", action: #selector(openPreferences), keyEquivalent: "")
+        case .openSettings where snapshot.grammarFailure != nil:
+            item = NSMenuItem(title: "Open Grammar Settings…", action: #selector(openGrammarPreferences), keyEquivalent: "")
         case .enable, .openSettings, .reportCompatibility, .copyDiagnostics, .keepPaused:
             item = NSMenuItem(title: "Open Settings…", action: #selector(openPreferences), keyEquivalent: "")
         }
@@ -561,6 +563,8 @@ class MenuBarController: NSObject, NSMenuDelegate {
         }
 
         switch matchingInactiveReason {
+        case .grammarEngineUnavailable, .grammarTextLimit:
+            return .error
         case .permission, .siteDisabled, .consentRequired:
             return .inactive
         case .globalPause, .appPause, .secureField, .unsupportedField, .unsupportedApplication,
@@ -569,22 +573,18 @@ class MenuBarController: NSObject, NSMenuDelegate {
         }
     }
 
+    @objc private func openGrammarPreferences() {
+        showPreferences(.grammar)
+    }
+
     @objc private func openPreferences() {
-        Logger.debug("openPreferences() called - ActivationPolicy: \(NSApp.activationPolicy().rawValue)", category: Logger.ui)
+        showPreferences(.general)
+    }
 
-        PreferencesWindowController.shared.selectTab(0)
-
-        Logger.debug("Switching to .regular mode", category: Logger.ui)
-
-        // Switch to regular mode temporarily
+    private func showPreferences(_ tab: SettingsTab) {
+        PreferencesWindowController.shared.selectTab(tab.rawValue)
         NSApp.setActivationPolicy(.regular)
-
-        Logger.debug("setActivationPolicy(.regular) completed - ActivationPolicy: \(NSApp.activationPolicy().rawValue)", category: Logger.ui)
-
-        // Use NSApp.sendAction to open settings - let AppKit find the target
         NSApp.sendAction(#selector(AppDelegate.openSettingsWindow(selectedTab:)), to: nil, from: self)
-
-        Logger.debug("Sent openSettingsWindow action for General tab", category: Logger.ui)
     }
 
     @objc private func quitApp() {

@@ -27,7 +27,7 @@ struct GrammarAnalysisRequest: @unchecked Sendable {
         currentElement: AXUIElement?
     ) -> Bool {
         guard generation == currentGeneration,
-              sourceText == currentText,
+              let currentText, sourceText.utf8.elementsEqual(currentText.utf8),
               context == currentContext
         else {
             return false
@@ -88,6 +88,8 @@ extension AnalysisCoordinator {
     /// Invalidate any grammar result that has not reached the main actor yet.
     func invalidateGrammarAnalysis() {
         grammarAnalysisGeneration &+= 1
+        languageToolTask?.cancel()
+        languageToolTask = nil
     }
 
     /// Create an identity token for a newly dispatched grammar request.
@@ -106,7 +108,7 @@ extension AnalysisCoordinator {
     }
 
     /// Check all mutable inputs that could make a completed result stale.
-    func isCurrentGrammarAnalysis(_ request: GrammarAnalysisRequest) -> Bool {
+    private func isCurrentGrammarAnalysis(_ request: GrammarAnalysisRequest) -> Bool {
         request.matches(
             currentGeneration: grammarAnalysisGeneration,
             currentText: currentSegment?.content,
@@ -129,7 +131,7 @@ extension AnalysisCoordinator {
         let text = segment.content
 
         // Check if text has changed significantly
-        let hasChanged = text != previousText
+        let hasChanged = !text.utf8.elementsEqual(previousText.utf8)
 
         guard hasChanged else { return }
 
@@ -137,7 +139,7 @@ extension AnalysisCoordinator {
         // TODO: Implement true incremental diffing for large documents
         let shouldAnalyzeFull = text.count < 1000 || textHasChangedSignificantly(text)
 
-        if shouldAnalyzeFull {
+        if shouldAnalyzeFull || userPreferences.selectedGrammarEngine == .languageTool {
             analyzeFullText(segment)
         } else {
             // Incremental analysis for large docs
@@ -233,21 +235,7 @@ extension AnalysisCoordinator {
                     return
                 }
 
-                applyFilters(
-                    to: withRevivedExternalResults(result.errors, text: segmentContent, element: capturedElement),
-                    sourceText: segmentContent,
-                    element: capturedElement
-                )
-
-                // Long documents take this path for ordinary edits. Without
-                // this the external results would be dropped on every
-                // keystroke past the incremental threshold.
-                dispatchExternalGrammarSource(
-                    primary: result.errors,
-                    segment: segment,
-                    text: segmentContent,
-                    element: capturedElement
-                )
+                applyFilters(to: result.errors, sourceText: segmentContent, element: capturedElement)
 
                 // Record statistics with full details
                 let wordCount = segmentContent.split(separator: " ").count
@@ -285,6 +273,33 @@ extension AnalysisCoordinator {
             context: segment.context,
             element: element
         )
+
+        if userPreferences.selectedGrammarEngine == .languageTool {
+            let profile = LanguageToolProfile(userPreferences)
+            languageToolTask?.cancel()
+            if !currentErrors.isEmpty {
+                if suggestionPopover.isVisible, suggestionPopover.currentStyleSuggestion == nil { suggestionPopover.hide() }
+                applyFilters(to: [], sourceText: text, element: element, recordSuccessfulCheck: false)
+            }
+            languageToolTask = Task { [weak self] in
+                do {
+                    try await Task.sleep(for: .milliseconds(600))
+                    guard let self, isCurrentGrammarAnalysis(request) else { return }
+                    let result = try await profile.analyze(text)
+                    guard !Task.isCancelled, isCurrentGrammarAnalysis(request) else { return }
+                    handleGrammarResults(result, segment: segment, text: text, element: element)
+                } catch {
+                    guard let self, !Task.isCancelled, isCurrentGrammarAnalysis(request) else { return }
+                    let empty = GrammarAnalysisResult(errors: [], wordCount: 0, analysisTimeMs: 0)
+                    let tooLong = if case LanguageToolError.textTooLong = error { true } else { false }
+                    RuntimeHealthStore.shared.update(state: .limited, reason: tooLong ? .grammarTextLimit : .grammarEngineUnavailable,
+                                                     capabilities: capabilities(for: segment.context).subtracting(.grammar),
+                                                     context: segment.context, action: .openSettings)
+                    handleGrammarResults(empty, segment: segment, text: text, element: element, completedCheck: false)
+                }
+            }
+            return
+        }
 
         analysisQueue.async { [weak self] in
             guard let self else { return }
@@ -332,24 +347,27 @@ extension AnalysisCoordinator {
         _ result: GrammarAnalysisResult,
         segment: TextSegment,
         text: String,
-        element: AXUIElement?
+        element: AXUIElement?,
+        completedCheck: Bool = true
     ) {
         let errorsWithCachedAI = enhanceErrorsWithCachedAI(result.errors, sourceText: text)
 
         // Record statistics
         let wordCount = text.split(separator: " ").count
-        var categoryBreakdown: [String: Int] = [:]
-        for error in result.errors {
-            categoryBreakdown[error.category, default: 0] += 1
-        }
+        if completedCheck {
+            var categoryBreakdown: [String: Int] = [:]
+            for error in result.errors {
+                categoryBreakdown[error.category, default: 0] += 1
+            }
 
-        statistics.recordDetailedAnalysisSession(
-            wordsProcessed: wordCount,
-            errorsFound: result.errors.count,
-            bundleIdentifier: monitoredContext?.bundleIdentifier,
-            categoryBreakdown: categoryBreakdown,
-            latencyMs: Double(result.analysisTimeMs)
-        )
+            statistics.recordDetailedAnalysisSession(
+                wordsProcessed: wordCount,
+                errorsFound: result.errors.count,
+                bundleIdentifier: monitoredContext?.bundleIdentifier,
+                categoryBreakdown: categoryBreakdown,
+                latencyMs: Double(result.analysisTimeMs)
+            )
+        }
 
         // Calculate readability score if enabled, text has sufficient length, and document is English
         // Skip readability for non-English documents since Flesch Reading Ease is calibrated for English only
@@ -388,20 +406,7 @@ extension AnalysisCoordinator {
             cleanupStaleReadabilitySuggestions(currentComplexRanges: [])
         }
 
-        applyFilters(
-            to: withRevivedExternalResults(errorsWithCachedAI, text: text, element: element),
-            sourceText: text,
-            element: element
-        )
-
-        // Ask the optional external source for anything Harper missed. Harper's
-        // results are already on screen; this can only add to them.
-        dispatchExternalGrammarSource(
-            primary: errorsWithCachedAI,
-            segment: segment,
-            text: text,
-            element: element
-        )
+        applyFilters(to: errorsWithCachedAI, sourceText: text, element: element, recordSuccessfulCheck: completedCheck)
 
         Logger.debug("AnalysisCoordinator: Grammar analysis complete, UI updated", category: Logger.analysis)
 

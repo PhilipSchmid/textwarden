@@ -530,8 +530,18 @@ class FloatingErrorIndicator: NSPanel {
     }
 
     /// Update capsule sections based on current errors and style suggestions
+    private var grammarFailure: InactiveReason? {
+        let health = RuntimeHealthStore.shared.snapshot
+        return health.bundleIdentifier == context?.bundleIdentifier ? health.grammarFailure : nil
+    }
+
+    private func openGrammarSettings() {
+        PreferencesWindowController.shared.selectTab(SettingsTab.grammar.rawValue)
+        openPreferences()
+    }
+
     private func updateCapsuleSections() {
-        capsuleStateManager.updateGrammar(errors: errors)
+        capsuleStateManager.updateGrammar(errors: errors, failure: grammarFailure)
         capsuleStateManager.updateStyle(suggestions: styleSuggestions, isLoading: false)
         capsuleStateManager.updateTextGeneration(isGenerating: false)
         capsuleStateManager.updateReadability(result: readabilityResult, analysis: readabilityAnalysis)
@@ -543,7 +553,7 @@ class FloatingErrorIndicator: NSPanel {
 
         switch sectionType {
         case .grammar:
-            showGrammarPopover()
+            if grammarFailure != nil { openGrammarSettings() } else { showGrammarPopover() }
         case .styleClarity:
             showStylePopover()
         case .textGeneration:
@@ -565,6 +575,7 @@ class FloatingErrorIndicator: NSPanel {
 
     /// Show grammar-only popover
     private func showGrammarPopover() {
+        guard grammarFailure == nil else { return }
         Logger.debug("FloatingErrorIndicator: showGrammarPopover - errors=\(errors.count)", category: Logger.ui)
 
         // Close other popovers first
@@ -755,7 +766,8 @@ class FloatingErrorIndicator: NSPanel {
         // - Mode is empty (no errors/suggestions) AND
         // - Always show indicator is off
         // When alwaysShowIndicator is on, show indicator with success state (green checkmark)
-        guard !mode.isEmpty || alwaysShowIndicator else {
+        contentView?.toolTip = grammarFailure?.displayMessage
+        guard !mode.isEmpty || alwaysShowIndicator || grammarFailure != nil else {
             Logger.debug("FloatingErrorIndicator: No errors or suggestions, hiding", category: Logger.ui)
             hide()
             return
@@ -774,7 +786,10 @@ class FloatingErrorIndicator: NSPanel {
             capsuleIndicatorView?.needsDisplay = true
         } else {
             // Circular mode
-            if mode.hasStyleSuggestions, !mode.hasErrors {
+            if let grammarFailure {
+                indicatorView?.displayMode = .grammarUnavailable(grammarFailure)
+                indicatorView?.ringColor = .systemOrange
+            } else if mode.hasStyleSuggestions, !mode.hasErrors {
                 // Style suggestions only - show count with purple ring (same as grammar errors)
                 indicatorView?.displayMode = .count(styleSuggestions.count)
                 indicatorView?.ringColor = .purple
@@ -782,6 +797,9 @@ class FloatingErrorIndicator: NSPanel {
                 // Errors present (possibly with style suggestions) - show error count
                 indicatorView?.displayMode = .count(errors.count)
                 indicatorView?.ringColor = colorForErrors(errors)
+            } else {
+                indicatorView?.displayMode = .count(0)
+                indicatorView?.ringColor = .systemGreen
             }
             indicatorView?.needsDisplay = true
         }
@@ -1562,6 +1580,7 @@ class FloatingErrorIndicator: NSPanel {
 
     /// Toggle popover visibility (show if hidden, hide if showing)
     private func togglePopover() {
+        if grammarFailure != nil { openGrammarSettings(); return }
         if SuggestionPopover.shared.isVisible {
             Logger.debug("FloatingErrorIndicator: togglePopover - hiding visible popover", category: Logger.ui)
             SuggestionPopover.shared.hide()
@@ -1573,6 +1592,7 @@ class FloatingErrorIndicator: NSPanel {
 
     /// Show errors/suggestions popover
     private func showErrors() {
+        guard grammarFailure == nil else { return }
         Logger.debug("FloatingErrorIndicator: showErrors called - errors=\(errors.count), styleSuggestions=\(styleSuggestions.count)", category: Logger.ui)
 
         // Position popover inward from indicator based on position
@@ -2104,7 +2124,9 @@ private class IndicatorView: NSView {
         // Draw content based on display mode
         switch displayMode {
         case let .count(count):
-            drawErrorCount(count)
+            drawLabel(count > 9 ? "9+" : String(count))
+        case .grammarUnavailable:
+            drawLabel("!")
         case .sparkle:
             drawSparkleIcon()
         case let .sparkleWithCount(count):
@@ -2213,7 +2235,7 @@ private class IndicatorView: NSView {
     }
 
     /// Draw error count text
-    private func drawErrorCount(_ count: Int) {
+    private func drawLabel(_ countString: String) {
         // Determine text color based on overlay theme (not app theme)
         // Note: For "System" mode, we check the actual macOS system setting
         // because the app may have its own theme override via NSApp.appearance
@@ -2231,9 +2253,8 @@ private class IndicatorView: NSView {
         }()
 
         // Cap display at 9+ for cleaner UX (avoids double/triple digit numbers)
-        let countString = count > 9 ? "9+" : "\(count)"
         // Use slightly smaller font for "9+" to fit nicely
-        let fontSize: CGFloat = count > 9 ? 12 : 14
+        let fontSize: CGFloat = countString.count > 1 ? 12 : 14
         let attributes: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: fontSize, weight: .semibold),
             .foregroundColor: textColor,
@@ -2482,6 +2503,7 @@ private class IndicatorView: NSView {
 
     override func accessibilityLabel() -> String? {
         switch displayMode {
+        case let .grammarUnavailable(reason): reason.displayMessage
         case let .count(count):
             if count == 0 {
                 "TextWarden indicator: No grammar errors"
@@ -2507,6 +2529,7 @@ private class IndicatorView: NSView {
 
     override func accessibilityValue() -> Any? {
         switch displayMode {
+        case let .grammarUnavailable(reason): reason.menuMessage
         case let .count(count):
             "\(count) errors"
         case let .sparkleWithCount(count):
@@ -2925,6 +2948,8 @@ private class CapsuleIndicatorView: NSView {
         switch section.displayState {
         case let .grammarCount(count):
             drawCount(count, in: rect, isDarkMode: isDarkMode, color: section.ringColor)
+        case .grammarUnavailable:
+            drawCheckmark(in: rect, color: .systemOrange, symbol: "exclamationmark")
         case .grammarSuccess:
             drawCheckmark(in: rect, color: successColor)
         case .styleClarityIdle:
@@ -2964,9 +2989,9 @@ private class CapsuleIndicatorView: NSView {
         (countString as NSString).draw(in: textRect, withAttributes: attributes)
     }
 
-    private func drawCheckmark(in rect: CGRect, color: NSColor) {
+    private func drawCheckmark(in rect: CGRect, color: NSColor, symbol: String = "checkmark") {
         let symbolConfig = NSImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
-        guard let checkmarkImage = NSImage(systemSymbolName: "checkmark", accessibilityDescription: "Success")?
+        guard let checkmarkImage = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
             .withSymbolConfiguration(symbolConfig) else { return }
 
         let tintedImage = NSImage(size: checkmarkImage.size, flipped: false) { drawRect in
@@ -3263,6 +3288,8 @@ private class CapsuleIndicatorView: NSView {
                 } else {
                     parts.append("\(count) grammar errors")
                 }
+            case let .grammarUnavailable(reason):
+                parts.append(reason.displayMessage)
             case .grammarSuccess:
                 parts.append("No grammar errors")
             case .styleClarityIdle:
@@ -3312,6 +3339,8 @@ private class CapsuleIndicatorView: NSView {
             switch section.displayState {
             case let .grammarCount(count):
                 element.setAccessibilityLabel("Grammar section: \(count) error\(count == 1 ? "" : "s")")
+            case let .grammarUnavailable(reason):
+                element.setAccessibilityLabel(reason.displayMessage)
             case .grammarSuccess:
                 element.setAccessibilityLabel("Grammar section: No errors")
             case .styleClarityIdle:
