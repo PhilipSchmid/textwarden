@@ -44,7 +44,7 @@ Open **Preferences → Grammar → Grammar engine** and choose **Harper** or **L
 
 #### Set up LanguageTool on macOS
 
-If you use Homebrew, run these commands in Terminal:
+If you already have a LanguageTool-compatible server, enter its address in Grammar settings, choose **Save Address**, then **Test Connection**. To set up a new local server, install [Homebrew](https://brew.sh/#install) first, then run these commands in Terminal:
 
 ```sh
 brew install languagetool
