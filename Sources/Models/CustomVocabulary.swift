@@ -22,7 +22,7 @@ class CustomVocabulary: ObservableObject {
         }
     }
 
-    private init() {
+    private convenience init() {
         // Setup file URL in Application Support
         let baseURL: URL
         if let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
@@ -39,9 +39,11 @@ class CustomVocabulary: ObservableObject {
             withIntermediateDirectories: true
         )
 
-        fileURL = textWardenDir.appendingPathComponent("custom-vocabulary.json")
+        self.init(fileURL: textWardenDir.appendingPathComponent("custom-vocabulary.json"))
+    }
 
-        // Load existing vocabulary
+    init(fileURL: URL) {
+        self.fileURL = fileURL
         load()
     }
 
@@ -59,15 +61,22 @@ class CustomVocabulary: ObservableObject {
             throw VocabularyError.invalidWord
         }
 
-        words.insert(normalized)
-        try save()
+        try save(words.union([normalized]))
     }
 
-    /// Remove a word from the custom vocabulary (case-sensitive)
-    func removeWord(_ word: String) throws {
+    /// Settings lists exact-case vocabulary and case-insensitive browser spellings together.
+    func dictionaryWords(including preferences: UserPreferences) -> Set<String> {
+        words.union(preferences.customDictionary)
+    }
+
+    func removeWord(_ word: String, including preferences: UserPreferences) throws {
         let normalized = word.trimmingCharacters(in: .whitespaces)
-        words.remove(normalized)
-        try save()
+        if words.contains(normalized) {
+            try save(words.subtracting([normalized]))
+        }
+        if preferences.customDictionary.contains(normalized) {
+            preferences.removeFromCustomDictionary(normalized)
+        }
     }
 
     /// Check if a word is in the custom vocabulary (case-sensitive exact match)
@@ -77,9 +86,9 @@ class CustomVocabulary: ObservableObject {
     }
 
     /// Clear all custom vocabulary
-    func clearAll() throws {
-        words.removeAll()
-        try save()
+    func clearAll(including preferences: UserPreferences) throws {
+        if !words.isEmpty { try save([]) }
+        preferences.customDictionary.removeAll()
     }
 
     /// Check if any text contains words from custom vocabulary
@@ -104,10 +113,10 @@ class CustomVocabulary: ObservableObject {
     // MARK: - Persistence
 
     /// Save vocabulary to JSON file
-    private func save() throws {
+    private func save(_ updatedWords: Set<String>) throws {
         let file = CustomVocabularyFile(
             version: 1,
-            words: Array(words),
+            words: Array(updatedWords),
             lastModified: Date()
         )
 
@@ -117,6 +126,7 @@ class CustomVocabulary: ObservableObject {
 
         let data = try encoder.encode(file)
         try data.write(to: fileURL, options: .atomic)
+        words = updatedWords
 
         Logger.debug("CustomVocabulary: Saved \(words.count) words", category: Logger.general)
     }

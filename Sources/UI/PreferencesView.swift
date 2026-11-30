@@ -382,8 +382,12 @@ private struct CustomVocabularyContent: View {
     @State private var showClearDictionaryAlert: Bool = false
     @State private var showClearIgnoredAlert: Bool = false
 
+    private var dictionaryWords: Set<String> {
+        vocabulary.dictionaryWords(including: preferences)
+    }
+
     private var filteredWords: [String] {
-        let allWords = Array(vocabulary.words).sorted()
+        let allWords = dictionaryWords.sorted()
         if searchText.isEmpty {
             return allWords
         }
@@ -513,13 +517,13 @@ private struct CustomVocabularyContent: View {
                 }
 
                 // Search field (only show when there are words)
-                if !vocabulary.words.isEmpty {
-                    SearchField(text: $searchText, placeholder: "Search \(vocabulary.words.count) words...")
+                if !dictionaryWords.isEmpty {
+                    SearchField(text: $searchText, placeholder: "Search \(dictionaryWords.count) words...")
                         .frame(height: 22)
                 }
 
                 // Word list
-                if vocabulary.words.isEmpty {
+                if dictionaryWords.isEmpty {
                     Text("No words added yet")
                         .foregroundColor(.secondary)
                         .font(.subheadline)
@@ -542,6 +546,7 @@ private struct CustomVocabularyContent: View {
                                     .foregroundColor(.secondary)
                             }
                             .buttonStyle(.plain)
+                            .accessibilityLabel("Remove \(word) from dictionary")
                             .help("Remove from dictionary")
                         }
                     }
@@ -556,7 +561,7 @@ private struct CustomVocabularyContent: View {
                             .foregroundColor(.secondary)
                     }
                     Spacer()
-                    if !vocabulary.words.isEmpty {
+                    if !dictionaryWords.isEmpty {
                         Button {
                             showClearDictionaryAlert = true
                         } label: {
@@ -574,7 +579,7 @@ private struct CustomVocabularyContent: View {
                     clearAll()
                 }
             } message: {
-                Text("This will remove all \(vocabulary.words.count) words from your custom dictionary. This action cannot be undone.")
+                Text("This will remove all \(dictionaryWords.count) words from your custom dictionary. This action cannot be undone.")
             }
 
             // MARK: - Ignored Words Section
@@ -673,7 +678,7 @@ private struct CustomVocabularyContent: View {
 
     private func removeWord(_ word: String) {
         do {
-            try vocabulary.removeWord(word)
+            try vocabulary.removeWord(word, including: preferences)
             errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
@@ -682,7 +687,7 @@ private struct CustomVocabularyContent: View {
 
     private func clearAll() {
         do {
-            try vocabulary.clearAll()
+            try vocabulary.clearAll(including: preferences)
             errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
@@ -947,8 +952,12 @@ struct CustomVocabularyView: View {
     @State private var errorMessage: String?
 
     /// Filtered words based on search text
+    private var dictionaryWords: Set<String> {
+        vocabulary.dictionaryWords(including: preferences)
+    }
+
     private var filteredWords: [String] {
-        let allWords = Array(vocabulary.words).sorted()
+        let allWords = dictionaryWords.sorted()
         if searchText.isEmpty {
             return allWords
         }
@@ -1120,7 +1129,7 @@ struct CustomVocabularyView: View {
 
             // Info section
             HStack {
-                Label("\(vocabulary.words.count) of 1,000 words", systemImage: "list.number")
+                Label("\(dictionaryWords.count) words", systemImage: "list.number")
                     .font(.caption)
                     .foregroundColor(.secondary)
 
@@ -1151,7 +1160,7 @@ struct CustomVocabularyView: View {
             Divider()
 
             // Search field - inline, modern style (only show if there are words)
-            if !vocabulary.words.isEmpty {
+            if !dictionaryWords.isEmpty {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
                         .foregroundColor(.secondary)
@@ -1182,7 +1191,7 @@ struct CustomVocabularyView: View {
             }
 
             // Word list
-            if vocabulary.words.isEmpty {
+            if dictionaryWords.isEmpty {
                 ContentUnavailableView {
                     Label("No Custom Words", systemImage: "text.book.closed")
                 } description: {
@@ -1217,7 +1226,7 @@ struct CustomVocabularyView: View {
             }
 
             // Clear all button - only show if there are words
-            if !vocabulary.words.isEmpty {
+            if !dictionaryWords.isEmpty {
                 Divider()
 
                 HStack {
@@ -1250,7 +1259,7 @@ struct CustomVocabularyView: View {
 
     private func removeWord(_ word: String) {
         do {
-            try vocabulary.removeWord(word)
+            try vocabulary.removeWord(word, including: preferences)
             errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
@@ -1259,7 +1268,7 @@ struct CustomVocabularyView: View {
 
     private func clearAll() {
         do {
-            try vocabulary.clearAll()
+            try vocabulary.clearAll(including: preferences)
             errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription

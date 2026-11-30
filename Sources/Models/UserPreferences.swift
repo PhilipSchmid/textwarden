@@ -157,6 +157,7 @@ class UserPreferences: ObservableObject {
     @Published var customDictionary: Set<String> {
         didSet {
             persist(customDictionary, forKey: Keys.customDictionary)
+            grammarSettingChanged(customDictionary, from: oldValue)
         }
     }
 
