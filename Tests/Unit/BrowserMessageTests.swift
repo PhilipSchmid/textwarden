@@ -3,6 +3,37 @@ import Darwin
 import XCTest
 
 final class BrowserMessageTests: XCTestCase {
+    @MainActor
+    func testPopoverUsesReanalyzedFindingWhenReplacementKeepsTheRange() {
+        final class VisiblePopover: SuggestionPopover {
+            override var isVisible: Bool {
+                true
+            }
+        }
+        let popover = VisiblePopover()
+        let spelling = GrammarErrorModel(start: 5, end: 10, message: "Spelling", severity: .warning,
+                                         category: "Spelling", lintId: "LanguageTool::SPELL")
+        let agreement = GrammarErrorModel(start: 5, end: 10, message: "Agreement", severity: .warning,
+                                          category: "Grammar", lintId: "LanguageTool::NON3PRS_VERB")
+        popover.syncErrorsAfterReplacement([spelling])
+        var highlighted: GrammarErrorModel?
+        popover.onCurrentErrorChanged = { highlighted = $0 }
+        popover.syncErrorsAfterReplacement([agreement])
+        XCTAssertTrue(popover.currentError === agreement)
+        XCTAssertTrue(highlighted === agreement)
+
+        var dismissed: GrammarErrorModel?
+        popover.onDismissError = { dismissed = $0 }
+        popover.onAddToDictionary = { _ in XCTFail("Stale spelling action") }
+        popover.onIgnoreRule = { _ in XCTFail("Stale rule action") }
+        popover.dismissError(spelling)
+        popover.addToDictionary(spelling)
+        popover.ignoreRule(spelling)
+        XCTAssertNil(dismissed)
+        popover.dismissError(agreement)
+        XCTAssertTrue(dismissed === agreement)
+    }
+
     func testBrowserViewportUsesScrollContainerInsteadOfDocumentHeight() {
         let window = CGRect(x: 864, y: 33, width: 864, height: 1084)
         let viewport = CGRect(x: 864, y: 85, width: 864, height: 1032)
