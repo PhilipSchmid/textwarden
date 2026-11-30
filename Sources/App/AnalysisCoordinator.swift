@@ -2587,7 +2587,8 @@ class AnalysisCoordinator: ObservableObject {
             enabledCategories: userPreferences.enabledCategories,
             ignoredRules: userPreferences.ignoredRules,
             ignoredErrorTexts: userPreferences.ignoredErrorTexts,
-            useMacOSDictionary: userPreferences.enableMacOSDictionary
+            useMacOSDictionary: userPreferences.enableMacOSDictionary,
+            customDictionary: userPreferences.customDictionary
         )
         var filteredErrors = GrammarErrorFilter.filter(
             errors: errors,

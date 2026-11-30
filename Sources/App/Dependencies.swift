@@ -82,6 +82,7 @@ protocol UserPreferencesProviding: AnyObject {
     var enabledCategories: Set<String> { get }
     var ignoredRules: Set<String> { get }
     var ignoredErrorTexts: Set<String> { get }
+    var customDictionary: Set<String> { get }
 
     // Style settings (Apple Intelligence)
     var enableStyleChecking: Bool { get }
