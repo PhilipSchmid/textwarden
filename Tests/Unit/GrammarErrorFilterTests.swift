@@ -48,6 +48,35 @@ final class GrammarErrorFilterTests: XCTestCase {
         XCTAssertEqual(result.map(\.lintId), [grammar.lintId])
     }
 
+    func testSettingsCanRemoveReloadedBrowserSpellingsAndClearBothDictionaries() throws {
+        let suite = "BrowserDictionaryTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let vocabulary = CustomVocabulary(fileURL: file)
+        UserPreferences(defaults: defaults).addToCustomDictionary("Writely")
+        let preferences = UserPreferences(defaults: defaults)
+        try vocabulary.addWord("Writely")
+        XCTAssertEqual(vocabulary.dictionaryWords(including: preferences), ["Writely", "writely"])
+
+        try vocabulary.removeWord("writely", including: preferences)
+        let reloaded = UserPreferences(defaults: defaults)
+        XCTAssertEqual(vocabulary.dictionaryWords(including: reloaded), ["Writely"])
+        let spelling = error(0, 7, lint: "LanguageTool::SPELL")
+        let findings = GrammarErrorFilter.filter(errors: [spelling], sourceText: "WRITELY",
+                                                 config: .fromPreferences(reloaded), customVocabulary: vocabulary)
+        XCTAssertEqual(findings.map(\.lintId), [spelling.lintId])
+
+        preferences.addToCustomDictionary("Writely")
+        try vocabulary.addWord("writely")
+        try vocabulary.removeWord("writely", including: preferences)
+        XCTAssertEqual(vocabulary.dictionaryWords(including: preferences), ["Writely"])
+        preferences.addToCustomDictionary("Another")
+        try vocabulary.clearAll(including: preferences)
+        XCTAssertTrue(CustomVocabulary(fileURL: file).dictionaryWords(including: UserPreferences(defaults: defaults)).isEmpty)
+    }
+
     func testHarperSplitFollowsCategoriesAndIgnoredRules() throws {
         let text = "👩🏽‍💻 I found thebest example."
         let start = "👩🏽‍💻 I found ".unicodeScalars.count
