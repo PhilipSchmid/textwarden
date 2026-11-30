@@ -71,15 +71,18 @@ final class BrowserIntegration: ObservableObject {
             UserPreferences.shared.ignoreRule(rule)
             self?.refreshShownSession()
         }
-        view.onAddToDictionary = { [weak self] error in
-            guard let self, let session = shownSession, let text = snapshots[session]?.text,
-                  let range = TextIndexConverter.scalarRangeToUTF16CFRange(start: error.start, end: error.end, in: text)
+        view.onAddToDictionary = { [weak self, weak view] error in
+            guard let text = view?.sourceText,
+                  let word = TextIndexConverter.extractErrorText(start: error.start, end: error.end, from: text)
             else { return }
-            UserPreferences.shared.addToCustomDictionary((text as NSString).substring(with: NSRange(location: range.location, length: range.length)))
-            refreshShownSession()
+            UserPreferences.shared.addToCustomDictionary(word)
+            self?.refreshShownSession()
         }
         view.onDismissError = { [weak self, weak view] error in
-            guard let self, let session = shownSession else { return }
+            guard let self, let session = shownSession, let text = view?.sourceText,
+                  let ignoredText = TextIndexConverter.extractErrorText(start: error.start, end: error.end, from: text)
+            else { return }
+            UserPreferences.shared.ignoreErrorText(ignoredText)
             results[session]?.removeAll { $0 === error }
             sendResults(session)
             view?.hide()

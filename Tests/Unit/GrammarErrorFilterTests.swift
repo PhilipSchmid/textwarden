@@ -34,6 +34,20 @@ final class GrammarErrorFilterTests: XCTestCase {
         XCTAssertEqual(result.map(\.category), ["Grammar"])
     }
 
+    func testBrowserDictionaryEntrySurvivesReloadAndFiltersOnlySpelling() throws {
+        let suite = "BrowserDictionaryTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        UserPreferences(defaults: defaults).addToCustomDictionary("Writely")
+        let config = GrammarFilterConfig.fromPreferences(UserPreferences(defaults: defaults))
+        let spelling = error(2, 9, lint: "LanguageTool::SPELL")
+        let grammar = GrammarErrorModel(start: 2, end: 13, message: "Check agreement", severity: .warning,
+                                        category: "Grammar", lintId: "LanguageTool::GRAMMAR")
+        let result = GrammarErrorFilter.filter(errors: [spelling, grammar], sourceText: "😀 WRITELY are",
+                                               config: config, customVocabulary: Vocabulary())
+        XCTAssertEqual(result.map(\.lintId), [grammar.lintId])
+    }
+
     func testHarperSplitFollowsCategoriesAndIgnoredRules() throws {
         let text = "👩🏽‍💻 I found thebest example."
         let start = "👩🏽‍💻 I found ".unicodeScalars.count

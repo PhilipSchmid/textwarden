@@ -22,6 +22,8 @@ struct GrammarFilterConfig {
     /// Whether to use macOS system dictionary for filtering
     let useMacOSDictionary: Bool
 
+    var customDictionary: Set<String> = []
+
     /// Create configuration from UserPreferences
     @MainActor
     static func fromPreferences(_ preferences: UserPreferences) -> GrammarFilterConfig {
@@ -29,7 +31,8 @@ struct GrammarFilterConfig {
             enabledCategories: preferences.enabledCategories,
             ignoredRules: preferences.ignoredRules,
             ignoredErrorTexts: preferences.ignoredErrorTexts,
-            useMacOSDictionary: preferences.enableMacOSDictionary
+            useMacOSDictionary: preferences.enableMacOSDictionary,
+            customDictionary: preferences.customDictionary
         )
     }
 }
@@ -84,6 +87,8 @@ enum GrammarErrorFilter {
 
             // A learned spelling can still be part of a LanguageTool grammar or style finding.
             if error.lintId.hasPrefix(LanguageToolClient.lintIdPrefix + "::"), error.category != "Spelling" { return true }
+
+            if error.category == "Spelling", config.customDictionary.contains(errorText.lowercased()) { return false }
 
             // Check custom vocabulary
             if customVocabulary.containsAnyWord(in: errorText) {
