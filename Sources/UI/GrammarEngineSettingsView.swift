@@ -367,7 +367,7 @@ private struct LocalServerSetup: View {
 
             if expanded {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("If you already have a server, enter its address and select Test Connection. To run a new local server, install [Homebrew](https://brew.sh/#install) first, then run these commands in Terminal. The second command starts the server now and at login.")
+                    Text("If you already have a server, enter its address, click Save Address, then click Test Connection. To run a new local server, install [Homebrew](https://brew.sh/#install) first, then run these commands in Terminal. The second command starts the server now and at login.")
                     Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
                         GridRow {
                             Text("Install").foregroundStyle(.secondary)
