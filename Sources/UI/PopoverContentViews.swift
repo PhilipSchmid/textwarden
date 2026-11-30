@@ -1052,14 +1052,14 @@ struct PopoverContentView: View {
                 HStack(spacing: 6) {
                     Menu {
                         Button("Ignore suggestion", systemImage: "eye.slash") {
-                            popover.dismissError()
+                            popover.dismissError(error)
                         }
                         Button("Ignore this rule", systemImage: "nosign") {
-                            popover.ignoreRule()
+                            popover.ignoreRule(error)
                         }
                         if error.category == "Spelling" {
                             Button("Add to dictionary", systemImage: "text.badge.plus") {
-                                popover.addToDictionary()
+                                popover.addToDictionary(error)
                             }
                         }
                     } label: {
@@ -1069,6 +1069,7 @@ struct PopoverContentView: View {
                     }
                     .menuStyle(.borderlessButton)
                     .fixedSize()
+                    .disabled(popover.isProcessing)
                     .accessibilityLabel("More suggestion actions")
 
                     Spacer()

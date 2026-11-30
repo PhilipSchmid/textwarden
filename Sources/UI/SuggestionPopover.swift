@@ -737,8 +737,7 @@ class SuggestionPopover: NSObject, ObservableObject {
         // Update current error to the one at the (possibly adjusted) index
         if allErrors.indices.contains(currentIndex) {
             let newCurrent = allErrors[currentIndex]
-            if currentError?.start != newCurrent.start || currentError?.end != newCurrent.end {
-                Logger.debug("SuggestionPopover: syncErrorsAfterReplacement - updated position from \(currentError?.start ?? -1)-\(currentError?.end ?? -1) to \(newCurrent.start)-\(newCurrent.end)", category: Logger.ui)
+            if currentError !== newCurrent {
                 currentError = newCurrent
                 onCurrentErrorChanged?(currentError)
             }
@@ -884,7 +883,7 @@ class SuggestionPopover: NSObject, ObservableObject {
         switch mode {
         case .grammarError:
             // Dismiss the current error and move to next
-            dismissError()
+            if let currentError { dismissError(currentError) }
 
         case .styleSuggestion:
             // Notify coordinator to remove from tracking
@@ -903,7 +902,7 @@ class SuggestionPopover: NSObject, ObservableObject {
         switch mode {
         case .grammarError:
             // Dismiss the current error and move to next
-            dismissError()
+            if let currentError { dismissError(currentError) }
 
         case .styleSuggestion:
             // Notify coordinator to remove from tracking
@@ -1078,8 +1077,8 @@ class SuggestionPopover: NSObject, ObservableObject {
     }
 
     /// Dismiss error for session
-    func dismissError() {
-        guard let error = currentError else { return }
+    func dismissError(_ error: GrammarErrorModel) {
+        guard currentError === error, !isProcessing else { return }
         onDismissError?(error)
 
         // Move to next error or hide
@@ -1108,8 +1107,8 @@ class SuggestionPopover: NSObject, ObservableObject {
     }
 
     /// Ignore rule permanently
-    func ignoreRule() {
-        guard let error = currentError else { return }
+    func ignoreRule(_ error: GrammarErrorModel) {
+        guard currentError === error, !isProcessing else { return }
         onIgnoreRule?(error.lintId)
 
         // Move to next error or hide
@@ -1138,8 +1137,8 @@ class SuggestionPopover: NSObject, ObservableObject {
     }
 
     /// Add word to custom dictionary
-    func addToDictionary() {
-        guard let error = currentError else { return }
+    func addToDictionary(_ error: GrammarErrorModel) {
+        guard currentError === error, !isProcessing else { return }
         onAddToDictionary?(error)
 
         // Move to next error or hide

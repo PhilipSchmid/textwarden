@@ -67,20 +67,23 @@ final class BrowserIntegration: ObservableObject {
     private lazy var popover: SuggestionPopover = {
         let view = SuggestionPopover()
         view.onApplySuggestion = { [weak self] error, replacement in await self?.apply(error, replacement: replacement) }
-        view.onIgnoreRule = { [weak self] rule in
+        view.onIgnoreRule = { [weak self, weak view] rule in
+            guard let self, let error = view?.currentError, error.lintId == rule,
+                  currentFindingText(error, displayedText: view?.sourceText) != nil
+            else { return }
             UserPreferences.shared.ignoreRule(rule)
-            self?.refreshShownSession()
+            refreshShownSession()
         }
         view.onAddToDictionary = { [weak self, weak view] error in
-            guard let text = view?.sourceText,
-                  let word = TextIndexConverter.extractErrorText(start: error.start, end: error.end, from: text)
+            guard let self, error.category == "Spelling",
+                  let word = currentFindingText(error, displayedText: view?.sourceText)
             else { return }
             UserPreferences.shared.addToCustomDictionary(word)
-            self?.refreshShownSession()
+            refreshShownSession()
         }
         view.onDismissError = { [weak self, weak view] error in
-            guard let self, let session = shownSession, let text = view?.sourceText,
-                  let ignoredText = TextIndexConverter.extractErrorText(start: error.start, end: error.end, from: text)
+            guard let self, let session = shownSession,
+                  let ignoredText = currentFindingText(error, displayedText: view?.sourceText)
             else { return }
             UserPreferences.shared.ignoreErrorText(ignoredText)
             results[session]?.removeAll { $0 === error }
@@ -766,6 +769,13 @@ final class BrowserIntegration: ObservableObject {
                                    hoverEnabled: preferences.enableHoverPopover, hoverDelay: min(10000, max(0, preferences.popoverHoverDelayMs)),
                                    styleEnabled: preferences.enableStyleChecking, alwaysShow: preferences.alwaysShowCapsule, grammarColor: color,
                                    styleCount: styleResults[session]?.count, styleLoading: styleLoadingSession == session)
+    }
+
+    private func currentFindingText(_ error: GrammarErrorModel, displayedText: String?) -> String? {
+        guard let session = shownSession, let text = snapshots[session]?.text, text == displayedText,
+              results[session]?.contains(where: { $0 === error }) == true
+        else { return nil }
+        return TextIndexConverter.extractErrorText(start: error.start, end: error.end, from: text)
     }
 
     private func refreshShownSession() {
