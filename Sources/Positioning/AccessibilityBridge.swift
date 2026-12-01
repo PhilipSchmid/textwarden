@@ -1395,7 +1395,7 @@ enum AccessibilityBridge {
         return viewport.isNull || viewport.isEmpty ? nil : viewport
     }
 
-    private static func findAncestor(_ element: AXUIElement, withRole expectedRole: String) -> AXUIElement? {
+    static func findAncestor(_ element: AXUIElement, withRole expectedRole: String) -> AXUIElement? {
         var currentElement: AXUIElement? = element
         for _ in 0 ..< 20 {
             guard let current = currentElement else { return nil }

@@ -24,3 +24,12 @@ For scrolling, append enough correct filler lines to create more than one page. 
 | PAGES-06 | In a multi-page fixture, scroll the first-line findings off screen and return. | Off-screen underline count becomes zero while indicator count stays four; returning to page one restores four underlines. A native global wheel event must pass the driver preflight. |
 | PAGES-07 | Activate another app, then return to the Pages body three times. | Every return reacquires the same body, segment, four findings, four underlines, and indicator count `4`. |
 | PAGES-08 | Move and resize the Pages window, minimize it, then restore it. | Overlay frame follows the editor, presentation clears while unavailable, and all visible state recovers without stale geometry. |
+| PAGES-09 | Focus the font-size inspector, then click back into Body. Repeat after switching apps. | Inspector text is never analyzed. Container focus may temporarily hide suggestions; settled Body focus restores document analysis without selecting an inactive header. |
+
+## Focus recovery validation
+
+Tested with Pages 14.5 on macOS 27.2.1 (26B131), using a build based on
+TextWarden 0.7.0-beta.2 plus the Pages focus recovery change. The local runtime
+log confirmed document text reached analysis, and the user confirmed Pages
+worked with the rebuilt app. This is a focused manual check, not a claim that
+every canary above passed.
