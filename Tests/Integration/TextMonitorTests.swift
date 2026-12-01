@@ -7,6 +7,23 @@
 import XCTest
 
 final class TextMonitorTests: XCTestCase {
+    func testPagesContainerFocusUsesExistingRecoveryWithoutWebEditorPreservation() {
+        let quirks = PagesBehavior().knownQuirks
+        XCTAssertTrue(FocusedElementPolicy.shouldRefreshFromAuthoritativeFocus(
+            disposition: .searchForAlternative,
+            hasFocusBounceProtection: quirks.contains(.hasFocusBounceProtection)
+        ))
+        XCTAssertFalse(FocusedElementPolicy.shouldWaitForEditableWebFocus(
+            disposition: .searchForAlternative,
+            hasFocusBounceProtection: quirks.contains(.hasFocusBounceProtection),
+            hasWebBasedRendering: quirks.contains(.webBasedRendering)
+        ))
+        XCTAssertFalse(FocusedElementPolicy.shouldRefreshFromAuthoritativeFocus(
+            disposition: .stopForProtectedField,
+            hasFocusBounceProtection: quirks.contains(.hasFocusBounceProtection)
+        ))
+    }
+
     func testFocusSettlingDelay_IsOptimal() {
         let settlingDelay = TimingConstants.focusSettlingDelay
 

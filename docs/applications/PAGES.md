@@ -15,6 +15,15 @@ TextWarden adds local grammar checking and writing assistance to editable text i
 | Positioning | `RangeBounds` → `LineIndex` → `FontMetrics` |
 | Correction method | Focus the editor, select the range, then paste with `Command-V` |
 
+## Focus recovery
+
+Pages can report its document scroll container during a focus transition. TextWarden
+uses the shared focus-bounce recovery to re-read the focused element and briefly
+retry until document text is focused. It accepts editable content beneath the
+document layout area and excludes inspector fields such as font size. It does not
+choose the first editable descendant of a container, which could be an inactive
+header or another independent editor.
+
 ## Underline positioning
 
 Pages exposes document text through standard Accessibility text elements. TextWarden starts with `AXBoundsForRange`, including UTF-16 conversion inside the shared strategy, then falls back to line-based and measured positioning when direct geometry is unavailable.

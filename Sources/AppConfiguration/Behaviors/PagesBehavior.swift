@@ -62,6 +62,7 @@ struct PagesBehavior: AppBehavior {
     )
 
     let knownQuirks: Set<AppQuirk> = [
+        .hasFocusBounceProtection,
         .requiresBrowserStyleReplacement,
         .requiresFocusPasteReplacement,
     ]
