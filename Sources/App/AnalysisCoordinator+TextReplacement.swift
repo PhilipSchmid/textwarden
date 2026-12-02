@@ -2196,6 +2196,26 @@ extension AnalysisCoordinator {
             return
         }
 
+        // Select the validated occurrence when the same word appears twice in an iWork editor.
+        if appBehavior.knownQuirks.contains(.requiresDocumentLayoutAncestor) {
+            _ = AXUIElementSetAttributeValue(element, kAXFocusedAttribute as CFString, kCFBooleanTrue)
+            guard let range = TextIndexConverter.scalarRangeToUTF16CFRange(
+                start: correctedStart, end: correctedEnd, in: currentText
+            ), AccessibilityBridge.setSelectedTextRange(element, location: range.location, length: range.length) else {
+                triggerImmediateReanalysis()
+                return
+            }
+            await performClipboardReplacement(
+                suggestion: suggestion, currentError: error, context: context, usesFocusPasteReplacement: true
+            ) {
+                !Task.isCancelled && self.matchesPasteTarget(
+                    element, context: context, source: currentText,
+                    range: NSRange(location: range.location, length: range.length)
+                )
+            }
+            return
+        }
+
         // SPECIAL HANDLING FOR APPLE MAIL (uses WebKit's AXReplaceRangeWithText API)
         if appBehavior.knownQuirks.contains(.usesMailReplaceRangeAPI) {
             guard let utf16Range = TextIndexConverter.scalarRangeToUTF16CFRange(
@@ -2965,14 +2985,14 @@ extension AnalysisCoordinator {
 
         try? await Task.sleep(nanoseconds: UInt64((pasteCompleteDelay + 0.15) * 1_000_000_000))
 
-        // Finalize replacement
         statistics.recordSuggestionApplied(category: currentError.category)
-        let lengthDelta = suggestion.count - (currentError.end - currentError.start)
-        removeErrorAndUpdateUI(currentError, suggestion: suggestion, lengthDelta: lengthDelta)
-
         if usesFocusPasteReplacement {
+            // Re-read the cell or document so identical findings elsewhere keep their underlines.
             positionResolver.clearCache()
+            triggerImmediateReanalysis(keepingCurrentErrors: true)
         } else {
+            let lengthDelta = suggestion.count - (currentError.end - currentError.start)
+            removeErrorAndUpdateUI(currentError, suggestion: suggestion, lengthDelta: lengthDelta)
             invalidateCacheAfterReplacement(at: currentError.start ..< currentError.end)
         }
 

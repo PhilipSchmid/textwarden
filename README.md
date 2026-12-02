@@ -176,6 +176,8 @@ TextWarden is tuned for the apps below. Some apps give macOS less information ab
 | Apple Messages | Full | Full |
 | Apple Calendar | Full | Full |
 | Apple Pages | Full | Full |
+| Apple Numbers | Text in the active cell editor | Text in the active cell editor |
+| Apple Keynote | Slide text in edit mode | Slide text in edit mode |
 | Apple Reminders | Full | Full |
 | TextEdit | Full | Full |
 | Notion | Full | Partial[^notion] |

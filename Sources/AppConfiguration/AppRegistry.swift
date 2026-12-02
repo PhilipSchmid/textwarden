@@ -124,6 +124,8 @@ final class AppRegistry {
         register(.reminders)
         register(.calendar)
         register(.pages)
+        register(.numbers)
+        register(.keynote)
         register(.whatsapp)
         register(.telegram)
         register(.wechat)
@@ -627,37 +629,37 @@ extension AppConfiguration {
         )
     )
 
-    // MARK: - Apple Pages
+    // MARK: - Apple iWork
 
-    static let pages = AppConfiguration(
-        identifier: "pages",
-        displayName: "Apple Pages",
-        bundleIDs: ["com.apple.iWork.Pages"],
-        category: .native,
-        parserType: .generic,
-        fontConfig: FontConfig(
-            defaultSize: 12,
-            fontFamily: nil, // System font
-            spacingMultiplier: 1.0
-        ),
-        horizontalPadding: 0,
-        // Pages uses standard AXTextArea with reliable AXBoundsForRange for positioning.
-        // RangeBoundsStrategy handles this well. No dedicated strategy needed.
-        preferredStrategies: [.rangeBounds, .lineIndex, .fontMetrics],
-        features: AppFeatures(
-            visualUnderlinesEnabled: true,
-            textReplacementMethod: .browserStyle, // Standard AX setValue reports success but doesn't work
-            requiresTypingPause: false,
-            supportsFormattedText: true,
-            childElementTraversal: false,
-            delaysAXNotifications: false,
-            focusBouncesDuringPaste: false,
-            requiresFullReanalysisAfterReplacement: false, // Native app with reliable AXValue
-            defersTextExtraction: false,
-            requiresFrameValidation: false,
-            hasTextMarkerIndexOffset: false
+    static let pages = iWorkEditor("pages", name: "Pages")
+    static let numbers = iWorkEditor("numbers", name: "Numbers")
+    static let keynote = iWorkEditor("keynote", name: "Keynote")
+
+    private static func iWorkEditor(_ identifier: String, name: String) -> AppConfiguration {
+        AppConfiguration(
+            identifier: identifier,
+            displayName: "Apple \(name)",
+            bundleIDs: ["com.apple.iWork.\(name)", "com.apple.\(name)"],
+            category: .native,
+            parserType: .generic,
+            fontConfig: FontConfig(defaultSize: 12, fontFamily: nil, spacingMultiplier: 1.0),
+            horizontalPadding: 0,
+            preferredStrategies: [.rangeBounds, .lineIndex, .fontMetrics],
+            features: AppFeatures(
+                visualUnderlinesEnabled: true,
+                textReplacementMethod: .browserStyle,
+                requiresTypingPause: false,
+                supportsFormattedText: true,
+                childElementTraversal: false,
+                delaysAXNotifications: false,
+                focusBouncesDuringPaste: false,
+                requiresFullReanalysisAfterReplacement: false,
+                defersTextExtraction: false,
+                requiresFrameValidation: false,
+                hasTextMarkerIndexOffset: false
+            )
         )
-    )
+    }
 
     // MARK: - WhatsApp
 

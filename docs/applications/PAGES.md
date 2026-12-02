@@ -7,13 +7,17 @@ TextWarden adds local grammar checking and writing assistance to editable text i
 | Item | Current behavior |
 |------|------------------|
 | Application | Apple Pages |
-| Bundle ID | `com.apple.iWork.Pages` |
+| Bundle ID | `com.apple.iWork.Pages` and `com.apple.Pages` |
 | App type | Native macOS |
 | Checked content | Focused editable document text |
 | Visual underlines | Enabled |
 | Content parser | Generic |
 | Positioning | `RangeBounds` → `LineIndex` → `FontMetrics` |
 | Correction method | Focus the editor, select the range, then paste with `Command-V` |
+
+## Why earlier builds asked to enable Pages
+
+Creator Studio Pages uses `com.apple.Pages`. Earlier TextWarden builds recognized only the older `com.apple.iWork.Pages` identifier, so opening the Creator Studio edition triggered the prompt for an unfamiliar app. TextWarden now recognizes both editions and uses the Pages integration automatically.
 
 ## Focus recovery
 
@@ -32,26 +36,21 @@ The app behavior uses a 300 ms analysis debounce, does not require an additional
 
 ## Corrections and formatting
 
-Pages can report success for direct Accessibility replacement without changing the document. TextWarden therefore uses its Office-style path:
+Pages can report a successful Accessibility replacement even when the document text stays the same. TextWarden selects the occurrence you chose in the focused editor and checks the document text, selection, and clipboard just before sending `Command-V`. After the paste it checks the document again so other occurrences keep their underlines. Edit → Undo Paste restores the previous text.
 
-1. Focus the current editor.
-2. Set the selected text range.
-3. Put the correction on the clipboard.
-4. Activate Pages and paste with `Command-V`.
-
-The clipboard is checked immediately before paste, and the previous clipboard string is restored afterward when one was available. Pasting into the selected rich-text range is intended to preserve the surrounding formatting, but Pages remains responsible for the final formatting result.
+TextWarden restores the previous clipboard contents if the clipboard still holds its replacement. Pages determines the formatting of the pasted text.
 
 ## Troubleshooting
 
 - Click into editable document text. TextWarden follows the focused Accessibility element and does not scan an unfocused page.
 - If underlines move after a font or paragraph change, click back into the text or use the formatting shortcut again to trigger a position refresh.
-- Keep Pages frontmost until a correction finishes; the focused replacement path sends `Command-V` to the active app.
-- After editing around an existing issue, wait for fresh analysis before applying its correction. The focused paste path searches the live document for the analyzed text before falling back to the recorded range.
+- Keep Pages frontmost until a correction finishes.
+- After editing around an existing issue, wait for fresh analysis before applying its correction. Choose the underline for the occurrence you want to change.
 
 ## Implementation
 
 - `Sources/AppConfiguration/AppRegistry.swift`
-- `Sources/AppConfiguration/Behaviors/PagesBehavior.swift`
+- `Sources/AppConfiguration/Behaviors/IWorkBehavior.swift`
 - `Sources/Positioning/Strategies/RangeBoundsStrategy.swift`
 - `Sources/App/AnalysisCoordinator+TextReplacement.swift`
 

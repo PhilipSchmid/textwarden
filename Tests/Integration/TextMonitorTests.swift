@@ -8,7 +8,7 @@ import XCTest
 
 final class TextMonitorTests: XCTestCase {
     func testPagesContainerFocusUsesExistingRecoveryWithoutWebEditorPreservation() {
-        let quirks = PagesBehavior().knownQuirks
+        let quirks = AppBehaviorRegistry.shared.behavior(for: "com.apple.iWork.Pages").knownQuirks
         XCTAssertTrue(FocusedElementPolicy.shouldRefreshFromAuthoritativeFocus(
             disposition: .searchForAlternative,
             hasFocusBounceProtection: quirks.contains(.hasFocusBounceProtection)
