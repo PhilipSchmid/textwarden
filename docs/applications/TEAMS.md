@@ -8,6 +8,7 @@ TextWarden adds local grammar checking and writing assistance to the Microsoft T
 |------|------------------|
 | Application | Microsoft Teams for macOS |
 | Bundle ID | `com.microsoft.teams2` |
+| Tested with | Teams 26304.1206.5384.1209 on macOS 27.2.1, using the self-chat composer |
 | App type | Electron/Chromium |
 | Checked content | Editable message text |
 | Excluded content | Detected code, blockquotes, URLs, mentions, and channels |
@@ -15,6 +16,12 @@ TextWarden adds local grammar checking and writing assistance to the Microsoft T
 | Content parser | `TeamsContentParser` |
 | Positioning | Dedicated `TeamsStrategy` |
 | Correction method | Verified Accessibility selection followed by paste |
+
+## Checking the composer after startup
+
+With Harper selected, open your Teams self-chat and type `She go to school yesterday`. After a typing pause, TextWarden should underline `go` and show one issue. Press Option-Control-G to open the suggestion, then clear the draft.
+
+Check both launch orders. First open Teams and its self-chat before starting TextWarden. Then leave TextWarden running, fully quit and reopen Teams, and repeat in the self-chat without switching to another app. If Teams is still starting when TextWarden requests Accessibility, TextWarden retries before observing the composer.
 
 ## Content filtering
 

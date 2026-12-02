@@ -7,6 +7,54 @@
 import XCTest
 
 final class TextMonitorTests: XCTestCase {
+    @MainActor
+    func testTeamsRetriesBusyActivationBeforeObservingTheComposer() async {
+        let monitor = TextMonitor()
+        let teams = ApplicationContext(bundleIdentifier: "com.microsoft.teams2", processID: 123, applicationName: "Teams")
+        let ready = expectation(description: "Begin observing after Teams responds")
+        var writes: [String] = []
+        monitor.enableAccessibility(for: teams) { attribute in
+            writes.append(attribute)
+            if writes.count == 1 { return .cannotComplete }
+            return attribute == "AXManualAccessibility" ? .attributeUnsupported : .notImplemented
+        } onReady: {
+            ready.fulfill()
+        }
+
+        XCTAssertEqual(writes, ["AXManualAccessibility"])
+        await fulfillment(of: [ready], timeout: 2)
+        XCTAssertEqual(writes, ["AXManualAccessibility", "AXManualAccessibility", "AXEnhancedUserInterface"])
+    }
+
+    @MainActor
+    func testTeamsContinuesObservingAfterLastBusyActivationAttempt() {
+        let monitor = TextMonitor()
+        let teams = ApplicationContext(bundleIdentifier: "com.microsoft.teams2", processID: 123, applicationName: "Teams")
+        var ready = false
+        monitor.enableAccessibility(for: teams, attempt: RetryConfig.accessibilityAPI.maxAttempts) { _ in
+            .cannotComplete
+        } onReady: {
+            ready = true
+        }
+        XCTAssertTrue(ready)
+    }
+
+    @MainActor
+    func testOtherAppsUseOnlyManualAccessibility() {
+        let monitor = TextMonitor()
+        let app = ApplicationContext(bundleIdentifier: "com.apple.mail", processID: 123, applicationName: "Mail")
+        var writes: [String] = []
+        var ready = false
+        monitor.enableAccessibility(for: app) { attribute in
+            writes.append(attribute)
+            return .attributeUnsupported
+        } onReady: {
+            ready = true
+        }
+        XCTAssertEqual(writes, ["AXManualAccessibility"])
+        XCTAssertTrue(ready)
+    }
+
     func testPagesContainerFocusUsesExistingRecoveryWithoutWebEditorPreservation() {
         let quirks = AppBehaviorRegistry.shared.behavior(for: "com.apple.iWork.Pages").knownQuirks
         XCTAssertTrue(FocusedElementPolicy.shouldRefreshFromAuthoritativeFocus(

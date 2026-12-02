@@ -212,34 +212,42 @@ class TextMonitor: ObservableObject {
             Logger.warning("TextMonitor: Failed to set AX timeout for \(appName): \(timeoutResult.rawValue)", category: Logger.accessibility)
         }
 
-        // Enable manual accessibility for Electron apps (and all apps)
-        // This is required for Electron apps like Slack, Discord, VS Code, etc.
-        // Without this, Electron apps don't expose their accessibility hierarchy
-        // unless VoiceOver is running.
-        let manualAccessibilityResult = AXUIElementSetAttributeValue(
-            appElement,
-            "AXManualAccessibility" as CFString,
-            kCFBooleanTrue
-        )
-
-        if manualAccessibilityResult == .success {
-            Logger.debug("TextMonitor: Enabled AXManualAccessibility for \(appName)", category: Logger.accessibility)
-        } else {
-            Logger.debug("TextMonitor: Could not enable AXManualAccessibility (error: \(manualAccessibilityResult.rawValue)) - app might still work", category: Logger.accessibility)
+        enableAccessibility(for: context) { attribute in
+            AXUIElementSetAttributeValue(appElement, attribute as CFString, kCFBooleanTrue)
+        } onReady: { [weak self] in
+            self?.observeApplication(appElement, context: context)
         }
+    }
 
-        // New Teams is a WebView2/Chromium app: it answers AXManualAccessibility with
-        // -25205 (attributeUnsupported) and exposes no focused element until a client
-        // sets AXEnhancedUserInterface, which is what VoiceOver sets.
-        if manualAccessibilityResult == .attributeUnsupported {
-            let enhancedResult = AXUIElementSetAttributeValue(
-                appElement,
-                "AXEnhancedUserInterface" as CFString,
-                kCFBooleanTrue
-            )
-            Logger.debug("TextMonitor: Set AXEnhancedUserInterface for \(appName) (error: \(enhancedResult.rawValue))", category: Logger.accessibility)
+    func enableAccessibility(
+        for context: ApplicationContext,
+        attempt: Int = 0,
+        setAttribute: @escaping (String) -> AXError,
+        onReady: @escaping () -> Void
+    ) {
+        let isTeams = AppConfiguration.teams.bundleIDs.contains(context.bundleIdentifier)
+        var attribute = "AXManualAccessibility"
+        var result = setAttribute(attribute)
+        if isTeams, result == .attributeUnsupported {
+            // Teams can expose its composer even when this write returns .notImplemented.
+            attribute = "AXEnhancedUserInterface"
+            result = setAttribute(attribute)
         }
+        Logger.debug("TextMonitor: \(attribute) for \(context.applicationName) returned \(result.rawValue)", category: Logger.accessibility)
 
+        // Teams may be frontmost before its Accessibility server can answer.
+        if isTeams, result == .cannotComplete, attempt < RetryConfig.accessibilityAPI.maxAttempts {
+            scheduleRetry(attempt: attempt) { [weak self] in
+                self?.enableAccessibility(for: context, attempt: attempt + 1, setAttribute: setAttribute, onReady: onReady)
+            }
+            return
+        }
+        onReady()
+    }
+
+    private func observeApplication(_ appElement: AXUIElement, context: ApplicationContext) {
+        let processID = context.processID
+        let appName = context.applicationName
         var observerRef: AXObserver?
         let error = AXObserverCreate(processID, axObserverCallback, &observerRef)
 
