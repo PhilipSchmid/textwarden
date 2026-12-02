@@ -159,4 +159,5 @@ Debug logs distinguish shortcut requests, activation rejection, generation, unch
 
 - [Apple Mail](MAIL-E2E-CANARIES.md)
 - [Apple Pages](PAGES-E2E-CANARIES.md)
-- [Apple Numbers and Keynote](../applications/IWORK.md#live-check)
+- [Apple Numbers](../applications/NUMBERS.md#live-check)
+- [Apple Keynote](../applications/KEYNOTE.md#live-check)
