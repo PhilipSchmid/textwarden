@@ -7,7 +7,8 @@ TextWarden adds local grammar checking and writing assistance to editable text i
 | Item | Current behavior |
 |------|------------------|
 | Application | Apple Pages |
-| Bundle ID | `com.apple.iWork.Pages` and `com.apple.Pages` |
+| Creator Studio bundle ID | `com.apple.Pages` |
+| Earlier bundle ID | `com.apple.iWork.Pages` |
 | App type | Native macOS |
 | Checked content | Focused editable document text |
 | Visual underlines | Enabled |
