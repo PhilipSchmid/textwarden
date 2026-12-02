@@ -3,6 +3,36 @@
     <channel>
         <title>TextWarden Releases</title>
         <item>
+            <title>0.7.0</title>
+            <pubDate>Wed, 02 Dec 2026 10:52:28 +0100</pubDate>
+            <sparkle:version>48</sparkle:version>
+            <sparkle:shortVersionString>0.7.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description>&lt;h3&gt;What&amp;#x27;s Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;docs: Give Numbers and Keynote their own guides (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/46dc45e"&gt;&lt;code&gt;46dc45e&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;feat: Support current Pages, Numbers, and Keynote (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/cdf8092"&gt;&lt;code&gt;cdf8092&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix: Recover document focus in Pages (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/01befea"&gt;&lt;code&gt;01befea&lt;/code&gt;&lt;/a&gt;) by @cmore-zz&lt;/li&gt;
+&lt;li&gt;Update Sources/UI/GrammarEngineSettingsView.swift (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/7801bda"&gt;&lt;code&gt;7801bda&lt;/code&gt;&lt;/a&gt;) by @cmore-zz&lt;/li&gt;
+&lt;li&gt;docs: Link Homebrew installation in LanguageTool setup (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/3808246"&gt;&lt;code&gt;3808246&lt;/code&gt;&lt;/a&gt;) by @cmore-zz&lt;/li&gt;
+&lt;li&gt;fix: show browser words in dictionary settings (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/fe31f04"&gt;&lt;code&gt;fe31f04&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix: reject stale browser suggestion actions (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/be3bf15"&gt;&lt;code&gt;be3bf15&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix: Honor ignored suggestions and dictionary words in browser editors (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/2e8f3ac"&gt;&lt;code&gt;2e8f3ac&lt;/code&gt;&lt;/a&gt;) by @cmore-zz&lt;/li&gt;
+&lt;li&gt;chore: request PR reviews from @PhilipSchmid (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/21042e8"&gt;&lt;code&gt;21042e8&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;docs(site): feature the grammar engine chooser (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/967bd09"&gt;&lt;code&gt;967bd09&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;feat: unify grammar limits and suggestion shortcuts (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/5862129"&gt;&lt;code&gt;5862129&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix: recover LanguageTool checks after outages (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/637ea0f"&gt;&lt;code&gt;637ea0f&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;docs: explain grammar engine setup and recovery (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/d0e0314"&gt;&lt;code&gt;d0e0314&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;feat: choose the grammar engine in settings (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/86feeb8"&gt;&lt;code&gt;86feeb8&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix: Complete the external source teardown and stop mapping whole documents (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/8648b26"&gt;&lt;code&gt;8648b26&lt;/code&gt;&lt;/a&gt;) by @cmore-zz&lt;/li&gt;
+&lt;li&gt;fix: Harden the external grammar source against hostile and changing conditions (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/05c9e0b"&gt;&lt;code&gt;05c9e0b&lt;/code&gt;&lt;/a&gt;) by @cmore-zz&lt;/li&gt;
+&lt;li&gt;feat: Make the external grammar source resilient on slow servers (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/3907d99"&gt;&lt;code&gt;3907d99&lt;/code&gt;&lt;/a&gt;) by @cmore-zz&lt;/li&gt;
+&lt;li&gt;feat: Add optional LanguageTool-compatible grammar source (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/749ce72"&gt;&lt;code&gt;749ce72&lt;/code&gt;&lt;/a&gt;) by @cmore-zz&lt;/li&gt;
+&lt;li&gt;fix: align Apple Mail underlines after emoji (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/62effa5"&gt;&lt;code&gt;62effa5&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;/ul&gt;</description>
+            <enclosure url="https://github.com/PhilipSchmid/textwarden/releases/download/v0.7.0/TextWarden-0.7.0-Universal.dmg" length="29665584" type="application/octet-stream" sparkle:edSignature="Y5t3B3gV+zDHXJdgrOPmKI80WuahDFyTauRs7KGapfbnC8hGANCfWPiQkf/e4VShQZHLxx5Rsk5W47w+sKrXAA=="/>
+        </item>
+        <item>
             <title>0.7.0-beta.2</title>
             <pubDate>Mon, 30 Nov 2026 23:43:02 +0100</pubDate>
             <sparkle:version>47</sparkle:version>
