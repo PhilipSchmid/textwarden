@@ -228,6 +228,18 @@ class TextMonitor: ObservableObject {
             Logger.debug("TextMonitor: Could not enable AXManualAccessibility (error: \(manualAccessibilityResult.rawValue)) - app might still work", category: Logger.accessibility)
         }
 
+        // New Teams is a WebView2/Chromium app: it answers AXManualAccessibility with
+        // -25205 (attributeUnsupported) and exposes no focused element until a client
+        // sets AXEnhancedUserInterface, which is what VoiceOver sets.
+        if manualAccessibilityResult == .attributeUnsupported {
+            let enhancedResult = AXUIElementSetAttributeValue(
+                appElement,
+                "AXEnhancedUserInterface" as CFString,
+                kCFBooleanTrue
+            )
+            Logger.debug("TextMonitor: Set AXEnhancedUserInterface for \(appName) (error: \(enhancedResult.rawValue))", category: Logger.accessibility)
+        }
+
         var observerRef: AXObserver?
         let error = AXObserverCreate(processID, axObserverCallback, &observerRef)
 
