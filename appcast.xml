@@ -3,6 +3,19 @@
     <channel>
         <title>TextWarden Releases</title>
         <item>
+            <title>0.7.1</title>
+            <pubDate>Wed, 02 Dec 2026 14:12:36 +0100</pubDate>
+            <sparkle:version>49</sparkle:version>
+            <sparkle:shortVersionString>0.7.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description>&lt;h3&gt;What&amp;#x27;s Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;fix(teams): retry accessibility during startup (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/10ec26f"&gt;&lt;code&gt;10ec26f&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix(teams): enable AXEnhancedUserInterface when AXManualAccessibility is refused (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/328fec3"&gt;&lt;code&gt;328fec3&lt;/code&gt;&lt;/a&gt;) by @dmytro-tolkodubov&lt;/li&gt;
+&lt;/ul&gt;</description>
+            <enclosure url="https://github.com/PhilipSchmid/textwarden/releases/download/v0.7.1/TextWarden-0.7.1-Universal.dmg" length="29673068" type="application/octet-stream" sparkle:edSignature="qWZARkHhI6KhTBL4u1+Kps9SE0W3B7dHFOrQlX7KFgXmYUmwLzlmf18/hC2Nrn+Gk1wPoqgNmxeSteIehUOuBA=="/>
+        </item>
+        <item>
             <title>0.7.0</title>
             <pubDate>Wed, 02 Dec 2026 10:52:28 +0100</pubDate>
             <sparkle:version>48</sparkle:version>
