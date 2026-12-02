@@ -45,6 +45,20 @@ final class AppBehaviorRegistryTests: XCTestCase {
         }
     }
 
+    func testIWorkEditionsUseBuiltInDocumentBehavior() throws {
+        for name in ["Pages", "Numbers", "Keynote"] {
+            for bundleID in ["com.apple.\(name)", "com.apple.iWork.\(name)"] {
+                XCTAssertEqual(AppRegistry.shared.policy(for: bundleID), .supported)
+                XCTAssertEqual(AppRegistry.shared.configuration(for: bundleID).identifier, name.lowercased())
+                let behavior = try XCTUnwrap(AppBehaviorRegistry.shared.registeredBehavior(for: bundleID))
+                XCTAssertEqual(behavior.bundleIdentifier, bundleID)
+                XCTAssertTrue(behavior.knownQuirks.contains(.requiresDocumentLayoutAncestor))
+                XCTAssertTrue(behavior.knownQuirks.contains(.requiresFocusPasteReplacement))
+            }
+        }
+        XCTAssertEqual(AppRegistry.shared.policy(for: "com.example.Pages"), .safeTrial)
+    }
+
     func testHasRegisteredBehavior() {
         XCTAssertTrue(AppBehaviorRegistry.shared.hasRegisteredBehavior(for: "com.tinyspeck.slackmacgap"))
         XCTAssertFalse(AppBehaviorRegistry.shared.hasRegisteredBehavior(for: "com.unknown.app"))

@@ -66,7 +66,11 @@ final class AppBehaviorRegistry {
         register(TextEditBehavior())
         register(RemindersBehavior())
         register(CalendarBehavior())
-        register(PagesBehavior())
+        for configuration in [AppConfiguration.pages, .numbers, .keynote] {
+            for bundleID in configuration.bundleIDs {
+                register(IWorkBehavior(bundleIdentifier: bundleID, displayName: configuration.displayName))
+            }
+        }
 
         // Messenger apps
         register(WhatsAppBehavior())

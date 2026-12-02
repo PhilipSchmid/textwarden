@@ -398,16 +398,15 @@ class TextMonitor: ObservableObject {
             return
         }
 
-        // Pages exposes headers, body, and inspector fields together. A whole-window
-        // search can choose font size or an inactive header, so wait for actual editor focus.
-        if bundleID == "com.apple.iWork.Pages", disposition == .searchForAlternative {
+        // A window search can select an inspector, inactive header, cell, or slide instead.
+        if behavior.knownQuirks.contains(.requiresDocumentLayoutAncestor), disposition == .searchForAlternative {
             clearMonitoringAndHideOverlays()
             if retryAttempt < maxAttempts {
                 scheduleRetry(attempt: retryAttempt) { [weak self] in
                     self?.monitorFocusedElement(in: appElement, retryAttempt: retryAttempt + 1)
                 }
             }
-            Logger.debug("TextMonitor: Waiting for Pages document focus", category: Logger.accessibility)
+            Logger.debug("TextMonitor: Waiting for iWork document focus", category: Logger.accessibility)
             return
         }
 
@@ -619,7 +618,7 @@ class TextMonitor: ObservableObject {
             disposition: disposition,
             hasFocusBounceProtection: behavior.knownQuirks.contains(.hasFocusBounceProtection)
         ) {
-            if bundleID == "com.apple.iWork.Pages", let context = currentContext {
+            if behavior.knownQuirks.contains(.requiresDocumentLayoutAncestor), let context = currentContext {
                 monitorFocusedElement(in: AXUIElementCreateApplication(context.processID))
                 return
             }
@@ -815,10 +814,10 @@ class TextMonitor: ObservableObject {
             }
         }
 
-        if bundleID == "com.apple.iWork.Pages",
+        if AppBehaviorRegistry.shared.hasQuirk(.requiresDocumentLayoutAncestor, for: bundleID),
            !isValidContentElement(element, bundleID: bundleID)
         {
-            Logger.debug("TextMonitor: Ignoring Pages inspector or container focus", category: Logger.accessibility)
+            Logger.debug("TextMonitor: Ignoring iWork inspector or container focus", category: Logger.accessibility)
             clearMonitoringAndHideOverlays()
             return
         }
@@ -1800,7 +1799,7 @@ extension TextMonitor {
     /// Check if element is valid content for the specific app (not toolbar/UI element)
     /// Some apps like Word return toolbar elements as focused even though they're technically editable
     func isValidContentElement(_ element: AXUIElement, bundleID: String) -> Bool {
-        if bundleID == "com.apple.iWork.Pages" {
+        if AppBehaviorRegistry.shared.hasQuirk(.requiresDocumentLayoutAncestor, for: bundleID) {
             // Document text (including headers and text boxes) lives beneath the layout
             // area. Inspector controls do not. Reuse the bounded AX ancestor traversal.
             return isEditableElement(element)

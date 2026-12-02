@@ -26,12 +26,14 @@ open --env TEXTWARDEN_E2E_STATE=1 /Applications/TextWarden.app
 
 python3 Scripts/e2e-state.py check
 python3 Scripts/e2e-state.py wait \
-  --expect state.activeApplication.bundleIdentifier=com.apple.iWork.Pages \
+  --expect state.activeApplication.bundleIdentifier=com.apple.Pages \
   --expect state.monitoredElement.role=AXTextArea \
   --expect state.analysis.grammarErrors.length=4 \
   --expect state.presentation.grammarUnderlineCount=4 \
   --expect state.presentation.indicatorGrammarErrorCount=4
 ```
+
+The example uses Creator Studio Pages. For the earlier Pages edition, use `com.apple.iWork.Pages` in the bundle identifier check.
 
 `make run` restarts TextWarden without `TEXTWARDEN_E2E_STATE`. After every rebuild, stop that instance and repeat the final `open --env` command before making oracle assertions.
 
@@ -157,3 +159,4 @@ Debug logs distinguish shortcut requests, activation rejection, generation, unch
 
 - [Apple Mail](MAIL-E2E-CANARIES.md)
 - [Apple Pages](PAGES-E2E-CANARIES.md)
+- [Apple Numbers and Keynote](../applications/IWORK.md#live-check)

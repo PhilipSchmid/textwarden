@@ -1,22 +1,14 @@
 //
-//  PagesBehavior.swift
+//  IWorkBehavior.swift
 //  TextWarden
-//
-//  Complete behavior specification for Apple Pages.
-//
-//  Pages-specific characteristics:
-//  - Native macOS app with AXTextArea
-//  - Rich text support
-//  - AXBoundsForRange works reliably
-//  - Browser-style replacement needed (AXSetValue doesn't work)
 //
 
 import Foundation
 
-/// Complete behavior specification for Apple Pages
-struct PagesBehavior: AppBehavior {
-    let bundleIdentifier = "com.apple.iWork.Pages"
-    let displayName = "Apple Pages"
+/// Pages, Numbers and Keynote expose their active text editor under the document layout.
+struct IWorkBehavior: AppBehavior {
+    let bundleIdentifier: String
+    let displayName: String
 
     let underlineVisibility = UnderlineVisibilityBehavior(
         showDelay: 0.1,
@@ -63,6 +55,7 @@ struct PagesBehavior: AppBehavior {
 
     let knownQuirks: Set<AppQuirk> = [
         .hasFocusBounceProtection,
+        .requiresDocumentLayoutAncestor,
         .requiresBrowserStyleReplacement,
         .requiresFocusPasteReplacement,
     ]

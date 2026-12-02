@@ -510,6 +510,9 @@ final class AppBehaviorRegressionTests: XCTestCase {
             ["com.google.Chrome", "com.google.Chrome.canary"],
             ["com.apple.Safari", "com.apple.SafariTechnologyPreview"],
             ["org.mozilla.firefox", "org.mozilla.firefoxdeveloperedition"],
+            AppConfiguration.pages.bundleIDs,
+            AppConfiguration.numbers.bundleIDs,
+            AppConfiguration.keynote.bundleIDs,
             ["com.openai.chat", "com.openai.codex"],
         ]
 

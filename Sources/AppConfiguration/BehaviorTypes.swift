@@ -254,6 +254,9 @@ enum AppQuirk: Hashable {
     /// TextMonitor should preserve existing monitored element when focus bounces to non-editable element
     case hasFocusBounceProtection
 
+    /// Only accept the focused text editor inside the document's AXLayoutArea.
+    case requiresDocumentLayoutAncestor
+
     /// App needs custom element finding logic via its ContentParser
     /// TextMonitor should use the app's ContentParser to find the correct element to monitor
     case hasCustomElementFinder

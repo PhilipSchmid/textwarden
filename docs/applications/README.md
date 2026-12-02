@@ -14,6 +14,7 @@ TextWarden is a private macOS grammar checker and writing assistant. These guide
 | [Obsidian](OBSIDIAN.md) | Grammar checking and underlines in the Markdown note editor |
 | [Microsoft Outlook](OUTLOOK.md) | Subject and message-body checking with Office-safe replacement |
 | [Apple Pages](PAGES.md) | Native document positioning with focused clipboard replacement |
+| [Apple Numbers and Keynote](IWORK.md) | Text in the active cell or slide editor |
 | [Perplexity](PERPLEXITY.md) | Anchor-based positioning in the Perplexity prompt editor |
 | [Microsoft PowerPoint](POWERPOINT.md) | Grammar checking in speaker notes |
 | [Slack](SLACK.md) | Rich-text exclusions and format-aware replacement in the message composer |
