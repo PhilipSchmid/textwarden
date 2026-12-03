@@ -1,3 +1,4 @@
+import AppKit
 import CryptoKit
 import Foundation
 
@@ -11,7 +12,7 @@ enum BrowserSetup {
     }
 
     static func extensionFolder(for browser: String) -> URL? {
-        let folder = ["org.mozilla.firefox", "app.zen-browser.zen"].contains(browser) ? "BrowserExtension-Firefox" : "BrowserExtension"
+        let folder = ["org.mozilla.firefox", "org.mozilla.firefoxdeveloperedition", "app.zen-browser.zen"].contains(browser) ? "BrowserExtension-Firefox" : "BrowserExtension"
         return Bundle.main.resourceURL?.appendingPathComponent(folder, isDirectory: true)
     }
 
@@ -28,7 +29,7 @@ enum BrowserSetup {
         }.joined()
     }
 
-    static func register(support: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support"), app: URL = Bundle.main.bundleURL) throws {
+    static func register(support: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support"), app: URL = Bundle.main.bundleURL, isInstalled: (String) -> Bool = { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil }) throws {
         let identifier = try extensionID(in: app)
         let manager = FileManager.default
         let helper = app.appendingPathComponent("Contents/MacOS/TextWardenBrowserHost")
@@ -39,8 +40,12 @@ enum BrowserSetup {
         let gecko = browserSettings?["gecko"] as? [String: Any]
         guard gecko?["id"] as? String == BrowserWire.geckoExtensionID else { throw CocoaError(.fileReadCorruptFile) }
         let bridge = support.appendingPathComponent("TextWarden/BrowserBridge", isDirectory: true)
-        let hosts = ["Google/Chrome", "BraveSoftware/Brave-Browser", "Mozilla", "zen"].map {
-            support.appendingPathComponent($0 + "/NativeMessagingHosts", isDirectory: true)
+        let registrations = Dictionary(
+            BrowserWire.nativeBrowsers.filter { isInstalled($0.key) }.values.map { ($0.directory, $0.gecko) },
+            uniquingKeysWith: { first, _ in first }
+        ).sorted { $0.key < $1.key }
+        let hosts = registrations.map {
+            support.appendingPathComponent($0.key + "/NativeMessagingHosts", isDirectory: true)
         }
         for directory in [bridge] + hosts {
             if let attributes = try? manager.attributesOfItem(atPath: directory.path) {
@@ -72,7 +77,7 @@ enum BrowserSetup {
         ], options: [.prettyPrinted, .sortedKeys])
         // Refresh moved/updated app paths without rewriting unchanged registration on every launch.
         for (index, manifest) in manifests.enumerated() {
-            let registration = index < 2 ? data : geckoData
+            let registration = registrations[index].value ? geckoData : data
             if (try? Data(contentsOf: manifest)) != registration { try registration.write(to: manifest, options: .atomic) }
         }
         let identityData = Data((identifier + "\n").utf8)

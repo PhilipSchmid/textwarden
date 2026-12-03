@@ -9,6 +9,7 @@ struct BrowserSettingsView: View {
     @State private var safariURL: URL?
     @State private var firefoxURL: URL?
     @State private var zenURL: URL?
+    @State private var additionalBrowsers: [(id: String, url: URL)] = []
     @State private var showingSetup: String?
     @State private var feedback: String?
 
@@ -20,6 +21,14 @@ struct BrowserSettingsView: View {
             extensionSection("app.zen-browser.zen", name: "Zen", browserURL: zenURL)
 
             extensionSection("com.apple.Safari", name: "Safari", browserURL: safariURL)
+
+            ForEach(additionalBrowsers, id: \.id) { browser in
+                extensionSection(
+                    browser.id,
+                    name: GenericBrowserBehavior(bundleIdentifier: browser.id).displayName,
+                    browserURL: browser.url
+                )
+            }
 
             Section {
                 HStack {
@@ -67,6 +76,7 @@ struct BrowserSettingsView: View {
 
     private func extensionSection(_ bundleID: String, name: String, browserURL: URL?) -> some View {
         let connected = integration.connectedBrowsers.contains(bundleID)
+        let experimental = !["com.google.Chrome", "com.brave.Browser", "org.mozilla.firefox", "app.zen-browser.zen", "com.apple.Safari"].contains(bundleID)
         let isShowingSetup = showingSetup == bundleID
         return
             Section {
@@ -76,7 +86,7 @@ struct BrowserSettingsView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(name)
                                 .font(.headline)
-                            Text(browserURL == nil ? "Not installed" : "Browser extension · Preview")
+                            Text(browserURL == nil ? "Not installed" : experimental ? "Browser extension · Experimental" : "Browser extension · Preview")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -91,6 +101,8 @@ struct BrowserSettingsView: View {
                         ? activationHint(bundleID, name: name)
                         : browserURL == nil
                         ? "Install \(name) to use the browser extension preview."
+                        : experimental
+                        ? "Safe checking remains available. You can try the bundled extension; editor compatibility may vary."
                         : !integration.isListening
                         ? "The browser connection couldn’t start. Try again, or reinstall TextWarden if the problem continues."
                         : "The connection is configured automatically. Install the extension, then start checking from your browser.")
@@ -161,11 +173,13 @@ struct BrowserSettingsView: View {
     }
 
     private func setup(name: String, bundleID: String) -> some View {
-        let isSafari = bundleID == "com.apple.Safari"
-        let isGecko = ["org.mozilla.firefox", "app.zen-browser.zen"].contains(bundleID)
+        let isOrion = ["com.kagi.kagimacOS", "com.kagi.kagimacOS.RC"].contains(bundleID)
+        let isSafari = ["com.apple.Safari", "com.apple.SafariTechnologyPreview"].contains(bundleID)
+        let isGecko = ["org.mozilla.firefox", "org.mozilla.firefoxdeveloperedition", "app.zen-browser.zen"].contains(bundleID)
         let signedExtension = isGecko ? BrowserSetup.signedFirefoxExtension() : nil
+        let experimental = !["com.google.Chrome", "com.brave.Browser", "org.mozilla.firefox", "app.zen-browser.zen", "com.apple.Safari"].contains(bundleID)
         return VStack(alignment: .leading, spacing: 12) {
-            Text(isSafari ? "The extension is included with TextWarden and appears in Safari automatically. No App Store download is needed." : isGecko
+            Text(isOrion ? "Use the bundled Chrome extension in Orion. Its connection to TextWarden has been tested; editor compatibility may vary. Safe checking remains available." : experimental ? "The extension is included with TextWarden for compatibility testing." : isSafari ? "The extension is included with TextWarden and appears in Safari automatically. No App Store download is needed." : isGecko
                 ? signedExtension == nil
                 ? "This developer build loads temporarily until you restart the browser. Release builds include a Mozilla-signed extension."
                 : "The Mozilla-signed extension is included with TextWarden. Install or update this copy to keep both on the same version."
@@ -174,7 +188,7 @@ struct BrowserSettingsView: View {
                 .foregroundStyle(.secondary)
             Text(isSafari ? "1. Enable the extension" : isGecko && signedExtension != nil ? "1. Install the extension" : "1. Load the extension")
                 .font(.headline)
-            Text(isSafari ? "Open Safari Extensions and enable TextWarden Browser Extension (Preview)." : isGecko
+            Text(isOrion ? "In Orion, choose Tools → Extensions → Manage Extensions to try installing an extension from a file. Choose the bundled Chrome extension folder. The Firefox extension has not been verified in Orion." : isSafari ? "Open Safari Extensions and enable TextWarden Browser Extension (Preview)." : isGecko
                 ? signedExtension == nil
                 ? "Open the folder and \(name)’s Extensions page. Choose Load Temporary Add-on, then select manifest.json in the revealed folder."
                 : "Install the included extension, then approve the prompt in \(name). No add-on search or separate download is needed."
@@ -190,10 +204,29 @@ struct BrowserSettingsView: View {
                         guard let folder = BrowserSetup.extensionFolder(for: bundleID), FileManager.default.fileExists(atPath: folder.path) else {
                             feedback = "The preview is missing from this build. Reinstall TextWarden."; return
                         }
-                        NSWorkspace.shared.activateFileViewerSelecting([folder])
+                        // Explicitly root Finder inside the app bundle so it selects the extension folder.
+                        let selected = NSWorkspace.shared.selectFile(
+                            folder.path,
+                            inFileViewerRootedAtPath: folder.deletingLastPathComponent().path
+                        )
+                        if selected {
+                            feedback = nil
+                        } else if NSWorkspace.shared.open(folder) {
+                            feedback = nil
+                        } else {
+                            Logger.warning("Could not reveal extension folder for \(bundleID)", category: Logger.ui)
+                            feedback = "Could not open the extension folder in Finder: \(folder.path)"
+                        }
                     }
                 }
-                Button("Open \(name) Extensions") { openExtensions(bundleID, temporary: isGecko && signedExtension == nil) }
+                if isOrion {
+                    Button("Open \(name)") {
+                        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return }
+                        NSWorkspace.shared.openApplication(at: app, configuration: .init())
+                    }
+                } else {
+                    Button("Open \(name) Extensions") { openExtensions(bundleID, temporary: isGecko && signedExtension == nil) }
+                }
             }
             if let feedback {
                 Text(feedback)
@@ -217,6 +250,17 @@ struct BrowserSettingsView: View {
         safariURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Safari")
         firefoxURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "org.mozilla.firefox")
         zenURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "app.zen-browser.zen")
+        let primaryBrowsers: Set = [
+            "com.google.Chrome", "com.brave.Browser", "com.apple.Safari",
+            "org.mozilla.firefox", "app.zen-browser.zen",
+        ]
+        additionalBrowsers = BrowserBehaviorFactory.browserBundleIDs.compactMap { bundleID in
+            guard !primaryBrowsers.contains(bundleID),
+                  BrowserWire.nativeBrowsers[bundleID] != nil,
+                  let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+            else { return nil }
+            return (id: bundleID, url: url)
+        }
     }
 
     private func install(_ extensionURL: URL, in bundleID: String, name: String) {
@@ -233,15 +277,22 @@ struct BrowserSettingsView: View {
     }
 
     private func openExtensions(_ bundleID: String, temporary: Bool = false) {
-        if bundleID == "com.apple.Safari" {
+        if ["com.apple.Safari", "com.apple.SafariTechnologyPreview"].contains(bundleID) {
             SFSafariApplication.showPreferencesForExtension(withIdentifier: BrowserWire.safariExtensionID) { error in
                 if let error { Task { @MainActor in feedback = "Could not open Safari Extensions: \(error.localizedDescription)" } }
             }
             return
         }
-        let address = ["org.mozilla.firefox", "app.zen-browser.zen"].contains(bundleID)
+        let chromiumAddress = switch bundleID {
+        case "com.brave.Browser": "brave://extensions"
+        case "com.vivaldi.Vivaldi": "vivaldi://extensions"
+        case "com.microsoft.edgemac": "edge://extensions"
+        case "com.operasoftware.Opera": "opera://extensions"
+        default: "chrome://extensions"
+        }
+        let address = ["org.mozilla.firefox", "org.mozilla.firefoxdeveloperedition", "app.zen-browser.zen"].contains(bundleID)
             ? temporary ? "about:debugging#/runtime/this-firefox" : "about:addons"
-            : bundleID == "com.brave.Browser" ? "brave://extensions" : "chrome://extensions"
+            : chromiumAddress
         guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID),
               let url = URL(string: address) else { return }
         NSWorkspace.shared.open([url], withApplicationAt: app, configuration: .init()) { _, error in
