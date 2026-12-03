@@ -172,6 +172,28 @@ final class BrowserMessageTests: XCTestCase {
         }
     }
 
+    func testNativeBrowserOriginsRemainRestricted() {
+        let identifier = "cjihinlobjameeehbonjbheadlfmfnkk"
+        for (browser, configuration) in BrowserWire.nativeBrowsers {
+            let valid = configuration.gecko
+                ? ["host", "/manifest.json", BrowserWire.geckoExtensionID]
+                : ["host", "chrome-extension://\(identifier)/"]
+            XCTAssertTrue(BrowserWire.acceptsNativeOrigin(browser: browser, arguments: valid, extensionID: identifier), browser)
+            XCTAssertFalse(BrowserWire.acceptsNativeOrigin(browser: browser, arguments: ["host"], extensionID: identifier), browser)
+            XCTAssertFalse(BrowserWire.acceptsNativeOrigin(browser: browser, arguments: ["host", "chrome-extension://wrong/", "wrong"], extensionID: identifier), browser)
+            XCTAssertTrue(BrowserWire.supportedBrowsers.contains(browser))
+            if !browser.hasPrefix("com.kagi.") {
+                let wrongConvention = configuration.gecko
+                    ? ["host", "chrome-extension://\(identifier)/"]
+                    : ["host", "/manifest.json", BrowserWire.geckoExtensionID]
+                XCTAssertFalse(BrowserWire.acceptsNativeOrigin(browser: browser, arguments: wrongConvention, extensionID: identifier))
+            }
+        }
+        XCTAssertNil(BrowserWire.nativeBrowsers["org.chromium.Chromium"])
+        XCTAssertFalse(BrowserWire.acceptsNativeOrigin(browser: "com.unknown.browser", arguments: ["host", "chrome-extension://\(identifier)/"], extensionID: identifier))
+        XCTAssertTrue(BrowserWire.acceptsNativeOrigin(browser: "com.kagi.kagimacOS", arguments: ["host", "/manifest.json", BrowserWire.geckoExtensionID], extensionID: identifier))
+    }
+
     func testBrowserRegistrationRestrictsIdentityAndRejectsSymlinks() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -183,7 +205,7 @@ final class BrowserMessageTests: XCTestCase {
         let app = root.appendingPathComponent("app")
         let extensionManifest = app.appendingPathComponent("Contents/Resources/BrowserExtension/manifest.json")
         try FileManager.default.createDirectory(at: extensionManifest.deletingLastPathComponent(), withIntermediateDirectories: true)
-        XCTAssertThrowsError(try BrowserSetup.register(support: support, app: app))
+        XCTAssertThrowsError(try BrowserSetup.register(support: support, app: app, isInstalled: { _ in true }))
         let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("BrowserExtension/manifest.json")
         let geckoExtensionManifest = app.appendingPathComponent("Contents/Resources/BrowserExtension-Firefox/manifest.json")
@@ -192,9 +214,26 @@ final class BrowserMessageTests: XCTestCase {
         var chromium = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: source)) as? [String: Any])
         chromium.removeValue(forKey: "browser_specific_settings")
         try JSONSerialization.data(withJSONObject: chromium).write(to: extensionManifest)
+        let absentSupport = root.appendingPathComponent("absent-support")
+        try BrowserSetup.register(support: absentSupport, app: app, isInstalled: { _ in false })
+        for configuration in BrowserWire.nativeBrowsers.values {
+            XCTAssertFalse(FileManager.default.fileExists(atPath: absentSupport.appendingPathComponent(configuration.directory).path))
+        }
         let identifier = "cjihinlobjameeehbonjbheadlfmfnkk"
         XCTAssertEqual(try BrowserSetup.extensionID(in: app), identifier)
-        try BrowserSetup.register(support: support, app: app)
+        try BrowserSetup.register(support: support, app: app, isInstalled: { _ in true })
+        for configuration in BrowserWire.nativeBrowsers.values {
+            let url = support.appendingPathComponent(configuration.directory + "/NativeMessagingHosts/io.textwarden.browser.json")
+            let registration = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+            XCTAssertEqual(registration["path"] as? String, helper.path)
+            if configuration.gecko {
+                XCTAssertEqual(registration["allowed_extensions"] as? [String], [BrowserWire.geckoExtensionID])
+                XCTAssertNil(registration["allowed_origins"])
+            } else {
+                XCTAssertEqual(registration["allowed_origins"] as? [String], ["chrome-extension://\(identifier)/"])
+                XCTAssertNil(registration["allowed_extensions"])
+            }
+        }
         let manifest = support.appendingPathComponent("Google/Chrome/NativeMessagingHosts/io.textwarden.browser.json")
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: manifest)) as? [String: Any])
         XCTAssertEqual(json["allowed_origins"] as? [String], ["chrome-extension://\(identifier)/"])
@@ -213,19 +252,19 @@ final class BrowserMessageTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: identity, encoding: .utf8), identifier + "\n")
         XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: identity.path)[.posixPermissions] as? Int, 0o600)
         let modified = try FileManager.default.attributesOfItem(atPath: manifest.path)[.modificationDate] as? Date
-        try BrowserSetup.register(support: support, app: app)
+        try BrowserSetup.register(support: support, app: app, isInstalled: { _ in true })
         XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: manifest.path)[.modificationDate] as? Date, modified)
         // Upgrading from the preview repairs stale IDs and helper paths automatically.
         try Data("old registration".utf8).write(to: manifest)
         try Data("old extension".utf8).write(to: identity)
-        try BrowserSetup.register(support: support, app: app)
+        try BrowserSetup.register(support: support, app: app, isInstalled: { _ in true })
         XCTAssertEqual(try String(contentsOf: identity, encoding: .utf8), identifier + "\n")
         let repaired = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: manifest)) as? [String: Any])
         XCTAssertEqual(repaired["path"] as? String, helper.path)
         XCTAssertEqual(repaired["allowed_origins"] as? [String], ["chrome-extension://\(identifier)/"])
         try FileManager.default.removeItem(at: manifest)
         try FileManager.default.createSymbolicLink(at: manifest, withDestinationURL: identity)
-        XCTAssertThrowsError(try BrowserSetup.register(support: support, app: app))
+        XCTAssertThrowsError(try BrowserSetup.register(support: support, app: app, isInstalled: { _ in true }))
     }
 
     func testSignedFirefoxExtensionMustBeARegularFile() throws {

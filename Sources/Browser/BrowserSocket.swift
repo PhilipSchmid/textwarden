@@ -41,8 +41,22 @@ enum BrowserSocket {
         return getpeereid(descriptor, &user, &group) == 0 && user == getuid()
     }
 
+    private static let signingTeam: String? = {
+        var ownCode: SecCode?
+        var information: CFDictionary?
+        var staticCode: SecStaticCode?
+        guard SecCodeCopySelf([], &ownCode) == errSecSuccess, let ownCode,
+              SecCodeCopyStaticCode(ownCode, [], &staticCode) == errSecSuccess, let staticCode,
+              SecCodeCopySigningInformation(staticCode, SecCSFlags(rawValue: kSecCSSigningInformation), &information) == errSecSuccess,
+              let details = information as? [String: Any],
+              let team = details[kSecCodeInfoTeamIdentifier as String] as? String,
+              !team.isEmpty, team.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) })
+        else { return nil }
+        return team
+    }()
+
     static func trustedPeer(_ descriptor: Int32, identifiers: [String]) -> Bool {
-        guard sameUser(descriptor), !identifiers.isEmpty else { return false }
+        guard sameUser(descriptor), !identifiers.isEmpty, let team = signingTeam else { return false }
         // The kernel audit token binds the signature check to this connection, avoiding PID reuse.
         var token = audit_token_t()
         var length = socklen_t(MemoryLayout.size(ofValue: token))
@@ -54,7 +68,7 @@ enum BrowserSocket {
               let code else { return false }
         // Identifiers are internal constants, never values supplied by the peer.
         let identity = identifiers.map { "identifier \"\($0)\"" }.joined(separator: " or ")
-        let expression = "anchor apple generic and certificate leaf[subject.OU] = \"KSW8RTNTKJ\" and (\(identity))"
+        let expression = "anchor apple generic and certificate leaf[subject.OU] = \"\(team)\" and (\(identity))"
         var requirement: SecRequirement?
         guard SecRequirementCreateWithString(expression as CFString, [], &requirement) == errSecSuccess,
               let requirement else { return false }

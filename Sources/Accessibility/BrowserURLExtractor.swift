@@ -40,6 +40,11 @@ class BrowserURLExtractor {
         let chromiumBrowsers = [
             "com.google.Chrome",
             "com.brave.Browser",
+            "com.vivaldi.Vivaldi",
+            "com.microsoft.edgemac",
+            "com.operasoftware.Opera",
+            "company.thebrowser.Browser",
+
             "com.google.Chrome.beta",
             "org.chromium.Chromium",
             "ai.perplexity.comet",

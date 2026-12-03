@@ -144,19 +144,15 @@ extension ApplicationContext {
     private static let chromiumApps: Set<String> = [
         "com.google.Chrome",
         "com.brave.Browser",
+        "com.vivaldi.Vivaldi",
+        "com.microsoft.edgemac",
+        "com.operasoftware.Opera",
+        "company.thebrowser.Browser",
+
         "com.google.Chrome.beta",
         "org.chromium.Chromium",
         "ai.perplexity.comet",
         "notion.id", // Notion (Electron/Chromium-based)
-    ]
-
-    /// Known browser applications (including non-Chromium browsers)
-    /// These require special handling because AX API often returns success but doesn't trigger browser events
-    private static let browserApps: Set<String> = [
-        "com.apple.Safari",
-        "org.mozilla.firefox",
-        "org.mozilla.firefoxdeveloperedition",
-        "app.zen-browser.zen",
     ]
 
     /// Check if this is an Electron-based application
@@ -176,7 +172,7 @@ extension ApplicationContext {
     /// Check if this is a browser application (including both Chromium and non-Chromium browsers)
     /// Browsers often have issues with AX API text replacement silently failing
     var isBrowser: Bool {
-        isChromiumBased || Self.browserApps.contains(bundleIdentifier)
+        isChromiumBased || BrowserBehaviorFactory.browserBundleIDs.contains(bundleIdentifier)
     }
 
     /// Check if this app requires keyboard-based text replacement
