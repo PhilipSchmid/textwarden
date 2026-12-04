@@ -12,7 +12,7 @@ enum BrowserSetup {
     }
 
     static func extensionFolder(for browser: String) -> URL? {
-        let folder = ["org.mozilla.firefox", "org.mozilla.firefoxdeveloperedition", "app.zen-browser.zen"].contains(browser) ? "BrowserExtension-Firefox" : "BrowserExtension"
+        let folder = ["org.mozilla.firefox", "app.zen-browser.zen"].contains(browser) ? "BrowserExtension-Firefox" : "BrowserExtension"
         return Bundle.main.resourceURL?.appendingPathComponent(folder, isDirectory: true)
     }
 
@@ -40,12 +40,8 @@ enum BrowserSetup {
         let gecko = browserSettings?["gecko"] as? [String: Any]
         guard gecko?["id"] as? String == BrowserWire.geckoExtensionID else { throw CocoaError(.fileReadCorruptFile) }
         let bridge = support.appendingPathComponent("TextWarden/BrowserBridge", isDirectory: true)
-        let registrations = Dictionary(
-            BrowserWire.nativeBrowsers.filter { isInstalled($0.key) }.values.map { ($0.directory, $0.gecko) },
-            uniquingKeysWith: { first, _ in first }
-        ).sorted { $0.key < $1.key }
-        let hosts = registrations.map {
-            support.appendingPathComponent($0.key + "/NativeMessagingHosts", isDirectory: true)
+        let hosts = ["Google/Chrome", "BraveSoftware/Brave-Browser", "Mozilla", "zen"].map {
+            support.appendingPathComponent($0 + "/NativeMessagingHosts", isDirectory: true)
         }
         for directory in [bridge] + hosts {
             if let attributes = try? manager.attributesOfItem(atPath: directory.path) {
@@ -77,13 +73,31 @@ enum BrowserSetup {
         ], options: [.prettyPrinted, .sortedKeys])
         // Refresh moved/updated app paths without rewriting unchanged registration on every launch.
         for (index, manifest) in manifests.enumerated() {
-            let registration = registrations[index].value ? geckoData : data
+            let registration = index < 2 ? data : geckoData
             if (try? Data(contentsOf: manifest)) != registration { try registration.write(to: manifest, options: .atomic) }
         }
         let identityData = Data((identifier + "\n").utf8)
         if (try? Data(contentsOf: identity)) != identityData { try identityData.write(to: identity, options: .atomic) }
         for file in [identity] + manifests {
             try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
+        }
+        // Optional Vivaldi setup must never prevent the existing browser listeners from starting.
+        if isInstalled("com.vivaldi.Vivaldi") {
+            do {
+                let directory = support.appendingPathComponent("Vivaldi/NativeMessagingHosts", isDirectory: true)
+                if let attributes = try? manager.attributesOfItem(atPath: directory.path) {
+                    guard attributes[.type] as? FileAttributeType == .typeDirectory else { throw CocoaError(.fileWriteNoPermission) }
+                }
+                try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+                let manifest = directory.appendingPathComponent("io.textwarden.browser.json")
+                if let attributes = try? manager.attributesOfItem(atPath: manifest.path) {
+                    guard attributes[.type] as? FileAttributeType == .typeRegular else { throw CocoaError(.fileWriteNoPermission) }
+                }
+                if (try? Data(contentsOf: manifest)) != data { try data.write(to: manifest, options: .atomic) }
+                try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: manifest.path)
+            } catch {
+                Logger.warning("Could not register Vivaldi browser extension: \(error.localizedDescription)", category: Logger.general)
+            }
         }
     }
 }

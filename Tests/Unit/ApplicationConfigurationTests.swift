@@ -68,10 +68,10 @@ final class ApplicationConfigurationTests: XCTestCase {
             "com.brave.Browser.beta",
             "com.vivaldi.Vivaldi", "org.chromium.Chromium",
         ] {
-            XCTAssertEqual(AppRegistry.shared.hasConfiguration(for: bundleID), BrowserBehaviorFactory.browserBundleIDs.contains(bundleID))
+            XCTAssertFalse(AppRegistry.shared.hasConfiguration(for: bundleID))
             XCTAssertEqual(AppRegistry.shared.policy(for: bundleID), .safeTrial)
             XCTAssertTrue(AppRegistry.shared.requiresSafeTrialConsent(for: bundleID))
-            XCTAssertEqual(AppBehaviorRegistry.shared.registeredBehavior(for: bundleID) != nil, BrowserBehaviorFactory.browserBundleIDs.contains(bundleID))
+            XCTAssertNil(AppBehaviorRegistry.shared.registeredBehavior(for: bundleID))
         }
     }
 

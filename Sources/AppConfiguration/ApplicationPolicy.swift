@@ -13,16 +13,6 @@ enum ApplicationPolicy: Equatable {
 
     /// The single list of built-in exceptions. Ignored apps cannot be enabled by user overrides.
     static let defaults: [String: ApplicationPolicy] = [
-        // Recognition enables browser-specific handling; native checking still requires consent.
-        "com.kagi.kagimacOS": .safeTrial,
-        "com.kagi.kagimacOS.RC": .safeTrial,
-        "com.vivaldi.Vivaldi": .safeTrial,
-        "com.microsoft.edgemac": .safeTrial,
-        "com.operasoftware.Opera": .safeTrial,
-        "company.thebrowser.Browser": .safeTrial,
-        "org.chromium.Chromium": .safeTrial,
-        "com.google.Chrome.beta": .safeTrial,
-
         // Utilities: configuration, diagnostics, search, or viewing without a prose editor.
         "com.apple.ActivityMonitor": .ignored, // Activity Monitor
         "com.apple.airport.airportutility": .ignored, // AirPort Utility
