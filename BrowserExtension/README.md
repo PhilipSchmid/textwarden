@@ -1,6 +1,6 @@
 # TextWarden Browser Extension (Preview)
 
-Adds browser underlines and TextWarden’s native writing tools to Chrome, Brave, Firefox, Zen, and Safari. The Mac app uses the grammar engine selected in **Preferences → Grammar**. Harper runs inside the app. LanguageTool uses your configured server and the same dialect, spelling lists and ignored rules as native editors. If checking fails, the indicator explains how to recover.
+Adds browser underlines and TextWarden’s native writing tools to Chrome, Brave, Vivaldi, Firefox, Zen, and Safari. The Mac app uses the grammar engine selected in **Preferences → Grammar**. Harper runs inside the app. LanguageTool uses your configured server and the same dialect, spelling lists and ignored rules as native editors. If checking fails, the indicator explains how to recover.
 
 ## Install
 
@@ -8,7 +8,7 @@ Use a preview-enabled TextWarden build, or build from source with `make run`. Op
 
 | Browser | Installation | Updates |
 | --- | --- | --- |
-| Chrome / Brave | Enable Developer mode in `chrome://extensions` or `brave://extensions`, then Load unpacked from the revealed folder. | Reload the extension and affected pages after an update. |
+| Chrome / Brave / Vivaldi | Enable Developer mode in `chrome://extensions`, `brave://extensions`, or `vivaldi://extensions`, then Load unpacked from the revealed folder. | Reload the extension and affected pages after an update. |
 | Firefox / Zen | In a release build, click Install in Firefox/Zen and approve the browser prompt. Development builds use Load Temporary Add-on in `about:debugging`. | Install the included copy again after a TextWarden update. |
 | Safari | Enable TextWarden in Safari → Settings → Extensions. | Updates with the Mac app. |
 
@@ -28,7 +28,7 @@ Opening the toolbar starts TextWarden when needed. A lost connection clears stal
 
 ## Security and privacy
 
-- No network listener. Chrome, Brave, Firefox, and Zen use Native Messaging with an exact extension allowlist, then an owner-only Unix socket (`0700` directory, `0600` socket). The app and helper verify the peer user and code signature; the helper also verifies the launching browser. Safari uses a private app-group socket and replies only to the requesting extension context.
+- No network listener. Chrome, Brave, Vivaldi, Firefox, and Zen use Native Messaging with an exact extension allowlist, then an owner-only Unix socket (`0700` directory, `0600` socket). The app and helper verify the peer user and code signature; the helper also verifies the launching browser. Safari uses a private app-group socket and replies only to the requesting extension context.
 - Passwords, revealed-password fields, one-time codes, PINs, credential-labelled fields, payment autocomplete fields, and private or spellcheck-disabled editors are excluded before reading. Private tabs and privileged browser pages are excluded too. Eligibility is rechecked before sending text or applying edits.
 - Corrections require the active page, matching session, revision, and source text. The Mac app supplies the editor limit, currently 100,000 UTF-16 units for both engines, shared with native fields and Sketch Pad. Larger editors display a size notice and resume checking when shortened. Older app or extension versions retain the 20,000-unit browser limit. Messages are capped at 1 MiB. Text stays in memory and is released when the session ends.
 
@@ -46,12 +46,12 @@ Open `http://127.0.0.1:8766/editors.html`. Reload the extension and page after J
 
 `Info.plist` supplies the version. `make release` uses `web-ext` with `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET` to request an unlisted Mozilla signature, embeds the resulting XPI in the app, and packages the Chromium ZIP. Safari is embedded in the app. `make release-upload` verifies the ZIP and signed XPI against the release tag before uploading them with the DMG.
 
-Chrome/Brave continue to load the copy bundled with the Mac app. Firefox and Zen require a [Mozilla-signed XPI](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/), which TextWarden embeds and opens for the browser. No remote update manifest is configured, so the browser never advances ahead of the installed Mac app; users install the included XPI again after an app update. Keep extension IDs stable when preparing signed releases.
+Chrome, Brave, and Vivaldi continue to load the copy bundled with the Mac app. Firefox and Zen require a [Mozilla-signed XPI](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/), which TextWarden embeds and opens for the browser. No remote update manifest is configured, so the browser never advances ahead of the installed Mac app; users install the included XPI again after an app update. Keep extension IDs stable when preparing signed releases.
 
 See [BUILD.md](../BUILD.md) for build prerequisites and [ARCHITECTURE.md](../ARCHITECTURE.md) for the app integration.
 
 ## Vivaldi
 
-When Vivaldi is installed, TextWarden shows its setup section in Settings → Browsers and registers the existing Chromium extension. Open Vivaldi Extensions, enable Developer mode, and load the bundled BrowserExtension folder. Extension checking uses the same workflow as Chrome.
+When Vivaldi is installed, TextWarden shows its setup section in Settings → Browser and registers the existing Chromium extension. Open Vivaldi Extensions, enable Developer mode, and load the bundled BrowserExtension folder. Extension checking uses the same workflow as Chrome.
 
-Without the extension, native checking remains opt-in safe checking with the floating indicator and copy-only fixes. A Vivaldi registration failure does not prevent existing browser connections from starting.
+Without the extension, native checking remains opt-in safe checking with the floating indicator and copy-only fixes. Expanding **Install Extension** checks and repairs Vivaldi’s connection setup.

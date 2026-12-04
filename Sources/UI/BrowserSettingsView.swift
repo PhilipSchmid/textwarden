@@ -109,6 +109,7 @@ struct BrowserSettingsView: View {
                         Button("Try Again") { integration.start() }
                     }
                     Button {
+                        feedback = nil
                         showingSetup = isShowingSetup ? nil : bundleID
                     } label: {
                         HStack(spacing: 6) {
@@ -124,6 +125,15 @@ struct BrowserSettingsView: View {
 
                     if isShowingSetup {
                         setup(name: name, bundleID: bundleID)
+                            .task(id: bundleID) {
+                                guard bundleID == "com.vivaldi.Vivaldi" else { return }
+                                do {
+                                    try await Task.detached(priority: .userInitiated) { try BrowserSetup.registerVivaldi() }.value
+                                } catch {
+                                    guard !Task.isCancelled else { return }
+                                    feedback = "Could not configure Vivaldi’s connection: \(error.localizedDescription)"
+                                }
+                            }
                             .padding(.top, 8)
                     }
                 }
