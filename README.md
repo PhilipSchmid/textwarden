@@ -171,7 +171,7 @@ TextWarden is tuned for the apps below. Some apps give macOS less information ab
 | Safari | Full | Full[^extension] |
 | Google Chrome | Full | Full[^extension] |
 | Brave | Full | Full[^extension] |
-| [Vivaldi](docs/applications/VIVALDI.md) | Full | Full[^extension][^vivaldi] |
+| Vivaldi | Full | Full[^extension][^vivaldi] |
 | Firefox | Full | Full[^extension][^gecko] |
 | Zen | Full | Full[^extension][^gecko] |
 | Comet | Partial[^comet] | Indicator only |

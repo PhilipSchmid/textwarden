@@ -19,7 +19,7 @@ TextWarden is a private macOS grammar checker and writing assistant. These guide
 | [Perplexity](PERPLEXITY.md) | Anchor-based positioning in the Perplexity prompt editor |
 | [Microsoft PowerPoint](POWERPOINT.md) | Grammar checking in speaker notes |
 | [Slack](SLACK.md) | Rich-text exclusions and format-aware replacement in the message composer |
-| [Vivaldi](VIVALDI.md) | Chromium extension for inline checking and corrections, with an opt-in copy-only native fallback |
+| Vivaldi | [Extension setup and testing](VIVALDI.md), including the opt-in copy-only native fallback |
 | [T3 Code](T3CODE.md) | Grammar checking and child-element underline positioning in the prompt composer |
 | [Microsoft Teams](TEAMS.md) | Child-element positioning and formatted-content exclusions |
 | [Telegram](TELEGRAM.md) | Native range positioning in the message composer |
