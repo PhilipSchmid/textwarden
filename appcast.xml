@@ -3,6 +3,23 @@
     <channel>
         <title>TextWarden Releases</title>
         <item>
+            <title>0.7.2</title>
+            <pubDate>Fri, 04 Dec 2026 16:08:06 +0100</pubDate>
+            <sparkle:version>50</sparkle:version>
+            <sparkle:shortVersionString>0.7.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description>&lt;h3&gt;What&amp;#x27;s Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;fix(browser): repair registration and preserve editor focus (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/878af09"&gt;&lt;code&gt;878af09&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;docs: use plain browser names in support tables (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/a03bfdf"&gt;&lt;code&gt;a03bfdf&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;docs(browser): clarify support and drop preview labels (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/6ae7b52"&gt;&lt;code&gt;6ae7b52&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix(browser): repair Vivaldi extension setup (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/a2985a2"&gt;&lt;code&gt;a2985a2&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix: Narrow browser extension support to Vivaldi (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/3c0ff34"&gt;&lt;code&gt;3c0ff34&lt;/code&gt;&lt;/a&gt;) by @cmore-zz&lt;/li&gt;
+&lt;li&gt;feat: Add support for additional browsers (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/0a5711c"&gt;&lt;code&gt;0a5711c&lt;/code&gt;&lt;/a&gt;) by @cmore-zz&lt;/li&gt;
+&lt;/ul&gt;</description>
+            <enclosure url="https://github.com/PhilipSchmid/textwarden/releases/download/v0.7.2/TextWarden-0.7.2-Universal.dmg" length="29685394" type="application/octet-stream" sparkle:edSignature="SOvS1MbanANURqtXHqBeCnxCNQ9vhRjrZYxj68ph0I+ue/qAz8Il4VLC6uZMigjQJ93g0X+JikGwBrCRiY9nCA=="/>
+        </item>
+        <item>
             <title>0.7.1</title>
             <pubDate>Wed, 02 Dec 2026 14:12:36 +0100</pubDate>
             <sparkle:version>49</sparkle:version>
