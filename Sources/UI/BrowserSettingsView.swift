@@ -81,7 +81,7 @@ struct BrowserSettingsView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(name)
                                 .font(.headline)
-                            Text(browserURL == nil ? "Not installed" : "Browser extension · Preview")
+                            Text(browserURL == nil ? "Not installed" : "Browser extension")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -95,7 +95,7 @@ struct BrowserSettingsView: View {
                     Text(connected
                         ? activationHint(bundleID, name: name)
                         : browserURL == nil
-                        ? "Install \(name) to use the browser extension preview."
+                        ? "Install \(name) to use the browser extension."
                         : !integration.isListening
                         ? "The browser connection couldn’t start. Try again, or reinstall TextWarden if the problem continues."
                         : "The connection is configured automatically. Install the extension, then start checking from your browser.")
@@ -144,7 +144,7 @@ struct BrowserSettingsView: View {
                             Image(systemName: "network")
                                 .font(.title2)
                                 .foregroundStyle(Color.accentColor)
-                            Text("TextWarden Browser Extension (Preview)")
+                            Text("TextWarden Browser Extension")
                                 .font(.title3)
                                 .fontWeight(.semibold)
                         }
@@ -189,7 +189,7 @@ struct BrowserSettingsView: View {
                 .foregroundStyle(.secondary)
             Text(isSafari ? "1. Enable the extension" : isGecko && signedExtension != nil ? "1. Install the extension" : "1. Load the extension")
                 .font(.headline)
-            Text(isSafari ? "Open Safari Extensions and enable TextWarden Browser Extension (Preview)." : isGecko
+            Text(isSafari ? "Open Safari Extensions and enable TextWarden Browser Extension." : isGecko
                 ? signedExtension == nil
                 ? "Open the folder and \(name)’s Extensions page. Choose Load Temporary Add-on, then select manifest.json in the revealed folder."
                 : "Install the included extension, then approve the prompt in \(name). No add-on search or separate download is needed."
@@ -203,7 +203,7 @@ struct BrowserSettingsView: View {
                 } else if !isSafari {
                     Button("Reveal Extension Folder") {
                         guard let folder = BrowserSetup.extensionFolder(for: bundleID), FileManager.default.fileExists(atPath: folder.path) else {
-                            feedback = "The preview is missing from this build. Reinstall TextWarden."; return
+                            feedback = "The extension is missing from this build. Reinstall TextWarden."; return
                         }
                         NSWorkspace.shared.activateFileViewerSelecting([folder])
                     }

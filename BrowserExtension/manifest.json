@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "TextWarden Browser Extension (Preview)",
+  "name": "TextWarden Browser Extension",
   "version": "0.7.1.49",
   "description": "Check the current editor locally with the TextWarden Mac app. Use the toolbar menu to check the current page.",
   "permissions": [
