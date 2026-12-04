@@ -54,6 +54,7 @@ struct BrowserMessage: Codable, Sendable {
     var presentation: BrowserPresentation?
     var indicator: BrowserIndicatorGeometry?
     var browserBundleID: String?
+    var browserProcessID: Int32?
     var editorLimit: Int?
 
     func isInvalidated(bySelection selection: BrowserMessage) -> Bool {

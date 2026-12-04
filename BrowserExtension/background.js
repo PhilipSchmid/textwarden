@@ -41,8 +41,10 @@ function notifyConnection(status, detail) {
     try { port.postMessage({ version: 1, kind: "connection", status, detail }); } catch {}
   }
 }
+const missingHost = /not found|not registered|no such native application/i;
 function connectionError(error = "") {
-  if (/not found|forbidden|not registered/i.test(error)) return "Open TextWarden to configure the connection automatically. If needed, use Try Again in Settings \u2192 Browser.";
+  if (missingHost.test(error)) return "Open TextWarden. The extension will reconnect when the browser connection is ready.";
+  if (/forbidden/i.test(error)) return "This extension cannot use the native host. Install the extension supplied with TextWarden.";
   return "TextWarden is not responding. Open the app or choose Reconnect.";
 }
 function refreshSessions(connection) {
@@ -149,9 +151,11 @@ function connectNative(launch = false) {
     native = undefined; ready = false;
     for (const tabID of toolbarStates.keys()) setToolbar(tabID, "Mac app unavailable");
     notifyConnection("disconnected", connectionError(error));
-    // Brief app restarts recover automatically. Missing registration needs setup, not endless retries.
-    if (clients.size && attempts < 3 && !/not found|forbidden|not registered/i.test(error)) {
-      retryTimer = setTimeout(() => connectNative(), 500 * 2 ** attempts++);
+    // Registration may finish after the browser starts. Retry while a page or popup is connected.
+    if (clients.size && !/forbidden/i.test(error) && (attempts < 3 || missingHost.test(error))) {
+      const delay = attempts < 3 ? 500 * 2 ** attempts : 60000;
+      attempts++;
+      retryTimer = setTimeout(() => connectNative(), delay);
     }
   }
   connection.onDisconnect.addListener(() => disconnect(extensionAPI.runtime.lastError?.message ?? ""));

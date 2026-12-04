@@ -24,7 +24,7 @@ Click the toolbar feather on a page, then focus an editor. Access uses temporary
 
 Text fields and simple rich-text editors support corrections and Undo. Google Docs, ProseMirror, Quill, Lexical, cross-origin frames, and shadow-root editors are not supported yet. AI Compose and Rewrite require macOS 26+, Apple Intelligence, and Style checking enabled.
 
-Opening the toolbar starts TextWarden when needed. A lost connection clears stale indicators and disables writing actions; recovery requests fresh text rather than replaying old edits. Use Open TextWarden & reconnect if automatic recovery fails. Settings → Browser also offers Try Again to repair registration.
+Opening the toolbar starts TextWarden when needed. A lost connection clears stale indicators and disables writing actions; recovery requests fresh text rather than replaying old edits. Use Open TextWarden & reconnect if automatic recovery fails. TextWarden checks native-host registration when a supported browser launches or becomes active.
 
 ## Security and privacy
 
@@ -54,4 +54,4 @@ See [BUILD.md](../BUILD.md) for build prerequisites and [ARCHITECTURE.md](../ARC
 
 When Vivaldi is installed, TextWarden shows its setup section in Settings → Browser and registers the existing Chromium extension. Open Vivaldi Extensions, enable Developer mode, and load the bundled BrowserExtension folder. Extension checking uses the same workflow as Chrome.
 
-Without the extension, native checking remains opt-in safe checking with the floating indicator and copy-only fixes. Expanding **Install Extension** checks and repairs Vivaldi’s connection setup.
+Without the extension, native checking remains opt-in safe checking with the floating indicator and copy-only fixes. TextWarden also registers Vivaldi when you first launch it after installation.

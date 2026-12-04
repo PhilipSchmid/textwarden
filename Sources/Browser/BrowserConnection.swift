@@ -1,10 +1,34 @@
+import AppKit
 import Darwin
 import Foundation
 
 /// Each connection has one reader and one serialized writer, both off the UI thread.
 final class BrowserConnection: @unchecked Sendable {
     let id = UUID()
-    @MainActor var browserBundleID: String?
+    @MainActor private(set) var browserApplication: NSRunningApplication?
+    @MainActor var browserBundleID: String? {
+        browserApplication?.bundleIdentifier
+    }
+
+    @MainActor
+    func bindBrowser(_ identifier: String, processID: pid_t?) -> Bool {
+        if let app = browserApplication {
+            return !app.isTerminated && app.bundleIdentifier == identifier && (processID == nil || app.processIdentifier == processID)
+        }
+        let app: NSRunningApplication?
+        if let processID {
+            guard processID > 0 else { return false }
+            app = NSRunningApplication(processIdentifier: processID)
+        } else {
+            // Safari and older helpers supply only a bundle ID. An ambiguous instance cannot own edits.
+            let running = NSRunningApplication.runningApplications(withBundleIdentifier: identifier)
+            app = running.count == 1 ? running.first : nil
+        }
+        guard let app, !app.isTerminated, app.bundleIdentifier == identifier else { return false }
+        browserApplication = app
+        return true
+    }
+
     private let descriptor: Int32
     private let writer = DispatchQueue(label: "io.textwarden.browser.writer")
     private let lock = NSLock()

@@ -72,6 +72,7 @@ private final class SafariBridge: @unchecked Sendable {
                 guard data.count <= BrowserWire.maximumLength else { throw BrowserWireError.oversizedMessage }
                 var message = try JSONDecoder().decode(BrowserMessage.self, from: data)
                 message.browserBundleID = "com.apple.Safari"
+                message.browserProcessID = nil
                 try message.validate()
                 let channel: Channel
                 if let existing = channels[key] { channel = existing }

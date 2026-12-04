@@ -31,91 +31,69 @@ enum BrowserSetup {
         }.joined()
     }
 
+    /// Safari uses its embedded app extension and app-group socket.
+    static let hostDirectories = [
+        "com.google.Chrome": "Google/Chrome", "com.brave.Browser": "BraveSoftware/Brave-Browser",
+        "com.vivaldi.Vivaldi": "Vivaldi", "org.mozilla.firefox": "Mozilla", "app.zen-browser.zen": "zen",
+    ]
+
     static func register(support: URL = applicationSupport, app: URL = Bundle.main.bundleURL, isInstalled: (String) -> Bool = { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil }) throws {
         let identifier = try extensionID(in: app)
-        let manager = FileManager.default
-        let helper = app.appendingPathComponent("Contents/MacOS/TextWardenBrowserHost")
-        guard manager.isExecutableFile(atPath: helper.path) else { throw CocoaError(.fileNoSuchFile) }
-        let extensionManifest = app.appendingPathComponent("Contents/Resources/BrowserExtension-Firefox/manifest.json")
-        let settings = try JSONSerialization.jsonObject(with: Data(contentsOf: extensionManifest)) as? [String: Any]
-        let browserSettings = settings?["browser_specific_settings"] as? [String: Any]
-        let gecko = browserSettings?["gecko"] as? [String: Any]
-        guard gecko?["id"] as? String == BrowserWire.geckoExtensionID else { throw CocoaError(.fileReadCorruptFile) }
         let bridge = support.appendingPathComponent("TextWarden/BrowserBridge", isDirectory: true)
-        let hosts = ["Google/Chrome", "BraveSoftware/Brave-Browser", "Mozilla", "zen"].map {
-            support.appendingPathComponent($0 + "/NativeMessagingHosts", isDirectory: true)
-        }
-        for directory in [bridge] + hosts {
-            if let attributes = try? manager.attributesOfItem(atPath: directory.path) {
-                guard attributes[.type] as? FileAttributeType == .typeDirectory else { throw CocoaError(.fileWriteNoPermission) }
-            }
-            try manager.createDirectory(at: directory, withIntermediateDirectories: true)
-        }
-        try manager.setAttributes([.posixPermissions: 0o700], ofItemAtPath: bridge.path)
-        let identity = bridge.appendingPathComponent("extension-id")
-        let manifests = hosts.map { $0.appendingPathComponent("io.textwarden.browser.json") }
-        for file in [identity] + manifests {
-            if let attributes = try? manager.attributesOfItem(atPath: file.path) {
-                guard attributes[.type] as? FileAttributeType == .typeRegular else { throw CocoaError(.fileWriteNoPermission) }
-            }
-        }
-        let data = try chromiumManifest(helper: helper, identifier: identifier)
-        let geckoData = try JSONSerialization.data(withJSONObject: [
-            "name": "io.textwarden.browser",
-            "description": "TextWarden local browser connection",
-            "path": helper.path,
-            "type": "stdio",
-            "allowed_extensions": [BrowserWire.geckoExtensionID],
-        ], options: [.prettyPrinted, .sortedKeys])
-        // Refresh moved/updated app paths without rewriting unchanged registration on every launch.
-        for (index, manifest) in manifests.enumerated() {
-            let registration = index < 2 ? data : geckoData
-            if (try? Data(contentsOf: manifest)) != registration { try registration.write(to: manifest, options: .atomic) }
-        }
-        let identityData = Data((identifier + "\n").utf8)
-        if (try? Data(contentsOf: identity)) != identityData { try identityData.write(to: identity, options: .atomic) }
-        for file in [identity] + manifests {
-            try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
-        }
-        // Optional Vivaldi setup must never prevent the existing browser listeners from starting.
-        if isInstalled("com.vivaldi.Vivaldi") {
+        try ensureDirectory(bridge)
+        try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: bridge.path)
+        try write(Data((identifier + "\n").utf8), to: bridge.appendingPathComponent("extension-id"))
+        for browser in hostDirectories.keys where isInstalled(browser) {
             do {
-                try writeVivaldiManifest(data, support: support)
+                try registerHost(for: browser, support: support, app: app)
             } catch {
-                Logger.warning("Could not register Vivaldi browser extension: \(error.localizedDescription)", category: Logger.general)
+                Logger.warning("Could not register browser host for \(browser): \(error.localizedDescription)", category: Logger.general)
             }
         }
     }
 
-    static func registerVivaldi(support: URL = applicationSupport, app: URL = Bundle.main.bundleURL) throws {
+    static func registerHost(for browser: String, support: URL = applicationSupport, app: URL = Bundle.main.bundleURL) throws {
+        guard let parent = hostDirectories[browser] else { return }
         let helper = app.appendingPathComponent("Contents/MacOS/TextWardenBrowserHost")
         guard FileManager.default.isExecutableFile(atPath: helper.path) else { throw CocoaError(.fileNoSuchFile) }
-        let data = try chromiumManifest(helper: helper, identifier: extensionID(in: app))
-        try writeVivaldiManifest(data, support: support)
-    }
-
-    private static func chromiumManifest(helper: URL, identifier: String) throws -> Data {
-        try JSONSerialization.data(withJSONObject: [
-            "name": "io.textwarden.browser",
-            "description": "TextWarden local browser connection",
-            "path": helper.path,
-            "type": "stdio",
-            "allowed_origins": ["chrome-extension://\(identifier)/"],
-        ], options: [.prettyPrinted, .sortedKeys])
-    }
-
-    private static func writeVivaldiManifest(_ data: Data, support: URL) throws {
-        let manager = FileManager.default
-        let directory = support.appendingPathComponent("Vivaldi/NativeMessagingHosts", isDirectory: true)
-        if let attributes = try? manager.attributesOfItem(atPath: directory.path) {
-            guard attributes[.type] as? FileAttributeType == .typeDirectory else { throw CocoaError(.fileWriteNoPermission) }
+        var manifest: [String: Any] = [
+            "name": "io.textwarden.browser", "description": "TextWarden local browser connection",
+            "path": helper.path, "type": "stdio",
+        ]
+        if ["org.mozilla.firefox", "app.zen-browser.zen"].contains(browser) {
+            let url = app.appendingPathComponent("Contents/Resources/BrowserExtension-Firefox/manifest.json")
+            let settings = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+            let browserSettings = settings?["browser_specific_settings"] as? [String: Any]
+            let gecko = browserSettings?["gecko"] as? [String: Any]
+            guard gecko?["id"] as? String == BrowserWire.geckoExtensionID else { throw CocoaError(.fileReadCorruptFile) }
+            manifest["allowed_extensions"] = [BrowserWire.geckoExtensionID]
+        } else {
+            manifest["allowed_origins"] = try ["chrome-extension://\(extensionID(in: app))/"]
         }
-        try manager.createDirectory(at: directory, withIntermediateDirectories: true)
-        let manifest = directory.appendingPathComponent("io.textwarden.browser.json")
-        if let attributes = try? manager.attributesOfItem(atPath: manifest.path) {
+        let directory = support.appendingPathComponent(parent + "/NativeMessagingHosts", isDirectory: true)
+        try ensureDirectory(directory)
+        let data = try JSONSerialization.data(withJSONObject: manifest, options: [.prettyPrinted, .sortedKeys])
+        try write(data, to: directory.appendingPathComponent("io.textwarden.browser.json"))
+    }
+
+    private static func ensureDirectory(_ directory: URL) throws {
+        if let attributes = try? FileManager.default.attributesOfItem(atPath: directory.path) {
+            guard attributes[.type] as? FileAttributeType == .typeDirectory else { throw CocoaError(.fileWriteNoPermission) }
+            return
+        }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    }
+
+    private static func write(_ data: Data, to file: URL) throws {
+        let attributes = try? FileManager.default.attributesOfItem(atPath: file.path)
+        if let attributes {
             guard attributes[.type] as? FileAttributeType == .typeRegular else { throw CocoaError(.fileWriteNoPermission) }
         }
-        if (try? Data(contentsOf: manifest)) != data { try data.write(to: manifest, options: .atomic) }
-        try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: manifest.path)
+        if (try? Data(contentsOf: file)) != data {
+            try data.write(to: file, options: .atomic)
+        } else if attributes?[.posixPermissions] as? Int == 0o600 {
+            return
+        }
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
     }
 }
