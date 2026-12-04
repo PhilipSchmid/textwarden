@@ -114,7 +114,7 @@ See the [Configuration Guide](CONFIGURATION.md) for every setting and the [Troub
 
 ## Browser Extension (Preview)
 
-The extension adds precise underlines and TextWarden’s writing tools to Chrome, Brave, Firefox, Zen, and Safari. It uses the grammar engine selected in TextWarden. Google Docs and complex web editors are not supported yet.
+The extension adds precise underlines and TextWarden’s writing tools to Chrome, Brave, Vivaldi, Firefox, Zen, and Safari. It uses the grammar engine selected in TextWarden. Google Docs and complex web editors are not supported yet.
 
 <p align="center">
   <a href="docs/screenshots/firefox-underline.webp">
@@ -143,7 +143,7 @@ The extension adds precise underlines and TextWarden’s writing tools to Chrome
 
 Use a preview-enabled TextWarden build and open Preferences → Browser → Install Extension:
 
-- Chrome / Brave: Enable Developer mode and Load unpacked from the revealed folder.
+- Chrome / Brave / Vivaldi: Enable Developer mode and Load unpacked from the revealed folder.
 - Firefox / Zen: Load Temporary Add-on in `about:debugging` and select `manifest.json`. Repeat after each browser restart.
 - Safari: Enable the bundled extension in Safari → Settings → Extensions. Signed, notarized builds need no Developer mode.
 
@@ -169,6 +169,7 @@ TextWarden is tuned for the apps below. Some apps give macOS less information ab
 | Perplexity | Full | Full |
 | T3 Code | Full | Full |
 | Safari, Chrome, and Brave | Full[^extension] | Extension preview[^extension] |
+| [Vivaldi](docs/applications/VIVALDI.md) | Full with extension (opt-in copy-only fixes without it) | Extension preview[^extension] |
 | Firefox and Zen | Full[^extension][^gecko] | Extension preview[^extension] |
 | Comet | Full | Indicator only[^browsers] |
 | Apple Mail | Full | Full |

@@ -249,9 +249,9 @@ The default position can be Top Left, Top Right, Center Left, Center Right, Bott
 
 ## Browser Extension (Preview)
 
-Open **Preferences → Browser** for Chrome, Brave, Firefox, Zen, or Safari. Expand **Install Extension** for the folder and setup controls. The connection to TextWarden is configured automatically.
+Open **Preferences → Browser** for Chrome, Brave, Vivaldi, Firefox, Zen, or Safari. Expand **Install Extension** for the folder and setup controls. The connection to TextWarden is configured automatically.
 
-- **Chrome / Brave:** Open the browser’s Extensions page, enable **Developer mode**, choose **Load unpacked**, and select the revealed folder.
+- **Chrome / Brave / Vivaldi:** Open the browser’s Extensions page, enable **Developer mode**, choose **Load unpacked**, and select the revealed folder.
 - **Firefox / Zen:** Open `about:debugging`, choose **Load Temporary Add-on**, and select `manifest.json` in the revealed folder. Temporary installations end when the browser restarts.
 - **Safari:** Enable **TextWarden Browser Extension (Preview)** in Safari’s Extensions settings. The extension is bundled with the Mac app; signed, notarized builds need no Developer mode.
 
