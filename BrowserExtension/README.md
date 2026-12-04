@@ -1,10 +1,10 @@
-# TextWarden Browser Extension (Preview)
+# TextWarden Browser Extension
 
 Adds browser underlines and TextWarden’s native writing tools to Chrome, Brave, Vivaldi, Firefox, Zen, and Safari. The Mac app uses the grammar engine selected in **Preferences → Grammar**. Harper runs inside the app. LanguageTool uses your configured server and the same dialect, spelling lists and ignored rules as native editors. If checking fails, the indicator explains how to recover.
 
 ## Install
 
-Use a preview-enabled TextWarden build, or build from source with `make run`. Open Settings → Browser → Install Extension to find the bundled files or Safari settings. The local connection is configured automatically.
+Install TextWarden or build it from source with `make run`. Open Settings → Browser → Install Extension to find the bundled files or Safari settings. The local connection is configured automatically.
 
 | Browser | Installation | Updates |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ Opening the toolbar starts TextWarden when needed. A lost connection clears stal
 - Passwords, revealed-password fields, one-time codes, PINs, credential-labelled fields, payment autocomplete fields, and private or spellcheck-disabled editors are excluded before reading. Private tabs and privileged browser pages are excluded too. Eligibility is rechecked before sending text or applying edits.
 - Corrections require the active page, matching session, revision, and source text. The Mac app supplies the editor limit, currently 100,000 UTF-16 units for both engines, shared with native fields and Sketch Pad. Larger editors display a size notice and resume checking when shortened. Older app or extension versions retain the 20,000-unit browser limit. Messages are capped at 1 MiB. Text stays in memory and is released when the session ends.
 
-Ordinary fields can still contain sensitive writing; pause those pages or sites. Saved page paths can contain sensitive identifiers even though queries and fragments are discarded. These protections do not cover a compromised browser or operating system. The preview’s public manifest key fixes its identity; it does not authenticate its publisher.
+Ordinary fields can still contain sensitive writing; pause those pages or sites. Saved page paths can contain sensitive identifiers even though queries and fragments are discarded. These protections do not cover a compromised browser or operating system. The extension’s public manifest key fixes its identity; it does not authenticate its publisher.
 
 ## Development and distribution
 

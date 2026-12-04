@@ -233,7 +233,7 @@ final class BrowserMessageTests: XCTestCase {
         let modified = try FileManager.default.attributesOfItem(atPath: manifest.path)[.modificationDate] as? Date
         try BrowserSetup.register(support: support, app: app)
         XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: manifest.path)[.modificationDate] as? Date, modified)
-        // Upgrading from the preview repairs stale IDs and helper paths automatically.
+        // An upgrade repairs stale IDs and helper paths automatically.
         try Data("old registration".utf8).write(to: manifest)
         try Data("old extension".utf8).write(to: identity)
         try BrowserSetup.register(support: support, app: app)

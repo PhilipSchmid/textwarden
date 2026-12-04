@@ -71,9 +71,9 @@ Other useful targets:
 | `make status` | Show whether TextWarden is running |
 | `make xcode` | Open `TextWarden.xcodeproj` |
 
-## Browser Extension Preview
+## Browser Extension
 
-The app build includes the shared extension files, native messaging helper, and Safari app extension. Run `make run`, then use **Preferences → Browser → Install Extension** to load the preview manually. Chrome/Brave use Developer mode, and Firefox/Zen development builds use temporary add-ons. Release builds include a Mozilla-signed Firefox/Zen XPI. Safari development builds require an appropriate signing identity; unsigned builds additionally require Safari’s development setting for unsigned extensions. See the [extension guide](BrowserExtension/README.md).
+The app build includes the shared extension files, native messaging helper, and Safari app extension. Run `make run`, then use **Preferences → Browser → Install Extension** to install the extension. Chrome, Brave, and Vivaldi use Developer mode, and Firefox/Zen development builds use temporary add-ons. Release builds include a Mozilla-signed Firefox/Zen XPI. Safari development builds require an appropriate signing identity; unsigned builds additionally require Safari’s development setting for unsigned extensions. See the [extension guide](BrowserExtension/README.md).
 
 `make test-browser` checks the browser runtime and packaging with Node.js and Python 3.
 

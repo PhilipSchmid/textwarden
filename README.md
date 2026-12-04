@@ -48,7 +48,7 @@ TextWarden is a free, open-source grammar checker and writing assistant for macO
 - Custom vocabulary, the macOS learned-word dictionary, and optional word lists for technical terms, names, brands, abbreviations, and slang
 - Optional detection of 69 selectable non-English languages to avoid false positives in multilingual documents
 - Readability scores and sentence-complexity underlines for text with at least 30 words
-- [Browser extension preview](#browser-extension-preview) with precise underlines and native writing tools
+- [Browser extension](#browser-extension) with precise underlines and native writing tools
 - Per-app pause controls, per-app underline controls, and website exclusions
 - A built-in Sketch Pad for focused drafting and revision
 - Optional automatic updates, with a separate channel for experimental releases
@@ -112,7 +112,7 @@ See the [Configuration Guide](CONFIGURATION.md) for every setting and the [Troub
 
 **Harper** checks English offline and is ready on first launch. For multilingual proofreading, open **Preferences → Grammar**, choose **LanguageTool**, and expand **Set up a local server**. It gives you the Homebrew commands to run on your Mac. Keep the address at `http://localhost:8081` and select **Test Connection**. Leave **Writing language** on **Automatic** to detect each text and use your existing dialect for English. [LanguageTool setup and shared preferences](CONFIGURATION.md#grammar-engine)
 
-## Browser Extension (Preview)
+## Browser Extension
 
 The extension adds precise underlines and TextWarden’s writing tools to Chrome, Brave, Vivaldi, Firefox, Zen, and Safari. It uses the grammar engine selected in TextWarden. Google Docs and complex web editors are not supported yet.
 
@@ -141,13 +141,13 @@ The extension adds precise underlines and TextWarden’s writing tools to Chrome
 
 </details>
 
-Use a preview-enabled TextWarden build and open Preferences → Browser → Install Extension:
+Open **Preferences → Browser → Install Extension** in TextWarden.
 
 - Chrome / Brave / Vivaldi: Enable Developer mode and Load unpacked from the revealed folder.
-- Firefox / Zen: Load Temporary Add-on in `about:debugging` and select `manifest.json`. Repeat after each browser restart.
+- Firefox / Zen: Choose **Install in Firefox** or **Install in Zen** and approve the signed add-on. Development builds use a temporary add-on that must be reloaded after a browser restart.
 - Safari: Enable the bundled extension in Safari → Settings → Extensions. Signed, notarized builds need no Developer mode.
 
-Click the toolbar feather on a page to start checking. To draft from an instruction, [open AI Compose from the pill](docs/SCREENSHOTS.md#compose-in-firefox). Installation is manual during the preview; it is not listed in extension stores. See the [extension guide](BrowserExtension/README.md) for setup and privacy details.
+Click the toolbar feather on a page to start checking. To draft from an instruction, [open AI Compose from the pill](docs/SCREENSHOTS.md#compose-in-firefox). The extension is bundled with the Mac app. See the [extension guide](BrowserExtension/README.md) for setup and privacy details.
 
 ## How It Works
 
@@ -168,10 +168,13 @@ TextWarden is tuned for the apps below. Some apps give macOS less information ab
 | ChatGPT | Full | Full |
 | Perplexity | Full | Full |
 | T3 Code | Full | Full |
-| Safari, Chrome, and Brave | Full[^extension] | Extension preview[^extension] |
-| [Vivaldi](docs/applications/VIVALDI.md) | Full with extension (opt-in copy-only fixes without it) | Extension preview[^extension] |
-| Firefox and Zen | Full[^extension][^gecko] | Extension preview[^extension] |
-| Comet | Full | Indicator only[^browsers] |
+| Safari | Full | Full[^extension] |
+| Google Chrome | Full | Full[^extension] |
+| Brave | Full | Full[^extension] |
+| [Vivaldi](docs/applications/VIVALDI.md) | Full | Full[^extension][^vivaldi] |
+| Firefox | Full | Full[^extension][^gecko] |
+| Zen | Full | Full[^extension][^gecko] |
+| Comet | Partial[^comet] | Indicator only |
 | Apple Mail | Full | Full |
 | Apple Notes | Full | Full |
 | Apple Messages | Full | Full |
@@ -197,8 +200,9 @@ TextWarden is tuned for the apps below. Some apps give macOS less information ab
 [^notion]: Notion does not make every text block available to macOS at once, so some errors appear in the indicator without an underline. See [Notion support notes](docs/applications/NOTION.md).
 [^obsidian]: Obsidian exposes the rendered portion of an editable note to macOS. TextWarden checks that text in Live Preview and Source mode and draws underlines where it can locate the affected text. See [Obsidian support notes](docs/applications/OBSIDIAN.md).
 [^powerpoint]: PowerPoint lets TextWarden read speaker notes, but not text boxes on slides. See [PowerPoint support notes](docs/applications/POWERPOINT.md).
-[^browsers]: Without an extension, browser checking uses macOS Accessibility and shows the floating indicator instead of precise underlines. Comet has no extension preview.
-[^extension]: Browser support covers text fields and simple rich-text editors; Google Docs and complex web editors are not supported yet. Precise underlines require the [extension preview](#browser-extension-preview), activated on the page through its toolbar.
+[^comet]: Comet uses macOS Accessibility for grammar suggestions in the floating indicator. It has no TextWarden browser extension integration.
+[^extension]: Full checking and inline underlines require the [browser extension](#browser-extension). Activate it from the toolbar on a page with a text field or a simple rich-text editor. Google Docs and other complex editors are unsupported.
+[^vivaldi]: Without the extension, Vivaldi offers an opt-in floating indicator with copy-only fixes.
 [^gecko]: Without the extension, Firefox and Zen can also show suggestions in read-only fields because of a [browser accessibility bug](https://bugzilla.mozilla.org/show_bug.cgi?id=1995330).
 
 Website editors vary, especially editors with formatting controls. Before TextWarden reads text in an unrecognized app, it asks whether you want to try it safely or keep it paused. A safe trial uses the floating indicator and copy-only fixes; underlines and direct edits stay off. You can change this choice later in **Preferences → Applications**.
@@ -227,7 +231,7 @@ Logs can contain parts of your writing, especially with Debug or Trace logging e
 
 ## Project Documentation
 
-- [Browser extension preview](BrowserExtension/README.md)
+- [Browser extension](BrowserExtension/README.md)
 - [Configuration](CONFIGURATION.md)
 - [Troubleshooting](TROUBLESHOOTING.md)
 - [Building from source](BUILD.md)
