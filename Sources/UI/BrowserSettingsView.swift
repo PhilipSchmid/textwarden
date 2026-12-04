@@ -126,12 +126,12 @@ struct BrowserSettingsView: View {
                     if isShowingSetup {
                         setup(name: name, bundleID: bundleID)
                             .task(id: bundleID) {
-                                guard bundleID == "com.vivaldi.Vivaldi" else { return }
+                                guard BrowserSetup.hostDirectories[bundleID] != nil else { return }
                                 do {
-                                    try await Task.detached(priority: .userInitiated) { try BrowserSetup.registerVivaldi() }.value
+                                    try await Task.detached(priority: .userInitiated) { try BrowserSetup.registerHost(for: bundleID) }.value
                                 } catch {
                                     guard !Task.isCancelled else { return }
-                                    feedback = "Could not configure Vivaldi’s connection: \(error.localizedDescription)"
+                                    feedback = "Could not configure \(name)’s connection: \(error.localizedDescription)"
                                 }
                             }
                             .padding(.top, 8)

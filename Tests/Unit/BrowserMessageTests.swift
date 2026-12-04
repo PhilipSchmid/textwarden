@@ -1,3 +1,4 @@
+import AppKit
 import Darwin
 @testable import TextWarden
 import XCTest
@@ -67,7 +68,7 @@ final class BrowserMessageTests: XCTestCase {
 
     func testSameUserDoesNotAuthorizeAnUnrecognizedPeer() {
         var pair: [Int32] = [-1, -1]
-        XCTAssertEqual(socketpair(AF_UNIX, SOCK_STREAM, 0, &pair), 0)
+        guard socketpair(AF_UNIX, SOCK_STREAM, 0, &pair) == 0 else { return XCTFail("Could not create local socket pair") }
         defer { pair.forEach { Darwin.close($0) } }
         XCTAssertTrue(BrowserSocket.sameUser(pair[0]))
         XCTAssertFalse(BrowserSocket.trustedPeer(pair[0], identifiers: ["io.textwarden.unrecognized-helper"]))
@@ -172,6 +173,22 @@ final class BrowserMessageTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testConnectionKeepsItsOriginalProcess() throws {
+        var pair: [Int32] = [0, 0]
+        guard socketpair(AF_UNIX, SOCK_STREAM, 0, &pair) == 0 else { return XCTFail("Could not create local socket pair") }
+        let connection = BrowserConnection(descriptor: pair[0])
+        defer { Darwin.close(pair[1]) }
+        let app = NSRunningApplication.current
+        let identifier = try XCTUnwrap(app.bundleIdentifier)
+        XCTAssertFalse(connection.bindBrowser("invalid.browser", processID: app.processIdentifier))
+        XCTAssertTrue(connection.bindBrowser(identifier, processID: app.processIdentifier))
+        XCTAssertEqual(connection.browserApplication, app)
+        XCTAssertFalse(connection.bindBrowser(identifier, processID: -1))
+        XCTAssertFalse(connection.bindBrowser("other.browser", processID: app.processIdentifier))
+        XCTAssertEqual(connection.browserApplication, app)
+    }
+
     func testBrowserRegistrationRestrictsIdentityAndRejectsSymlinks() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -183,7 +200,7 @@ final class BrowserMessageTests: XCTestCase {
         let app = root.appendingPathComponent("app")
         let extensionManifest = app.appendingPathComponent("Contents/Resources/BrowserExtension/manifest.json")
         try FileManager.default.createDirectory(at: extensionManifest.deletingLastPathComponent(), withIntermediateDirectories: true)
-        XCTAssertThrowsError(try BrowserSetup.register(support: support, app: app))
+        XCTAssertThrowsError(try BrowserSetup.register(support: support, app: app, isInstalled: { _ in true }))
         let source = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("BrowserExtension/manifest.json")
         let geckoExtensionManifest = app.appendingPathComponent("Contents/Resources/BrowserExtension-Firefox/manifest.json")
@@ -194,7 +211,7 @@ final class BrowserMessageTests: XCTestCase {
         try JSONSerialization.data(withJSONObject: chromium).write(to: extensionManifest)
         let identifier = "cjihinlobjameeehbonjbheadlfmfnkk"
         XCTAssertEqual(try BrowserSetup.extensionID(in: app), identifier)
-        try BrowserSetup.register(support: support, app: app)
+        try BrowserSetup.register(support: support, app: app, isInstalled: { _ in true })
         let manifest = support.appendingPathComponent("Google/Chrome/NativeMessagingHosts/io.textwarden.browser.json")
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: manifest)) as? [String: Any])
         XCTAssertEqual(json["allowed_origins"] as? [String], ["chrome-extension://\(identifier)/"])
@@ -218,32 +235,41 @@ final class BrowserMessageTests: XCTestCase {
         try BrowserSetup.register(support: support, app: app, isInstalled: { _ in false })
         XCTAssertFalse(FileManager.default.fileExists(atPath: vivaldiDirectory.path))
         // Opening setup after a later install repairs the missing host without restarting the app.
-        try BrowserSetup.registerVivaldi(support: support, app: app)
+        try BrowserSetup.registerHost(for: "com.vivaldi.Vivaldi", support: support, app: app)
         XCTAssertEqual(try Data(contentsOf: vivaldiManifest), try Data(contentsOf: manifest))
         try FileManager.default.removeItem(at: vivaldiManifest)
         try BrowserSetup.register(support: support, app: app, isInstalled: { $0 == "com.vivaldi.Vivaldi" })
         XCTAssertEqual(try Data(contentsOf: vivaldiManifest), try Data(contentsOf: manifest))
         try FileManager.default.removeItem(at: vivaldiDirectory)
         try Data("blocked directory".utf8).write(to: vivaldiDirectory)
-        XCTAssertThrowsError(try BrowserSetup.registerVivaldi(support: support, app: app))
+        XCTAssertThrowsError(try BrowserSetup.registerHost(for: "com.vivaldi.Vivaldi", support: support, app: app))
         try FileManager.default.removeItem(at: manifest)
         XCTAssertNoThrow(try BrowserSetup.register(support: support, app: app, isInstalled: { _ in true }))
         XCTAssertTrue(FileManager.default.fileExists(atPath: manifest.path))
         XCTAssertEqual(try String(contentsOf: identity, encoding: .utf8), identifier + "\n")
+        let lateSupport = root.appendingPathComponent("late-install")
+        try BrowserSetup.register(support: lateSupport, app: app, isInstalled: { _ in false })
+        XCTAssertEqual(Set(BrowserSetup.hostDirectories.keys), Set(BrowserWire.supportedBrowsers).subtracting(["com.apple.Safari"]))
+        for (browser, directory) in BrowserSetup.hostDirectories {
+            let host = lateSupport.appendingPathComponent(directory + "/NativeMessagingHosts/io.textwarden.browser.json")
+            XCTAssertFalse(FileManager.default.fileExists(atPath: host.path))
+            try BrowserSetup.registerHost(for: browser, support: lateSupport, app: app)
+            XCTAssertTrue(FileManager.default.fileExists(atPath: host.path))
+        }
         let modified = try FileManager.default.attributesOfItem(atPath: manifest.path)[.modificationDate] as? Date
-        try BrowserSetup.register(support: support, app: app)
+        try BrowserSetup.register(support: support, app: app, isInstalled: { _ in true })
         XCTAssertEqual(try FileManager.default.attributesOfItem(atPath: manifest.path)[.modificationDate] as? Date, modified)
         // An upgrade repairs stale IDs and helper paths automatically.
         try Data("old registration".utf8).write(to: manifest)
         try Data("old extension".utf8).write(to: identity)
-        try BrowserSetup.register(support: support, app: app)
+        try BrowserSetup.register(support: support, app: app, isInstalled: { _ in true })
         XCTAssertEqual(try String(contentsOf: identity, encoding: .utf8), identifier + "\n")
         let repaired = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: manifest)) as? [String: Any])
         XCTAssertEqual(repaired["path"] as? String, helper.path)
         XCTAssertEqual(repaired["allowed_origins"] as? [String], ["chrome-extension://\(identifier)/"])
         try FileManager.default.removeItem(at: manifest)
         try FileManager.default.createSymbolicLink(at: manifest, withDestinationURL: identity)
-        XCTAssertThrowsError(try BrowserSetup.register(support: support, app: app))
+        XCTAssertThrowsError(try BrowserSetup.registerHost(for: "com.google.Chrome", support: support, app: app))
     }
 
     func testSignedFirefoxExtensionMustBeARegularFile() throws {

@@ -10,11 +10,12 @@ function event() {
 
 function harness() {
   const sent = [], delivered = [], timers = [], icons = [], titles = []; let connections = 0;
-  const native = { onMessage: event(), onDisconnect: event(), postMessage(message) { sent.push(message); }, disconnect() {} };
+  let native;
+  const nativePort = () => ({ onMessage: event(), onDisconnect: event(), postMessage(message) { sent.push(message); }, disconnect() {} });
   const chrome = {
     action: { onClicked: event(), async setBadgeText() {}, async setIcon(value) { icons.push(value); }, async setTitle(value) { titles.push(value); } },
     scripting: { async executeScript() {} },
-    runtime: { id: "test-extension", getURL(path) { return `chrome-extension://test-extension/${path}`; }, onMessage: event(), onConnect: event(), connectNative() { connections++; return native; } },
+    runtime: { id: "test-extension", getURL(path) { return `chrome-extension://test-extension/${path}`; }, onMessage: event(), onConnect: event(), connectNative() { connections++; return native = nativePort(); } },
     tabs: { onRemoved: event(), onUpdated: event(), async get(id) { return { id, active: true, windowId: 1, url: "https://example.com/editor?private-query" }; } },
     windows: { async get() { return { focused: true }; } },
   };
@@ -23,7 +24,7 @@ function harness() {
     return { name: "textwarden-editor", sender: { id: "test-extension", frameId: 0, tab: { id: tabID, incognito }, url }, onMessage: event(), onDisconnect: event(), disconnected: false,
       postMessage(message) { delivered.push({ tabID, message }); }, disconnect() { this.disconnected = true; } };
   }
-  return { chrome, native, sent, delivered, port, timers, icons, titles, connections: () => connections, async ready() { await native.onMessage.emit({ version: 1, kind: "configuration", session: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }); sent.length = 0; delivered.length = 0; } };
+  return { chrome, get native() { return native; }, sent, delivered, port, timers, icons, titles, connections: () => connections, async ready() { await native.onMessage.emit({ version: 1, kind: "configuration", session: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }); sent.length = 0; delivered.length = 0; } };
 }
 
 test("native routing derives origin from Chrome and rejects cross-tab session reuse", async () => {
@@ -186,7 +187,7 @@ test("one connection serves popup and editor, then reconnects without replaying 
   assert.ok(h.sent.every(message => message.text === undefined));
 });
 
-test("popup explicitly requests app launch; missing registration does not retry", async () => {
+test("popup explicitly requests app launch; forbidden extensions do not retry", async () => {
   const h = harness(), p = h.port(1);
   p.name = "textwarden-popup";
   p.sender = { id: "test-extension", url: h.chrome.runtime.getURL("popup.html") };
@@ -194,10 +195,10 @@ test("popup explicitly requests app launch; missing registration does not retry"
   await h.chrome.runtime.onConnect.emit(p);
   await p.onMessage.emit({ version: 1, kind: "configuration", session: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", action: "connect", tabID: 1 });
   assert.equal(h.sent[0].action, "connect");
-  h.chrome.runtime.lastError = { message: "Specified native messaging host not found." };
+  h.chrome.runtime.lastError = { message: "Access to the specified native messaging host is forbidden." };
   await h.native.onDisconnect.emit();
   assert.equal(h.timers.length, 0);
-  assert.match(h.delivered.at(-1).message.detail, /Settings → Browser/);
+  assert.match(h.delivered.at(-1).message.detail, /cannot use the native host/);
 });
 
 
@@ -240,6 +241,25 @@ test("a native helper that never completes its handshake has a bounded deadline"
   assert.equal(h.timers.length, 1, "only the bounded retry remains scheduled");
 });
 
+
+test("a late native registration reconnects without a click and only sends a status probe", async () => {
+  const h = harness(), p = h.port(1);
+  await h.chrome.runtime.onConnect.emit(p);
+  await p.onMessage.emit({ version: 1, kind: "pageStatus", session: "12345678-1234-4234-8234-123456789012" });
+  h.chrome.runtime.lastError = { message: "Specified native messaging host not found." };
+  for (let failure = 0; failure < 5; failure++) {
+    await h.native.onDisconnect.emit();
+    assert.equal(h.timers.length, 1);
+    h.timers.shift()();
+  }
+  assert.equal(h.connections(), 6);
+  assert.ok(h.sent.every(m => m.action === "status" && m.text === undefined));
+  await h.native.onMessage.emit({ version: 1, kind: "configuration", session: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" });
+  assert.ok(h.delivered.some(({ message }) => message.status === "connected"));
+  await p.onDisconnect.emit();
+  await h.native.onDisconnect.emit();
+  assert.equal(h.timers.length, 0);
+});
 
 test("health probes stop when the last client disconnects", async () => {
   const h = harness(), p = h.port(1);

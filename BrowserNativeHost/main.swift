@@ -60,6 +60,7 @@ do {
     }
     var handshake = firstMessage
     handshake.browserBundleID = browserBundleID
+    handshake.browserProcessID = parentPID
     try BrowserSocket.write(BrowserWire.encode(handshake), to: socket)
     let finished = DispatchSemaphore(value: 0)
     for (input, output) in [(STDIN_FILENO, socket), (socket, STDOUT_FILENO)] {
@@ -74,7 +75,10 @@ do {
                     guard count > 0 else { break }
                     buffer.append(contentsOf: chunk.prefix(count))
                     while var message = try BrowserWire.takeMessage(from: &buffer) {
-                        if input == STDIN_FILENO { message.browserBundleID = browserBundleID }
+                        if input == STDIN_FILENO {
+                            message.browserBundleID = browserBundleID
+                            message.browserProcessID = parentPID
+                        }
                         try BrowserSocket.write(BrowserWire.encode(message), to: output)
                     }
                     guard buffer.count <= BrowserWire.maximumLength + 4 else { break }

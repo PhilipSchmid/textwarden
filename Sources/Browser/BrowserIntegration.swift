@@ -12,6 +12,8 @@ final class BrowserIntegration: ObservableObject {
     }
 
     @Published private(set) var isListening = false
+    private var browserDiscovery: AnyCancellable?
+    private let registrationQueue = DispatchQueue(label: "io.textwarden.browser.registration", qos: .utility)
     private var listener: DispatchSourceRead?
     private var safariListener: DispatchSourceRead?
     private var connections: [UUID: BrowserConnection] = [:]
@@ -109,20 +111,33 @@ final class BrowserIntegration: ObservableObject {
     }()
 
     func start() {
-        guard listener == nil,
-              ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil
-        else { return }
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        if browserDiscovery == nil {
+            let center = NSWorkspace.shared.notificationCenter
+            browserDiscovery = center.publisher(for: NSWorkspace.didLaunchApplicationNotification)
+                .merge(with: center.publisher(for: NSWorkspace.didActivateApplicationNotification))
+                .compactMap { ($0.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier }
+                .filter { BrowserSetup.hostDirectories[$0] != nil || $0 == "com.apple.Safari" }
+                .receive(on: RunLoop.main)
+                .sink { [weak self] browser in
+                    guard let self else { return }
+                    guard isListening else { start(); return }
+                    if browser == "com.apple.Safari" { startSafariListener(); return }
+                    registrationQueue.async {
+                        do {
+                            try BrowserSetup.registerHost(for: browser)
+                        } catch {
+                            Logger.warning("Could not register browser host for \(browser): \(error.localizedDescription)", category: Logger.general)
+                        }
+                    }
+                }
+        }
+        guard listener == nil else { return }
         do {
             try BrowserSetup.register()
             listener = try listen(in: BrowserWire.directory)
             isListening = true
-            if let directory = BrowserWire.safariDirectory {
-                do {
-                    safariListener = try listen(in: directory)
-                } catch {
-                    Logger.error("Could not start Safari browser connection", category: Logger.lifecycle)
-                }
-            }
+            startSafariListener()
             UserPreferences.shared.objectWillChange
                 .merge(with: NotificationCenter.default.publisher(for: .grammarEngineSettingsChanged).map { _ in () })
                 .debounce(for: .milliseconds(50), scheduler: RunLoop.main)
@@ -140,13 +155,22 @@ final class BrowserIntegration: ObservableObject {
                 .receive(on: RunLoop.main)
                 .sink { [weak self] notification in
                     guard let self, let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
-                          ![browserID(for: activeSession ?? toolTarget?.session), Bundle.main.bundleIdentifier].contains(app.bundleIdentifier)
+                          app != .current, app != browserApplication(for: activeSession ?? toolTarget?.session)
                     else { return }
                     cancelTool(); popover.hide()
                 }.store(in: &observers)
             Logger.info("Browser connection available", category: Logger.lifecycle)
         } catch {
             Logger.error("Could not start browser connection", category: Logger.lifecycle)
+        }
+    }
+
+    private func startSafariListener() {
+        guard safariListener == nil, let directory = BrowserWire.safariDirectory else { return }
+        do {
+            safariListener = try listen(in: directory)
+        } catch {
+            Logger.error("Could not start Safari browser connection", category: Logger.lifecycle)
         }
     }
 
@@ -186,6 +210,7 @@ final class BrowserIntegration: ObservableObject {
 
     func stop() {
         finishApply(success: false)
+        browserDiscovery = nil
         observers.removeAll()
         cancelTool()
         popover.hide(); shownSession = nil
@@ -205,12 +230,17 @@ final class BrowserIntegration: ObservableObject {
     }
 
     private func browserID(for session: String?) -> String {
-        guard let session, let owner = owners[session] else { return "" }
-        return connections[owner]?.browserBundleID ?? ""
+        browserApplication(for: session)?.bundleIdentifier ?? ""
+    }
+
+    private func browserApplication(for session: String?) -> NSRunningApplication? {
+        guard let session, let owner = owners[session] else { return nil }
+        return connections[owner]?.browserApplication
     }
 
     private func isBrowserFrontmost(_ session: String?) -> Bool {
-        NSWorkspace.shared.frontmostApplication?.bundleIdentifier == browserID(for: session)
+        guard let app = browserApplication(for: session) else { return false }
+        return app.isActive && !app.isTerminated
     }
 
     var hasActiveEditor: Bool {
@@ -270,9 +300,8 @@ final class BrowserIntegration: ObservableObject {
 
     private func receive(_ message: BrowserMessage, from connection: UUID) {
         guard let client = connections[connection], let browser = message.browserBundleID,
-              client.browserBundleID == nil || client.browserBundleID == browser
+              client.bindBrowser(browser, processID: message.browserProcessID)
         else { return }
-        client.browserBundleID = browser
         connectedBrowsers.insert(browser)
         if message.kind == "configuration" {
             configure(message, from: connection)
@@ -401,7 +430,7 @@ final class BrowserIntegration: ObservableObject {
         let preferences = UserPreferences.shared
         let url = (message.pageURL ?? message.origin).flatMap(URL.init(string:))
         // Only the extension popup sends configuration; background editor ports reject this kind.
-        if NSWorkspace.shared.frontmostApplication?.bundleIdentifier == browser {
+        if connection.browserApplication?.isActive == true {
             switch message.action {
             case "pauseSite":
                 if let url, let key = UserPreferences.siteKey(url) { preferences.disableWebsite(key, duration: message.pause.flatMap(PauseDuration.init(rawValue:)) ?? .indefinite) }
@@ -471,7 +500,7 @@ final class BrowserIntegration: ObservableObject {
 
     private func indicatorPlacement(_ geometry: BrowserIndicatorGeometry?, session: String) -> (point: CGPoint, direction: PopoverOpenDirection, viewport: CGRect)? {
         guard let geometry,
-              let app = NSWorkspace.shared.frontmostApplication, app.bundleIdentifier == browserID(for: session),
+              let app = browserApplication(for: session), app.isActive,
               let pageURL = snapshots[session]?.pageURL,
               let frame = AccessibilityBridge.focusedWebAreaFrame(processID: app.processIdentifier, pageURL: pageURL),
               frame.width > 0, frame.height > 0
@@ -567,7 +596,7 @@ final class BrowserIntegration: ObservableObject {
               let origin = snapshot.pageURL ?? snapshot.origin, let url = URL(string: origin),
               UserPreferences.shared.isEnabled(for: browserID(for: session)), UserPreferences.shared.isEnabled(forURL: url),
               UserPreferences.shared.enableStyleChecking,
-              [browserID(for: session), Bundle.main.bundleIdentifier].contains(NSWorkspace.shared.frontmostApplication?.bundleIdentifier),
+              isBrowserFrontmost(session) || NSRunningApplication.current.isActive,
               let range = TextIndexConverter.scalarRangeToUTF16CFRange(start: suggestion.originalStart, end: suggestion.originalEnd, in: text),
               (text as NSString).substring(with: NSRange(location: range.location, length: range.length)) == suggestion.originalText,
               let owner = owners[session], let connection = connections[owner]
@@ -670,12 +699,9 @@ final class BrowserIntegration: ObservableObject {
         guard isCurrent(target), !Task.isCancelled, UserPreferences.shared.enableStyleChecking,
               let session = target.session, let owner = owners[session], let connection = connections[owner],
               GrammarTextLimit.allows(replacement),
-              [browserID(for: session), Bundle.main.bundleIdentifier].contains(NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
+              isBrowserFrontmost(session) || NSRunningApplication.current.isActive
         else { return }
-        NSRunningApplication.runningApplications(withBundleIdentifier: browserID(for: session)).first?.activate()
-        do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
-        guard isCurrent(target), !Task.isCancelled,
-              isBrowserFrontmost(session)
+        guard await focusBrowser(for: session), isCurrent(target), !Task.isCancelled
         else { return }
         connection.send(BrowserMessage(kind: "replace", session: session, revision: target.revision, text: target.text,
                                        replacement: replacement, start: target.start, end: target.end, selectionRequired: true))
@@ -798,15 +824,25 @@ final class BrowserIntegration: ObservableObject {
               error.suggestions.contains(replacement),
               let owner = owners[session], let connection = connections[owner],
               let range = TextIndexConverter.scalarRangeToUTF16CFRange(start: error.start, end: error.end, in: text),
-              let frontmost = NSWorkspace.shared.frontmostApplication,
-              [browserID(for: session), Bundle.main.bundleIdentifier].contains(frontmost.bundleIdentifier)
+              isBrowserFrontmost(session) || NSRunningApplication.current.isActive
         else { return }
         await applyRange(range, replacement: replacement, snapshot: snapshot, connection: connection)
+    }
+
+    private func focusBrowser(for session: String) async -> Bool {
+        guard let app = browserApplication(for: session), !app.isTerminated else { return false }
+        if app.isActive { return true }
+        guard NSRunningApplication.current.isActive, app.activate() else { return false }
+        do { try await Task.sleep(for: .milliseconds(100)) } catch { return false }
+        return app.isActive
     }
 
     private func applyRange(_ range: CFRange, replacement: String, snapshot: BrowserMessage, connection: BrowserConnection) async {
         guard pendingApply == nil, let session = snapshot.session, let text = snapshot.text else { return }
         let expected = (text as NSString).replacingCharacters(in: NSRange(location: range.location, length: range.length), with: replacement)
+        guard await focusBrowser(for: session), pendingApply == nil,
+              owners[session] == connection.id, snapshots[session]?.revision == snapshot.revision,
+              snapshots[session]?.text == text else { return }
         popover.cancelHide()
         await withCheckedContinuation { continuation in
             pendingApply = (session, snapshot.revision ?? 0, expected, continuation)
@@ -814,7 +850,6 @@ final class BrowserIntegration: ObservableObject {
                 do { try await Task.sleep(for: .seconds(5)) } catch { return }
                 self?.finishApply(success: false)
             }
-            NSRunningApplication.runningApplications(withBundleIdentifier: browserID(for: session)).first?.activate()
             connection.send(BrowserMessage(kind: "replace", session: session, revision: snapshot.revision, text: text, replacement: replacement, start: range.location, end: range.location + range.length))
         }
     }
