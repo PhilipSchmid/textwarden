@@ -50,25 +50,8 @@ Chrome/Brave continue to load the copy bundled with the Mac app. Firefox and Zen
 
 See [BUILD.md](../BUILD.md) for build prerequisites and [ARCHITECTURE.md](../ARCHITECTURE.md) for the app integration.
 
-## Additional browsers
+## Vivaldi
 
-The native host authenticates Vivaldi, Edge, Opera, Arc, Comet, Orion/Orion RC,
-Chrome Beta/Canary, and Firefox Developer Edition using their vendor signatures.
-Registration is generated alongside Chrome, Brave, Firefox, and Zen registration.
-These browsers appear in Settings only when installed; their end-to-end editor
-compatibility remains experimental pending live testing. Generic Chromium builds
-are not authorized because their signing identities vary.
+When Vivaldi is installed, TextWarden shows its setup section in Settings → Browsers and registers the existing Chromium extension. Open Vivaldi Extensions, enable Developer mode, and load the bundled BrowserExtension folder. Extension checking uses the same workflow as Chrome.
 
-Orion’s Chrome extension connection was confirmed by local testing on December 2, 2026.
-The host accepts Chrome or Firefox native-messaging arguments, but Firefox extension
-compatibility in Orion remains unverified. Both must still supply
-TextWarden's exact extension identity. Orion versions with native-messaging bugs
-may fail to connect even after host registration; safe checking remains available.
-Native-host developer builds require the app and helper to be signed by the same team.
-Safari’s separate app-group connection still requires the project’s signing team.
-
-Local validation: Orion 1.1.4 on macOS 27.2.1 connected to the developer-signed
-TextWarden app through the bundled Chrome extension. The user also confirmed the
-Finder reveal action selects the extension folder in its parent for dragging into
-an installation dialog. Vivaldi 8.3.4191.47 was reported working with the extension.
-These checks establish connection/setup behavior, not coverage of every web editor.
+Without the extension, native checking remains opt-in safe checking with the floating indicator and copy-only fixes. A Vivaldi registration failure does not prevent existing browser connections from starting.

@@ -209,6 +209,18 @@ final class SafeTrialPromptControllerTests: XCTestCase {
         XCTAssertTrue(registry.requiresSafeTrialConsent(for: bundleID))
     }
 
+    func testVivaldiConsentKeepsIndicatorOnlyCapabilities() {
+        let bundleID = "com.vivaldi.Vivaldi"
+        let preferences = UserPreferences.shared
+        let previous = preferences.safeTrialApplications
+        defer { preferences.safeTrialApplications = previous }
+        XCTAssertFalse(AppRegistry.shared.hasConfiguration(for: bundleID))
+        XCTAssertTrue(AppRegistry.shared.requiresSafeTrialConsent(for: bundleID))
+        preferences.allowSafeTrial(for: bundleID)
+        let context = ApplicationContext(bundleIdentifier: bundleID, processID: 0, applicationName: "Vivaldi")
+        XCTAssertEqual(AnalysisCoordinator.shared.capabilities(for: context), .indicatorOnly)
+    }
+
     func testConfiguredWritingAppIsSupported() {
         let registry = AppRegistry.shared
 

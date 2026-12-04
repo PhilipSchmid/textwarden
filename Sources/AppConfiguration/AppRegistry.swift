@@ -378,7 +378,17 @@ extension AppConfiguration {
     static let browsers = AppConfiguration(
         identifier: "browsers",
         displayName: "Web Browsers",
-        bundleIDs: Set(BrowserBehaviorFactory.browserBundleIDs),
+        bundleIDs: [
+            "com.google.Chrome",
+            "com.brave.Browser",
+            "com.google.Chrome.canary",
+            "com.apple.Safari",
+            "com.apple.SafariTechnologyPreview",
+            "org.mozilla.firefox",
+            "org.mozilla.firefoxdeveloperedition",
+            "app.zen-browser.zen",
+            "ai.perplexity.comet", // Perplexity Comet browser
+        ],
         category: .browser,
         parserType: .browser,
         fontConfig: FontConfig(

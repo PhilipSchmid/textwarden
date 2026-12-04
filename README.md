@@ -170,8 +170,7 @@ TextWarden is tuned for the apps below. Some apps give macOS less information ab
 | T3 Code | Full | Full |
 | Safari, Chrome, and Brave | Full[^extension] | Extension preview[^extension] |
 | Firefox and Zen | Full[^extension][^gecko] | Extension preview[^extension] |
-| Comet | Full; experimental extension setup | Indicator or extension preview[^extension] |
-| [Orion, Vivaldi, Edge, Opera, Arc](BrowserExtension/README.md#additional-browsers) | Experimental extension; safe-trial native checking | Experimental extension preview[^extension] |
+| Comet | Full | Indicator only[^browsers] |
 | Apple Mail | Full | Full |
 | Apple Notes | Full | Full |
 | Apple Messages | Full | Full |

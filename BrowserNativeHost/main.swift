@@ -7,10 +7,12 @@ import Security
 // The browser manifest and this check both restrict the calling extension.
 do {
     let parentPID = getppid()
+    let browserTeams = ["com.google.Chrome": "EQHXZ8M8AV", "com.brave.Browser": "KL8N8XSYF4",
+                        "com.vivaldi.Vivaldi": "4XF3XNRN6Y",
+                        "org.mozilla.firefox": "43AQ936H96", "app.zen-browser.zen": "9V5K9TP787"]
     guard let browserBundleID = NSRunningApplication(processIdentifier: parentPID)?.bundleIdentifier,
-          let configuration = BrowserWire.nativeBrowsers[browserBundleID]
+          let team = browserTeams[browserBundleID]
     else { throw BrowserWireError.invalidMessage }
-    let team = configuration.team
     // A bundle ID alone is forgeable. Verify the live parent, and reject reparenting during lookup.
     var parent: SecCode?
     var requirement: SecRequirement?
@@ -24,8 +26,11 @@ do {
     guard identifier.count == 32, identifier.allSatisfy({ ("a" ... "p").contains(String($0)) }),
           CommandLine.arguments.count >= 2
     else { exit(1) }
-    guard BrowserWire.acceptsNativeOrigin(browser: browserBundleID, arguments: CommandLine.arguments, extensionID: identifier)
-    else { throw BrowserWireError.invalidMessage }
+    if ["org.mozilla.firefox", "app.zen-browser.zen"].contains(browserBundleID) {
+        guard CommandLine.arguments.count >= 3, CommandLine.arguments[2] == BrowserWire.geckoExtensionID else { exit(1) }
+    } else {
+        guard CommandLine.arguments[1] == "chrome-extension://\(identifier)/" else { exit(1) }
+    }
     // The first bounded frame explicitly distinguishes user-opened connections from background recovery.
     var firstBuffer = Data()
     var firstMessage: BrowserMessage?

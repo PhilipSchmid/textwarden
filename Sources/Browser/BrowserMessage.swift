@@ -177,37 +177,7 @@ enum BrowserWireError: Error {
 
 /// Chrome native messaging and the local socket use the same bounded framing.
 enum BrowserWire {
-    /// Vendor identities: Apple's password-manager-resources browser metadata.
-    /// Keep registration and host authentication on the same exact bundle-ID list.
-    static let nativeBrowsers: [String: (team: String, directory: String, gecko: Bool)] = [
-        "com.google.Chrome": ("EQHXZ8M8AV", "Google/Chrome", false),
-        "com.google.Chrome.beta": ("EQHXZ8M8AV", "Google/Chrome Beta", false),
-        "com.google.Chrome.canary": ("EQHXZ8M8AV", "Google/Chrome Canary", false),
-        "com.brave.Browser": ("KL8N8XSYF4", "BraveSoftware/Brave-Browser", false),
-        "com.vivaldi.Vivaldi": ("4XF3XNRN6Y", "Vivaldi", false),
-        "com.microsoft.edgemac": ("UBF8T346G9", "Microsoft Edge", false),
-        "com.operasoftware.Opera": ("A2P9LX4JPN", "com.operasoftware.Opera", false),
-        "company.thebrowser.Browser": ("S6N382Y83G", "Arc/User Data", false),
-        "ai.perplexity.comet": ("7S8W4W365S", "Comet", false),
-        "com.kagi.kagimacOS": ("TFVG979488", "Orion", false),
-        "com.kagi.kagimacOS.RC": ("TFVG979488", "Orion RC", false),
-        "org.mozilla.firefox": ("43AQ936H96", "Mozilla", true),
-        "org.mozilla.firefoxdeveloperedition": ("43AQ936H96", "Mozilla", true),
-        "app.zen-browser.zen": ("9V5K9TP787", "zen", true),
-    ]
-    static let supportedBrowsers = Array(nativeBrowsers.keys) + ["com.apple.Safari"]
-
-    static func acceptsNativeOrigin(browser: String, arguments: [String], extensionID: String) -> Bool {
-        guard let configuration = nativeBrowsers[browser] else { return false }
-        let chromiumOrigin = arguments.count >= 2 && arguments[1] == "chrome-extension://\(extensionID)/"
-        let geckoOrigin = arguments.count >= 3 && arguments[2] == geckoExtensionID
-        if ["com.kagi.kagimacOS", "com.kagi.kagimacOS.RC"].contains(browser) {
-            // Orion can launch extensions using either native-messaging convention.
-            return chromiumOrigin || geckoOrigin
-        }
-        return configuration.gecko ? geckoOrigin : chromiumOrigin
-    }
-
+    static let supportedBrowsers = ["com.vivaldi.Vivaldi", "com.google.Chrome", "com.brave.Browser", "org.mozilla.firefox", "app.zen-browser.zen", "com.apple.Safari"]
     static let safariExtensionID = "io.textwarden.TextWarden.BrowserExtension"
     static let safariGroupID = "KSW8RTNTKJ.io.textwarden.browser"
     static var safariDirectory: URL? {

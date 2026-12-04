@@ -21,15 +21,6 @@ enum BrowserBehaviorFactory {
     /// Browser bundle IDs
     static let browserBundleIDs: [String] = [
         "com.google.Chrome",
-        "com.kagi.kagimacOS",
-        "com.kagi.kagimacOS.RC",
-        "com.vivaldi.Vivaldi",
-        "com.microsoft.edgemac",
-        "com.operasoftware.Opera",
-        "company.thebrowser.Browser",
-        "org.chromium.Chromium",
-        "com.google.Chrome.beta",
-
         "com.brave.Browser",
         "com.google.Chrome.canary",
         "com.apple.Safari",
@@ -51,22 +42,12 @@ struct GenericBrowserBehavior: AppBehavior {
     let bundleIdentifier: String
     var displayName: String {
         switch bundleIdentifier {
-        case "com.google.Chrome": "Google Chrome"
-        case "com.google.Chrome.canary": "Chrome Canary"
+        case "com.google.Chrome", "com.google.Chrome.canary": "Google Chrome"
         case "com.apple.Safari", "com.apple.SafariTechnologyPreview": "Safari"
-        case "org.mozilla.firefox": "Firefox"
-        case "org.mozilla.firefoxdeveloperedition": "Firefox Developer Edition"
+        case "org.mozilla.firefox", "org.mozilla.firefoxdeveloperedition": "Firefox"
         case "app.zen-browser.zen": "Zen"
         case "com.brave.Browser": "Brave"
         case "ai.perplexity.comet": "Perplexity Comet"
-        case "com.kagi.kagimacOS": "Orion"
-        case "com.kagi.kagimacOS.RC": "Orion RC"
-        case "com.vivaldi.Vivaldi": "Vivaldi"
-        case "com.microsoft.edgemac": "Microsoft Edge"
-        case "com.operasoftware.Opera": "Opera"
-        case "company.thebrowser.Browser": "Arc"
-        case "org.chromium.Chromium": "Chromium"
-        case "com.google.Chrome.beta": "Google Chrome Beta"
         default: "Web Browser"
         }
     }
