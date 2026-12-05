@@ -2,7 +2,7 @@
 
 Vivaldi (`com.vivaldi.Vivaldi`) uses TextWarden’s Chromium extension for grammar underlines and direct corrections in plain text fields and simple rich-text editors. Without the extension, you can opt into the native floating indicator and copy a suggestion. Complex web editors such as Google Docs are unsupported.
 
-Open **Settings → Browser → Vivaldi → Install Extension** in TextWarden. Enable Developer mode on Vivaldi’s Extensions page and load the bundled extension folder. Open the TextWarden toolbar menu on the page you want to check.
+Open **Settings → Browser Extensions → Vivaldi → Install Extension** in TextWarden. Enable Developer mode on Vivaldi’s Extensions page and load the bundled extension folder. Open the TextWarden toolbar menu on the page you want to check.
 
 ## Check a correction
 

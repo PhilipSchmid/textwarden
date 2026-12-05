@@ -1,0 +1,174 @@
+import AppKit
+import SwiftUI
+@testable import TextWarden
+import XCTest
+
+@MainActor
+final class SettingsSearchTests: XCTestCase {
+    func testCatalogAndConditionalDestinations() throws {
+        let suite = "SettingsSearch-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let prefs = UserPreferences(defaults: defaults)
+        prefs.selectedGrammarEngine = .harper
+        prefs.showUnderlines = false
+        prefs.readabilityEnabled = false
+        prefs.enabledCategories.remove("Punctuation")
+        prefs.disabledWebsites = ["*.example.test"]
+        prefs.ignoredErrorTexts = ["Sample"]
+        let items = SettingsSearchItem.catalog(preferences: prefs, words: ["Sample", "sample"])
+        XCTAssertEqual(Set(items.map(\.id)).count, items.count)
+        XCTAssertEqual(Set(items.map(\.page)), Set(SettingsTab.allCases))
+        XCTAssertEqual(SettingsTab.groups.flatMap(\.pages).count, SettingsTab.allCases.count)
+        for item in items {
+            if let parent = item.prerequisite {
+                XCTAssertTrue(items.contains { $0.page == item.page && $0.anchor == parent }, item.title)
+            }
+        }
+        func destination(_ query: String) -> String? {
+            SettingsSearchItem.matches(items, query: query).first?.destination
+        }
+        XCTAssertEqual(destination("UNDERLINE thickness"), "Show error underlines")
+        XCTAssertEqual(destination("complexity underlines"), "Enable Readability Analysis")
+        XCTAssertEqual(destination("Oxford comma"), "Punctuation")
+        XCTAssertEqual(destination("LanguageTool server address"), "Grammar engine")
+        XCTAssertEqual(destination("quick rewrite hotkey"), "Quick Rewrite Selected Text")
+        XCTAssertEqual(destination("example.test"), "site:*.example.test")
+        XCTAssertEqual(Set(SettingsSearchItem.matches(items, query: "Sample").map(\.anchor)), ["word:Sample", "word:sample", "ignored:Sample"])
+        XCTAssertTrue(SettingsSearchItem.matches(items, query: "  ").isEmpty)
+        XCTAssertFalse(prefs.showUnderlines)
+
+        prefs.showUnderlines = true
+        let enabled = SettingsSearchItem.catalog(preferences: prefs, words: [])
+        XCTAssertEqual(SettingsSearchItem.matches(enabled, query: "underline thickness").first?.destination, "Thickness")
+    }
+
+    func testNavigationHistoryRestoresPagesAndSearchWithoutRecordingKeystrokes() {
+        let controller = PreferencesWindowController()
+        XCTAssertFalse(controller.canGoBack)
+        XCTAssertFalse(controller.canGoForward)
+        controller.selectTab(.appearance)
+        controller.selectTab(.appearance)
+        controller.query = "web"
+        controller.query = "website"
+        let result = SettingsSearchItem(.websites, "Website Rules", "Add website")
+        controller.open(result)
+        controller.goBack()
+        XCTAssertEqual(controller.query, "website")
+        controller.goBack()
+        XCTAssertEqual(controller.query, "")
+        XCTAssertEqual(controller.selectedTab, .appearance)
+        controller.goBack()
+        XCTAssertEqual(controller.selectedTab, .general)
+        XCTAssertFalse(controller.canGoBack)
+        controller.goForward()
+        controller.goForward()
+        XCTAssertEqual(controller.query, "website")
+        controller.goForward()
+        XCTAssertEqual(controller.destination, result)
+        XCTAssertFalse(controller.canGoForward)
+        controller.goBack()
+        controller.selectTab(.browser)
+        XCTAssertFalse(controller.canGoForward)
+        XCTAssertNil(controller.destination)
+        XCTAssertEqual(controller.query, "")
+        controller.goBack()
+        XCTAssertEqual(controller.query, "website")
+        controller.query = ""
+        XCTAssertEqual(controller.selectedTab, .appearance)
+        controller.goBack()
+        XCTAssertEqual(controller.selectedTab, .general)
+    }
+
+    func testSettingsThemeFollowsSelectionWithoutOverridingOverlays() async throws {
+        let suite = "SettingsTheme-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = UserPreferences(defaults: defaults)
+        preferences.overlayTheme = "Dark"
+        let controller = PreferencesWindowController()
+        let window = NSWindow()
+        let applicationAppearance = NSApp.appearance
+        controller.query = "theme"
+        controller.applyTheme(to: window, preferences: preferences)
+        for (theme, expected) in [("Light", NSAppearance.Name.aqua), ("Dark", .darkAqua), ("System", nil)] as [(String, NSAppearance.Name?)] {
+            preferences.appTheme = theme
+            for _ in 0 ..< 100 where window.appearance?.name != expected {
+                try await Task.sleep(for: .milliseconds(5))
+            }
+            XCTAssertEqual(window.appearance?.name, expected)
+            XCTAssertEqual(NSApp.appearance, applicationAppearance)
+            XCTAssertEqual(preferences.overlayTheme, "Dark")
+            XCTAssertEqual(controller.query, "theme")
+        }
+    }
+
+    func testDeepSearchResultsScrollIntoView() async throws {
+        let controller = PreferencesWindowController()
+        let host = NSHostingController(rootView: PreferencesView(controller: controller))
+        let window = NSWindow(contentViewController: host)
+        window.setContentSize(NSSize(width: 920, height: 520))
+        func target(in view: NSView) -> NSView? {
+            if view.identifier?.rawValue == "settings.searchTarget" { return view }
+            return view.subviews.lazy.compactMap { target(in: $0) }.first
+        }
+
+        for item in [SettingsSearchItem(.shortcuts, "Quick Apply", "Choose by Number"),
+                     SettingsSearchItem(.diagnostics, "Debug Overlays", "Show Character Position Markers")]
+        {
+            controller.query = item.title
+            host.view.layoutSubtreeIfNeeded()
+            controller.open(item)
+            var visible = false
+            for _ in 0 ..< 50 {
+                host.view.layoutSubtreeIfNeeded()
+                if let marker = target(in: host.view), let scroll = marker.enclosingScrollView {
+                    let rect = marker.convert(marker.bounds, to: scroll.documentView)
+                    visible = rect.height > 0 && scroll.documentVisibleRect.insetBy(dx: -1, dy: -1).contains(rect)
+                }
+                if visible { break }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            XCTAssertTrue(visible, item.title)
+        }
+        XCTAssertFalse(window.isVisible)
+    }
+
+    func testKeyboardSearchInOffscreenSettingsWindow() async throws {
+        let controller = PreferencesWindowController()
+        let host = NSHostingController(rootView: PreferencesView(controller: controller))
+        let window = NSWindow(contentViewController: host)
+        window.setContentSize(NSSize(width: 920, height: 650))
+        controller.query = "theme"
+        host.view.layoutSubtreeIfNeeded()
+
+        func searchField(in view: NSView) -> NSSearchField? {
+            (view as? NSSearchField) ?? view.subviews.compactMap { searchField(in: $0) }.first
+        }
+        let field = try XCTUnwrap(searchField(in: host.view))
+        XCTAssertEqual(field.bounds.height, 28, accuracy: 0.5)
+        func pressCommand(_ key: String, code: UInt16) throws {
+            let event = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+                                                       timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                                       characters: key, charactersIgnoringModifiers: key, isARepeat: false, keyCode: code))
+            host.view.layoutSubtreeIfNeeded()
+            XCTAssertTrue(window.performKeyEquivalent(with: event))
+        }
+        try pressCommand("f", code: 3)
+        for _ in 0 ..< 100 where field.currentEditor() == nil {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        let editor = try XCTUnwrap(field.currentEditor() as? NSTextView)
+        XCTAssertEqual(field.delegate?.control?(field, textView: editor, doCommandBy: #selector(NSResponder.moveDown(_:))), true)
+        await Task.yield()
+        host.view.layoutSubtreeIfNeeded()
+        XCTAssertEqual(field.delegate?.control?(field, textView: editor, doCommandBy: #selector(NSResponder.insertNewline(_:))), true)
+        XCTAssertEqual(controller.destination?.title, "Settings theme")
+        XCTAssertEqual(controller.selectedTab, .appearance)
+        try pressCommand("[", code: 33)
+        XCTAssertEqual(controller.query, "theme")
+        try pressCommand("]", code: 30)
+        XCTAssertEqual(controller.destination?.title, "Settings theme")
+        XCTAssertFalse(window.isVisible)
+    }
+}

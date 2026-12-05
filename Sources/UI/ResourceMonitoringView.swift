@@ -53,6 +53,7 @@ struct ResourceMonitoringView: View {
                         }
                         .pickerStyle(.segmented)
                         .labelsHidden()
+                        .settingAnchor("System resource usage")
                     }
 
                     Text("Monitor CPU and memory usage of the TextWarden process")

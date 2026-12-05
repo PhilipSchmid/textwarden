@@ -31,6 +31,7 @@ struct StyleCheckingSettingsView: View {
                     }
                 }
                 .toggleStyle(.switch)
+                .settingAnchor("Enable Readability Analysis")
 
                 if preferences.readabilityEnabled {
                     // Target audience segmented control
@@ -66,6 +67,7 @@ struct StyleCheckingSettingsView: View {
                                 .stroke(Color(.separatorColor), lineWidth: 0.5)
                         )
                     }
+                    .settingAnchor("Target Audience")
 
                     Toggle(isOn: $preferences.showReadabilityUnderlines) {
                         VStack(alignment: .leading, spacing: 4) {
@@ -76,6 +78,7 @@ struct StyleCheckingSettingsView: View {
                         }
                     }
                     .toggleStyle(.switch)
+                    .settingAnchor("Show complexity underlines")
                 }
             } header: {
                 VStack(alignment: .leading, spacing: 12) {
@@ -145,6 +148,7 @@ struct StyleCheckingSettingsView: View {
 
                     Text("AI-powered suggestions to improve your writing. Includes AI Compose for generating text from instructions. All processing happens on your device.")
                         .font(.caption)
+                        .settingAnchor("AI availability")
                         .foregroundColor(.secondary)
                 }
             }
@@ -170,6 +174,7 @@ struct StyleCheckingSettingsView: View {
                 }
                 .toggleStyle(.switch)
                 .disabled(!fmStatus.isAvailable)
+                .settingAnchor("Enable AI Style Suggestions")
 
                 if preferences.enableStyleChecking {
                     // Writing Style segmented control
@@ -205,6 +210,7 @@ struct StyleCheckingSettingsView: View {
                                 .stroke(Color(.separatorColor), lineWidth: 0.5)
                         )
                     }
+                    .settingAnchor("Writing style")
 
                     // Creativity segmented control
                     VStack(alignment: .leading, spacing: 8) {
@@ -248,6 +254,7 @@ struct StyleCheckingSettingsView: View {
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
+                    .settingAnchor("Creativity")
                 }
             }
         }

@@ -24,6 +24,7 @@ struct GrammarEngineSettingsView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .contain)
+            .settingAnchor("Grammar engine")
             .accessibilityLabel("Grammar engine")
 
             if preferences.selectedGrammarEngine == .languageTool {
@@ -35,6 +36,7 @@ struct GrammarEngineSettingsView: View {
                             HStack {
                                 LeftAlignedTextField(text: $address, placeholder: LanguageToolConfiguration.defaultEndpointString)
                                     .frame(height: 22)
+                                    .settingAnchor("Server address")
                                     .accessibilityLabel("Server address")
                                 if addressChanged {
                                     Button("Save Address") {
@@ -62,6 +64,7 @@ struct GrammarEngineSettingsView: View {
                                     .textFieldStyle(.roundedBorder)
                                     .multilineTextAlignment(.leading)
                                     .frame(width: 110)
+                                    .settingAnchor("Maximum document size")
                                     .focused($editingLimit)
                                     .onSubmit { clampCharacterLimit() }
                                 Text("characters")
@@ -78,6 +81,7 @@ struct GrammarEngineSettingsView: View {
                 .padding(.vertical, 4)
 
                 LocalServerSetup()
+                    .settingAnchor("Local server setup")
 
                 HStack(spacing: 12) {
                     Button(action: testConnection) {
@@ -93,6 +97,7 @@ struct GrammarEngineSettingsView: View {
                     .buttonStyle(.borderedProminent)
                     .disabled(connectionTest != nil || addressChanged)
                     .help("Check a sample sentence with the current server and language.")
+                    .settingAnchor("Test connection")
 
                     Spacer(minLength: 4)
                     statusLabel
@@ -228,6 +233,14 @@ private struct GrammarSettingsHeader: View {
 
 struct GrammarLanguageSettingsView: View {
     @ObservedObject var preferences: UserPreferences
+    @State private var editingIgnoredLanguages = false
+
+    private var ignoredLanguagesSummary: String {
+        let names = UserPreferences.availableLanguages
+            .filter { preferences.excludedLanguages.contains($0.code) }
+            .map(\.englishName)
+        return names.isEmpty ? "None selected" : names.formatted(.list(type: .and))
+    }
 
     private var writingLanguage: String {
         let code = preferences.languageToolLanguage.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -239,12 +252,14 @@ struct GrammarLanguageSettingsView: View {
             if preferences.selectedGrammarEngine == .languageTool {
                 WritingLanguagePicker(preferences: preferences, selectedCode: writingLanguage)
                     .id(preferences.languageToolEndpoint)
+                    .settingAnchor("Writing language")
             }
             if preferences.selectedGrammarEngine == .harper || [LanguageToolConfiguration.defaultLanguage, "en"].contains(writingLanguage) {
                 VStack(alignment: .leading, spacing: 4) {
                     Picker("English dialect", selection: $preferences.selectedDialect) {
                         ForEach(UserPreferences.availableDialects, id: \.self) { Text($0).tag($0) }
                     }
+                    .settingAnchor("English dialect")
                     Text("Sets English spelling and usage, such as “color” in American English or “colour” in British English.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -255,21 +270,39 @@ struct GrammarLanguageSettingsView: View {
                     }
                 }
             }
-            Toggle("Ignore selected languages", isOn: $preferences.enableLanguageDetection)
-                .help("Hide grammar suggestions in confidently detected passages")
-
-            Text("Hide grammar suggestions in documents and passages confidently detected as a selected language.")
-                .font(.caption)
-                .foregroundColor(.secondary)
+            Toggle(isOn: $preferences.enableLanguageDetection) {
+                Text("Ignore selected languages")
+                Text("Hide suggestions in passages confidently detected as one of these languages.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .settingAnchor("Ignore selected languages")
 
             if preferences.enableLanguageDetection {
-                VStack(alignment: .leading, spacing: 8) {
+                LabeledContent {
+                    Button("Edit…") { editingIgnoredLanguages = true }
+                        .accessibilityLabel("Edit languages to ignore")
+                } label: {
                     Text("Languages to ignore")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .padding(.top, 4)
-
-                    LanguageSelectorView(selectedLanguageCodes: $preferences.excludedLanguages)
+                    Text(ignoredLanguagesSummary)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .help(ignoredLanguagesSummary)
+                }
+                .settingAnchor("Languages to ignore")
+                .sheet(isPresented: $editingIgnoredLanguages) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text("Languages to ignore").font(.title2.bold())
+                        LanguageSelectorView(selectedLanguageCodes: $preferences.excludedLanguages)
+                        HStack {
+                            Spacer()
+                            Button("Done") { editingIgnoredLanguages = false }
+                                .keyboardShortcut(.defaultAction)
+                        }
+                    }
+                    .padding(20)
+                    .frame(width: 440)
+                    .onExitCommand { editingIgnoredLanguages = false }
                 }
             }
         } header: {

@@ -101,11 +101,13 @@ See the [Configuration Guide](CONFIGURATION.md) for every setting and the [Troub
 <p align="center">
   <a href="docs/screenshots/settings-general-full.webp">
     <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="docs/screenshots/settings-general-dark-mobile.webp">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/settings-general-dark.webp">
       <source media="(max-width: 600px)" srcset="docs/screenshots/settings-general-mobile.webp">
-      <img src="docs/screenshots/settings-general.webp" width="720" alt="Full TextWarden Settings window on the General tab, showing grammar checking status, launch at login, permissions, and appearance.">
+      <img src="docs/screenshots/settings-general.webp" width="720" alt="General settings for grammar checking, launching at login, and Accessibility permission.">
     </picture>
   </a><br>
-  <em>General settings · Check that Accessibility permission is granted before you start typing.</em>
+  <em>General settings · Full size in <a href="docs/screenshots/settings-general-full.webp">Light</a> · <a href="docs/screenshots/settings-general-dark-full.webp">Dark</a>.</em>
 </p>
 
 ### Choose a grammar engine
@@ -141,7 +143,7 @@ The extension adds precise underlines and TextWarden’s writing tools to Chrome
 
 </details>
 
-Open **Preferences → Browser → Install Extension** in TextWarden.
+In TextWarden, open **Settings → Browser Extensions** and choose **Install Extension…** next to your browser.
 
 - Chrome / Brave / Vivaldi: Enable Developer mode and Load unpacked from the revealed folder.
 - Firefox / Zen: Choose **Install in Firefox** or **Install in Zen** and approve the signed add-on. Development builds use a temporary add-on that must be reloaded after a browser restart.

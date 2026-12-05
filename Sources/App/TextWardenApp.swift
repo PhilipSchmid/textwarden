@@ -213,6 +213,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         Logger.info("Set as menu bar app (no dock icon)", category: Logger.lifecycle)
 
+        // Hosted unit tests can render Settings without activating the developer's desktop.
+        let environment = ProcessInfo.processInfo.environment
+        let showStartupWindows = environment["XCTestConfigurationFilePath"] == nil || environment["TEXTWARDEN_TEST_DESKTOP"] == "1"
+
         // CRITICAL: LSUIElement apps don't receive activation events, so the main run loop
         // doesn't fully "spin" until something creates a Cocoa event. This causes timers,
         // GCD on main queue, and NSWorkspace notifications to be delayed by 30+ seconds.
@@ -220,6 +224,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // until after the app infrastructure is fully initialized (research shows calling it
         // too early can cause it to fail silently).
         DispatchQueue.main.asyncAfter(deadline: .now() + TimingConstants.shortDelay) {
+            guard showStartupWindows else { return }
             Logger.debug("Calling NSApp.activate() to kick-start event loop", category: Logger.lifecycle)
             NSApp.activate(ignoringOtherApps: false)
             Logger.debug("NSApp.activate() completed", category: Logger.lifecycle)
@@ -283,6 +288,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
                 Logger.debug("onPermissionGranted callback is now set (callback != nil: \(permissionManager.onPermissionGranted != nil))", category: Logger.permissions)
             }
 
+            guard showStartupWindows else { return }
             // Open onboarding window
             DispatchQueue.main.asyncAfter(deadline: .now() + TimingConstants.longDelay) { [weak self] in
                 self?.openOnboardingWindow()
@@ -299,6 +305,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             analysisCoordinator = AnalysisCoordinator.shared
             Logger.info("Analysis coordinator initialized", category: Logger.lifecycle)
 
+            guard showStartupWindows else { return }
             // Check if user wants to open settings window in foreground
             if UserPreferences.shared.openInForeground {
                 Logger.info("Opening settings window in foreground (user preference)", category: Logger.ui)
@@ -484,6 +491,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// Open or bring forward the settings window
     /// Creates window manually for reliable reopening behavior
     /// Tab selection is controlled by PreferencesWindowController.shared
+    @MainActor
     @objc func openSettingsWindow(selectedTab _: Int = 0) {
         Logger.debug("openSettingsWindow called - ActivationPolicy: \(NSApp.activationPolicy().rawValue)", category: Logger.ui)
 
@@ -515,18 +523,19 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let hostingController = NSHostingController(rootView: preferencesView)
 
         let window = NSWindow(contentViewController: hostingController)
-        window.title = "TextWarden Settings"
-        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        PreferencesWindowController.shared.applyTheme(to: window)
+        window.identifier = PreferencesWindowController.windowIdentifier
+        window.title = PreferencesWindowController.shared.windowTitle
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.isReleasedWhenClosed = false // CRITICAL: Keep window alive when closed
-        window.setContentSize(NSSize(width: 850, height: 1000))
-        window.minSize = NSSize(width: 750, height: 800)
+        window.setContentSize(NSSize(width: 920, height: 680))
+        window.minSize = NSSize(width: 790, height: 520)
         window.center()
         window.delegate = self
         window.level = .normal
 
-        // Keep the native titled-window shape; an empty toolbar opts into the larger toolbar radius.
+        window.toolbarStyle = .unified
         window.titlebarAppearsTransparent = true
-        window.titleVisibility = .hidden
 
         // Store window
         settingsWindow = window

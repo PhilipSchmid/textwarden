@@ -4,7 +4,7 @@ Adds browser underlines and TextWarden’s native writing tools to Chrome, Brave
 
 ## Install
 
-Install TextWarden or build it from source with `make run`. Open Settings → Browser → Install Extension to find the bundled files or Safari settings. The local connection is configured automatically.
+Install TextWarden or build it from source with `make run`. Open **Settings → Browser Extensions** and choose **Install Extension…** next to your browser. Connected browsers show **Manage Extension…**. The local connection is configured automatically.
 
 | Browser | Installation | Updates |
 | --- | --- | --- |
@@ -52,6 +52,6 @@ See [BUILD.md](../BUILD.md) for build prerequisites and [ARCHITECTURE.md](../ARC
 
 ## Vivaldi
 
-When Vivaldi is installed, TextWarden shows its setup section in Settings → Browser and registers the existing Chromium extension. Open Vivaldi Extensions, enable Developer mode, and load the bundled BrowserExtension folder. Extension checking uses the same workflow as Chrome.
+When Vivaldi is installed, TextWarden shows its setup section in Settings → Browser Extensions and registers the existing Chromium extension. Open Vivaldi Extensions, enable Developer mode, and load the bundled BrowserExtension folder. Extension checking uses the same workflow as Chrome.
 
 Without the extension, native checking remains opt-in safe checking with the floating indicator and copy-only fixes. TextWarden also registers Vivaldi when you first launch it after installation.

@@ -121,15 +121,18 @@ With style checking enabled, select the passage in your app and press **Option�
 
 ## General settings
 
-Open **Settings → General** to check whether grammar checking is active, see which macOS permissions are granted, or choose when TextWarden starts. The tabs across the top lead to the other settings.
+Open **Settings → General** to check whether grammar checking is active, see which macOS permissions are granted, or choose when TextWarden starts. Use the sidebar to open the other settings pages or search for a specific control.
 
 <p align="center">
   <a href="screenshots/settings-general-full.webp">
     <picture>
+      <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="screenshots/settings-general-dark-mobile.webp">
+      <source media="(prefers-color-scheme: dark)" srcset="screenshots/settings-general-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/settings-general-mobile.webp">
-      <img src="screenshots/settings-general.webp" width="720" alt="Full TextWarden Settings window on the General tab, showing grammar checking status, launch at login, permissions, and appearance.">
+      <img src="screenshots/settings-general.webp" width="720" alt="General settings for grammar checking, launching at login, and Accessibility permission.">
     </picture>
-  </a>
+  </a><br>
+  <em>Full size in <a href="screenshots/settings-general-full.webp">Light</a> · <a href="screenshots/settings-general-dark-full.webp">Dark</a>.</em>
 </p>
 
 [Back to the README](../README.md)

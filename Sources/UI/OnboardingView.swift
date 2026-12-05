@@ -522,7 +522,7 @@ struct OnboardingView: View {
                     }
                 }
 
-                Text("You can change these settings anytime in Settings → Style.")
+                Text("You can change these settings anytime in Settings → Style & Readability.")
                     .font(.body)
                     .foregroundColor(.secondary)
             }

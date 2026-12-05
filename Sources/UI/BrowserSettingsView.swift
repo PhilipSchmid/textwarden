@@ -10,20 +10,32 @@ struct BrowserSettingsView: View {
     @State private var firefoxURL: URL?
     @State private var zenURL: URL?
     @State private var vivaldiURL: URL?
-    @State private var showingSetup: String?
-    @State private var feedback: String?
+    @State private var showingSetup: BrowserExtensionSetup?
 
     var body: some View {
         Form {
-            extensionSection("com.google.Chrome", name: "Google Chrome", browserURL: chromeURL)
-            extensionSection("com.brave.Browser", name: "Brave", browserURL: braveURL)
-            extensionSection("org.mozilla.firefox", name: "Firefox", browserURL: firefoxURL)
-            extensionSection("app.zen-browser.zen", name: "Zen", browserURL: zenURL)
+            Section {
+                browserRow("com.google.Chrome", name: "Google Chrome", browserURL: chromeURL)
+                browserRow("com.brave.Browser", name: "Brave", browserURL: braveURL)
+                browserRow("org.mozilla.firefox", name: "Firefox", browserURL: firefoxURL)
+                browserRow("app.zen-browser.zen", name: "Zen", browserURL: zenURL)
+                browserRow("com.apple.Safari", name: "Safari", browserURL: safariURL)
+                if let vivaldiURL {
+                    browserRow("com.vivaldi.Vivaldi", name: "Vivaldi", browserURL: vivaldiURL)
+                }
+            } header: {
+                Text("Browsers")
+            } footer: {
+                Text("Install the extension for each browser where you want TextWarden to check your writing.")
+            }
 
-            extensionSection("com.apple.Safari", name: "Safari", browserURL: safariURL)
-
-            if let vivaldiURL {
-                extensionSection("com.vivaldi.Vivaldi", name: "Vivaldi", browserURL: vivaldiURL)
+            if !integration.isListening {
+                LabeledContent {
+                    Button("Try Again") { integration.start() }
+                } label: {
+                    Text("Browser connection unavailable")
+                    Text("Try again, or reinstall TextWarden if the problem continues.")
+                }
             }
 
             Section {
@@ -60,104 +72,37 @@ struct BrowserSettingsView: View {
         }
         .formStyle(.grouped)
         .padding()
+        .sheet(item: $showingSetup) { browser in
+            BrowserExtensionSetupView(browser: browser)
+        }
         .onAppear { refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refresh() }
     }
 
-    private func activationHint(_ bundleID: String, name: String) -> String {
-        bundleID == "app.zen-browser.zen"
-            ? "On a web page, open the settings icon in Zen’s address bar, then click the TextWarden feather."
-            : "On a web page, click TextWarden in \(name)’s toolbar."
-    }
-
-    private func extensionSection(_ bundleID: String, name: String, browserURL: URL?) -> some View {
+    private func browserRow(_ bundleID: String, name: String, browserURL: URL?) -> some View {
         let connected = integration.connectedBrowsers.contains(bundleID)
-        let isShowingSetup = showingSetup == bundleID
-        return
-            Section {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 12) {
-                        browserIcon(browserURL)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(name)
-                                .font(.headline)
-                            Text(browserURL == nil ? "Not installed" : "Browser extension")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Label(connected ? "Connected" : "Not connected",
-                              systemImage: connected ? "checkmark.circle.fill" : "minus.circle")
-                            .font(.caption)
-                            .foregroundStyle(connected ? Color.green : Color.secondary)
-                    }
-
-                    Text(connected
-                        ? activationHint(bundleID, name: name)
-                        : browserURL == nil
-                        ? "Install \(name) to use the browser extension."
-                        : !integration.isListening
-                        ? "The browser connection couldn’t start. Try again, or reinstall TextWarden if the problem continues."
-                        : "The connection is configured automatically. Install the extension, then start checking from your browser.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.vertical, 4)
-
-                if browserURL != nil {
-                    if !integration.isListening {
-                        Button("Try Again") { integration.start() }
-                    }
-                    Button {
-                        feedback = nil
-                        showingSetup = isShowingSetup ? nil : bundleID
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "chevron.right")
-                                .rotationEffect(.degrees(isShowingSetup ? 90 : 0))
-                            Text("Install Extension")
-                            Spacer()
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityValue(isShowingSetup ? "Expanded" : "Collapsed")
-
-                    if isShowingSetup {
-                        setup(name: name, bundleID: bundleID)
-                            .task(id: bundleID) {
-                                guard BrowserSetup.hostDirectories[bundleID] != nil else { return }
-                                do {
-                                    try await Task.detached(priority: .userInitiated) { try BrowserSetup.registerHost(for: bundleID) }.value
-                                } catch {
-                                    guard !Task.isCancelled else { return }
-                                    feedback = "Could not configure \(name)’s connection: \(error.localizedDescription)"
-                                }
-                            }
-                            .padding(.top, 8)
-                    }
-                }
-            } header: {
-                VStack(alignment: .leading, spacing: 12) {
-                    if bundleID == "com.google.Chrome" {
-                        HStack(spacing: 8) {
-                            Image(systemName: "network")
-                                .font(.title2)
-                                .foregroundStyle(Color.accentColor)
-                            Text("TextWarden")
-                                .font(.title3)
-                                .fontWeight(.semibold)
-                        }
-
-                        Text("Add precise underlines and native writing tools to web editors. Uses the grammar engine selected in Settings.")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    Text(name)
-                        .font(.headline)
-                        .padding(.top, 8)
+        return HStack(spacing: 12) {
+            browserIcon(browserURL)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name).fontWeight(.medium)
+                if connected {
+                    Label("Connected", systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green).font(.caption)
+                } else {
+                    Text(browserURL == nil ? "Browser not installed" : "Not connected")
+                        .foregroundStyle(.secondary).font(.caption)
                 }
             }
+            Spacer()
+            if browserURL != nil {
+                Button(connected ? "Manage Extension…" : "Install Extension…") {
+                    showingSetup = BrowserExtensionSetup(id: bundleID, name: name)
+                }
+                .accessibilityLabel("\(connected ? "Manage" : "Install") extension for \(name)")
+            }
+        }
+        .padding(.vertical, 2)
+        .settingAnchor(name)
     }
 
     private func browserIcon(_ url: URL?) -> some View {
@@ -175,71 +120,6 @@ struct BrowserSettingsView: View {
         .accessibilityHidden(true)
     }
 
-    private func setup(name: String, bundleID: String) -> some View {
-        let isSafari = bundleID == "com.apple.Safari"
-        let isGecko = ["org.mozilla.firefox", "app.zen-browser.zen"].contains(bundleID)
-        let signedExtension = isGecko ? BrowserSetup.signedFirefoxExtension() : nil
-        // Chrome and Brave can ignore external requests to open their internal settings pages.
-        let addressToCopy = ["com.google.Chrome": "chrome://extensions", "com.brave.Browser": "brave://extensions"][bundleID]
-        let openManager = addressToCopy.map { "Paste \($0) into \(name)’s address bar and press Return." }
-            ?? "Open \(name)’s Extensions page."
-        return VStack(alignment: .leading, spacing: 12) {
-            Text(isSafari ? "The extension is included with TextWarden and appears in Safari automatically. No App Store download is needed." : isGecko
-                ? signedExtension == nil
-                ? "This developer build loads temporarily until you restart the browser. Release builds include a Mozilla-signed extension."
-                : "The Mozilla-signed extension is included with TextWarden. Install or update this copy to keep both on the same version."
-                : "The extension is included with TextWarden. Install it once; the connection is configured automatically.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Text(isSafari ? "1. Enable the extension" : isGecko && signedExtension != nil ? "1. Install the extension" : "1. Load the extension")
-                .font(.headline)
-            Text(isSafari ? "In Safari, choose Settings → Extensions and enable TextWarden." : isGecko
-                ? signedExtension == nil
-                ? "Open the folder and \(name)’s Extensions page. Choose Load Temporary Add-on, then select manifest.json in the folder."
-                : "Install the included extension, then approve the prompt in \(name). No add-on search or separate download is needed."
-                : "\(openManager) Turn on Developer mode and choose Load unpacked. Drag the BrowserExtension folder from Finder’s title bar into the chooser, then confirm.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            HStack {
-                if let signedExtension {
-                    Button("Install in \(name)") { install(signedExtension, in: bundleID, name: name) }
-                        .buttonStyle(.borderedProminent)
-                } else if !isSafari {
-                    Button("Open Extension Folder") {
-                        guard let folder = BrowserSetup.extensionFolder(for: bundleID), FileManager.default.isReadableFile(atPath: folder.appendingPathComponent("manifest.json").path) else {
-                            feedback = "The extension is missing from this build. Reinstall TextWarden."; return
-                        }
-                        feedback = NSWorkspace.shared.open(folder) ? nil : "Finder could not open \(folder.path)."
-                    }
-                }
-                if let addressToCopy {
-                    Button("Copy Extensions Address") {
-                        let pasteboard = NSPasteboard.general
-                        pasteboard.clearContents()
-                        feedback = pasteboard.setString(addressToCopy, forType: .string)
-                            ? "Copied \(addressToCopy)." : "Could not copy \(addressToCopy)."
-                    }
-                } else {
-                    Button("Open \(name) Extensions") { openExtensions(bundleID, temporary: isGecko && signedExtension == nil) }
-                }
-            }
-            .buttonStyle(.bordered)
-            if let feedback {
-                Text(feedback)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .accessibilityLabel(feedback)
-            }
-            Divider()
-            Text("2. Start writing")
-                .font(.headline)
-            Text("Keep TextWarden running. \(activationHint(bundleID, name: name)) Then click a text field.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
     private func refresh() {
         chromeURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.google.Chrome")
         braveURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.brave.Browser")
@@ -247,6 +127,100 @@ struct BrowserSettingsView: View {
         firefoxURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "org.mozilla.firefox")
         vivaldiURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.vivaldi.Vivaldi")
         zenURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "app.zen-browser.zen")
+    }
+}
+
+private struct BrowserExtensionSetup: Identifiable {
+    let id: String
+    let name: String
+}
+
+private struct BrowserExtensionSetupView: View {
+    let browser: BrowserExtensionSetup
+    @Environment(\.dismiss) private var dismiss
+    @State private var feedback: String?
+
+    private var bundleID: String {
+        browser.id
+    }
+
+    private var name: String {
+        browser.name
+    }
+
+    var body: some View {
+        let isSafari = bundleID == "com.apple.Safari"
+        let isGecko = ["org.mozilla.firefox", "app.zen-browser.zen"].contains(bundleID)
+        let signedExtension = isGecko ? BrowserSetup.signedFirefoxExtension() : nil
+        let address = ["com.google.Chrome": "chrome://extensions", "com.brave.Browser": "brave://extensions"][bundleID]
+
+        VStack(alignment: .leading, spacing: 16) {
+            Text("\(name) extension").font(.title2.bold())
+
+            if isSafari {
+                Text("TextWarden is included with the Mac app. Enable it in Safari Settings under Extensions.")
+                Button("Open Safari Extensions") { openExtensions(bundleID) }
+            } else if let signedExtension {
+                Text("Install the bundled Mozilla-signed extension, then approve the installation in \(name).")
+                HStack {
+                    Button("Install in \(name)") { install(signedExtension, in: bundleID, name: name) }
+                    Button("Open Extensions") { openExtensions(bundleID) }
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("1. Open the extensions page").font(.headline)
+                    if let address {
+                        Text("Paste \(address) into \(name)’s address bar and press Return.")
+                        Button("Copy Extensions Address") {
+                            let pasteboard = NSPasteboard.general
+                            pasteboard.clearContents()
+                            feedback = pasteboard.setString(address, forType: .string)
+                                ? "Copied \(address)." : "Could not copy \(address)."
+                        }
+                    } else {
+                        Button("Open \(name) Extensions") { openExtensions(bundleID, temporary: isGecko) }
+                    }
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("2. Load the bundled extension").font(.headline)
+                    Text(isGecko
+                        ? "Choose Load Temporary Add-on and select manifest.json from the extension folder. Repeat after restarting \(name), or install a TextWarden release for a signed extension."
+                        : "Turn on Developer mode and choose Load unpacked. Drag the BrowserExtension folder from Finder into the chooser, then confirm.")
+                    Button("Open Extension Folder") {
+                        guard let folder = BrowserSetup.extensionFolder(for: bundleID),
+                              FileManager.default.isReadableFile(atPath: folder.appendingPathComponent("manifest.json").path)
+                        else {
+                            feedback = "The extension is missing from this build. Reinstall TextWarden."
+                            return
+                        }
+                        feedback = NSWorkspace.shared.open(folder) ? nil : "Finder could not open \(folder.path)."
+                    }
+                }
+            }
+            if let feedback { Text(feedback).font(.callout).textSelection(.enabled) }
+            Divider()
+            Text(bundleID == "app.zen-browser.zen"
+                ? "Keep TextWarden running. On a web page, open the settings icon in Zen’s address bar, click the TextWarden feather, then click a text field."
+                : "Keep TextWarden running. On a web page, click TextWarden in \(name)’s toolbar, then click a text field.")
+                .foregroundStyle(.secondary)
+            HStack {
+                Spacer()
+                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(20)
+        .frame(width: 460)
+        .onExitCommand { dismiss() }
+        .task {
+            guard BrowserSetup.hostDirectories[bundleID] != nil else { return }
+            do {
+                try await Task.detached(priority: .userInitiated) { try BrowserSetup.registerHost(for: browser.id) }.value
+            } catch {
+                guard !Task.isCancelled else { return }
+                feedback = "Could not configure \(name)’s connection: \(error.localizedDescription)"
+            }
+        }
     }
 
     private func install(_ extensionURL: URL, in bundleID: String, name: String) {

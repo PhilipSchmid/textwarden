@@ -2,6 +2,8 @@
 
 Open **Preferences** from the TextWarden menu bar icon to change grammar checking, app support, appearance, Apple Intelligence features, and diagnostics.
 
+Choose a page in the Settings sidebar or press **⌘F** to find a control, application, website rule, or dictionary entry. Use the arrow keys and Return to open a result. The back button returns to the search results.
+
 ## General
 
 ### Grammar checking state
@@ -92,7 +94,7 @@ All categories are enabled by default. The list shows categories used by the sel
 
 Add project terms, product names, or proper nouns to the custom dictionary so they are no longer flagged. You can also add a flagged term from its suggestion popover.
 
-The Grammar tab includes optional predefined word lists. They are enabled by default:
+**Settings → Dictionary** includes optional predefined word lists. They are enabled by default:
 
 | Word list | Included terms |
 | --- | --- |
@@ -109,7 +111,7 @@ Matching is case-insensitive. You can also enable **Import macOS learned words**
 
 Under **Preferences → Grammar → Language preferences**, LanguageTool shows **Writing language** first. Both engines share your saved English dialect and ignored languages. Harper checks English, so it shows the dialect directly.
 
-Language detection is off by default. Enable **Ignore selected languages** to hide grammar suggestions in passages confidently detected as a selected language.
+Language detection is off by default. Enable **Ignore selected languages** to hide grammar suggestions in passages confidently detected as a selected language. Choose **Edit…** beside **Languages to ignore** to search by name or code and select languages.
 
 The searchable selector contains all 69 non-English languages supported by the bundled detector. Search by English name, native name, or ISO 639-3 code. Selected languages appear first when the search field is empty.
 
@@ -193,7 +195,7 @@ TextWarden filters model output before showing it. Suggestions must point to exa
 
 ### Quick Rewrite
 
-Select a passage in a supported application and press `⌥⇧R` to rewrite it in place with Apple Intelligence. TextWarden uses your writing style and creativity preset from **Preferences → Style** and asks the on-device model to preserve the original language and meaning. Style checking must be enabled, and TextWarden must be active for the application.
+Select a passage in a supported application and press `⌥⇧R` to rewrite it in place with Apple Intelligence. TextWarden uses your writing style and creativity preset from **Preferences → Style & Readability** and asks the on-device model to preserve the original language and meaning. Style checking must be enabled, and TextWarden must be active for the application.
 
 Quick Rewrite is not a translation command. It declines selections whose language is uncertain and discards changed results whose detected language does not confidently match the source. If asked, select a longer passage. Detection can still be wrong, especially for short phrases shared by multiple languages or mixed-language text, so review the result before applying it. Your writing style does not select a different output language.
 
@@ -201,7 +203,7 @@ Every changed AI result appears in a compact **Original / Rewrite** comparison a
 
 If Apple Intelligence blocks the first attempt, TextWarden can try Apple's text-transformation mode once and label that alternative in the review. Exact quotation extractions also receive a context-loss warning; this warning does not detect every omission. Press the shortcut again to cancel; changing focus or selection while it is working or awaiting review also cancels the rewrite. With no selection, TextWarden asks you to select text; it never reads clipboard text as input. Selections over 4,000 UTF-8 bytes are rejected rather than truncated. Use your editor's Undo command to undo a replacement where the editor supports it.
 
-Change **Quick Rewrite Selected Text** under **Preferences → General → Keyboard Shortcuts** if another app, such as Raycast, already uses `⌥⇧R`.
+Change **Quick Rewrite Selected Text** under **Preferences → Keyboard Shortcuts** if another app, such as Raycast, already uses `⌥⇧R`.
 
 ### AI Compose
 
@@ -227,13 +229,13 @@ AI quick actions apply to the selection when one exists, or the full document ot
 
 ## Appearance
 
+Choose **System**, **Light**, or **Dark** under **Settings → Appearance**. The separate **Overlay theme** applies to popovers and indicators. Each System setting follows macOS.
+
 ### Suggestion popover
 
 - **Position:** Auto, Above, or Below
 - **Show on hover:** Opens suggestions when the pointer rests over an underline or indicator
 - **Text size:** 10–20 pt; 13 pt by default
-- **Theme:** System, Light, or Dark for the preferences window
-- **Overlay Theme:** System, Light, or Dark for popovers and indicators
 
 ### Underlines
 
@@ -249,7 +251,7 @@ The default position can be Top Left, Top Right, Center Left, Center Right, Bott
 
 ## Browser Extension
 
-Open **Preferences → Browser** for Chrome, Brave, Vivaldi, Firefox, Zen, or Safari. Expand **Install Extension** for the folder and setup controls. The connection to TextWarden is configured automatically.
+Open **Preferences → Browser Extensions** for Chrome, Brave, Vivaldi, Firefox, Zen, or Safari. Choose **Install Extension…** beside your browser for its setup steps. For a connected browser, choose **Manage Extension…**. The connection to TextWarden is configured automatically.
 
 - **Chrome / Brave / Vivaldi:** Open the browser’s Extensions page, enable **Developer mode**, choose **Load unpacked**, and select the revealed folder.
 - **Firefox / Zen:** Install the bundled signed add-on using **Install in Firefox** or **Install in Zen**. Development builds use **Load Temporary Add-on** in `about:debugging`.
@@ -295,7 +297,7 @@ Under **Preferences → Websites**, add a domain to disable TextWarden in browse
 
 ## Keyboard Shortcuts
 
-All shortcuts can be changed under **Preferences → General**. They can also be disabled together with **Enable keyboard shortcuts**.
+All shortcuts can be changed under **Preferences → Keyboard Shortcuts**. They can also be disabled together with **Enable keyboard shortcuts**.
 
 | Action | Default shortcut |
 | --- | --- |
@@ -342,7 +344,7 @@ Most Info-level messages record metadata, but warning and error diagnostics for 
 
 ### Debug overlays
 
-The Diagnostics tab can draw text-field bounds, CGWindow coordinates, Cocoa coordinates, and character-position markers. These tools help identify Accessibility and coordinate-conversion problems. Leave them off during normal use.
+The Diagnostics page can draw text-field bounds, CGWindow coordinates, Cocoa coordinates, and character-position markers. These tools help identify Accessibility and coordinate-conversion problems. Leave them off during normal use.
 
 ### Export Diagnostics
 
@@ -356,7 +358,7 @@ The settings dump omits custom-dictionary entries and ignored rule or error text
 
 ### Reset options
 
-The Diagnostics tab can reset all settings, clear the custom dictionary, clear ignored rules or error text, and reset milestone prompts. Statistics have a separate reset control under **Preferences → Statistics**. **Reset All Settings** relaunches TextWarden and shows onboarding again.
+The Diagnostics page can reset all settings, clear the custom dictionary, clear ignored rules or error text, and reset milestone prompts. Statistics have a separate reset control under **Preferences → Statistics**. **Reset All Settings** relaunches TextWarden and shows onboarding again.
 
 ## Getting Help
 
