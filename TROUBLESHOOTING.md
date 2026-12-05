@@ -33,7 +33,7 @@ For a local development build, use [BUILD.md](BUILD.md) and make sure the build 
 
 ## LanguageTool cannot check my writing
 
-Open **Preferences → Grammar**, select **LanguageTool**, and click **Test Connection**. TextWarden checks a sample sentence, so you can diagnose the connection without opening a document.
+Open **Settings → Grammar**, select **LanguageTool**, and click **Test Connection**. TextWarden checks a sample sentence, so you can diagnose the connection without opening a document.
 
 | What you see | What to check |
 | --- | --- |
@@ -53,7 +53,7 @@ The floating indicator and menu bar can open Grammar settings when LanguageTool 
 
 TextWarden needs Accessibility permission to monitor and edit text in other apps.
 
-1. Open **System Settings → Privacy & Security → Accessibility**.
+1. In **Settings → General → Permissions**, click **Open Accessibility Settings…**. This opens **System Settings → Privacy & Security → Accessibility**.
 2. Enable TextWarden.
 3. Restart the host app whose text you want to check.
 
@@ -64,9 +64,9 @@ If permission remains stuck, remove TextWarden from the list, launch `/Applicati
 Check these in order:
 
 1. Confirm TextWarden is active in its menu bar menu.
-2. Open **Preferences → Diagnostics** and check **Runtime Health** for the current app and any suggested recovery action.
-3. Open **Preferences → Applications** and check the current app. **Always Excluded** means checking is intentionally unavailable and cannot be enabled. For other unrecognized apps, choose **Try Safely** to use the indicator and copy-only fixes, or leave them paused.
-4. In a browser, open **Preferences → Websites** and make sure the current domain is not excluded.
+2. Open **Settings → Diagnostics** and check **Runtime Health** for the current app and any suggested recovery action.
+3. Open **Settings → Applications** and check the current app. **Always Excluded** means checking is intentionally unavailable and cannot be enabled. For other unrecognized apps, choose **Try Safely** to use the indicator and copy-only fixes, or leave them paused.
+4. In a browser, open **Settings → Websites** and make sure the current domain is not excluded.
 5. Type into an editable field, not rendered page text, a PDF, or a non-editable preview.
 6. Try a deliberate error such as `This are wrong.`
 
@@ -76,7 +76,7 @@ Some editors expose their text incompletely through macOS Accessibility APIs. Th
 
 ## The Floating Indicator Is Missing
 
-By default, the indicator appears only when TextWarden has something to show. If you want a constant status marker, enable **Preferences → General → Always show indicator**.
+By default, the indicator appears only when TextWarden has something to show. If you want a constant status marker, enable **Settings → Appearance → Indicator → Always show indicator**.
 
 If it still does not appear:
 
@@ -101,8 +101,8 @@ Do not apply a correction when the suggestion's quoted source no longer matches 
 
 - **No extension or Browser settings:** Install the current TextWarden release, then open **Settings → Browser Extensions → Install Extension…**.
 - **No underlines:** Click the feather on the current page, leave **Check this page** and **Show underlines** enabled, then focus a supported editor. Repeat after navigating to another website or port. Without the extension, browser checking uses the floating indicator.
-- **Disconnected:** Open TextWarden and choose **Open TextWarden & reconnect** in the toolbar menu. If needed, use **Try Again** in Browser settings. Writing actions are disabled while disconnected; reopen the menu after reconnection.
-- **Paused:** Check the page/site controls, **Preferences → Websites**, and global/per-app pauses. A wildcard website rule must be changed in Website settings.
+- **Disconnected:** Open TextWarden and choose **Open TextWarden & reconnect** in the toolbar menu. If needed, use **Try Again** on the Browser Extensions page. Writing actions are disabled while disconnected; reopen the menu after reconnection.
+- **Paused:** Check the page/site controls, **Settings → Websites**, and global/per-app pauses. A wildcard website rule must be changed in Website settings.
 - **After an update or restart:** Reload the unpacked extension in Chrome, Brave, or Vivaldi and affected pages. Reload Firefox/Zen’s temporary add-on after every browser restart. Safari’s extension updates with the app.
 - **Still unavailable:** Browser settings pages, private windows, sensitive fields, Google Docs, and complex editors are excluded from browser checking.
 
@@ -118,11 +118,11 @@ For an offset in a supported editor:
 
 1. Note the app version, field type, display arrangement, and display scaling.
 2. Test on the primary display and an external display if available.
-3. Open **Preferences → Diagnostics** and enable the relevant bounds overlay.
+3. Open **Settings → Diagnostics** and enable the relevant bounds overlay.
 4. Set logging to Trace only long enough to reproduce the problem.
 5. Export diagnostics, return logging to Info, and inspect the ZIP before sharing it.
 
-You can disable underlines for one app under **Preferences → Applications** while keeping grammar suggestions in the floating indicator.
+You can disable underlines for one app under **Settings → Applications** while keeping grammar suggestions in the floating indicator.
 
 ## A Correction Changes Formatting or the Wrong Text
 
@@ -146,7 +146,7 @@ AI Style Suggestions, AI Compose, sentence simplification, and AI readability ti
 - Apple Intelligence enabled under **System Settings → Apple Intelligence & Siri**
 - The on-device model downloaded and ready
 
-Open **Preferences → Style** to see the current availability state. **Model Not Ready** is temporary; wait for macOS to finish preparing the model, then choose **Check Again**.
+Open **Settings → Style & Readability** to see the current availability state. **Model Not Ready** is temporary; wait for macOS to finish preparing the model, then choose **Check Again**.
 
 Style suggestions are off by default. After you enable them, automatic analysis waits for at least 50 characters, a three-second typing pause, and the 30-second rate limit. Press `⌥⌃S` for a manual style check.
 
@@ -154,7 +154,7 @@ Harper and LanguageTool can both check grammar and spelling when Apple Intellige
 
 ## High CPU or Memory Use
 
-1. Open **Preferences → Statistics** to inspect recorded resource usage.
+1. Open **Settings → Diagnostics → Resource Monitoring** to inspect CPU load and memory usage.
 2. Pause AI Style Suggestions and compare usage.
 3. Return Debug or Trace logging to Info.
 4. Restart TextWarden.
@@ -162,9 +162,9 @@ Harper and LanguageTool can both check grammar and spelling when Apple Intellige
 
 ## Reset Settings or Onboarding
 
-From **Preferences → Diagnostics**, you can reset all settings, clear the custom dictionary, clear ignored rules or error text, and reset milestone prompts. Statistics have a separate reset control under **Preferences → Statistics**. **Reset All Settings** relaunches the app and shows onboarding.
+From **Settings → Diagnostics**, you can reset all settings, clear the custom dictionary, clear ignored rules or error text, and reset milestone prompts. Statistics have a separate reset control under **Settings → Statistics**. **Reset All Settings** relaunches the app and shows onboarding.
 
-To review onboarding without resetting anything, choose **Preferences → About → Replay Tutorial**.
+To replay the floating-indicator tutorial, choose **Settings → About → Replay Tutorial**.
 
 Developers can reset onboarding only:
 
@@ -200,7 +200,7 @@ Info is the default level and most Info messages record metadata. Warning and er
 
 ## Export Diagnostics
 
-Open **Preferences → Diagnostics → Export Diagnostics**. The ZIP can include:
+Open **Settings → Diagnostics → Export Diagnostics**. The ZIP can include:
 
 - System, permission, configuration, app-state, usage, performance, and Apple Intelligence metadata
 - Sanitized TextWarden file logs, including rotated logs
@@ -214,7 +214,7 @@ If you suspect a security issue, [report it privately](https://github.com/Philip
 
 [Open the bug report form](https://github.com/PhilipSchmid/textwarden/issues/new/choose) and include:
 
-- TextWarden version from **Preferences → About**
+- TextWarden version from **Settings → About**
 - macOS version and Mac model
 - Host application and version
 - Exact reproduction steps

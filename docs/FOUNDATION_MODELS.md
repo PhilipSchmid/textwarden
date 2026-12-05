@@ -1,6 +1,6 @@
 # Apple Foundation Models Integration
 
-TextWarden uses Apple's [Foundation Models framework](https://developer.apple.com/documentation/FoundationModels) for optional, on-device style suggestions, composition, sentence simplification, and readability tips. Spelling and grammar use the engine selected in Preferences, either bundled Harper or a configured LanguageTool server. [Grammar engine settings](../CONFIGURATION.md#grammar-engine)
+TextWarden uses Apple's [Foundation Models framework](https://developer.apple.com/documentation/FoundationModels) for optional, on-device style suggestions, composition, sentence simplification, and readability tips. Spelling and grammar use the engine selected in Settings → Grammar, either bundled Harper or a configured LanguageTool server. [Grammar engine settings](../CONFIGURATION.md#grammar-engine)
 
 ## Availability
 

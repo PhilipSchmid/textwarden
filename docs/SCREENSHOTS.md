@@ -121,7 +121,7 @@ With style checking enabled, select the passage in your app and press **Option�
 
 ## General settings
 
-Open **Settings → General** to check whether TextWarden is active, see which macOS permissions are granted, or choose when TextWarden starts. Use the sidebar to open the other settings pages or search for a specific control.
+Open **Settings → General** to check whether TextWarden is active, review Accessibility permission, or enable launch at login. To find a control on another page, press **⌘F**, type its name, and press **Return**. The Back arrow takes you back to the results.
 
 <p align="center">
   <a href="screenshots/settings-general-full.webp">
@@ -133,6 +133,20 @@ Open **Settings → General** to check whether TextWarden is active, see which m
     </picture>
   </a><br>
   <em>Full size in <a href="screenshots/settings-general-full.webp">Light</a> · <a href="screenshots/settings-general-dark-full.webp">Dark</a>.</em>
+</p>
+
+## Set up a local LanguageTool server
+
+In **Settings → Grammar**, choose **LanguageTool**. Click **Set up a local server** to expand the instructions, then **Copy commands** to take the Homebrew commands to Terminal. Once the server is running, choose **Test Connection**.
+
+<p align="center">
+  <a href="screenshots/settings-languagetool.webp">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="screenshots/settings-languagetool-dark.webp">
+      <img src="screenshots/settings-languagetool.webp" width="680" alt="LanguageTool server settings with the localhost address, Test Connection, and the expanded setup instructions with Copy commands.">
+    </picture>
+  </a><br>
+  <em>Full size in <a href="screenshots/settings-languagetool.webp">Light</a> · <a href="screenshots/settings-languagetool-dark.webp">Dark</a>.</em>
 </p>
 
 [Back to the README](../README.md)

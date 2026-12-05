@@ -109,16 +109,16 @@
             <p>Harper, the built-in engine, checks English offline. If you write in German, French, or another language supported by LanguageTool, you can run a LanguageTool server on your Mac and keep proofreading on-device.</p>
             <p>Open <strong>Settings → Grammar → Grammar engine</strong> to switch. Your choice carries over to supported apps, the browser extension, and Sketch Pad. <a href="https://github.com/PhilipSchmid/textwarden/blob/main/CONFIGURATION.md#set-up-languagetool-on-macos">Set up LanguageTool with Homebrew</a>.</p>
           </div>
-          <a class="capture" href="site/grammar-engine.webp" aria-label="Enlarge the Grammar engine settings">
+          <a class="capture" href="site/grammar-engine-full.webp" aria-label="Enlarge the Grammar engine settings">
             <span class="capture-bar"><span>Grammar engine</span><span>TextWarden Settings</span></span>
-            <span class="capture-body"><img src="site/grammar-engine.webp" width="1480" height="828" loading="lazy" alt="Grammar settings with Harper selected for offline English checks and LanguageTool available for multilingual checking."></span>
+            <span class="capture-body"><img src="site/grammar-engine.webp" width="1480" height="780" loading="lazy" alt="Grammar settings with Harper selected for offline English checks and LanguageTool available for multilingual checking."></span>
             <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
           </a>
         </figure>
         <figure data-tab="Grammar categories" id="messengers">
           <div class="gallery-caption">
             <h3>Choose what gets flagged.</h3>
-            <p>Color-coded underlines help you tell a typo from redundant wording at a glance. Choose which categories to check in Grammar preferences. The same settings apply across all supported apps.</p>
+            <p>Color-coded underlines help you tell a typo from redundant wording at a glance. Choose which categories to check in Grammar settings. The same settings apply across all supported apps.</p>
           </div>
           <a class="capture" href="site/whatsapp-dinner.webp" aria-label="Enlarge the color-coded underlines in WhatsApp">
             <span class="capture-bar"><span>Typo &amp; redundancy</span><span>Shown in WhatsApp</span></span>
@@ -209,9 +209,9 @@
         </dl>
         <div class="app-options">
           <h3>Set your preferences per app</h3>
-          <p>Checking is on by default in the apps listed here. In <strong>Preferences → Applications</strong>, pause an app for an hour, for 24 hours, or until you resume it. To hide its underlines while keeping suggestions, turn off <strong>More → Show Underlines</strong>.</p>
+          <p>Checking is on by default in the apps listed here. In <strong>Settings → Applications</strong>, pause an app for an hour, for 24 hours, or until you resume it. To hide its underlines while keeping suggestions, turn off <strong>More → Show Underlines</strong>.</p>
           <h3>Try an unlisted app</h3>
-          <p>TextWarden asks before reading text in an eligible app it doesn’t recognize. Choose <strong>Try Safely</strong> to review suggestions in the floating pill and copy a correction to paste yourself. Choose <strong>Keep Paused</strong> to leave checking off. You can change your choice later in Applications preferences.</p>
+          <p>TextWarden asks before reading text in an eligible app it doesn’t recognize. Choose <strong>Try Safely</strong> to review suggestions in the floating pill and copy a correction to paste yourself. Choose <strong>Keep Paused</strong> to leave checking off. You can change your choice later in Settings → Applications.</p>
           <p>Want built-in support? <a href="https://github.com/philipschmid/textwarden/discussions/new?category=ideas&amp;title=App%20Support%20Request">Request app support on GitHub</a> and tell us where you write in the app. We’ll consider adding it to the supported list.</p>
         </div>
       </div>
@@ -221,16 +221,16 @@
     <section class="controls wrap section" id="controls" aria-labelledby="controls-title">
       <div class="section-heading reveal">
         <h2 id="controls-title">Customize <em>TextWarden.</em></h2>
-        <p>Choose what gets flagged and how suggestions look.</p>
+        <p>Open Preferences from the TextWarden menu bar icon. Choose a page in the sidebar or press <kbd>⌘F</kbd> to find a setting.</p>
       </div>
       <div class="control-list">
         <details name="tool-controls" id="settings" open>
-          <summary>Grammar preferences</summary>
+          <summary>Grammar settings</summary>
           <div class="control-detail">
-            <p>Choose from five English dialects and fine-tune punctuation rules, including whether to suggest the Oxford comma. For multilingual drafts, choose which of 69 other languages to skip during English checks.</p>
+            <p>Choose from five English dialects and fine-tune punctuation rules, including whether to suggest the Oxford comma. For multilingual drafts, turn on <strong>Ignore selected languages</strong> and choose <strong>Edit…</strong> beside <strong>Languages to ignore</strong>.</p>
             <a class="capture" href="site/settings-checks-full.webp" aria-label="Enlarge TextWarden settings">
               <span class="capture-bar"><span>TextWarden Settings</span><span>Grammar</span></span>
-              <span class="capture-body"><img src="site/settings-checks.webp" width="1440" height="759" loading="lazy" alt="The Grammar page includes individual switches for spelling, typos, grammar, word order, agreement, and punctuation."></span>
+              <span class="capture-body"><img src="site/settings-checks.webp" width="1440" height="751" loading="lazy" alt="The Grammar page includes individual switches for spelling, typos, grammar, word order, agreement, and punctuation."></span>
               <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
             </a>
           </div>
@@ -245,7 +245,7 @@
             </dl>
             <a class="capture" href="site/settings-appearance-full.webp" aria-label="Enlarge popover, theme, and underline settings">
               <span class="capture-bar"><span>TextWarden Settings</span><span>Appearance</span></span>
-              <span class="capture-body"><img src="site/settings-appearance.webp" width="1440" height="869" loading="lazy" alt="The Light theme is selected for Settings. The separate Overlay theme is set to Dark."></span>
+              <span class="capture-body"><img src="site/settings-appearance.webp" width="1440" height="837" loading="lazy" alt="The Light theme is selected for Settings. The separate Overlay theme is set to Dark."></span>
               <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
             </a>
           </div>
@@ -328,7 +328,7 @@
       <p>Check English for free with Harper, or <a href="#grammar-engine">choose LanguageTool</a> for multilingual proofreading on your Mac.</p>
       <a class="download" href="https://github.com/PhilipSchmid/textwarden/releases/latest"><img src="site/download-macos-button.png" width="388" height="131" alt="Download TextWarden for macOS"></a>
       <p class="compatibility">Exclusively for macOS 14 or later</p>
-      <p class="install-help">Move TextWarden to Applications and grant Accessibility permission to check writing in other apps. In Preferences → About, check for updates manually or turn on automatic daily checks.</p>
+      <p class="install-help">Move TextWarden to Applications and grant Accessibility permission to check writing in other apps. In Settings → About, check for updates manually or turn on automatic daily checks.</p>
     </section>
   </main>
 

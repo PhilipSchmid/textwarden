@@ -11,17 +11,14 @@
 <body>
     <h1>TextWarden Help</h1>
 
-    <p>TextWarden checks spelling and grammar while you type. Harper, the default engine, checks English offline on your Mac. For multilingual proofreading, choose LanguageTool in Grammar settings and connect it to a local server.</p>
+    <p>TextWarden checks spelling and grammar as you type. Harper checks English offline on your Mac. To proofread in other languages, select LanguageTool in Settings and connect your server.</p>
 
-    <h2>Getting Started</h2>
-
-    <p>TextWarden works automatically in the background once you've granted Accessibility permissions. Here's what you need to know:</p>
-
-    <ul>
-        <li><strong>Menu Bar Icon</strong> - TextWarden lives in your menu bar. Click the icon to access settings and controls.</li>
-        <li><strong>Error Indicator</strong> - When errors are found, a small indicator appears near your cursor. Click it to see suggestions.</li>
-        <li><strong>Apply Corrections</strong> - Click any suggestion to apply it instantly.</li>
-    </ul>
+    <h2>Find a setting</h2>
+    <p>Click the TextWarden menu bar icon and choose <strong>Preferences</strong>. In the Settings window, pick a page in the sidebar or press <kbd>⌘F</kbd> to search. Try “Always show indicator” and press Return to open the control in Appearance. The Back arrow takes you back to your results.</p>
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/settings-general-dark.webp">
+        <img src="docs/screenshots/settings-general.webp" width="920" height="680" alt="General selected in the Settings sidebar, with Search settings on the left and the TextWarden status and Accessibility controls on the right.">
+    </picture>
 
     <h2>Help Topics</h2>
 
@@ -29,7 +26,7 @@
     <p><a href="configuration.html#set-up-languagetool-on-macos">Set up a local LanguageTool server</a>, choose your writing language and English dialect, or see <a href="configuration.html#how-much-text-can-textwarden-check">how long a document each engine can check</a>.</p>
 
     <h3><a href="configuration.html">Configuration Guide</a></h3>
-    <p>Learn about all TextWarden settings and how to customize the app to your preferences. Covers grammar options, style checking, application controls, and more.</p>
+    <p>Choose separate <a href="configuration.html#appearance">Settings and overlay themes</a>, <a href="configuration.html#browser-extension">install a browser extension</a>, or <a href="configuration.html#keyboard-shortcuts">customize keyboard shortcuts</a>.</p>
 
     <h3><a href="troubleshooting.html">Troubleshooting</a></h3>
     <p>Find out <a href="troubleshooting.html#languagetool-cannot-check-my-writing">what to do when LanguageTool cannot check your writing</a>, or diagnose issues with permissions, underlines, and suggestions.</p>
@@ -37,10 +34,10 @@
     <h2>Quick Tips</h2>
 
     <ul>
-        <li>Press <kbd>Cmd</kbd> + <kbd>Control</kbd> + <kbd>G</kbd> to toggle grammar checking on/off</li>
-        <li>Press <kbd>Cmd</kbd> + <kbd>Control</kbd> + <kbd>S</kbd> to run a style check (requires Apple Intelligence)</li>
-        <li>Right-click the menu bar icon for quick access to pause/resume</li>
-        <li>Add words to your custom dictionary from the suggestion popover</li>
+        <li>To grant access to other apps, open <strong>General → Permissions → Open Accessibility Settings…</strong>.</li>
+        <li>To pause grammar and style suggestions together, open <strong>General → Text checking → TextWarden status</strong>.</li>
+        <li>With the default shortcuts, press <kbd>⌃⌥G</kbd> to see grammar suggestions or <kbd>⌃⌥S</kbd> to run a style check when AI style suggestions are enabled.</li>
+        <li>Choose <strong>About → Replay Tutorial</strong> to practice using the floating indicator.</li>
     </ul>
 
     <h2>Need More Help?</h2>
