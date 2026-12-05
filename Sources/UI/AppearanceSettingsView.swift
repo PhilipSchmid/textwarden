@@ -22,6 +22,8 @@ struct AppearanceSettingsView: View {
                                     }
                                 }
                                 .aspectRatio(2.05, contentMode: .fit)
+                                // Crop the pale corners baked into the artwork before applying the card's radius.
+                                .scaleEffect(1.05)
                                 .clipShape(RoundedRectangle(cornerRadius: 7))
                                 .overlay {
                                     RoundedRectangle(cornerRadius: 7)
