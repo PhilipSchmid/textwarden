@@ -179,6 +179,10 @@ struct BrowserSettingsView: View {
         let isSafari = bundleID == "com.apple.Safari"
         let isGecko = ["org.mozilla.firefox", "app.zen-browser.zen"].contains(bundleID)
         let signedExtension = isGecko ? BrowserSetup.signedFirefoxExtension() : nil
+        // Chrome and Brave can ignore external requests to open their internal settings pages.
+        let addressToCopy = ["com.google.Chrome": "chrome://extensions", "com.brave.Browser": "brave://extensions"][bundleID]
+        let openManager = addressToCopy.map { "Paste \($0) into \(name)’s address bar and press Return." }
+            ?? "Open \(name)’s Extensions page."
         return VStack(alignment: .leading, spacing: 12) {
             Text(isSafari ? "The extension is included with TextWarden and appears in Safari automatically. No App Store download is needed." : isGecko
                 ? signedExtension == nil
@@ -189,11 +193,11 @@ struct BrowserSettingsView: View {
                 .foregroundStyle(.secondary)
             Text(isSafari ? "1. Enable the extension" : isGecko && signedExtension != nil ? "1. Install the extension" : "1. Load the extension")
                 .font(.headline)
-            Text(isSafari ? "Open Safari Extensions and enable TextWarden Browser Extension." : isGecko
+            Text(isSafari ? "In Safari, choose Settings → Extensions and enable TextWarden Browser Extension." : isGecko
                 ? signedExtension == nil
-                ? "Open the folder and \(name)’s Extensions page. Choose Load Temporary Add-on, then select manifest.json in the revealed folder."
+                ? "Open the folder and \(name)’s Extensions page. Choose Load Temporary Add-on, then select manifest.json in the folder."
                 : "Install the included extension, then approve the prompt in \(name). No add-on search or separate download is needed."
-                : "Open the folder and \(name)’s Extensions page. Turn on Developer mode, choose Load unpacked, then select the BrowserExtension folder.")
+                : "\(openManager) Turn on Developer mode and choose Load unpacked. Drag the BrowserExtension folder from Finder’s title bar into the chooser, then confirm.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
@@ -201,15 +205,25 @@ struct BrowserSettingsView: View {
                     Button("Install in \(name)") { install(signedExtension, in: bundleID, name: name) }
                         .buttonStyle(.borderedProminent)
                 } else if !isSafari {
-                    Button("Reveal Extension Folder") {
-                        guard let folder = BrowserSetup.extensionFolder(for: bundleID), FileManager.default.fileExists(atPath: folder.path) else {
+                    Button("Open Extension Folder") {
+                        guard let folder = BrowserSetup.extensionFolder(for: bundleID), FileManager.default.isReadableFile(atPath: folder.appendingPathComponent("manifest.json").path) else {
                             feedback = "The extension is missing from this build. Reinstall TextWarden."; return
                         }
-                        NSWorkspace.shared.activateFileViewerSelecting([folder])
+                        feedback = NSWorkspace.shared.open(folder) ? nil : "Finder could not open \(folder.path)."
                     }
                 }
-                Button("Open \(name) Extensions") { openExtensions(bundleID, temporary: isGecko && signedExtension == nil) }
+                if let addressToCopy {
+                    Button("Copy Extensions Address") {
+                        let pasteboard = NSPasteboard.general
+                        pasteboard.clearContents()
+                        feedback = pasteboard.setString(addressToCopy, forType: .string)
+                            ? "Copied \(addressToCopy)." : "Could not copy \(addressToCopy)."
+                    }
+                } else {
+                    Button("Open \(name) Extensions") { openExtensions(bundleID, temporary: isGecko && signedExtension == nil) }
+                }
             }
+            .buttonStyle(.bordered)
             if let feedback {
                 Text(feedback)
                     .font(.caption)
@@ -249,15 +263,15 @@ struct BrowserSettingsView: View {
     }
 
     private func openExtensions(_ bundleID: String, temporary: Bool = false) {
+        feedback = nil
         if bundleID == "com.apple.Safari" {
             SFSafariApplication.showPreferencesForExtension(withIdentifier: BrowserWire.safariExtensionID) { error in
-                if let error { Task { @MainActor in feedback = "Could not open Safari Extensions: \(error.localizedDescription)" } }
+                if error != nil { Task { @MainActor in feedback = "Open Safari → Settings → Extensions to enable TextWarden." } }
             }
             return
         }
-        let address = ["org.mozilla.firefox", "app.zen-browser.zen"].contains(bundleID)
-            ? temporary ? "about:debugging#/runtime/this-firefox" : "about:addons"
-            : bundleID == "com.vivaldi.Vivaldi" ? "vivaldi://extensions" : bundleID == "com.brave.Browser" ? "brave://extensions" : "chrome://extensions"
+        let address = bundleID == "com.vivaldi.Vivaldi" ? "vivaldi://extensions"
+            : temporary ? "about:debugging#/runtime/this-firefox" : "about:addons"
         guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID),
               let url = URL(string: address) else { return }
         NSWorkspace.shared.open([url], withApplicationAt: app, configuration: .init()) { _, error in
