@@ -270,8 +270,18 @@ final class SettingsSearchTests: XCTestCase {
         XCTAssertEqual(field.delegate?.control?(field, textView: editor, doCommandBy: #selector(NSResponder.insertNewline(_:))), true)
         XCTAssertEqual(controller.destination?.title, "Settings theme")
         XCTAssertEqual(controller.selectedTab, .appearance)
+        for _ in 0 ..< 200 where !field.stringValue.isEmpty {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(field.stringValue, "")
         try pressCommand("[", code: 33)
         XCTAssertEqual(controller.query, "theme")
+        // Back restores the search field and enables Forward on the next SwiftUI update.
+        for _ in 0 ..< 200 where field.stringValue != "theme" || field.currentEditor() == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertEqual(field.stringValue, "theme")
+        XCTAssertNotNil(field.currentEditor())
         try pressCommand("]", code: 30)
         XCTAssertEqual(controller.destination?.title, "Settings theme")
         XCTAssertFalse(window.isVisible)
