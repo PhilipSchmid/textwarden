@@ -178,6 +178,7 @@ final class SafeTrialPromptControllerTests: XCTestCase {
             "net.kovidgoyal.kitty",
             "com.github.wez.wezterm",
             "com.mitchellh.ghostty",
+            "com.superlogical.rex",
             "com.raycast.macos",
             "com.electron.wispr-flow",
             "com.FluidApp.app",
