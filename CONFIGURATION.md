@@ -1,8 +1,12 @@
 # TextWarden Configuration Guide
 
-Open **Preferences** from the TextWarden menu bar icon to change grammar checking, app support, appearance, Apple Intelligence features, and diagnostics.
+Click the TextWarden menu bar icon and choose **Preferences** to open Settings. With TextWarden active, you can also press **⌘,**.
 
-Choose a page in the Settings sidebar or press **⌘F** to find a control, application, website rule, or dictionary entry. Use the arrow keys and Return to open a result. Use the toolbar arrows, **⌘[** / **⌘]**, or your mouse’s Back and Forward buttons to revisit pages and search results. Settings also accepts the horizontal swipe gestures that mouse drivers can send for Back and Forward. If you use a custom shortcut profile for TextWarden, assign **⌘[** and **⌘]** to those buttons.
+## Find a setting
+
+Choose a page in the sidebar, or press **⌘F** to search across all pages. For example, search for **Always show indicator**, then press **Return** to jump to that control in Appearance. When several results match, use the arrow keys to select one before pressing Return. Search also finds installed applications, website rules, and dictionary entries. If a control depends on another setting, the result tells you what to enable.
+
+Use the toolbar arrows, **⌘[** / **⌘]**, or your mouse’s Back and Forward buttons to revisit pages and search results. Settings also accepts the horizontal swipe gestures that mouse drivers can send for Back and Forward. If you use a custom shortcut profile for TextWarden, assign **⌘[** and **⌘]** to those buttons.
 
 ## General
 
@@ -15,11 +19,11 @@ In **General → Text checking**, use **TextWarden status** to pause or resume a
 - **Paused for 24 Hours**
 - **Paused Until Resumed**
 
-The same pause durations are available per app under **Preferences → Applications**.
+The same pause durations are available per app under **Settings → Applications**.
 
 ### Launch at login
 
-Enable **Launch at Login** to start TextWarden when you sign in to your Mac. This uses the standard macOS login-item mechanism.
+Enable **Launch at login** to start TextWarden when you sign in to your Mac. This uses the standard macOS login-item mechanism.
 
 ### Accessibility permission
 
@@ -27,7 +31,7 @@ TextWarden needs Accessibility permission to read editable text, position overla
 
 ## Updates
 
-Update controls live under **Preferences → About**. TextWarden uses [Sparkle](https://sparkle-project.org/) with an HTTPS appcast, EdDSA update signatures, Apple code signing, and notarized release builds.
+Update controls live under **Settings → About**. TextWarden uses [Sparkle](https://sparkle-project.org/) with an HTTPS appcast, EdDSA update signatures, Apple code signing, and notarized release builds.
 
 - **Automatically check for updates on launch:** Enables Sparkle's scheduled checks. When enabled, the interval is 24 hours.
 - **Include experimental releases:** Adds the `experimental` channel, which carries alpha, beta, and release-candidate builds as well as stable releases.
@@ -39,7 +43,7 @@ Onboarding asks whether to enable automatic checks and saves that choice. Update
 
 ### Grammar engine
 
-Open **Preferences → Grammar → Grammar engine** and choose **Harper** or **LanguageTool**. The choice applies to supported apps, the browser extension, and Sketch Pad. If you enabled the external server in an earlier preview, TextWarden selects LanguageTool and keeps your server settings.
+Open **Settings → Grammar → Grammar engine** and choose **Harper** or **LanguageTool**. The choice applies to supported apps, the browser extension, and Sketch Pad. If you enabled the external server in an earlier preview, TextWarden selects LanguageTool and keeps your server settings.
 
 - **Harper** is the default. It checks English on your Mac and is ready to use immediately.
 - **LanguageTool** checks writing with a LanguageTool-compatible server. We recommend running it on your Mac. It can proofread other languages supported by your server.
@@ -53,7 +57,12 @@ brew install languagetool
 brew services start languagetool
 ```
 
-Choose **LanguageTool** in Grammar settings. Expand **Set up a local server** to copy the Terminal commands. Leave **Server address** at `http://localhost:8081`, then click **Test Connection**. TextWarden checks a sample sentence and displays the result with its date and time. A connected server can return zero suggestions depending on the selected language and rules.
+Choose **LanguageTool** in Grammar settings. Under **LanguageTool server**, click the **Set up a local server** row, then **Copy commands**. Click the row again to collapse it. Leave **Server address** at `http://localhost:8081`, then click **Test Connection**. TextWarden checks a sample sentence and displays the result with its date and time. A connected server can return zero suggestions depending on the selected language and rules.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/settings-languagetool-dark.webp">
+  <img src="docs/screenshots/settings-languagetool.webp" width="655" alt="LanguageTool server settings showing Server address, Test Connection, and Copy commands inside the expanded setup instructions.">
+</picture>
 
 Homebrew starts the service again at login. For the current login only, use `brew services run languagetool`. Stop it with `brew services stop languagetool`. TextWarden leaves the server under your control when you switch engines or quit. Other installation methods are described in the [LanguageTool HTTP server guide](https://dev.languagetool.org/http-server).
 
@@ -81,7 +90,7 @@ Both engines respect enabled categories, ignored rules and text, custom vocabula
 
 ### Grammar categories
 
-Under **Preferences → Grammar**, you can enable or disable grammar categories individually. They cover spelling, typos, grammar and agreement, punctuation, capitalization, repetition, word choice, usage, regional forms, formatting, and style-related rules.
+Under **Settings → Grammar**, you can enable or disable grammar categories individually. They cover spelling, typos, grammar and agreement, punctuation, capitalization, repetition, word choice, usage, regional forms, formatting, and style-related rules.
 
 All categories are enabled by default. The list shows categories used by the selected engine. Switching engines preserves hidden category choices. With Harper selected, the punctuation category also exposes four rule switches:
 
@@ -109,9 +118,9 @@ Matching is case-insensitive. You can also enable **Import macOS learned words**
 
 ### Language detection
 
-Under **Preferences → Grammar → Language preferences**, LanguageTool shows **Writing language** first. Both engines share your saved English dialect and ignored languages. Harper checks English, so it shows the dialect directly.
+Under **Settings → Grammar → Language preferences**, LanguageTool shows **Writing language** first. Both engines share your saved English dialect and ignored languages. Harper checks English, so it shows the dialect directly.
 
-Language detection is off by default. Enable **Ignore selected languages** to hide grammar suggestions in passages confidently detected as a selected language. Choose **Edit…** beside **Languages to ignore** to search by name or code and select languages.
+Language detection is off by default. Enable **Ignore selected languages** to hide grammar suggestions in passages confidently detected as a selected language. Choose **Edit…** beside **Languages to ignore** to search by name or code and select languages. Changes apply as you select them. Click **Done**, press **Escape**, or click the dimmed Settings window to close the list.
 
 The searchable selector contains all 69 non-English languages supported by the bundled detector. Search by English name, native name, or ISO 639-3 code. Selected languages appear first when the search field is empty.
 
@@ -123,7 +132,7 @@ With LanguageTool, a document skipped in full does not produce a checking reques
 
 ### LanguageTool categories
 
-LanguageTool groups its rules differently from Harper, so each match is folded into a category TextWarden already has. No new category appears in **Preferences → Grammar**, and the category switches you have already set apply to both engines.
+LanguageTool groups its rules differently from Harper, so each match is folded into a category TextWarden already has. No new category appears in **Settings → Grammar**, and the category switches you have already set apply to both engines.
 
 | LanguageTool category | TextWarden category | Severity |
 |---|---|---|
@@ -149,7 +158,7 @@ These Harper categories have no LanguageTool equivalent and stay Harper-only: Ag
 
 ## Readability
 
-Readability analysis is on by default and uses English Flesch scoring with either grammar engine. Choosing another LanguageTool language changes grammar and spelling. You can turn off readability separately when writing in another language. For text with at least 30 words, TextWarden calculates a Flesch Reading Ease score and checks sentence complexity against the selected audience.
+In **Settings → Style & Readability**, readability analysis is on by default and uses English Flesch scoring with either grammar engine. Choosing another LanguageTool language changes grammar and spelling. You can turn off readability separately when writing in another language. For text with at least 30 words, TextWarden calculates a Flesch Reading Ease score and checks sentence complexity against the selected audience.
 
 ### Target audience
 
@@ -195,7 +204,7 @@ TextWarden filters model output before showing it. Suggestions must point to exa
 
 ### Quick Rewrite
 
-Select a passage in a supported application and press `⌥⇧R` to rewrite it in place with Apple Intelligence. TextWarden uses your writing style and creativity preset from **Preferences → Style & Readability** and asks the on-device model to preserve the original language and meaning. Style checking must be enabled, and TextWarden must be active for the application.
+Select a passage in a supported application and press `⌥⇧R` to rewrite it in place with Apple Intelligence. TextWarden uses your writing style and creativity preset from **Settings → Style & Readability** and asks the on-device model to preserve the original language and meaning. Style checking must be enabled, and TextWarden must be active for the application.
 
 Quick Rewrite is not a translation command. It declines selections whose language is uncertain and discards changed results whose detected language does not confidently match the source. If asked, select a longer passage. Detection can still be wrong, especially for short phrases shared by multiple languages or mixed-language text, so review the result before applying it. Your writing style does not select a different output language.
 
@@ -203,7 +212,7 @@ Every changed AI result appears in a compact **Original / Rewrite** comparison a
 
 If Apple Intelligence blocks the first attempt, TextWarden can try Apple's text-transformation mode once and label that alternative in the review. Exact quotation extractions also receive a context-loss warning; this warning does not detect every omission. Press the shortcut again to cancel; changing focus or selection while it is working or awaiting review also cancels the rewrite. With no selection, TextWarden asks you to select text; it never reads clipboard text as input. Selections over 4,000 UTF-8 bytes are rejected rather than truncated. Use your editor's Undo command to undo a replacement where the editor supports it.
 
-Change **Quick Rewrite Selected Text** under **Preferences → Keyboard Shortcuts** if another app, such as Raycast, already uses `⌥⇧R`.
+Change **Quick Rewrite Selected Text** under **Settings → Keyboard Shortcuts** if another app, such as Raycast, already uses `⌥⇧R`.
 
 ### AI Compose
 
@@ -251,9 +260,10 @@ The default position can be Top Left, Top Right, Center Left, Center Right, Bott
 
 ## Browser Extension
 
-Open **Preferences → Browser Extensions** for Chrome, Brave, Vivaldi, Firefox, Zen, or Safari. Choose **Install Extension…** beside your browser for its setup steps. For a connected browser, choose **Manage Extension…**. The connection to TextWarden is configured automatically.
+Open **Settings → Browser Extensions** for Chrome, Brave, Vivaldi, Firefox, Zen, or Safari. Choose **Install Extension…** beside your browser for its setup steps. For a connected browser, choose **Manage Extension…**. Click **Done** or the dimmed Settings window to close the instructions. **Manage Websites…** opens individual page and site rules. **Manage Applications…** opens controls for an entire browser.
 
-- **Chrome / Brave / Vivaldi:** Open the browser’s Extensions page, enable **Developer mode**, choose **Load unpacked**, and select the revealed folder.
+- **Chrome / Brave:** Choose **Copy Extensions Address**, paste `chrome://extensions` or `brave://extensions` into that browser’s address bar, and press Return. Enable **Developer mode**, choose **Load unpacked**, then use **Open Extension Folder** in TextWarden to locate the folder to select.
+- **Vivaldi:** Choose **Open Vivaldi Extensions**, then follow the same **Load unpacked** steps.
 - **Firefox / Zen:** Install the bundled signed add-on using **Install in Firefox** or **Install in Zen**. Development builds use **Load Temporary Add-on** in `about:debugging`.
 - **Safari:** Enable **TextWarden** in Safari’s Extensions settings. The extension is bundled with the Mac app; signed, notarized builds need no Developer mode.
 
@@ -273,7 +283,7 @@ See the [supported-app matrix](README.md#supported-apps) and [application notes]
 
 ### Other applications
 
-For an eligible app without a dedicated configuration, TextWarden asks whether to **Try Safely** or **Keep Paused**. A safe trial uses the floating indicator and copy-only fixes; underlines and direct edits stay off. You can change this choice under **Preferences → Applications**. TextWarden can profile the app's Accessibility capabilities locally and cache a strategy recommendation for seven days, but results still depend on the editor.
+For an eligible app without a dedicated configuration, TextWarden asks whether to **Try Safely** or **Keep Paused**. A safe trial uses the floating indicator and copy-only fixes; underlines and direct edits stay off. You can change this choice under **Settings → Applications**. TextWarden can profile the app's Accessibility capabilities locally and cache a strategy recommendation for seven days, but results still depend on the editor.
 
 ### Apps paused by default
 
@@ -285,7 +295,7 @@ All three application lists show only apps found on this Mac. Uninstalled apps a
 
 Eligible apps can be Active, paused for one hour, paused for 24 hours, or paused until resumed. For supported apps, **More → Show Underlines** is checked when underlines are enabled for that app. Turn it off to hide underlines without turning off grammar checking; global underline settings still apply.
 
-To exclude an app, open **Preferences → Applications** and choose **Paused Until Resumed**. **Pause Another App…** lets you select an installed app without opening it first. For an app awaiting approval, its **More** menu also offers **Pause Until Resumed**. This choice stays saved across restarts; **Try Safely** lets you opt in later.
+To exclude an app, open **Settings → Applications** and choose **Paused Until Resumed**. **Pause Another App…** lets you select an installed app without opening it first. For an app awaiting approval, its **More** menu also offers **Pause Until Resumed**. This choice stays saved across restarts; **Try Safely** lets you opt in later.
 
 **Excluded by TextWarden** lists apps that are never checked. This includes system and credential utilities, plus selected media, viewer, and reporting apps such as 1Password, Photos, Preview, and PDF Expert. **Always Excluded** is read-only: these apps cannot be resumed, even if they were previously enabled. Search by app name or bundle identifier to find one.
 
@@ -293,11 +303,11 @@ If another utility should be excluded for everyone, choose **More → Suggest De
 
 ### Website exclusions
 
-Under **Preferences → Websites**, add a domain to disable TextWarden in browser text fields on that site. Exact domains such as `github.com` and wildcard patterns such as `*.google.com` cover all ports and schemes. Rules created by the extension can pause a specific page or site, including its port, and expire automatically. Remove a rule here to resume checking.
+Under **Settings → Websites**, add a domain to disable TextWarden in browser text fields on that site. Exact domains such as `github.com` and wildcard patterns such as `*.google.com` cover all ports and schemes. Rules created by the extension can pause a specific page or site, including its port, and expire automatically. Remove a rule here to resume checking.
 
 ## Keyboard Shortcuts
 
-All shortcuts can be changed under **Preferences → Keyboard Shortcuts**. They can also be disabled together with **Enable keyboard shortcuts**.
+In **Settings → Keyboard Shortcuts**, click a shortcut recorder to change its key combination. Use **Enable keyboard shortcuts** to turn the listed actions on or off together.
 
 | Action | Default shortcut |
 | --- | --- |
@@ -328,7 +338,7 @@ Harper and LanguageTool show every available correction in engine order. Scroll 
 
 ### Runtime health
 
-Open **Preferences → Diagnostics** to see TextWarden's current state for the active application. The runtime-health card shows whether checking is active, limited, recovering, or paused, along with the last successful check and detected support capabilities. When TextWarden can recover automatically or needs an action from you, the relevant control appears in the same card.
+Open **Settings → Diagnostics** to see TextWarden's current state for the active application. The runtime-health card shows whether checking is active, limited, recovering, or paused, along with the last successful check and detected support capabilities. When TextWarden can recover automatically or needs an action from you, the relevant control appears in the same card.
 
 ### Log levels
 
@@ -348,7 +358,7 @@ The Diagnostics page can draw text-field bounds, CGWindow coordinates, Cocoa coo
 
 ### Export Diagnostics
 
-**Preferences → Diagnostics → Export Diagnostics** creates a ZIP containing:
+**Settings → Diagnostics → Export Diagnostics** creates a ZIP containing:
 
 - `diagnostic_overview.json` with system, permission, settings, application-state, statistics, performance, and Apple Intelligence metadata
 - Sanitized current and rotated TextWarden log files, when present
@@ -358,11 +368,11 @@ The settings dump omits custom-dictionary entries and ignored rule or error text
 
 ### Reset options
 
-The Diagnostics page can reset all settings, clear the custom dictionary, clear ignored rules or error text, and reset milestone prompts. Statistics have a separate reset control under **Preferences → Statistics**. **Reset All Settings** relaunches TextWarden and shows onboarding again.
+The Diagnostics page can reset all settings, clear the custom dictionary, clear ignored rules or error text, and reset milestone prompts. Statistics have a separate reset control under **Settings → Statistics**. **Reset All Settings** relaunches TextWarden and shows onboarding again.
 
 ## Getting Help
 
-- Choose **Preferences → About → Replay Tutorial** to review the floating control, suggestions, and quick actions.
+- Choose **Settings → About → Replay Tutorial** to review the floating control, suggestions, and quick actions.
 - Read [Troubleshooting](TROUBLESHOOTING.md).
 - [Open a bug report](https://github.com/PhilipSchmid/textwarden/issues/new/choose).
 - Use [GitHub Discussions](https://github.com/PhilipSchmid/textwarden/discussions) for feature requests and questions.

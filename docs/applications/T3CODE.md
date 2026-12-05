@@ -2,7 +2,7 @@
 
 TextWarden checks draft prompts in the T3 Code desktop composer. The composer can report empty bounds for a text range even when its accessibility call succeeds. TextWarden matches child text runs to the draft in reading order and uses the range of each occurrence within its run. Suggestions whose position cannot be measured remain available in the indicator.
 
-The integration matches the macOS bundle identifier `com.t3tools.t3code`. For a FreeT3 build, look up its bundle identifier in **TextWarden → Preferences → Applications**, then run the checks below. A build with the same identifier uses the T3 Code configuration. Checking also requires the TipTap prompt editor (exposed to accessibility as `composer-tiptap`) and its child text runs. A build with a different identifier needs its own registration for dedicated support.
+The integration matches the macOS bundle identifier `com.t3tools.t3code`. For a FreeT3 build, look up its bundle identifier in **Settings → Applications**, then run the checks below. A build with the same identifier uses the T3 Code configuration. Checking also requires the TipTap prompt editor (exposed to accessibility as `composer-tiptap`) and its child text runs. A build with a different identifier needs its own registration for dedicated support.
 
 Corrections select the word in the composer using macOS UTF-16 offsets, including when an emoji precedes it. T3 Code handles the pasted correction and Undo.
 

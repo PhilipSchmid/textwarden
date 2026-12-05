@@ -308,6 +308,9 @@ help-book: ## Build Help Book from markdown documentation
 		--template=$(HELP_TEMPLATE) \
 		--metadata title="Troubleshooting" \
 		--output=$(HELP_DIR)/troubleshooting.html
+	@mkdir -p $(HELP_DIR)/docs/screenshots
+	@cp docs/screenshots/settings-general.webp docs/screenshots/settings-general-dark.webp \
+		docs/screenshots/settings-languagetool.webp docs/screenshots/settings-languagetool-dark.webp $(HELP_DIR)/docs/screenshots/
 	@echo "  Building help index..."
 	@hiutil -Caf $(HELP_DIR)/../TextWarden.helpindex $(HELP_DIR) 2>/dev/null || \
 		echo "$(YELLOW)⚠ hiutil not available, skipping index$(NC)"

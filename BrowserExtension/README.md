@@ -1,6 +1,6 @@
 # TextWarden for browsers
 
-Adds browser underlines and TextWarden’s native writing tools to Chrome, Brave, Vivaldi, Firefox, Zen, and Safari. The Mac app uses the grammar engine selected in **Preferences → Grammar**. Harper runs inside the app. LanguageTool uses your configured server and the same dialect, spelling lists and ignored rules as native editors. If checking fails, the indicator explains how to recover.
+Adds browser underlines and TextWarden’s native writing tools to Chrome, Brave, Vivaldi, Firefox, Zen, and Safari. The Mac app uses the grammar engine selected in **Settings → Grammar**. Harper runs inside the app. LanguageTool uses your configured server and the same dialect, spelling lists and ignored rules as native editors. If checking fails, the indicator explains how to recover.
 
 ## Install
 
@@ -8,7 +8,7 @@ Install TextWarden or build it from source with `make run`. Open **Settings → 
 
 | Browser | Installation | Updates |
 | --- | --- | --- |
-| Chrome / Brave / Vivaldi | Click **Open Extension Folder**. In Chrome or Brave, paste the address from **Copy Extensions Address** into the address bar. In Vivaldi, click **Open Vivaldi Extensions**. Enable **Developer mode**, choose **Load unpacked**, and select the `BrowserExtension` folder. | Reload the extension and affected pages after an update. |
+| Chrome / Brave / Vivaldi | In Chrome or Brave, choose **Copy Extensions Address**, paste `chrome://extensions` or `brave://extensions` into that browser’s address bar, then press Return. In Vivaldi, click **Open Vivaldi Extensions**. Enable **Developer mode**, choose **Load unpacked**, then use **Open Extension Folder** in TextWarden to locate the `BrowserExtension` folder to select. | Reload the extension and affected pages after an update. |
 | Firefox / Zen | In a release build, click Install in Firefox/Zen and approve the browser prompt. Development builds use Load Temporary Add-on in `about:debugging`. | Install the included copy again after a TextWarden update. |
 | Safari | Enable TextWarden in Safari → Settings → Extensions. | Updates with the Mac app. |
 
@@ -52,6 +52,6 @@ See [BUILD.md](../BUILD.md) for build prerequisites and [ARCHITECTURE.md](../ARC
 
 ## Vivaldi
 
-When Vivaldi is installed, TextWarden shows its setup section in Settings → Browser Extensions and registers the existing Chromium extension. Open Vivaldi Extensions, enable Developer mode, and load the bundled BrowserExtension folder. Extension checking uses the same workflow as Chrome.
+When Vivaldi is installed, TextWarden shows its installation controls in Settings → Browser Extensions and registers the existing Chromium extension. Open Vivaldi Extensions, enable Developer mode, and load the bundled BrowserExtension folder. Extension checking uses the same workflow as Chrome.
 
 Without the extension, native checking remains opt-in safe checking with the floating indicator and copy-only fixes. TextWarden also registers Vivaldi when you first launch it after installation.

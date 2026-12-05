@@ -24,7 +24,7 @@ TextWarden is a free, open-source grammar checker and writing assistant for macO
 
 ## Why TextWarden?
 
-- **On-device proofreading:** Choose the bundled Harper engine or a local LanguageTool server in **Preferences → Grammar**. Optional AI features use Apple Intelligence on your Mac. The default setup works offline.
+- **On-device proofreading:** Choose the bundled Harper engine or a local LanguageTool server in **Settings → Grammar**. Optional AI features use Apple Intelligence on your Mac. The default setup works offline.
 - **Works in many Mac apps:** Apple Mail, WeChat, and Firefox are a few of the [supported apps](#supported-apps).
 - **Fast feedback:** TextWarden underlines errors when an app provides the location of each word. In apps without word locations, use the [optional floating pill](docs/SCREENSHOTS.md#the-floating-pill) to review suggestions.
 - **A rewrite without leaving your app:** Improve selected text using your preferred writing style, then review the changes before applying them.
@@ -96,7 +96,7 @@ Apple Intelligence features additionally require macOS 26, a supported Mac with 
 
 The download works on both Intel and Apple Silicon Macs. To avoid overlapping suggestions, turn off the other app's built-in spelling and grammar checker when you use TextWarden there.
 
-See the [Configuration Guide](CONFIGURATION.md) for every setting and the [Troubleshooting Guide](TROUBLESHOOTING.md) if the app, indicator, or underlines do not behave as expected.
+Choose **Preferences** from the TextWarden menu bar icon to open Settings. Press **⌘F** to find a setting by name, or select a page in the sidebar. See the [Configuration Guide](CONFIGURATION.md) for each control and the [Troubleshooting Guide](TROUBLESHOOTING.md) if the app, indicator, or underlines do not behave as expected.
 
 <p align="center">
   <a href="docs/screenshots/settings-general-full.webp">
@@ -112,7 +112,7 @@ See the [Configuration Guide](CONFIGURATION.md) for every setting and the [Troub
 
 ### Choose a grammar engine
 
-**Harper** checks English offline and is ready on first launch. For multilingual proofreading, open **Preferences → Grammar**, choose **LanguageTool**, and expand **Set up a local server**. It gives you the Homebrew commands to run on your Mac. Keep the address at `http://localhost:8081` and select **Test Connection**. Leave **Writing language** on **Automatic** to detect each text and use your existing dialect for English. [LanguageTool setup and shared preferences](CONFIGURATION.md#grammar-engine)
+**Harper** checks English offline and is ready on first launch. For multilingual proofreading, open **Settings → Grammar**, choose **LanguageTool**, and expand **Set up a local server**. It gives you the Homebrew commands to run on your Mac. Keep the address at `http://localhost:8081` and select **Test Connection**. Leave **Writing language** on **Automatic** to detect each text and use your existing dialect for English. [LanguageTool setup and shared preferences](CONFIGURATION.md#grammar-engine)
 
 ## Browser Extension
 
@@ -153,7 +153,7 @@ Click the toolbar feather on a page to start checking. To draft from an instruct
 
 ## How It Works
 
-After you grant permission, TextWarden reads the text field you are typing in and checks it with the grammar engine selected in Preferences (Harper by default). Suggestions appear as underlines or in a small floating indicator beside the app. If you enable **Ignore selected languages**, TextWarden hides grammar suggestions in passages it confidently identifies as one of those languages.
+After you grant permission, TextWarden reads the text field you are typing in and checks it with the grammar engine selected in Settings → Grammar (Harper by default). Suggestions appear as underlines or in a small floating indicator beside the app. If you enable **Ignore selected languages**, TextWarden hides grammar suggestions in passages it confidently identifies as one of those languages.
 
 Both engines check up to **100,000 UTF-16 units** per native text field, browser-extension editor, or Sketch Pad document. Most letters count as one unit. Some emoji count as several. Above the limit, checking pauses and your writing stays intact. Local LanguageTool checks eligible drafts in parts of up to 20,000 units by default. For off-device servers, that setting limits the whole document and oversized drafts stay on your Mac. [Grammar checking limits](CONFIGURATION.md#how-much-text-can-textwarden-check)
 
@@ -207,7 +207,7 @@ TextWarden is tuned for the apps below. Some apps give macOS less information ab
 [^vivaldi]: Without the extension, Vivaldi offers an opt-in floating indicator with copy-only fixes.
 [^gecko]: Without the extension, Firefox and Zen can also show suggestions in read-only fields because of a [browser accessibility bug](https://bugzilla.mozilla.org/show_bug.cgi?id=1995330).
 
-Website editors vary, especially editors with formatting controls. Before TextWarden reads text in an unrecognized app, it asks whether you want to try it safely or keep it paused. A safe trial uses the floating indicator and copy-only fixes; underlines and direct edits stay off. You can change this choice later in **Preferences → Applications**.
+Website editors vary, especially editors with formatting controls. Before TextWarden reads text in an unrecognized app, it asks whether you want to try it safely or keep it paused. A safe trial uses the floating indicator and copy-only fixes; underlines and direct edits stay off. You can change this choice later in **Settings → Applications**.
 
 Terminal apps are paused by default because command output and source code produce poor grammar-checking results.
 
