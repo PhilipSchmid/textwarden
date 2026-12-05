@@ -27,7 +27,7 @@ struct PreferencesView: View {
         let groups = resultGroups
         let results = groups.flatMap(\.items)
         NavigationSplitView(columnVisibility: .constant(.all)) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 0) {
                 SearchField(text: $controller.query, placeholder: "Search settings", focusRequest: controller.searchFocusRequest) { command in
                     switch command {
                     case #selector(NSResponder.moveDown(_:)): return move(1, in: results)
@@ -45,12 +45,13 @@ struct PreferencesView: View {
                 .help("Search all settings (⌘F)")
                 .accessibilityLabel("Search settings")
                 .padding(.horizontal, 10)
+                .padding(.bottom, 10)
                 HStack(spacing: 6) {
-                    Image("FeatherLogo").renderingMode(.template)
+                    Image("TextWardenLogo").renderingMode(.original)
                         .resizable().scaledToFit()
-                        .frame(width: 24, height: 24)
+                        // The mascot occupies the center two-thirds of its canvas.
+                        .frame(width: 54, height: 54)
                         .frame(width: 36, height: 36)
-                        .background(.quaternary, in: RoundedRectangle(cornerRadius: 9))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("TextWarden").font(.headline)
@@ -131,7 +132,9 @@ struct PreferencesView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .clipped()
             .navigationTitle(controller.windowTitle)
+            .toolbarBackground(.visible, for: .windowToolbar)
             .toolbar {
                 ToolbarItemGroup(placement: .navigation) {
                     Button("Back", systemImage: "chevron.backward") {

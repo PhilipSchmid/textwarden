@@ -535,7 +535,6 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         window.level = .normal
 
         window.toolbarStyle = .unified
-        window.titlebarAppearsTransparent = true
 
         // Store window
         settingsWindow = window
