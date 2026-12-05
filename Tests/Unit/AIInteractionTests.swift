@@ -250,24 +250,24 @@ final class AIInteractionTests: XCTestCase {
         popover.instruction = "Draft a confirmation"
         popover.onGenerate = { _, _, _, _ in "Reviewed result" }
         popover.generate()
-        for _ in 0 ..< 20 {
-            await Task.yield()
+        for _ in 0 ..< 200 where popover.isGenerating {
+            try await Task.sleep(for: .milliseconds(10))
         }
         var pending: CheckedContinuation<String, Error>?
         popover.onGenerate = { _, _, _, _ in try await withCheckedThrowingContinuation { pending = $0 } }
         var inserted: String?
         popover.onInsertText = { inserted = $0 }
         popover.tryAnother()
-        for _ in 0 ..< 20 {
-            await Task.yield()
+        for _ in 0 ..< 200 where pending == nil {
+            try await Task.sleep(for: .milliseconds(10))
         }
         let request = try XCTUnwrap(pending)
         XCTAssertTrue(popover.isGenerating)
         popover.insertGeneratedText()
         XCTAssertNil(inserted)
         request.resume(throwing: FoundationModelsError.generationFailed("Synthetic retry failure"))
-        for _ in 0 ..< 20 {
-            await Task.yield()
+        for _ in 0 ..< 200 where popover.isGenerating {
+            try await Task.sleep(for: .milliseconds(10))
         }
         XCTAssertFalse(popover.isGenerating)
         XCTAssertEqual(popover.generatedResult, "Reviewed result")
