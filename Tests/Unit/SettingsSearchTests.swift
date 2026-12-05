@@ -186,19 +186,13 @@ final class SettingsSearchTests: XCTestCase {
         XCTAssertNil(controller.panel)
     }
 
-    func testSettingsWindowRoutesMouseHistoryButtons() throws {
-        try requireDesktopWindows()
+    func testSettingsHistoryHandlesMouseButtonsAndSwipes() throws {
         let controller = PreferencesWindowController()
-        let window = SettingsWindow(contentViewController: NSViewController())
-        window.navigation = controller
-        window.makeKeyAndOrderFront(nil)
-        defer { window.orderOut(nil) }
-        XCTAssertTrue(window.isKeyWindow)
         func mouse(_ button: UInt32, _ type: CGEventType) throws {
             let mouseButton = try XCTUnwrap(CGMouseButton(rawValue: button))
             let cg = try XCTUnwrap(CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: .zero,
                                            mouseButton: mouseButton))
-            try window.sendEvent(XCTUnwrap(NSEvent(cgEvent: cg)))
+            XCTAssertTrue(try controller.handleHistoryEvent(XCTUnwrap(NSEvent(cgEvent: cg))))
         }
 
         controller.selectTab(.dictionary)
@@ -212,6 +206,37 @@ final class SettingsSearchTests: XCTestCase {
         XCTAssertEqual(controller.selectedTab, .applications)
         try mouse(4, .otherMouseUp)
         XCTAssertFalse(controller.canGoForward)
+
+        final class SwipeEvent: NSEvent {
+            var horizontal: CGFloat = 1
+            override var type: NSEvent.EventType {
+                .swipe
+            }
+
+            override var deltaX: CGFloat {
+                horizontal
+            }
+
+            var vertical: CGFloat = 0
+            override var deltaY: CGFloat {
+                vertical
+            }
+        }
+        let swipe = SwipeEvent()
+        XCTAssertTrue(controller.handleHistoryEvent(swipe))
+        XCTAssertEqual(controller.selectedTab, .dictionary)
+        swipe.horizontal = -1
+        XCTAssertTrue(controller.handleHistoryEvent(swipe))
+        XCTAssertEqual(controller.selectedTab, .applications)
+
+        swipe.horizontal = 0
+        swipe.vertical = 1
+        XCTAssertFalse(controller.handleHistoryEvent(swipe))
+        controller.panel = .ignoredLanguages
+        swipe.horizontal = 1
+        swipe.vertical = 0
+        XCTAssertFalse(controller.handleHistoryEvent(swipe))
+        XCTAssertEqual(controller.selectedTab, .applications)
     }
 
     func testKeyboardSearchInOffscreenSettingsWindow() async throws {

@@ -162,9 +162,33 @@ final class PreferencesWindowController: ObservableObject {
         location = next
         if isSearching { searchFocusRequest += 1 }
     }
+
+    func handleHistoryEvent(_ event: NSEvent) -> Bool {
+        guard panel == nil else { return false }
+        switch event.type {
+        case .swipe where abs(event.deltaX) > abs(event.deltaY):
+            // Mouse drivers can translate Back and Forward into discrete AppKit swipes.
+            if event.deltaX > 0 {
+                goBack()
+            } else {
+                goForward()
+            }
+            return true
+        case .otherMouseDown where event.buttonNumber == 3 || event.buttonNumber == 4:
+            return true
+        case .otherMouseUp where event.buttonNumber == 3:
+            goBack()
+            return true
+        case .otherMouseUp where event.buttonNumber == 4:
+            goForward()
+            return true
+        default:
+            return false
+        }
+    }
 }
 
-/// Handle mouse history buttons only within Settings, before the view under the pointer receives them.
+/// Route history gestures within Settings before the view under the pointer receives them.
 final class SettingsWindow: NSWindow {
     var navigation = PreferencesWindowController.shared
 
@@ -174,19 +198,7 @@ final class SettingsWindow: NSWindow {
             navigation.panel = nil
             return
         }
-        if event.type == .otherMouseDown || event.type == .otherMouseUp,
-           isKeyWindow, navigation.panel == nil, attachedSheet == nil, NSApp.modalWindow == nil,
-           event.buttonNumber == 3 || event.buttonNumber == 4
-        {
-            if event.type == .otherMouseUp {
-                if event.buttonNumber == 3 {
-                    navigation.goBack()
-                } else {
-                    navigation.goForward()
-                }
-            }
-            return
-        }
+        if isKeyWindow, attachedSheet == nil, NSApp.modalWindow == nil, navigation.handleHistoryEvent(event) { return }
         super.sendEvent(event)
     }
 }
