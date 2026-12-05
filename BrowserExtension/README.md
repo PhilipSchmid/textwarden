@@ -8,7 +8,7 @@ Install TextWarden or build it from source with `make run`. Open Settings → Br
 
 | Browser | Installation | Updates |
 | --- | --- | --- |
-| Chrome / Brave / Vivaldi | Enable Developer mode in `chrome://extensions`, `brave://extensions`, or `vivaldi://extensions`, then Load unpacked from the revealed folder. | Reload the extension and affected pages after an update. |
+| Chrome / Brave / Vivaldi | Click **Open Extension Folder**. In Chrome or Brave, paste the address from **Copy Extensions Address** into the address bar. In Vivaldi, click **Open Vivaldi Extensions**. Enable **Developer mode**, choose **Load unpacked**, and select the `BrowserExtension` folder. | Reload the extension and affected pages after an update. |
 | Firefox / Zen | In a release build, click Install in Firefox/Zen and approve the browser prompt. Development builds use Load Temporary Add-on in `about:debugging`. | Install the included copy again after a TextWarden update. |
 | Safari | Enable TextWarden in Safari → Settings → Extensions. | Updates with the Mac app. |
 
