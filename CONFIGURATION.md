@@ -253,7 +253,7 @@ Open **Preferences → Browser** for Chrome, Brave, Vivaldi, Firefox, Zen, or Sa
 
 - **Chrome / Brave / Vivaldi:** Open the browser’s Extensions page, enable **Developer mode**, choose **Load unpacked**, and select the revealed folder.
 - **Firefox / Zen:** Install the bundled signed add-on using **Install in Firefox** or **Install in Zen**. Development builds use **Load Temporary Add-on** in `about:debugging`.
-- **Safari:** Enable **TextWarden Browser Extension** in Safari’s Extensions settings. The extension is bundled with the Mac app; signed, notarized builds need no Developer mode.
+- **Safari:** Enable **TextWarden** in Safari’s Extensions settings. The extension is bundled with the Mac app; signed, notarized builds need no Developer mode.
 
 Keep TextWarden running and click the feather on the web page to grant temporary access. Repeat on another website or port. The extension supports standard fields and basic rich text, not Google Docs or complex editors. Sensitive fields and private windows are excluded.
 

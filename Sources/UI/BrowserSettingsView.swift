@@ -144,7 +144,7 @@ struct BrowserSettingsView: View {
                             Image(systemName: "network")
                                 .font(.title2)
                                 .foregroundStyle(Color.accentColor)
-                            Text("TextWarden Browser Extension")
+                            Text("TextWarden")
                                 .font(.title3)
                                 .fontWeight(.semibold)
                         }
@@ -193,7 +193,7 @@ struct BrowserSettingsView: View {
                 .foregroundStyle(.secondary)
             Text(isSafari ? "1. Enable the extension" : isGecko && signedExtension != nil ? "1. Install the extension" : "1. Load the extension")
                 .font(.headline)
-            Text(isSafari ? "In Safari, choose Settings → Extensions and enable TextWarden Browser Extension." : isGecko
+            Text(isSafari ? "In Safari, choose Settings → Extensions and enable TextWarden." : isGecko
                 ? signedExtension == nil
                 ? "Open the folder and \(name)’s Extensions page. Choose Load Temporary Add-on, then select manifest.json in the folder."
                 : "Install the included extension, then approve the prompt in \(name). No add-on search or separate download is needed."
