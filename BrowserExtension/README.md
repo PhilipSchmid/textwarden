@@ -1,4 +1,4 @@
-# TextWarden Browser Extension
+# TextWarden for browsers
 
 Adds browser underlines and TextWarden’s native writing tools to Chrome, Brave, Vivaldi, Firefox, Zen, and Safari. The Mac app uses the grammar engine selected in **Preferences → Grammar**. Harper runs inside the app. LanguageTool uses your configured server and the same dialect, spelling lists and ignored rules as native editors. If checking fails, the indicator explains how to recover.
 

@@ -62,8 +62,8 @@ def prepare_safari(plist, destination, info_path):
     info = {
         'CFBundleIdentifier': 'io.textwarden.TextWarden.BrowserExtension',
         'CFBundleExecutable': 'TextWardenBrowserExtension',
-        'CFBundleName': 'TextWarden Browser Extension',
-        'CFBundleDisplayName': 'TextWarden Browser Extension',
+        'CFBundleName': data['name'],
+        'CFBundleDisplayName': data['name'],
         'CFBundlePackageType': 'XPC!',
         'CFBundleVersion': str(app['CFBundleVersion']),
         'CFBundleShortVersionString': app['CFBundleShortVersionString'],

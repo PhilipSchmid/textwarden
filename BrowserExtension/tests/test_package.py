@@ -55,6 +55,7 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(firefox['browser_specific_settings']['gecko']['id'], 'browser@textwarden.io')
             self.assertEqual(firefox['browser_specific_settings']['gecko_android']['strict_min_version'], '142.0')
             for manifest, folder in [(chromium, destination), (firefox, firefox_destination)]:
+                self.assertEqual(manifest['name'], 'TextWarden')
                 for size, file in manifest['action']['default_icon'].items():
                     self.assertEqual(struct.unpack('>II', (folder / file).read_bytes()[16:24]), (int(size), int(size)))
             self.assertEqual(firefox['action']['default_icon'], chromium['action']['default_icon'])
@@ -152,6 +153,9 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(manifest['version'], '0.6.0.40')
             self.assertEqual(info['CFBundleShortVersionString'], '0.6.0')
             self.assertEqual(info['CFBundleVersion'], '40')
+            self.assertEqual(manifest['name'], 'TextWarden')
+            self.assertEqual(info['CFBundleName'], manifest['name'])
+            self.assertEqual(info['CFBundleDisplayName'], manifest['name'])
             self.assertEqual(info['LSMinimumSystemVersion'], '14.0')
             self.assertEqual(manifest['permissions'], ['activeTab', 'scripting', 'nativeMessaging'])
             self.assertNotIn('key', manifest)
