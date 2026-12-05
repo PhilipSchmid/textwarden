@@ -3,6 +3,18 @@
     <channel>
         <title>TextWarden Releases</title>
         <item>
+            <title>0.7.3</title>
+            <pubDate>Sat, 05 Dec 2026 10:52:36 +0100</pubDate>
+            <sparkle:version>51</sparkle:version>
+            <sparkle:shortVersionString>0.7.3</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description>&lt;h3&gt;What&amp;#x27;s Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;fix(browser): open the extension folder in Finder (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/5916dc5"&gt;&lt;code&gt;5916dc5&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;/ul&gt;</description>
+            <enclosure url="https://github.com/PhilipSchmid/textwarden/releases/download/v0.7.3/TextWarden-0.7.3-Universal.dmg" length="29688389" type="application/octet-stream" sparkle:edSignature="v5h/mWQFkCnMlPpZYX6ZHw+Ni8aYBa9IF9IVBRqFiwx+bQ19GctW0wMjXpkgDA5ZCJvikWxFw89rhvBwqSqPAw=="/>
+        </item>
+        <item>
             <title>0.7.2</title>
             <pubDate>Fri, 04 Dec 2026 16:08:06 +0100</pubDate>
             <sparkle:version>50</sparkle:version>
