@@ -86,6 +86,7 @@ struct DiagnosticsView: View {
                     }
                 }
                 .padding(.vertical, 6)
+                .settingAnchor("Runtime health")
             } header: {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 8) {
@@ -127,6 +128,7 @@ struct DiagnosticsView: View {
                             .fontWeight(.medium)
                     }
                 }
+                .settingAnchor("Session information")
             } header: {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 8) {
@@ -172,6 +174,7 @@ struct DiagnosticsView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(isExporting)
+                    .settingAnchor("Export diagnostics")
 
                     if isExporting {
                         HStack(spacing: 12) {
@@ -243,6 +246,7 @@ struct DiagnosticsView: View {
 
                     Toggle("Show Text Field Bounds", isOn: $preferences.showDebugBorderTextFieldBounds)
                         .help("Display a red box showing the exact boundaries of the text field being monitored for grammar checking")
+                        .settingAnchor("Show Text Field Bounds")
 
                     Text("Red box showing the text field being monitored for grammar")
                         .font(.caption)
@@ -252,6 +256,7 @@ struct DiagnosticsView: View {
 
                     Toggle("Show CGWindow Coordinates", isOn: $preferences.showDebugBorderCGWindowCoords)
                         .help("Display a blue box showing the raw CGWindow coordinates from the system")
+                        .settingAnchor("Show CGWindow Coordinates")
 
                     Text("Blue box showing CGWindow coordinates (raw from system)")
                         .font(.caption)
@@ -261,6 +266,7 @@ struct DiagnosticsView: View {
 
                     Toggle("Show Cocoa Coordinates", isOn: $preferences.showDebugBorderCocoaCoords)
                         .help("Display a green box showing the Cocoa coordinate system (converted from CGWindow)")
+                        .settingAnchor("Show Cocoa Coordinates")
 
                     Text("Green box showing Cocoa coordinates (converted)")
                         .font(.caption)
@@ -270,6 +276,7 @@ struct DiagnosticsView: View {
 
                     Toggle("Show Character Position Markers", isOn: $preferences.showDebugCharacterMarkers)
                         .help("Display markers showing character positions for debugging text positioning")
+                        .settingAnchor("Show Character Position Markers")
 
                     Text("Orange = underline start (Cyan = first char when combined with Text Field Bounds)")
                         .font(.caption)
@@ -333,6 +340,7 @@ struct DiagnosticsView: View {
                             }
                             .buttonStyle(.bordered)
                             .help("Reset all preferences and restart onboarding")
+                            .settingAnchor("Reset All Settings")
 
                             Button {
                                 pendingResetAction = .customDictionary
@@ -348,6 +356,7 @@ struct DiagnosticsView: View {
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }
+                            .settingAnchor("Clear Custom Dictionary")
                             .buttonStyle(.bordered)
                             .help("Remove all words from your custom dictionary")
                         }
@@ -369,6 +378,7 @@ struct DiagnosticsView: View {
                             }
                             .buttonStyle(.bordered)
                             .help("Re-enable all previously ignored grammar rules")
+                            .settingAnchor("Clear Ignored Rules")
 
                             Button {
                                 pendingResetAction = .ignoredErrorTexts
@@ -384,6 +394,7 @@ struct DiagnosticsView: View {
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }
+                            .settingAnchor("Clear Ignored Error Texts")
                             .buttonStyle(.bordered)
                             .help("Clear all error texts ignored with 'Ignore Everywhere'")
                         }
@@ -403,6 +414,7 @@ struct DiagnosticsView: View {
                                 }
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             }
+                            .settingAnchor("Reset Milestones")
                             .buttonStyle(.bordered)
                             .help("Re-enable milestone celebration prompts")
 
@@ -708,6 +720,7 @@ struct LoggingConfigurationView: View {
                         }
                     }
                 }
+                .settingAnchor("Log level")
 
                 Text("Controls verbosity: Debug shows all messages, Critical shows only severe issues")
                     .font(.caption)
@@ -722,6 +735,7 @@ struct LoggingConfigurationView: View {
                         Logger.fileLoggingEnabled = newValue
                     }
                     .help("Write logs to a file for debugging purposes")
+                    .settingAnchor("Enable file logging")
 
                 if fileLoggingEnabled {
                     VStack(alignment: .leading, spacing: 12) {
@@ -730,6 +744,7 @@ struct LoggingConfigurationView: View {
                             Text("Log File Location:")
                                 .font(.subheadline)
                                 .fontWeight(.medium)
+                                .settingAnchor("Log file location")
 
                             // Path displayed in a styled text field
                             HStack {

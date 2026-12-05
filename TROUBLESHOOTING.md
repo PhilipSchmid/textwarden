@@ -99,7 +99,7 @@ Do not apply a correction when the suggestion's quoted source no longer matches 
 
 ## Browser Extension
 
-- **No extension or Browser settings:** Install the current TextWarden release, then open **Preferences → Browser → Install Extension**.
+- **No extension or Browser settings:** Install the current TextWarden release, then open **Settings → Browser Extensions → Install Extension…**.
 - **No underlines:** Click the feather on the current page, leave **Check this page** and **Show underlines** enabled, then focus a supported editor. Repeat after navigating to another website or port. Without the extension, browser checking uses the floating indicator.
 - **Disconnected:** Open TextWarden and choose **Open TextWarden & reconnect** in the toolbar menu. If needed, use **Try Again** in Browser settings. Writing actions are disabled while disconnected; reopen the menu after reconnection.
 - **Paused:** Check the page/site controls, **Preferences → Websites**, and global/per-app pauses. A wildcard website rule must be changed in Website settings.

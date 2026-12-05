@@ -42,6 +42,7 @@ struct StatisticsView: View {
                                 Text(range.rawValue).tag(range)
                             }
                         }
+                        .settingAnchor("Time period")
                         .pickerStyle(.menu)
                         .frame(width: 120)
                         .help(selectedTimeRange == .session ?
@@ -597,6 +598,7 @@ struct StatisticsView: View {
                             .foregroundColor(.red)
                     }
                     .buttonStyle(.bordered)
+                    .settingAnchor("Reset statistics")
                     .alert("Reset Statistics?", isPresented: $showResetConfirmation) {
                         Button("Cancel", role: .cancel) {}
                         Button("Reset", role: .destructive) {

@@ -80,11 +80,14 @@ struct AboutView: View {
                     .buttonStyle(.plain)
                     .help("Copy version to clipboard")
                 }
+                .settingAnchor("Version")
 
                 Toggle("Automatically check for updates on launch", isOn: $updaterViewModel.automaticallyChecksForUpdates)
+                    .settingAnchor("Automatically check for updates on launch")
 
                 Toggle("Include experimental releases", isOn: $updaterViewModel.includeExperimentalUpdates)
                     .help("Opt-in to receive experimental pre-release versions with new features")
+                    .settingAnchor("Include experimental releases")
 
                 HStack(spacing: 12) {
                     Button {
@@ -105,6 +108,7 @@ struct AboutView: View {
                     // Only disable based on our own isChecking state, not Sparkle's canCheckForUpdates
                     // canCheckForUpdates flickers during Sparkle's automatic background checks
                     .disabled(updaterViewModel.isChecking)
+                    .settingAnchor("Check for updates")
 
                     Spacer()
 
@@ -175,6 +179,7 @@ struct AboutView: View {
                     .padding(.vertical, 4)
                 }
                 .buttonStyle(.plain)
+                .settingAnchor("Replay tutorial")
 
                 Link(destination: AppURLs.github) {
                     HStack {
@@ -185,6 +190,7 @@ struct AboutView: View {
                             .foregroundColor(.secondary)
                     }
                 }
+                .settingAnchor("View on GitHub")
 
                 Link(destination: AppURLs.license) {
                     HStack {
@@ -195,6 +201,7 @@ struct AboutView: View {
                             .foregroundColor(.secondary)
                     }
                 }
+                .settingAnchor("View license")
 
                 Link(destination: AppURLs.issues) {
                     HStack {
@@ -205,6 +212,7 @@ struct AboutView: View {
                             .foregroundColor(.secondary)
                     }
                 }
+                .settingAnchor("Report an issue")
             } header: {
                 HStack(spacing: 8) {
                     Image(systemName: "questionmark.circle.fill")
@@ -227,6 +235,7 @@ struct AboutView: View {
                             .resizable()
                             .scaledToFit()
                             .frame(height: 32)
+                            .settingAnchor("Support TextWarden")
                     }
                 }
             } header: {

@@ -13,6 +13,7 @@ import UniformTypeIdentifiers
 
 struct ApplicationSettingsView: View {
     @ObservedObject var preferences: UserPreferences
+    var initialFilter = ""
     @State private var searchText = ""
     @State private var supportedApps: [ApplicationInfo] = []
     @State private var otherApps: [ApplicationInfo] = []
@@ -48,6 +49,7 @@ struct ApplicationSettingsView: View {
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button("Pause Another App…", action: chooseApplicationToPause)
+                    .settingAnchor("Pause another app")
             }
             .padding(.horizontal)
             .padding(.bottom, 8)
@@ -63,10 +65,12 @@ struct ApplicationSettingsView: View {
                                 app: app,
                                 preferences: preferences
                             )
+                            .settingAnchor("app:\(app.bundleIdentifier)")
                         }
                     } header: {
                         HStack {
                             Text("Supported Applications")
+                                .settingAnchor("Show underlines for an app")
                                 .font(.headline)
                             Spacer()
                             Text(filteredSupportedApps.count == 1 ? "1 app" : "\(filteredSupportedApps.count) apps")
@@ -116,6 +120,7 @@ struct ApplicationSettingsView: View {
                                         app: app,
                                         preferences: preferences
                                     )
+                                    .settingAnchor("app:\(app.bundleIdentifier)")
                                 }
                             },
                             label: {
@@ -144,6 +149,7 @@ struct ApplicationSettingsView: View {
                         DisclosureGroup(isExpanded: $isExcludedSectionExpanded) {
                             ForEach(filteredExcludedApps, id: \.bundleIdentifier) { app in
                                 ApplicationRow(app: app, preferences: preferences)
+                                    .settingAnchor("app:\(app.bundleIdentifier)")
                             }
                         } label: {
                             Text("Excluded by TextWarden")
@@ -170,7 +176,13 @@ struct ApplicationSettingsView: View {
                 .padding()
         }
         .onAppear {
+            searchText = initialFilter
+            isOtherSectionExpanded = !initialFilter.isEmpty
+            isExcludedSectionExpanded = !initialFilter.isEmpty
             loadApplications()
+        }
+        .onChange(of: initialFilter) {
+            searchText = initialFilter
         }
         .onChange(of: preferences.appPauseDurations) {
             loadApplications()
@@ -250,7 +262,7 @@ struct ApplicationSettingsView: View {
     // MARK: - Load Applications
 
     /// Load all applications and split into supported/other
-    private func loadApplications() {
+    static func applicationIDs(preferences: UserPreferences) -> Set<String> {
         var allBundleIDs = Set<String>()
 
         // 1. Add all registered/supported apps from AppRegistry
@@ -264,6 +276,10 @@ struct ApplicationSettingsView: View {
         for bundleID in preferences.discoveredApplications {
             allBundleIDs.insert(bundleID)
         }
+
+        allBundleIDs.formUnion(preferences.appUnderlinesDisabled)
+        allBundleIDs.formUnion(preferences.safeTrialApplications)
+        allBundleIDs.formUnion(preferences.declinedTrialApplications)
 
         // 3. Add currently running applications with GUI
         let workspace = NSWorkspace.shared
@@ -283,6 +299,11 @@ struct ApplicationSettingsView: View {
         // Include installed built-in exclusions, even before their first activation.
         allBundleIDs.formUnion(ApplicationPolicy.defaults.keys)
 
+        return allBundleIDs
+    }
+
+    private func loadApplications() {
+        let allBundleIDs = Self.applicationIDs(preferences: preferences)
         // Convert to ApplicationInfo and split by support status
         var supported: [ApplicationInfo] = []
         var other: [ApplicationInfo] = []
@@ -308,7 +329,7 @@ struct ApplicationSettingsView: View {
     }
 
     /// Get application info from bundle ID
-    private func getApplicationInfo(for bundleID: String) -> ApplicationInfo? {
+    nonisolated static func installedURL(for bundleID: String) -> URL? {
         let workspace = NSWorkspace.shared
         guard let appURL = workspace.urlForApplication(withBundleIdentifier: bundleID),
               FileManager.default.fileExists(atPath: appURL.path)
@@ -317,6 +338,12 @@ struct ApplicationSettingsView: View {
             return nil
         }
 
+        return appURL
+    }
+
+    private func getApplicationInfo(for bundleID: String) -> ApplicationInfo? {
+        guard let appURL = Self.installedURL(for: bundleID) else { return nil }
+        let workspace = NSWorkspace.shared
         let appName = FileManager.default.displayName(atPath: appURL.path)
         let icon = workspace.icon(forFile: appURL.path)
 
@@ -333,6 +360,7 @@ struct ApplicationSettingsView: View {
 
 private struct ApplicationRow: View {
     let app: ApplicationInfo
+    @Environment(\.settingsDestination) private var destination
     @ObservedObject var preferences: UserPreferences
 
     var body: some View {
@@ -415,10 +443,7 @@ private struct ApplicationRow: View {
                 if app.policy != .ignored {
                     Menu {
                         if app.policy == .supported {
-                            Toggle("Show Underlines", isOn: Binding(
-                                get: { preferences.areUnderlinesEnabled(for: app.bundleIdentifier) },
-                                set: { preferences.setUnderlinesEnabled($0, for: app.bundleIdentifier) }
-                            ))
+                            underlineToggle
                             Divider()
                         }
                         if needsSafeTrialConsent {
@@ -440,6 +465,11 @@ private struct ApplicationRow: View {
                     .help("More options for \(app.name)")
                     .accessibilityLabel("More options for \(app.name)")
                 }
+            }
+
+            if app.policy == .supported, destination == "Show underlines for an app" || destination == "app-underlines:\(app.bundleIdentifier)" {
+                underlineToggle
+                    .settingAnchor("app-underlines:\(app.bundleIdentifier)")
             }
 
             // Resume time if paused
@@ -486,6 +516,13 @@ private struct ApplicationRow: View {
         let formatter = DateFormatter()
         formatter.timeStyle = .short
         return formatter.string(from: date)
+    }
+
+    private var underlineToggle: some View {
+        Toggle("Show Underlines", isOn: Binding(
+            get: { preferences.areUnderlinesEnabled(for: app.bundleIdentifier) },
+            set: { preferences.setUnderlinesEnabled($0, for: app.bundleIdentifier) }
+        ))
     }
 
     private func copyToClipboard(_ text: String) {

@@ -6,88 +6,22 @@
 //
 
 import AppKit
-import Charts
-import KeyboardShortcuts
-import LaunchAtLogin
 import SwiftUI
-import UniformTypeIdentifiers
 
-struct PreferencesView: View {
+struct SpellCheckingView: View {
     @ObservedObject private var preferences = UserPreferences.shared
-    @ObservedObject private var windowController = PreferencesWindowController.shared
-
     var body: some View {
-        TabView(selection: $windowController.selectedTab) {
-            GeneralPreferencesView(preferences: preferences)
-                .tabItem {
-                    Label("General", systemImage: "gearshape")
-                }
-                .tag(SettingsTab.general.rawValue)
-                .accessibilityLabel("General settings tab")
-
-            SpellCheckingView()
-                .tabItem {
-                    Label("Grammar", systemImage: "text.badge.checkmark")
-                }
-                .tag(SettingsTab.grammar.rawValue)
-                .accessibilityLabel("Grammar checking settings tab")
-
-            StyleCheckingSettingsView()
-                .tabItem {
-                    Label("Style", systemImage: "sparkles")
-                }
-                .tag(SettingsTab.style.rawValue)
-                .accessibilityLabel("Style checking settings tab")
-
-            ApplicationSettingsView(preferences: preferences)
-                .tabItem {
-                    Label("Applications", systemImage: "app.badge")
-                }
-                .tag(SettingsTab.applications.rawValue)
-                .accessibilityLabel("Application settings tab")
-
-            BrowserSettingsView()
-                .tabItem { Label("Browser", systemImage: "network") }
-                .tag(SettingsTab.browser.rawValue)
-                .accessibilityLabel("Browser integration settings tab")
-
-            WebsiteSettingsView(preferences: preferences)
-                .tabItem {
-                    Label("Websites", systemImage: "globe")
-                }
-                .tag(SettingsTab.websites.rawValue)
-                .accessibilityLabel("Website settings tab")
-
-            StatisticsView()
-                .tabItem {
-                    Label("Statistics", systemImage: "chart.bar.fill")
-                }
-                .tag(SettingsTab.statistics.rawValue)
-                .accessibilityLabel("Usage statistics tab")
-
-            DiagnosticsView(preferences: preferences)
-                .tabItem {
-                    Label("Diagnostics", systemImage: "wrench.and.screwdriver")
-                }
-                .tag(SettingsTab.diagnostics.rawValue)
-                .accessibilityLabel("Diagnostics and troubleshooting tab")
-
-            AboutView()
-                .tabItem {
-                    Label("About", systemImage: "info.circle")
-                }
-                .tag(SettingsTab.about.rawValue)
-                .accessibilityLabel("About TextWarden tab")
+        Form {
+            GrammarEngineSettingsView()
+            GrammarLanguageSettingsView(preferences: preferences)
+            FilteringPreferencesContent(preferences: preferences)
         }
-        .frame(minWidth: 750, minHeight: 600)
-        // Theme is managed via NSApp.appearance in PreferencesWindowController
-        // This provides seamless theme switching without view recreation or scroll position reset
+        .formStyle(.grouped)
+        .padding()
     }
 }
 
-// MARK: - Spell Checking (combines Categories and Dictionary)
-
-struct SpellCheckingView: View {
+struct DictionarySettingsView: View {
     @ObservedObject private var preferences = UserPreferences.shared
     @ObservedObject private var vocabulary = CustomVocabulary.shared
     @State private var newWord = ""
@@ -96,33 +30,6 @@ struct SpellCheckingView: View {
 
     var body: some View {
         Form {
-            GrammarEngineSettingsView()
-            GrammarLanguageSettingsView(preferences: preferences)
-            FilteringPreferencesContent(preferences: preferences)
-
-            // MARK: Custom Vocabulary Group Header
-
-            Section {
-                EmptyView()
-            } header: {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "text.book.closed.fill")
-                            .font(.title2)
-                            .foregroundColor(.accentColor)
-                        Text("Custom Vocabulary")
-                            .font(.title3)
-                            .fontWeight(.semibold)
-                    }
-
-                    Text("Add words to prevent false positives and configure language detection")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-            }
-
-            // MARK: Custom Dictionary Content
-
             CustomVocabularyContent(
                 vocabulary: vocabulary,
                 preferences: preferences,
@@ -165,6 +72,7 @@ private struct FilteringPreferencesContent: View {
     private func categoryToggle(_ title: String, category: String, help: String) -> some View {
         if availableCategories.contains(category) {
             Toggle(title, isOn: categoryBinding(category)).help(help)
+                .settingAnchor(title)
         }
     }
 
@@ -185,6 +93,7 @@ private struct FilteringPreferencesContent: View {
                     }
                     .buttonStyle(.bordered)
                 }
+                .settingAnchor("Grammar categories")
             } header: {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 8) {
@@ -225,15 +134,19 @@ private struct FilteringPreferencesContent: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Toggle("Oxford comma", isOn: $preferences.enforceOxfordComma)
                                 .help("Flag lists that are missing the serial comma")
+                                .settingAnchor("Oxford comma")
 
                             Toggle("Ellipsis formatting", isOn: $preferences.checkEllipsis)
                                 .help("Suggest using the proper ellipsis character (…) instead of three periods")
+                                .settingAnchor("Ellipsis formatting")
 
                             Toggle("Unclosed quotes", isOn: $preferences.checkUnclosedQuotes)
                                 .help("Flag quotation marks that are opened but never closed")
+                                .settingAnchor("Unclosed quotes")
 
                             Toggle("Dash usage", isOn: $preferences.checkDashes)
                                 .help("Check for correct usage of em-dashes, en-dashes, and hyphens")
+                                .settingAnchor("Dash usage")
                         }
                         .padding(.leading, 20)
                         .font(.callout)
@@ -319,6 +232,7 @@ private struct FilteringPreferencesContent: View {
                             .help("Allow this rule to show grammar suggestions again")
                         }
                         .padding(.vertical, 4)
+                        .settingAnchor("rule:\(ruleId)")
                     }
 
                     Divider()
@@ -343,6 +257,7 @@ private struct FilteringPreferencesContent: View {
                             .foregroundColor(.secondary)
                     }
                 }
+                .settingAnchor("Ignored rules")
             }
         }
     }
@@ -375,6 +290,7 @@ private struct FilteringPreferencesContent: View {
 private struct CustomVocabularyContent: View {
     @ObservedObject var vocabulary: CustomVocabulary
     @ObservedObject var preferences: UserPreferences
+    @Environment(\.settingsDestination) private var destination
     @Binding var newWord: String
     @Binding var searchText: String
     @Binding var errorMessage: String?
@@ -410,6 +326,7 @@ private struct CustomVocabularyContent: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Toggle("Internet Abbreviations", isOn: $preferences.enableInternetAbbreviations)
                         .help("Accept common abbreviations like BTW, FYI, LOL, ASAP, etc.")
+                        .settingAnchor("Internet Abbreviations")
 
                     Text("3,200+ abbreviations (BTW, FYI, LOL, ASAP, AFAICT, etc.) • Case-insensitive")
                         .font(.caption2)
@@ -420,6 +337,7 @@ private struct CustomVocabularyContent: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Toggle("Gen Z Slang", isOn: $preferences.enableGenZSlang)
                         .help("Accept modern slang words like ghosting, sus, slay, etc.")
+                        .settingAnchor("Gen Z Slang")
 
                     Text("270+ modern terms (ghosting, sus, slay, vibe, etc.) • Case-insensitive")
                         .font(.caption2)
@@ -430,6 +348,7 @@ private struct CustomVocabularyContent: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Toggle("IT & Tech Terminology", isOn: $preferences.enableITTerminology)
                         .help("Accept technical terms like kubernetes, docker, API, JSON, localhost, etc.")
+                        .settingAnchor("IT & Tech Terminology")
 
                     Text("10,000+ technical terms (kubernetes, docker, nginx, API, JSON, etc.) • Case-insensitive")
                         .font(.caption2)
@@ -440,6 +359,7 @@ private struct CustomVocabularyContent: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Toggle("Brand & Company Names", isOn: $preferences.enableBrandNames)
                         .help("Accept brand names like Apple, Microsoft, Google, Amazon, etc.")
+                        .settingAnchor("Brand & Company Names")
 
                     Text("2,400+ brand/company names (Fortune 500, Forbes 2000, global brands) • Case-insensitive")
                         .font(.caption2)
@@ -450,6 +370,7 @@ private struct CustomVocabularyContent: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Toggle("Person Names (First Names)", isOn: $preferences.enablePersonNames)
                         .help("Accept common first names like James, Maria, Chen, Fatima, etc.")
+                        .settingAnchor("Person Names (First Names)")
 
                     Text("100,000+ international first names (US SSA + worldwide sources) • Case-insensitive")
                         .font(.caption2)
@@ -460,6 +381,7 @@ private struct CustomVocabularyContent: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Toggle("Surnames (Last Names)", isOn: $preferences.enableLastNames)
                         .help("Accept common surnames like Smith, Garcia, Johnson, etc.")
+                        .settingAnchor("Surnames (Last Names)")
 
                     Text("150,000+ surnames from US Census data • Case-insensitive")
                         .font(.caption2)
@@ -477,6 +399,7 @@ private struct CustomVocabularyContent: View {
             Section {
                 Toggle("Import macOS learned words", isOn: $preferences.enableMacOSDictionary)
                     .help("Respect words you've added via 'Learn Spelling' in other macOS apps")
+                    .settingAnchor("Import macOS learned words")
 
                 Text("Respects words learned via 'Learn Spelling' in Safari, Mail, Pages, etc.")
                     .font(.caption)
@@ -515,6 +438,7 @@ private struct CustomVocabularyContent: View {
                             .foregroundColor(.red)
                     }
                 }
+                .settingAnchor("Add new word")
 
                 // Search field (only show when there are words)
                 if !dictionaryWords.isEmpty {
@@ -549,6 +473,7 @@ private struct CustomVocabularyContent: View {
                             .accessibilityLabel("Remove \(word) from dictionary")
                             .help("Remove from dictionary")
                         }
+                        .settingAnchor("word:\(word)")
                     }
                 }
             } header: {
@@ -629,6 +554,7 @@ private struct CustomVocabularyContent: View {
                             .buttonStyle(.plain)
                             .help("Stop ignoring (will be checked again)")
                         }
+                        .settingAnchor("ignored:\(ignoredText)")
                     }
                 }
             } header: {
@@ -652,6 +578,7 @@ private struct CustomVocabularyContent: View {
                         .foregroundColor(.accentColor)
                     }
                 }
+                .settingAnchor("Ignored words")
             }
             .alert("Clear Ignored Words?", isPresented: $showClearIgnoredAlert) {
                 Button("Cancel", role: .cancel) {}
@@ -660,6 +587,14 @@ private struct CustomVocabularyContent: View {
                 }
             } message: {
                 Text("This will remove all \(preferences.ignoredErrorTexts.count) ignored words. These errors will be flagged again. This action cannot be undone.")
+            }
+        }
+        .onChange(of: destination, initial: true) {
+            guard let destination else { return }
+            if destination.hasPrefix("word:") {
+                searchText = String(destination.dropFirst("word:".count))
+            } else if destination.hasPrefix("ignored:") {
+                ignoredSearchText = String(destination.dropFirst("ignored:".count))
             }
         }
     }

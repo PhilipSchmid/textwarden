@@ -68,9 +68,14 @@ struct LeftAlignedTextField: NSViewRepresentable {
 struct SearchField: NSViewRepresentable {
     @Binding var text: String
     var placeholder: String = "Search..."
+    var controlSize: NSControl.ControlSize = .regular
+    var focusRequest = 0
+    var onCommand: ((Selector) -> Bool)?
 
     func makeNSView(context: Context) -> NSSearchField {
         let searchField = NSSearchField()
+        searchField.controlSize = controlSize
+        searchField.font = .systemFont(ofSize: NSFont.systemFontSize(for: controlSize))
         searchField.placeholderString = placeholder
         searchField.delegate = context.coordinator
         searchField.bezelStyle = .roundedBezel
@@ -78,7 +83,20 @@ struct SearchField: NSViewRepresentable {
         return searchField
     }
 
-    func updateNSView(_ nsView: NSSearchField, context _: Context) {
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView _: NSSearchField, context _: Context) -> CGSize? {
+        guard controlSize == .large, let width = proposal.width, let height = proposal.height else { return nil }
+        return CGSize(width: width, height: height)
+    }
+
+    func updateNSView(_ nsView: NSSearchField, context: Context) {
+        context.coordinator.onCommand = onCommand
+        if context.coordinator.lastFocusRequest != focusRequest {
+            context.coordinator.lastFocusRequest = focusRequest
+            DispatchQueue.main.async { [weak nsView] in
+                guard let nsView else { return }
+                nsView.window?.makeFirstResponder(nsView)
+            }
+        }
         if nsView.stringValue != text {
             nsView.stringValue = text
         }
@@ -90,6 +108,12 @@ struct SearchField: NSViewRepresentable {
 
     class Coordinator: NSObject, NSSearchFieldDelegate {
         @Binding var text: String
+        var lastFocusRequest = 0
+        var onCommand: ((Selector) -> Bool)?
+
+        func control(_: NSControl, textView _: NSTextView, doCommandBy command: Selector) -> Bool {
+            onCommand?(command) ?? false
+        }
 
         init(text: Binding<String>) {
             _text = text

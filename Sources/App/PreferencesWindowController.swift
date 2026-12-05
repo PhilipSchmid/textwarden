@@ -21,48 +21,135 @@ enum SettingsTab: Int, CaseIterable {
     case diagnostics = 6
     case about = 7
     case browser = 8
+    case appearance
+    case shortcuts
+    case dictionary
+
+    static let groups: [(title: String?, pages: [Self])] = [
+        (nil, [.general, .appearance, .shortcuts]),
+        ("Writing", [.grammar, .dictionary, .style]),
+        ("Integrations", [.applications, .browser, .websites]),
+        ("Information", [.statistics, .diagnostics, .about]),
+    ]
+
+    var label: (title: String, symbol: String) {
+        switch self {
+        case .general: ("General", "gearshape")
+        case .appearance: ("Appearance", "paintbrush")
+        case .shortcuts: ("Keyboard Shortcuts", "keyboard")
+        case .grammar: ("Grammar", "text.badge.checkmark")
+        case .dictionary: ("Dictionary", "text.book.closed")
+        case .style: ("Style & Readability", "sparkles")
+        case .applications: ("Applications", "app.badge")
+        case .browser: ("Browser Extensions", "puzzlepiece.extension")
+        case .websites: ("Websites", "globe")
+        case .statistics: ("Statistics", "chart.bar")
+        case .diagnostics: ("Diagnostics", "wrench.and.screwdriver")
+        case .about: ("About", "info.circle")
+        }
+    }
 }
 
 @MainActor
-class PreferencesWindowController: ObservableObject {
+final class PreferencesWindowController: ObservableObject {
     static let shared = PreferencesWindowController()
+    static let windowIdentifier = NSUserInterfaceItemIdentifier("TextWarden.Settings")
 
-    @Published var selectedTab: Int = SettingsTab.general.rawValue
+    private struct Location: Equatable {
+        var page: SettingsTab
+        var destination: SettingsSearchItem?
+        var query = ""
 
-    private var themeObserver: AnyCancellable?
-
-    private init() {
-        // Observe app theme changes and update NSApp.appearance accordingly
-        themeObserver = UserPreferences.shared.$appTheme
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] newTheme in
-                self?.updateAppearance(for: newTheme)
-            }
-
-        // Set initial appearance
-        updateAppearance(for: UserPreferences.shared.appTheme)
-    }
-
-    /// Updates NSApp.appearance based on the theme preference
-    /// This provides seamless theme switching without view recreation
-    func updateAppearance(for theme: String) {
-        switch theme {
-        case "Light":
-            NSApp.appearance = NSAppearance(named: .aqua)
-        case "Dark":
-            NSApp.appearance = NSAppearance(named: .darkAqua)
-        default: // "System"
-            // Setting to nil makes the app follow system appearance
-            NSApp.appearance = nil
+        var isSearching: Bool {
+            !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
     }
 
-    func selectTab(_ tab: SettingsTab) {
-        selectedTab = tab.rawValue
+    @Published private var location = Location(page: .general)
+    private var back: [Location] = []
+    private var forward: [Location] = []
+    private var themeObserver: AnyCancellable?
+
+    var selectedTab: SettingsTab {
+        location.page
     }
 
-    /// Legacy support - prefer using SettingsTab enum directly
-    func selectTab(_ tab: Int) {
-        selectedTab = tab
+    var destination: SettingsSearchItem? {
+        location.destination
+    }
+
+    var isSearching: Bool {
+        location.isSearching
+    }
+
+    var windowTitle: String {
+        isSearching ? "Search Results" : selectedTab.label.title
+    }
+
+    var canGoBack: Bool {
+        !back.isEmpty
+    }
+
+    var canGoForward: Bool {
+        !forward.isEmpty
+    }
+
+    var query: String {
+        get { location.query }
+        set {
+            guard newValue != location.query else { return }
+            var next = location
+            next.query = newValue
+            if !isSearching, next.isSearching {
+                visit(next)
+            } else {
+                if isSearching, !next.isSearching {
+                    next.query = ""
+                    if back.last == next { back.removeLast() }
+                }
+                forward.removeAll()
+                location = next
+            }
+        }
+    }
+
+    func applyTheme(to window: NSWindow, preferences: UserPreferences = .shared) {
+        /// Scope the override to Settings so a System overlay inherits macOS appearance.
+        func apply(_ theme: String) {
+            window.appearance = switch theme {
+            case "Light": NSAppearance(named: .aqua)
+            case "Dark": NSAppearance(named: .darkAqua)
+            default: nil
+            }
+        }
+        apply(preferences.appTheme)
+        themeObserver = preferences.$appTheme.dropFirst().removeDuplicates().receive(on: DispatchQueue.main).sink(receiveValue: apply)
+    }
+
+    func selectTab(_ tab: SettingsTab) {
+        visit(Location(page: tab))
+    }
+
+    func open(_ result: SettingsSearchItem) {
+        visit(Location(page: result.page, destination: result))
+    }
+
+    private func visit(_ next: Location) {
+        guard next != location else { return }
+        back.append(location)
+        forward.removeAll()
+        location = next
+    }
+
+    func goBack() {
+        guard let previous = back.popLast() else { return }
+        forward.append(location)
+        location = previous
+    }
+
+    func goForward() {
+        guard let next = forward.popLast() else { return }
+        back.append(location)
+        location = next
     }
 }

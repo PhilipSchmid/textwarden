@@ -536,7 +536,7 @@ class FloatingErrorIndicator: NSPanel {
     }
 
     private func openGrammarSettings() {
-        PreferencesWindowController.shared.selectTab(SettingsTab.grammar.rawValue)
+        PreferencesWindowController.shared.selectTab(.grammar)
         openPreferences()
     }
 

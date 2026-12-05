@@ -582,7 +582,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
     }
 
     private func showPreferences(_ tab: SettingsTab) {
-        PreferencesWindowController.shared.selectTab(tab.rawValue)
+        PreferencesWindowController.shared.selectTab(tab)
         NSApp.setActivationPolicy(.regular)
         NSApp.sendAction(#selector(AppDelegate.openSettingsWindow(selectedTab:)), to: nil, from: self)
     }

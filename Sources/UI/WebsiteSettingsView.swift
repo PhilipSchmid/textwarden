@@ -12,6 +12,7 @@ import SwiftUI
 
 struct WebsiteSettingsView: View {
     @ObservedObject var preferences: UserPreferences
+    @Environment(\.settingsDestination) private var destination
     @State private var searchText = ""
     @State private var newWebsite = ""
     @State private var showingAddSheet = false
@@ -65,6 +66,7 @@ struct WebsiteSettingsView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
+                .settingAnchor("Add website")
                 .buttonStyle(.bordered)
                 .help("Add a website to disable")
             }
@@ -138,6 +140,7 @@ struct WebsiteSettingsView: View {
                                 .help("Enable grammar checking on this website")
                             }
                             .padding(.vertical, 4)
+                            .settingAnchor("site:\(website)")
                         }
                     }
                 } header: {
@@ -160,6 +163,11 @@ struct WebsiteSettingsView: View {
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
                 .padding()
+        }
+        .onChange(of: destination, initial: true) {
+            if let destination, destination.hasPrefix("site:") {
+                searchText = String(destination.dropFirst("site:".count))
+            }
         }
         .sheet(isPresented: $showingAddSheet) {
             AddWebsiteSheet(
