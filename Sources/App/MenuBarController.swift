@@ -266,8 +266,8 @@ class MenuBarController: NSObject, NSMenuDelegate {
 
     /// Add global pause menu items
     private func addGlobalPauseMenuItems() {
-        // Grammar Checking Status
-        let statusLabel = NSMenuItem(title: "Grammar Checking:", action: nil, keyEquivalent: "")
+        // Global checking status
+        let statusLabel = NSMenuItem(title: "TextWarden Status:", action: nil, keyEquivalent: "")
         statusLabel.isEnabled = false
         menu?.addItem(statusLabel)
 

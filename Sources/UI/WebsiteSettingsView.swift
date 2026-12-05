@@ -30,23 +30,7 @@ struct WebsiteSettingsView: View {
         VStack(spacing: 0) {
             // Search field and add button row
             HStack {
-                // Search field (matching Applications style)
-                HStack {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundColor(.secondary)
-                    TextField("Search websites...", text: $searchText)
-                        .textFieldStyle(.plain)
-                    if !searchText.isEmpty {
-                        Button(action: { searchText = "" }) {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(8)
-                .background(Color(NSColor.controlBackgroundColor))
-                .cornerRadius(6)
+                SearchField(text: $searchText, placeholder: "Search websites")
 
                 // Current website button (if in browser)
                 if let currentDomain = AnalysisCoordinator.shared.browserDomain() {
@@ -68,6 +52,7 @@ struct WebsiteSettingsView: View {
                 }
                 .settingAnchor("Add website")
                 .buttonStyle(.bordered)
+                .accessibilityLabel("Add website")
                 .help("Add a website to disable")
             }
             .padding()
@@ -75,15 +60,8 @@ struct WebsiteSettingsView: View {
             // Website list
             List {
                 Section {
-                    if filteredWebsites.isEmpty, !preferences.disabledWebsites.isEmpty {
-                        // Search returned no results
-                        HStack {
-                            Spacer()
-                            Text("No matching websites")
-                                .foregroundColor(.secondary)
-                            Spacer()
-                        }
-                        .padding(.vertical, 8)
+                    if filteredWebsites.isEmpty, !searchText.isEmpty {
+                        ContentUnavailableView.search(text: searchText)
                     } else if preferences.disabledWebsites.isEmpty {
                         // No websites added yet
                         VStack(spacing: 12) {
@@ -137,6 +115,7 @@ struct WebsiteSettingsView: View {
                                 }
                                 .buttonStyle(.bordered)
                                 .controlSize(.small)
+                                .accessibilityLabel("Remove \(website) from disabled websites")
                                 .help("Enable grammar checking on this website")
                             }
                             .padding(.vertical, 4)
@@ -220,13 +199,12 @@ private struct AddWebsiteSheet: View {
 
             // Buttons
             HStack {
+                Spacer()
                 Button("Cancel") {
                     newWebsite = ""
                     isPresented = false
                 }
                 .keyboardShortcut(.cancelAction)
-
-                Spacer()
 
                 Button("Add Website") {
                     let trimmed = newWebsite.trimmingCharacters(in: .whitespacesAndNewlines)

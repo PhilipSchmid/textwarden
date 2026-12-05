@@ -871,7 +871,6 @@ struct ExportSuccessSheet: View {
     let filePath: String
     let fileSize: String
     @Binding var isPresented: Bool
-    @State private var showCopiedFeedback: Bool = false
 
     private var fileName: String {
         (filePath as NSString).lastPathComponent
@@ -938,24 +937,9 @@ struct ExportSuccessSheet: View {
 
             // Action buttons
             HStack(spacing: 12) {
-                Button {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(filePath, forType: .string)
-                    showCopiedFeedback = true
-
-                    // Hide feedback after delay
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                        showCopiedFeedback = false
-                    }
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: showCopiedFeedback ? "checkmark" : "doc.on.doc")
-                        Text(showCopiedFeedback ? "Copied!" : "Copy Path")
-                    }
+                SettingsCopyButton(title: "Copy Path", value: filePath)
+                    .buttonStyle(.bordered)
                     .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .tint(showCopiedFeedback ? .green : nil)
 
                 Button {
                     NSWorkspace.shared.selectFile(filePath, inFileViewerRootedAtPath: "")
@@ -996,7 +980,6 @@ struct VerboseLoggingWarningSheet: View {
     @Binding var isPresented: Bool
     let onConfirm: () -> Void
     let onCancel: () -> Void
-    @State private var showCopiedFeedback: Bool = false
 
     private var logFilePath: String {
         Logger.logFilePath
@@ -1079,26 +1062,9 @@ struct VerboseLoggingWarningSheet: View {
 
                 // Path action buttons
                 HStack(spacing: 8) {
-                    Button {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(logFilePath, forType: .string)
-                        showCopiedFeedback = true
-
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                            showCopiedFeedback = false
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: showCopiedFeedback ? "checkmark" : "doc.on.doc")
-                                .frame(width: 12)
-                            Text(showCopiedFeedback ? "Copied!" : "Copy Path")
-                        }
-                        .font(.caption)
-                        .frame(height: 16)
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.small)
-                    .tint(showCopiedFeedback ? .green : nil)
+                    SettingsCopyButton(title: "Copy Path", value: logFilePath)
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
 
                     Button {
                         NSWorkspace.shared.selectFile(logFilePath, inFileViewerRootedAtPath: "")

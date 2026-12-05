@@ -50,6 +50,11 @@ enum SettingsTab: Int, CaseIterable {
     }
 }
 
+enum SettingsPanel {
+    case ignoredLanguages
+    case browserExtension(bundleID: String, name: String)
+}
+
 @MainActor
 final class PreferencesWindowController: ObservableObject {
     static let shared = PreferencesWindowController()
@@ -65,6 +70,8 @@ final class PreferencesWindowController: ObservableObject {
         }
     }
 
+    @Published var panel: SettingsPanel?
+    @Published var searchFocusRequest = 0
     @Published private var location = Location(page: .general)
     private var back: [Location] = []
     private var forward: [Location] = []
@@ -135,6 +142,7 @@ final class PreferencesWindowController: ObservableObject {
     }
 
     private func visit(_ next: Location) {
+        panel = nil
         guard next != location else { return }
         back.append(location)
         forward.removeAll()
@@ -145,11 +153,40 @@ final class PreferencesWindowController: ObservableObject {
         guard let previous = back.popLast() else { return }
         forward.append(location)
         location = previous
+        if isSearching { searchFocusRequest += 1 }
     }
 
     func goForward() {
         guard let next = forward.popLast() else { return }
         back.append(location)
         location = next
+        if isSearching { searchFocusRequest += 1 }
+    }
+}
+
+/// Handle mouse history buttons only within Settings, before the view under the pointer receives them.
+final class SettingsWindow: NSWindow {
+    var navigation = PreferencesWindowController.shared
+
+    override func sendEvent(_ event: NSEvent) {
+        // The native toolbar sits above the SwiftUI panel backdrop.
+        if navigation.panel != nil, event.type == .leftMouseDown, event.locationInWindow.y >= contentLayoutRect.maxY {
+            navigation.panel = nil
+            return
+        }
+        if event.type == .otherMouseDown || event.type == .otherMouseUp,
+           isKeyWindow, navigation.panel == nil, attachedSheet == nil, NSApp.modalWindow == nil,
+           event.buttonNumber == 3 || event.buttonNumber == 4
+        {
+            if event.type == .otherMouseUp {
+                if event.buttonNumber == 3 {
+                    navigation.goBack()
+                } else {
+                    navigation.goForward()
+                }
+            }
+            return
+        }
+        super.sendEvent(event)
     }
 }

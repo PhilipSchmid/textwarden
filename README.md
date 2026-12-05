@@ -104,7 +104,7 @@ See the [Configuration Guide](CONFIGURATION.md) for every setting and the [Troub
       <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="docs/screenshots/settings-general-dark-mobile.webp">
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/settings-general-dark.webp">
       <source media="(max-width: 600px)" srcset="docs/screenshots/settings-general-mobile.webp">
-      <img src="docs/screenshots/settings-general.webp" width="720" alt="General settings for grammar checking, launching at login, and Accessibility permission.">
+      <img src="docs/screenshots/settings-general.webp" width="720" alt="General settings showing TextWarden status, launch at login, and the link to Accessibility settings.">
     </picture>
   </a><br>
   <em>General settings · Full size in <a href="docs/screenshots/settings-general-full.webp">Light</a> · <a href="docs/screenshots/settings-general-dark-full.webp">Dark</a>.</em>

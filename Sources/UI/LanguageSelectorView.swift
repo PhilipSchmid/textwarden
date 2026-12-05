@@ -6,6 +6,7 @@ import SwiftUI
 struct LanguageSelectorView: View {
     @Binding var selectedLanguageCodes: Set<String>
     var maxHeight: CGFloat = 300
+    var dismissEditor: (() -> Void)?
     @State private var searchText = ""
 
     private var matches: [SupportedLanguage] {
@@ -15,9 +16,12 @@ struct LanguageSelectorView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SearchField(text: $searchText, placeholder: "Search languages by name or code")
-                .frame(height: 24)
-                .accessibilityLabel("Search languages")
+            SearchField(text: $searchText, placeholder: "Search languages by name or code", focusRequest: dismissEditor == nil ? 0 : 1) { command in
+                guard command == #selector(NSResponder.cancelOperation(_:)), let dismissEditor else { return false }
+                dismissEditor()
+                return true
+            }
+            .accessibilityLabel("Search languages")
             List(matches) { language in
                 languageToggle(language)
             }

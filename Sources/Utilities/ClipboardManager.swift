@@ -15,10 +15,11 @@ enum ClipboardManager {
 
     /// Copy text to the system clipboard.
     /// - Parameter text: The text to copy
-    static func copy(_ text: String) {
+    @discardableResult
+    static func copy(_ text: String) -> Bool {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
-        pasteboard.setString(text, forType: .string)
+        return pasteboard.setString(text, forType: .string)
     }
 
     /// Get current clipboard text content.

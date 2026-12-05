@@ -2,13 +2,13 @@
 
 Open **Preferences** from the TextWarden menu bar icon to change grammar checking, app support, appearance, Apple Intelligence features, and diagnostics.
 
-Choose a page in the Settings sidebar or press **⌘F** to find a control, application, website rule, or dictionary entry. Use the arrow keys and Return to open a result. The back button returns to the search results.
+Choose a page in the Settings sidebar or press **⌘F** to find a control, application, website rule, or dictionary entry. Use the arrow keys and Return to open a result. Use the toolbar arrows, **⌘[** / **⌘]**, or your mouse’s Back and Forward buttons to revisit pages and search results. If your mouse uses an app-specific shortcut profile, assign those shortcuts to its side buttons for TextWarden.
 
 ## General
 
-### Grammar checking state
+### TextWarden status
 
-The global **Grammar checking** menu has four states:
+In **General → Text checking**, use **TextWarden status** to pause or resume automatic grammar and style suggestions across apps. The menu bar offers the same four choices:
 
 - **Active**
 - **Paused for 1 Hour**
@@ -23,7 +23,7 @@ Enable **Launch at Login** to start TextWarden when you sign in to your Mac. Thi
 
 ### Accessibility permission
 
-TextWarden needs Accessibility permission to read editable text, position overlays, and apply corrections in other apps. Grant it under **System Settings → Privacy & Security → Accessibility**. TextWarden does not need this permission to edit text inside its own Sketch Pad.
+TextWarden needs Accessibility permission to read editable text, position overlays, and apply corrections in other apps. Choose **Open Accessibility Settings…** to go directly to **System Settings → Privacy & Security → Accessibility**, where you can grant or review access. TextWarden does not need this permission to edit text inside its own Sketch Pad.
 
 ## Updates
 

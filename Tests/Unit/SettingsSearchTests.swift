@@ -134,6 +134,86 @@ final class SettingsSearchTests: XCTestCase {
         XCTAssertFalse(window.isVisible)
     }
 
+    func testPageFiltersMatchTheSidebarSearchField() async throws {
+        let controller = PreferencesWindowController()
+        let host = NSHostingController(rootView: PreferencesView(controller: controller))
+        let window = NSWindow(contentViewController: host)
+        window.setContentSize(NSSize(width: 920, height: 650))
+
+        func fields(in view: NSView) -> [NSSearchField] {
+            if let field = view as? NSSearchField { return [field] }
+            return view.subviews.flatMap { fields(in: $0) }
+        }
+        for (tab, placeholder) in [(SettingsTab.applications, "Search applications"), (.websites, "Search websites")] {
+            controller.selectTab(tab)
+            for _ in 0 ..< 50 {
+                host.view.layoutSubtreeIfNeeded()
+                if fields(in: host.view).contains(where: { $0.placeholderString == placeholder }) { break }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            let controls = fields(in: host.view)
+            for label in ["Search settings", placeholder] {
+                let field = try XCTUnwrap(controls.first { $0.placeholderString == label })
+                XCTAssertEqual(field.bounds.height, 28, accuracy: 0.5, label)
+                XCTAssertEqual(field.controlSize, .large, label)
+            }
+        }
+    }
+
+    func testLanguagePanelStaysInSettingsWhenResized() async throws {
+        let controller = PreferencesWindowController()
+        let host = NSHostingController(rootView: PreferencesView(controller: controller))
+        let window = NSWindow(contentViewController: host)
+        controller.selectTab(.grammar)
+        controller.panel = .ignoredLanguages
+        func languageField(in view: NSView) -> NSSearchField? {
+            if let field = view as? NSSearchField, field.placeholderString == "Search languages by name or code" { return field }
+            return view.subviews.lazy.compactMap { languageField(in: $0) }.first
+        }
+
+        for size in [NSSize(width: 920, height: 680), NSSize(width: 790, height: 500)] {
+            window.setContentSize(size)
+            for _ in 0 ..< 50 {
+                host.view.layoutSubtreeIfNeeded()
+                if languageField(in: host.view) != nil { break }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            let field = try XCTUnwrap(languageField(in: host.view))
+            XCTAssertTrue(field.window === window)
+            XCTAssertTrue(host.view.bounds.contains(field.convert(field.bounds, to: host.view)))
+        }
+        controller.selectTab(.general)
+        XCTAssertNil(controller.panel)
+    }
+
+    func testSettingsWindowRoutesMouseHistoryButtons() throws {
+        try requireDesktopWindows()
+        let controller = PreferencesWindowController()
+        let window = SettingsWindow(contentViewController: NSViewController())
+        window.navigation = controller
+        window.makeKeyAndOrderFront(nil)
+        defer { window.orderOut(nil) }
+        XCTAssertTrue(window.isKeyWindow)
+        func mouse(_ button: UInt32, _ type: CGEventType) throws {
+            let mouseButton = try XCTUnwrap(CGMouseButton(rawValue: button))
+            let cg = try XCTUnwrap(CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: .zero,
+                                           mouseButton: mouseButton))
+            try window.sendEvent(XCTUnwrap(NSEvent(cgEvent: cg)))
+        }
+
+        controller.selectTab(.dictionary)
+        controller.selectTab(.applications)
+        try mouse(3, .otherMouseDown)
+        XCTAssertEqual(controller.selectedTab, .applications)
+        try mouse(3, .otherMouseUp)
+        XCTAssertEqual(controller.selectedTab, .dictionary)
+        try mouse(4, .otherMouseDown)
+        try mouse(4, .otherMouseUp)
+        XCTAssertEqual(controller.selectedTab, .applications)
+        try mouse(4, .otherMouseUp)
+        XCTAssertFalse(controller.canGoForward)
+    }
+
     func testKeyboardSearchInOffscreenSettingsWindow() async throws {
         let controller = PreferencesWindowController()
         let host = NSHostingController(rootView: PreferencesView(controller: controller))

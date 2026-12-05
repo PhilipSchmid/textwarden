@@ -522,7 +522,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let preferencesView = PreferencesView()
         let hostingController = NSHostingController(rootView: preferencesView)
 
-        let window = NSWindow(contentViewController: hostingController)
+        let window = SettingsWindow(contentViewController: hostingController)
         PreferencesWindowController.shared.applyTheme(to: window)
         window.identifier = PreferencesWindowController.windowIdentifier
         window.title = PreferencesWindowController.shared.windowTitle
@@ -563,6 +563,7 @@ extension AppDelegate: NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         // When settings window closes, check if we should return to menu bar only mode
         if let window = notification.object as? NSWindow, window == settingsWindow {
+            PreferencesWindowController.shared.panel = nil
             Logger.debug("Settings windowWillClose - ActivationPolicy: \(NSApp.activationPolicy().rawValue)", category: Logger.ui)
 
             // Only return to accessory mode if Sketch Pad is not visible

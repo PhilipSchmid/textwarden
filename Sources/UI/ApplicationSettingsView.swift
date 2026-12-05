@@ -24,24 +24,8 @@ struct ApplicationSettingsView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Search field
-            HStack {
-                Image(systemName: "magnifyingglass")
-                    .foregroundColor(.secondary)
-                TextField("Search applications...", text: $searchText)
-                    .textFieldStyle(.plain)
-                if !searchText.isEmpty {
-                    Button(action: { searchText = "" }) {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundColor(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(8)
-            .background(Color(NSColor.controlBackgroundColor))
-            .cornerRadius(6)
-            .padding()
+            SearchField(text: $searchText, placeholder: "Search applications")
+                .padding()
 
             HStack {
                 Text("To exclude an app, choose Paused Until Resumed.")
@@ -162,8 +146,12 @@ struct ApplicationSettingsView: View {
                 }
 
                 if filteredSupportedApps.isEmpty, filteredOtherApps.isEmpty, filteredExcludedApps.isEmpty {
-                    Text("No matching applications. Use Pause Another App… to select one.")
-                        .foregroundStyle(.secondary)
+                    if searchText.isEmpty {
+                        Text("Use Pause Another App… to select an application.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ContentUnavailableView.search(text: searchText)
+                    }
                 }
             }
             .listStyle(.inset)
@@ -384,15 +372,11 @@ private struct ApplicationRow: View {
                         Text(app.bundleIdentifier)
                             .font(.caption)
                             .foregroundColor(.secondary)
-                        Button {
-                            copyToClipboard(app.bundleIdentifier)
-                        } label: {
-                            Image(systemName: "doc.on.doc")
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                        .help("Copy bundle identifier")
+                        SettingsCopyButton(title: "Copy bundle identifier", value: app.bundleIdentifier)
+                            .labelStyle(.iconOnly)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .buttonStyle(.plain)
                     }
 
                     if let statusDescription {
@@ -523,12 +507,6 @@ private struct ApplicationRow: View {
             get: { preferences.areUnderlinesEnabled(for: app.bundleIdentifier) },
             set: { preferences.setUnderlinesEnabled($0, for: app.bundleIdentifier) }
         ))
-    }
-
-    private func copyToClipboard(_ text: String) {
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(text, forType: .string)
     }
 }
 

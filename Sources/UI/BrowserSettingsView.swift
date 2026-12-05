@@ -3,6 +3,7 @@ import SafariServices
 import SwiftUI
 
 struct BrowserSettingsView: View {
+    @EnvironmentObject private var navigation: PreferencesWindowController
     @ObservedObject private var integration = BrowserIntegration.shared
     @State private var chromeURL: URL?
     @State private var braveURL: URL?
@@ -10,7 +11,6 @@ struct BrowserSettingsView: View {
     @State private var firefoxURL: URL?
     @State private var zenURL: URL?
     @State private var vivaldiURL: URL?
-    @State private var showingSetup: BrowserExtensionSetup?
 
     var body: some View {
         Form {
@@ -72,9 +72,6 @@ struct BrowserSettingsView: View {
         }
         .formStyle(.grouped)
         .padding()
-        .sheet(item: $showingSetup) { browser in
-            BrowserExtensionSetupView(browser: browser)
-        }
         .onAppear { refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in refresh() }
     }
@@ -96,7 +93,7 @@ struct BrowserSettingsView: View {
             Spacer()
             if browserURL != nil {
                 Button(connected ? "Manage Extension…" : "Install Extension…") {
-                    showingSetup = BrowserExtensionSetup(id: bundleID, name: name)
+                    navigation.panel = .browserExtension(bundleID: bundleID, name: name)
                 }
                 .accessibilityLabel("\(connected ? "Manage" : "Install") extension for \(name)")
             }
@@ -130,23 +127,10 @@ struct BrowserSettingsView: View {
     }
 }
 
-private struct BrowserExtensionSetup: Identifiable {
-    let id: String
+struct BrowserExtensionSetupView: View {
+    let bundleID: String
     let name: String
-}
-
-private struct BrowserExtensionSetupView: View {
-    let browser: BrowserExtensionSetup
-    @Environment(\.dismiss) private var dismiss
     @State private var feedback: String?
-
-    private var bundleID: String {
-        browser.id
-    }
-
-    private var name: String {
-        browser.name
-    }
 
     var body: some View {
         let isSafari = bundleID == "com.apple.Safari"
@@ -170,13 +154,8 @@ private struct BrowserExtensionSetupView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("1. Open the extensions page").font(.headline)
                     if let address {
-                        Text("Paste \(address) into \(name)’s address bar and press Return.")
-                        Button("Copy Extensions Address") {
-                            let pasteboard = NSPasteboard.general
-                            pasteboard.clearContents()
-                            feedback = pasteboard.setString(address, forType: .string)
-                                ? "Copied \(address)." : "Could not copy \(address)."
-                        }
+                        Text("Paste \(Text(verbatim: address).monospaced()) into \(name)’s address bar and press Return.")
+                        SettingsCopyButton(title: "Copy Extensions Address", value: address)
                     } else {
                         Button("Open \(name) Extensions") { openExtensions(bundleID, temporary: isGecko) }
                     }
@@ -203,19 +182,11 @@ private struct BrowserExtensionSetupView: View {
                 ? "Keep TextWarden running. On a web page, open the settings icon in Zen’s address bar, click the TextWarden feather, then click a text field."
                 : "Keep TextWarden running. On a web page, click TextWarden in \(name)’s toolbar, then click a text field.")
                 .foregroundStyle(.secondary)
-            HStack {
-                Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
-            }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(20)
-        .frame(width: 460)
-        .onExitCommand { dismiss() }
         .task {
             guard BrowserSetup.hostDirectories[bundleID] != nil else { return }
             do {
-                try await Task.detached(priority: .userInitiated) { try BrowserSetup.registerHost(for: browser.id) }.value
+                try await Task.detached(priority: .userInitiated) { try BrowserSetup.registerHost(for: bundleID) }.value
             } catch {
                 guard !Task.isCancelled else { return }
                 feedback = "Could not configure \(name)’s connection: \(error.localizedDescription)"
