@@ -442,8 +442,7 @@ private struct CustomVocabularyContent: View {
 
                 // Search field (only show when there are words)
                 if !dictionaryWords.isEmpty {
-                    SearchField(text: $searchText, placeholder: "Search \(dictionaryWords.count) words...")
-                        .frame(height: 22)
+                    SearchField(text: $searchText, placeholder: "Search dictionary words")
                 }
 
                 // Word list
@@ -453,10 +452,7 @@ private struct CustomVocabularyContent: View {
                         .font(.subheadline)
                         .padding(.vertical, 8)
                 } else if filteredWords.isEmpty, !searchText.isEmpty {
-                    Text("No matching words")
-                        .foregroundColor(.secondary)
-                        .font(.subheadline)
-                        .padding(.vertical, 8)
+                    ContentUnavailableView.search(text: searchText)
                 } else {
                     ForEach(filteredWords, id: \.self) { word in
                         HStack {
@@ -479,7 +475,7 @@ private struct CustomVocabularyContent: View {
             } header: {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Custom Dictionary")
+                        Text("Custom Dictionary (\(dictionaryWords.count))")
                             .font(.headline)
                         Text("Words added here won't be flagged as spelling errors")
                             .font(.caption)
@@ -512,8 +508,7 @@ private struct CustomVocabularyContent: View {
             Section {
                 // Search field (only show when there are ignored words)
                 if !preferences.ignoredErrorTexts.isEmpty {
-                    SearchField(text: $ignoredSearchText, placeholder: "Search \(preferences.ignoredErrorTexts.count) words...")
-                        .frame(height: 22)
+                    SearchField(text: $ignoredSearchText, placeholder: "Search ignored words")
                 }
 
                 // Word list
@@ -523,10 +518,7 @@ private struct CustomVocabularyContent: View {
                         .font(.subheadline)
                         .padding(.vertical, 8)
                 } else if filteredIgnoredTexts.isEmpty, !ignoredSearchText.isEmpty {
-                    Text("No matching words")
-                        .foregroundColor(.secondary)
-                        .font(.subheadline)
-                        .padding(.vertical, 8)
+                    ContentUnavailableView.search(text: ignoredSearchText)
                 } else {
                     ForEach(filteredIgnoredTexts, id: \.self) { ignoredText in
                         HStack {
@@ -552,6 +544,7 @@ private struct CustomVocabularyContent: View {
                                     .foregroundColor(.secondary)
                             }
                             .buttonStyle(.plain)
+                            .accessibilityLabel("Stop ignoring \(ignoredText)")
                             .help("Stop ignoring (will be checked again)")
                         }
                         .settingAnchor("ignored:\(ignoredText)")
@@ -560,7 +553,7 @@ private struct CustomVocabularyContent: View {
             } header: {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Ignored Words")
+                        Text("Ignored Words (\(preferences.ignoredErrorTexts.count))")
                             .font(.headline)
                         Text("Errors you've dismissed. Click + to add to dictionary instead.")
                             .font(.caption)
@@ -1094,35 +1087,11 @@ struct CustomVocabularyView: View {
 
             Divider()
 
-            // Search field - inline, modern style (only show if there are words)
             if !dictionaryWords.isEmpty {
-                HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundColor(.secondary)
-                        .font(.body)
-
-                    TextField("Search words", text: $searchText)
-                        .textFieldStyle(.plain)
-
-                    if !searchText.isEmpty {
-                        Button {
-                            searchText = ""
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(Color(nsColor: .controlBackgroundColor))
-                )
-                .padding(.horizontal)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
+                SearchField(text: $searchText, placeholder: "Search dictionary words")
+                    .padding(.horizontal)
+                    .padding(.top, 12)
+                    .padding(.bottom, 8)
             }
 
             // Word list

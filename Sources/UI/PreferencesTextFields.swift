@@ -65,30 +65,42 @@ struct LeftAlignedTextField: NSViewRepresentable {
 // MARK: - Native macOS Search Field
 
 /// A native macOS search field wrapper for SwiftUI
-struct SearchField: NSViewRepresentable {
+struct SearchField: View {
     @Binding var text: String
-    var placeholder: String = "Search..."
-    var controlSize: NSControl.ControlSize = .regular
+    var placeholder: String
     var focusRequest = 0
     var onCommand: ((Selector) -> Bool)?
 
+    var body: some View {
+        NativeSearchField(text: $text, placeholder: placeholder, focusRequest: focusRequest, onCommand: onCommand)
+            .controlSize(.large)
+    }
+}
+
+private struct NativeSearchField: NSViewRepresentable {
+    @Binding var text: String
+    let placeholder: String
+    let focusRequest: Int
+    let onCommand: ((Selector) -> Bool)?
+
     func makeNSView(context: Context) -> NSSearchField {
         let searchField = NSSearchField()
-        searchField.controlSize = controlSize
-        searchField.font = .systemFont(ofSize: NSFont.systemFontSize(for: controlSize))
+        searchField.controlSize = .large
+        searchField.font = .systemFont(ofSize: NSFont.systemFontSize(for: .large))
         searchField.placeholderString = placeholder
+        searchField.setAccessibilityLabel(placeholder)
         searchField.delegate = context.coordinator
         searchField.bezelStyle = .roundedBezel
         searchField.focusRingType = .exterior
         return searchField
     }
 
-    func sizeThatFits(_ proposal: ProposedViewSize, nsView _: NSSearchField, context _: Context) -> CGSize? {
-        guard controlSize == .large, let width = proposal.width, let height = proposal.height else { return nil }
-        return CGSize(width: width, height: height)
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSSearchField, context _: Context) -> CGSize? {
+        CGSize(width: proposal.width ?? nsView.fittingSize.width, height: 28)
     }
 
     func updateNSView(_ nsView: NSSearchField, context: Context) {
+        nsView.isEnabled = context.environment.isEnabled
         context.coordinator.onCommand = onCommand
         if context.coordinator.lastFocusRequest != focusRequest {
             context.coordinator.lastFocusRequest = focusRequest
@@ -123,6 +135,41 @@ struct SearchField: NSViewRepresentable {
             if let searchField = obj.object as? NSSearchField {
                 text = searchField.stringValue
             }
+        }
+    }
+}
+
+// MARK: - Settings Copy Button
+
+struct SettingsCopyButton: View {
+    let title: String
+    let value: String
+    @State private var copiedAt: Date?
+    @State private var failed = false
+
+    var body: some View {
+        Button {
+            failed = !ClipboardManager.copy(value)
+            copiedAt = failed ? nil : Date()
+            AccessibilityAnnouncement.post(failed ? "Copy failed. Try again." : "Copied to clipboard.")
+        } label: {
+            ZStack {
+                Label(title, systemImage: "doc.on.doc")
+                    .opacity(copiedAt == nil && !failed ? 1 : 0)
+                if copiedAt != nil {
+                    Label("Copied", systemImage: "checkmark")
+                } else if failed {
+                    Label("Copy failed", systemImage: "exclamationmark.triangle")
+                }
+            }
+        }
+        .accessibilityLabel(title)
+        .accessibilityValue(failed ? "Copy failed" : copiedAt == nil ? "" : "Copied")
+        .help(failed ? "Copy failed. Click to retry." : title)
+        .task(id: copiedAt) {
+            guard copiedAt != nil else { return }
+            do { try await Task.sleep(for: .seconds(2)) } catch { return }
+            copiedAt = nil
         }
     }
 }

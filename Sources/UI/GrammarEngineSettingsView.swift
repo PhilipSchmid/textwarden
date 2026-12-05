@@ -233,7 +233,7 @@ private struct GrammarSettingsHeader: View {
 
 struct GrammarLanguageSettingsView: View {
     @ObservedObject var preferences: UserPreferences
-    @State private var editingIgnoredLanguages = false
+    @EnvironmentObject private var navigation: PreferencesWindowController
 
     private var ignoredLanguagesSummary: String {
         let names = UserPreferences.availableLanguages
@@ -280,7 +280,7 @@ struct GrammarLanguageSettingsView: View {
 
             if preferences.enableLanguageDetection {
                 LabeledContent {
-                    Button("Edit…") { editingIgnoredLanguages = true }
+                    Button("Edit…") { navigation.panel = .ignoredLanguages }
                         .accessibilityLabel("Edit languages to ignore")
                 } label: {
                     Text("Languages to ignore")
@@ -290,20 +290,6 @@ struct GrammarLanguageSettingsView: View {
                         .help(ignoredLanguagesSummary)
                 }
                 .settingAnchor("Languages to ignore")
-                .sheet(isPresented: $editingIgnoredLanguages) {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text("Languages to ignore").font(.title2.bold())
-                        LanguageSelectorView(selectedLanguageCodes: $preferences.excludedLanguages)
-                        HStack {
-                            Spacer()
-                            Button("Done") { editingIgnoredLanguages = false }
-                                .keyboardShortcut(.defaultAction)
-                        }
-                    }
-                    .padding(20)
-                    .frame(width: 440)
-                    .onExitCommand { editingIgnoredLanguages = false }
-                }
             }
         } header: {
             GrammarSettingsHeader(title: "Language preferences", icon: "globe",
@@ -375,7 +361,6 @@ private struct WritingLanguagePicker: View {
 
 private struct LocalServerSetup: View {
     @State private var expanded = false
-    @State private var copied = false
 
     private let install = "brew install languagetool"
     private let start = "brew services start languagetool"
@@ -416,12 +401,7 @@ private struct LocalServerSetup: View {
                     .background(.background, in: RoundedRectangle(cornerRadius: 6))
 
                     HStack(spacing: 14) {
-                        Button {
-                            ClipboardManager.copy([install, start].joined(separator: "\n"))
-                            copied = true
-                        } label: {
-                            Label(copied ? "Copied" : "Copy commands", systemImage: copied ? "checkmark" : "doc.on.doc")
-                        }
+                        SettingsCopyButton(title: "Copy commands", value: [install, start].joined(separator: "\n"))
                         if let guide = URL(string: "https://dev.languagetool.org/http-server") {
                             Link("LanguageTool server guide", destination: guide)
                         }
@@ -432,11 +412,6 @@ private struct LocalServerSetup: View {
                 .font(.callout)
                 .padding(.vertical, 6)
             }
-        }
-        .task(id: copied) {
-            guard copied else { return }
-            do { try await Task.sleep(for: .seconds(2)) } catch { return }
-            copied = false
         }
     }
 }

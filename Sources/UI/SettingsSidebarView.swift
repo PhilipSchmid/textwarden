@@ -6,7 +6,6 @@ struct PreferencesView: View {
     @ObservedObject private var vocabulary = CustomVocabulary.shared
     @State private var installedApps: [SettingsSearchItem] = []
     @State private var highlighted: String?
-    @State private var focusRequest = 0
 
     private var searching: Bool {
         controller.isSearching
@@ -29,7 +28,7 @@ struct PreferencesView: View {
         let results = groups.flatMap(\.items)
         NavigationSplitView(columnVisibility: .constant(.all)) {
             VStack(alignment: .leading, spacing: 10) {
-                SearchField(text: $controller.query, placeholder: "Search settings", controlSize: .large, focusRequest: focusRequest) { command in
+                SearchField(text: $controller.query, placeholder: "Search settings", focusRequest: controller.searchFocusRequest) { command in
                     switch command {
                     case #selector(NSResponder.moveDown(_:)): return move(1, in: results)
                     case #selector(NSResponder.moveUp(_:)): return move(-1, in: results)
@@ -43,8 +42,6 @@ struct PreferencesView: View {
                     default: return false
                     }
                 }
-                .frame(height: 28)
-                .controlSize(.large)
                 .help("Search all settings (⌘F)")
                 .accessibilityLabel("Search settings")
                 .padding(.horizontal, 10)
@@ -139,16 +136,14 @@ struct PreferencesView: View {
                 ToolbarItemGroup(placement: .navigation) {
                     Button("Back", systemImage: "chevron.backward") {
                         controller.goBack()
-                        if searching { focusRequest += 1 }
                     }
-                    .disabled(!controller.canGoBack)
+                    .disabled(controller.panel != nil || !controller.canGoBack)
                     .keyboardShortcut("[", modifiers: .command)
                     .help("Back (⌘[)")
                     Button("Forward", systemImage: "chevron.forward") {
                         controller.goForward()
-                        if searching { focusRequest += 1 }
                     }
-                    .disabled(!controller.canGoForward)
+                    .disabled(controller.panel != nil || !controller.canGoForward)
                     .keyboardShortcut("]", modifiers: .command)
                     .help("Forward (⌘])")
                 }
@@ -158,17 +153,27 @@ struct PreferencesView: View {
         .frame(minWidth: 790, minHeight: 500)
         .background(Color(nsColor: .windowBackgroundColor))
         .background {
-            Button("Find in Settings") { focusRequest += 1 }
+            Button("Find in Settings") { controller.searchFocusRequest += 1 }
                 .keyboardShortcut("f", modifiers: .command)
                 .opacity(0).accessibilityHidden(true)
         }
+        .environmentObject(controller)
+        .disabled(controller.panel != nil)
+        .accessibilityHidden(controller.panel != nil)
+        .overlay {
+            if let panel = controller.panel {
+                panelOverlay(panel)
+            }
+        }
         .onExitCommand {
-            if searching {
+            if controller.panel != nil {
+                controller.panel = nil
+            } else if searching {
                 controller.query = ""
-                focusRequest += 1
+                controller.searchFocusRequest += 1
             } else if controller.destination != nil {
                 controller.goBack()
-                focusRequest += 1
+                if !searching { controller.searchFocusRequest += 1 }
             }
         }
         .onChange(of: controller.query) { highlighted = nil }
@@ -177,6 +182,47 @@ struct PreferencesView: View {
             let ids = ApplicationSettingsView.applicationIDs(preferences: preferences)
             let entries = await Task.detached(priority: .userInitiated) { SettingsSearchItem.applications(ids) }.value
             if !Task.isCancelled { installedApps = entries }
+        }
+    }
+
+    private func panelOverlay(_ panel: SettingsPanel) -> some View {
+        GeometryReader { geometry in
+            ZStack {
+                Color.black.opacity(0.28)
+                    .ignoresSafeArea(.container, edges: .top)
+                    .onTapGesture { controller.panel = nil }
+                    .accessibilityHidden(true)
+                VStack(alignment: .trailing, spacing: 16) {
+                    switch panel {
+                    case .ignoredLanguages:
+                        VStack(alignment: .leading, spacing: 16) {
+                            Text("Languages to ignore").font(.title2.bold())
+                            LanguageSelectorView(selectedLanguageCodes: $preferences.excludedLanguages,
+                                                 maxHeight: min(300, max(80, geometry.size.height - 210)),
+                                                 dismissEditor: { controller.panel = nil })
+                        }
+                    case let .browserExtension(bundleID, name):
+                        ViewThatFits(in: .vertical) {
+                            BrowserExtensionSetupView(bundleID: bundleID, name: name)
+                                .fixedSize(horizontal: false, vertical: true)
+                            ScrollView { BrowserExtensionSetupView(bundleID: bundleID, name: name) }
+                        }
+                    }
+                    Button("Done") { controller.panel = nil }
+                        .keyboardShortcut(.defaultAction)
+                }
+                .padding(20)
+                .frame(width: min(460, geometry.size.width - 32))
+                .background {
+                    RoundedRectangle(cornerRadius: 12)
+                        .fill(.regularMaterial)
+                        .shadow(color: .black.opacity(0.18), radius: 8, y: 3)
+                }
+                .padding(16)
+                .accessibilityElement(children: .contain)
+                .accessibilityAddTraits(.isModal)
+                .accessibilityIdentifier("settings.subpanel")
+            }
         }
     }
 

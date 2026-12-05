@@ -5,7 +5,6 @@
 //  General checking, login, and permission settings.
 //
 
-import AppKit
 import LaunchAtLogin
 import SwiftUI
 
@@ -14,7 +13,6 @@ import SwiftUI
 struct GeneralPreferencesView: View {
     @ObservedObject var preferences: UserPreferences
     @ObservedObject private var permissionManager = PermissionManager.shared
-    @State private var showingPermissionDialog = false
 
     var body: some View {
         Form {
@@ -22,91 +20,59 @@ struct GeneralPreferencesView: View {
 
             Section {
                 VStack(alignment: .leading, spacing: 8) {
-                    Picker("Grammar checking:", selection: $preferences.pauseDuration) {
+                    Picker("TextWarden status", selection: $preferences.pauseDuration) {
                         ForEach(PauseDuration.allCases, id: \.self) { duration in
                             Text(duration.rawValue).tag(duration)
                         }
                     }
-                    .help("Pause grammar checking temporarily or indefinitely")
+                    .help("Resume or pause automatic grammar and style suggestions across apps")
 
-                    if preferences.pauseDuration == .oneHour, let until = preferences.pausedUntil {
-                        Text("Will resume at \(until.formatted(date: .omitted, time: .shortened))")
+                    if let until = preferences.pausedUntil, preferences.pauseDuration != .active {
+                        Text("Will resume at \(until.formatted(date: .abbreviated, time: .shortened))")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
                 }
-                .settingAnchor("Grammar checking")
+                .settingAnchor("TextWarden status")
 
                 LaunchAtLogin.Toggle()
                     .settingAnchor("Launch at login")
             } header: {
-                Text("Checking")
+                Text("Text checking")
             }
 
-            // Accessibility Permission Section
-            Section {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Image(systemName: permissionManager.isPermissionGranted ? "checkmark.circle.fill" : "xmark.circle.fill")
-                            .font(.title2)
-                            .foregroundColor(permissionManager.isPermissionGranted ? .green : .red)
-
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Accessibility Permission")
-                                .font(.headline)
-                            Text(permissionManager.isPermissionGranted ? "Granted" : "Not Granted")
-                                .font(.subheadline)
-                                .foregroundColor(permissionManager.isPermissionGranted ? .green : .red)
+            Section("Permissions") {
+                VStack(alignment: .leading, spacing: 6) {
+                    LabeledContent("Accessibility") {
+                        Label {
+                            Text(permissionManager.isPermissionGranted ? "Granted" : "Permission needed")
+                        } icon: {
+                            Image(systemName: permissionManager.isPermissionGranted ? "checkmark.circle.fill" : "exclamationmark.circle")
+                                .foregroundStyle(permissionManager.isPermissionGranted ? Color.green : Color.orange)
                         }
-
-                        Spacer()
+                        .font(.callout)
+                        .labelStyle(.titleAndIcon)
                     }
 
-                    Text(permissionManager.isPermissionGranted ?
-                        "TextWarden has the necessary permissions to monitor your text and provide grammar checking." :
-                        "TextWarden needs Accessibility permissions to monitor your text.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
+                    Text("Allows TextWarden to read editable text and apply suggestions in other apps.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+
+                    Button("Open Accessibility Settings…") {
+                        permissionManager.openSystemSettings()
+                    }
+                    .buttonStyle(.link)
 
                     if !permissionManager.isPermissionGranted {
-                        HStack(spacing: 12) {
-                            Button {
-                                permissionManager.requestPermission()
-                                showingPermissionDialog = true
-                            } label: {
-                                HStack {
-                                    Image(systemName: "lock.open")
-                                    Text("Request Permission")
-                                }
-                            }
-                            .buttonStyle(.borderedProminent)
-
-                            Button {
-                                permissionManager.openSystemSettings()
-                            } label: {
-                                HStack {
-                                    Image(systemName: "gearshape")
-                                    Text("Open System Settings")
-                                }
-                            }
-                            .buttonStyle(.bordered)
+                        Button("Request Permission…") {
+                            permissionManager.requestPermission()
                         }
                     }
                 }
-                .settingAnchor("Accessibility Permission")
-            } header: {
-                Text("Permissions")
-                    .font(.headline)
+                .settingAnchor("Accessibility")
             }
         }
         .formStyle(.grouped)
         .padding()
-        .alert("Permission Requested", isPresented: $showingPermissionDialog) {
-            Button("OK") {
-                showingPermissionDialog = false
-            }
-        } message: {
-            Text("Please check System Settings to grant Accessibility permission to TextWarden.")
-        }
     }
 }

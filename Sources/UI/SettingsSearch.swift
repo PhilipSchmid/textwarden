@@ -74,9 +74,9 @@ struct SettingsSearchItem: Identifiable, Hashable {
         let readabilityRequired = preferences.readabilityEnabled ? nil : "Enable Readability Analysis"
         let styleRequired = preferences.enableStyleChecking ? nil : "Enable AI Style Suggestions"
         var items: [Self] = [
-            .init(.general, "Checking", "Grammar checking", PauseDuration.allCases.map(\.rawValue).joined(separator: " ")),
-            .init(.general, "Checking", "Launch at login", "startup automatically"),
-            .init(.general, "Permissions", "Accessibility Permission", "grant request open system settings"),
+            .init(.general, "Text checking", "TextWarden status", "global pause resume grammar checking spelling style suggestions " + PauseDuration.allCases.map(\.rawValue).joined(separator: " ")),
+            .init(.general, "Text checking", "Launch at login", "startup automatically"),
+            .init(.general, "Permissions", "Accessibility", "permission granted request open accessibility settings system privacy security"),
             .init(.appearance, "Suggestion Popover", "Popover position", UserPreferences.suggestionPositions.joined(separator: " ")),
             .init(.appearance, "Suggestion Popover", "Show on hover"),
             .init(.appearance, "Suggestion Popover", "Text size", "font size"),
