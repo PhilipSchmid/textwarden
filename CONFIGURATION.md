@@ -275,7 +275,7 @@ For an eligible app without a dedicated configuration, TextWarden asks whether t
 
 ### Apps paused by default
 
-Terminal, iTerm2, Hyper, Warp, Alacritty, Kitty, WezTerm, Ghostty, and Terax are paused until resumed by default. Choose **Try Safely** to opt in. Existing explicit per-app choices are preserved; command output and code can produce noisy suggestions.
+Terminal, iTerm2, Hyper, Warp, Alacritty, Kitty, WezTerm, Ghostty, Rex, and Terax are paused until resumed by default. Choose **Try Safely** to opt in. Existing explicit per-app choices are preserved; command output and code can produce noisy suggestions.
 
 ### Per-app controls
 

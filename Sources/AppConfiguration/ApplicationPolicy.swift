@@ -269,5 +269,6 @@ enum ApplicationPolicy: Equatable {
         "net.kovidgoyal.kitty": .pausedByDefault,
         "com.github.wez.wezterm": .pausedByDefault,
         "com.mitchellh.ghostty": .pausedByDefault,
+        "com.superlogical.rex": .pausedByDefault, // Rex terminal
     ]
 }
