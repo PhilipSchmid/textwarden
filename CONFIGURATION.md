@@ -2,7 +2,7 @@
 
 Open **Preferences** from the TextWarden menu bar icon to change grammar checking, app support, appearance, Apple Intelligence features, and diagnostics.
 
-Choose a page in the Settings sidebar or press **⌘F** to find a control, application, website rule, or dictionary entry. Use the arrow keys and Return to open a result. Use the toolbar arrows, **⌘[** / **⌘]**, or your mouse’s Back and Forward buttons to revisit pages and search results. If your mouse uses an app-specific shortcut profile, assign those shortcuts to its side buttons for TextWarden.
+Choose a page in the Settings sidebar or press **⌘F** to find a control, application, website rule, or dictionary entry. Use the arrow keys and Return to open a result. Use the toolbar arrows, **⌘[** / **⌘]**, or your mouse’s Back and Forward buttons to revisit pages and search results. Settings also accepts the horizontal swipe gestures that mouse drivers can send for Back and Forward. If you use a custom shortcut profile for TextWarden, assign **⌘[** and **⌘]** to those buttons.
 
 ## General
 
