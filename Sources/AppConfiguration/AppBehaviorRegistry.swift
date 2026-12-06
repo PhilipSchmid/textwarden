@@ -50,7 +50,11 @@ final class AppBehaviorRegistry {
         register(SlackBehavior())
         register(NotionBehavior())
         register(ObsidianBehavior())
-        register(T3CodeBehavior())
+        for configuration in [AppConfiguration.t3code, .deepSeekHarness] {
+            for bundleID in configuration.bundleIDs {
+                register(TextRunComposerBehavior(bundleIdentifier: bundleID, displayName: configuration.displayName))
+            }
+        }
         register(ClaudeBehavior())
         for bundleID in AppConfiguration.chatgpt.bundleIDs {
             register(ChatGPTBehavior(bundleIdentifier: bundleID))

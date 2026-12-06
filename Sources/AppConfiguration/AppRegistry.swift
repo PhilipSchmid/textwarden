@@ -117,6 +117,7 @@ final class AppRegistry {
         register(.notion)
         register(.obsidian)
         register(.t3code)
+        register(.deepSeekHarness)
         register(.mail)
         register(.messages)
         register(.notes)
@@ -141,6 +142,20 @@ final class AppRegistry {
 // MARK: - Built-in Configurations
 
 extension AppConfiguration {
+    private static let textRunComposerFeatures = AppFeatures(
+        visualUnderlinesEnabled: true,
+        textReplacementMethod: .browserStyle,
+        requiresTypingPause: false,
+        supportsFormattedText: false,
+        childElementTraversal: false,
+        delaysAXNotifications: false,
+        focusBouncesDuringPaste: false,
+        requiresFullReanalysisAfterReplacement: true,
+        defersTextExtraction: false,
+        requiresFrameValidation: false,
+        hasTextMarkerIndexOffset: false
+    )
+
     // MARK: - T3 Code
 
     /// The composer reports empty range bounds. Its child text runs expose the exact ranges.
@@ -151,19 +166,19 @@ extension AppConfiguration {
         category: .electron,
         parserType: .t3code,
         preferredStrategies: [.textRuns],
-        features: AppFeatures(
-            visualUnderlinesEnabled: true,
-            textReplacementMethod: .browserStyle,
-            requiresTypingPause: false,
-            supportsFormattedText: false,
-            childElementTraversal: false,
-            delaysAXNotifications: false,
-            focusBouncesDuringPaste: false,
-            requiresFullReanalysisAfterReplacement: true,
-            defersTextExtraction: false,
-            requiresFrameValidation: false,
-            hasTextMarkerIndexOffset: false
-        )
+        features: textRunComposerFeatures
+    )
+
+    // MARK: - DeepSeek Harness
+
+    static let deepSeekHarness = AppConfiguration(
+        identifier: "deepseek-harness",
+        displayName: "DeepSeek Harness",
+        bundleIDs: ["com.deepseek.dsh"],
+        category: .electron,
+        parserType: .deepSeekHarness,
+        preferredStrategies: [.textRuns],
+        features: textRunComposerFeatures
     )
 
     // MARK: - Obsidian

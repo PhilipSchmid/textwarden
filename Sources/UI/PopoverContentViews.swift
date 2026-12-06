@@ -1237,6 +1237,7 @@ struct GrammarSuggestionList: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(RoundedRectangle(cornerRadius: 6).fill(hoveredIndex == index ? colors.link.opacity(0.12) : .clear))
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .help(shortcut.map { "Apply suggestion (\($0))" } ?? "Apply suggestion")

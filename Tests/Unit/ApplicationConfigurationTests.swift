@@ -128,6 +128,24 @@ final class ApplicationConfigurationTests: XCTestCase {
         XCTAssertEqual(parser.preprocessText("  📎 draft\n"), "  📎 draft\n")
     }
 
+    func testDeepSeekHarnessChecksItsComposerAndReplacesUsingUTF16() {
+        let bundleID = "com.deepseek.dsh"
+        let config = AppRegistry.shared.configuration(for: bundleID)
+        XCTAssertEqual(AppRegistry.shared.policy(for: bundleID), .supported)
+        XCTAssertEqual(config.preferredStrategies, [.textRuns])
+        XCTAssertEqual(config.features.textReplacementMethod, .browserStyle)
+        XCTAssertFalse(config.features.childElementTraversal)
+        XCTAssertTrue(config.features.visualUnderlinesEnabled)
+        let behavior = AppBehaviorRegistry.shared.behavior(for: bundleID)
+        XCTAssertTrue(behavior.usesUTF16TextIndices)
+        XCTAssertTrue(behavior.requiresUnchangedTextBeforePaste)
+        XCTAssertTrue(ContentParserFactory.shared.parser(for: bundleID) is DeepSeekHarnessContentParser)
+        XCTAssertTrue(DeepSeekHarnessContentParser.isComposer(inputClasses: ["JZLxKW_input"], parentClasses: ["JZLxKW_grow"]))
+        XCTAssertFalse(DeepSeekHarnessContentParser.isComposer(inputClasses: ["Search_input"], parentClasses: ["JZLxKW_grow"]))
+        XCTAssertFalse(DeepSeekHarnessContentParser.isComposer(inputClasses: [], parentClasses: []))
+        XCTAssertEqual(AppRegistry.shared.policy(for: "com.deepseek.dsh.helper"), .safeTrial)
+    }
+
     func testMatchesTextRunsInOrderUsingUTF16Offsets() {
         let text = "🎉 eror\neror" as NSString
 

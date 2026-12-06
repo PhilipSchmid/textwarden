@@ -28,6 +28,7 @@ final class ContentParserFactory {
             .browser: BrowserContentParser(bundleIdentifier: "browser"),
             .notion: NotionContentParser(bundleIdentifier: "notion"),
             .t3code: T3CodeContentParser(),
+            .deepSeekHarness: DeepSeekHarnessContentParser(),
             .obsidian: ObsidianContentParser(),
             .teams: TeamsContentParser(),
             .mail: MailContentParser(),

@@ -168,6 +168,7 @@ TextWarden is tuned for the apps below. Some apps give macOS less information ab
 | Slack | Full | Full |
 | Claude | Full | Full |
 | ChatGPT | Full | Full |
+| [DeepSeek Harness](docs/applications/DEEPSEEK-HARNESS.md) | Prompt composer | Prompt composer |
 | Perplexity | Full | Full |
 | T3 Code | Full | Full |
 | Safari | Full | Full[^extension] |

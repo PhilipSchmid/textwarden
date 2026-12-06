@@ -24,6 +24,7 @@ enum AppCategory {
 enum ParserType {
     case generic
     case t3code
+    case deepSeekHarness
     case slack
     case claude
     case browser
