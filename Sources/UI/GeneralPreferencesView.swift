@@ -65,7 +65,7 @@ struct GeneralPreferencesView: View {
 
                     if !permissionManager.isPermissionGranted {
                         Button("Request Permission…") {
-                            permissionManager.requestPermission()
+                            NSApp.sendAction(#selector(AppDelegate.requestAccessibilityPermission), to: nil, from: nil)
                         }
                     }
                 }

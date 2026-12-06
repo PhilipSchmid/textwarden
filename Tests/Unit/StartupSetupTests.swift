@@ -47,6 +47,31 @@ final class StartupSetupTests: XCTestCase {
     }
 
     @MainActor
+    func testRequestPermissionShowsRecoveryBeforeOpeningTheGuide() throws {
+        try requireDesktopWindows()
+        let permission = PermissionManager.shared
+        try XCTSkipIf(permission.isPermissionGranted, "Requires a test host without Accessibility access")
+        let preferences = UserPreferences.shared
+        let completed = preferences.hasCompletedOnboarding
+        let previousCallback = permission.onPermissionGranted
+        let activationPolicy = NSApp.activationPolicy()
+        let delegate = AppDelegate()
+        defer {
+            delegate.closeOnboardingWindow()
+            permission.onPermissionGranted = previousCallback
+            preferences.hasCompletedOnboarding = completed
+            NSApp.setActivationPolicy(activationPolicy)
+        }
+        preferences.hasCompletedOnboarding = true
+        delegate.requestAccessibilityPermission()
+        let panel = try XCTUnwrap(delegate.onboardingWindow as? AccessibilityRecoveryPanel)
+        XCTAssertTrue(panel.isVisible)
+        XCTAssertNotEqual(panel.level, .floating, "The guide opens after the user chooses Open System Settings")
+        delegate.requestAccessibilityPermission()
+        XCTAssertIdentical(delegate.onboardingWindow, panel)
+    }
+
+    @MainActor
     func testGrantClosesRecoveryButKeepsFirstRunOpen() throws {
         try requireDesktopWindows()
         let delegate = AppDelegate()
