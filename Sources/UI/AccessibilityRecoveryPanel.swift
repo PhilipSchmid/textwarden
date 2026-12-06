@@ -42,6 +42,37 @@ final class AccessibilityRecoveryPanel: NSPanel {
         }
     }
 
+    func showAccessGranted(restored: Bool = false) {
+        guard isVisible else { return }
+        title = restored ? "Access restored" : "Access granted"
+        let topLeft = CGPoint(x: frame.minX, y: frame.maxY)
+        present(VStack(alignment: .leading, spacing: 10) {
+            Label {
+                Text(verbatim: title)
+            } icon: {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+            }
+            .font(.title2.bold())
+            .accessibilityAddTraits(.isHeader)
+            Text("TextWarden can now check text and apply suggestions in other apps.")
+                .foregroundStyle(.secondary)
+            HStack {
+                Spacer()
+                Button("Done") { [weak self] in self?.close() }
+                    .keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(20)
+        .frame(width: 360, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true))
+        setFrameTopLeftPoint(topLeft)
+        AccessibilityAnnouncement.post("TextWarden. " + title)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
+            guard let self, isVisible else { return }
+            close()
+        }
+    }
+
     private func present(_ view: some View) {
         let host = NSHostingView(rootView: view)
         contentView = host
@@ -187,9 +218,9 @@ private struct PermissionSwitchDemo: View {
                 Image(nsImage: NSCursor.arrow.image)
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 20, height: 24)
-                    .scaleEffect(phase == .press ? 0.8 : 1, anchor: .topLeading)
-                    .offset(x: showPointer ? 7 : -7, y: showPointer ? 10 : 14)
+                    .frame(width: 32, height: 38)
+                    .scaleEffect(phase == .press ? 0.86 : 1, anchor: .topLeading)
+                    .offset(x: showPointer ? 12 : -2, y: showPointer ? 12 : 16)
                     .opacity(showPointer ? 1 : 0)
             }
             .accessibilityHidden(true)

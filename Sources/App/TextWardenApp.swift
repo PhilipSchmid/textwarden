@@ -340,7 +340,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func handlePermissionGranted(for setup: StartupSetup) {
         analysisCoordinator = AnalysisCoordinator.shared
         if setup == .restoreAccessibility {
-            closeOnboardingWindow()
+            (onboardingWindow as? AccessibilityRecoveryPanel)?.showAccessGranted(restored: true)
         }
         Logger.info("Analysis coordinator initialized after Accessibility access was granted", category: Logger.lifecycle)
     }

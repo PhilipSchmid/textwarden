@@ -48,50 +48,7 @@ class PermissionManager: ObservableObject {
         return trusted
     }
 
-    /// Check permission status and update published property
-    /// Called by OnboardingView's polling timer
-    func checkPermissionStatus() {
-        let wasGranted = isPermissionGranted
-        let isGranted = checkPermission()
-
-        Logger.trace("Permission check (OnboardingView): wasGranted=\(wasGranted), isGranted=\(isGranted), callbackSet=\(onPermissionGranted != nil)", category: Logger.permissions)
-
-        // Call callback if permission was just granted
-        if !wasGranted, isGranted {
-            Logger.info("Permission transition detected (via checkPermissionStatus) - calling onPermissionGranted callback", category: Logger.permissions)
-            if let callback = onPermissionGranted {
-                callback()
-                Logger.debug("onPermissionGranted callback executed (from checkPermissionStatus)", category: Logger.permissions)
-            } else {
-                Logger.warning("onPermissionGranted callback is nil! AnalysisCoordinator will NOT start.", category: Logger.permissions)
-            }
-        }
-    }
-
-    /// Check if app can request permission
-    func canRequestPermission() -> Bool {
-        // Always true on macOS 13.0+
-        true
-    }
-
-    /// Request Accessibility permissions
-    /// This will trigger the system permission dialog
-    func requestPermission() {
-        Logger.info("Requesting Accessibility permission", category: Logger.permissions)
-
-        let options: NSDictionary = [
-            kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true,
-        ]
-        let result = AXIsProcessTrustedWithOptions(options)
-
-        Logger.debug("AXIsProcessTrustedWithOptions returned: \(result)", category: Logger.permissions)
-
-        // Start polling to detect when permission is granted
-        startPolling()
-    }
-
-    /// Start polling for permission status changes
-    /// Called by requestPermission() - this is the PermissionManager's internal polling
+    /// Poll for a grant while onboarding or recovery is waiting.
     func startPolling(interval: TimeInterval = TimingConstants.permissionPolling) {
         stopPolling()
 
@@ -174,11 +131,6 @@ class PermissionManager: ObservableObject {
         if let url = URL(string: urlString) {
             NSWorkspace.shared.open(url)
         }
-    }
-
-    /// Alias for openSystemSettings() used by OnboardingView
-    func openSystemPreferences() {
-        openSystemSettings()
     }
 
     deinit {
