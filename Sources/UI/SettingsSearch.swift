@@ -102,7 +102,7 @@ struct SettingsSearchItem: Identifiable, Hashable {
             .init(.shortcuts, "Suggestion Popover", "Previous Suggestion", "hotkey key binding"),
             .init(.shortcuts, "Suggestion Popover", "Next Suggestion", "hotkey key binding"),
             .init(.shortcuts, "Quick Apply", "Choose by Number", "hotkey key binding"),
-            .init(.grammar, "Grammar engine", "Grammar engine", "Harper LanguageTool offline server"),
+            .init(.grammar, "Grammar engine", "Grammar engine", "Harper LanguageTool offline server multilingual proofreading"),
             .init(.grammar, "LanguageTool", "Server address", "URL endpoint save address \(preferences.languageToolEndpoint)", prerequisite: engineRequired),
             .init(.grammar, "LanguageTool", "Maximum document size", "size per request characters local limit", prerequisite: engineRequired),
             .init(.grammar, "LanguageTool", "Local server setup", "install start Homebrew guide", prerequisite: engineRequired),

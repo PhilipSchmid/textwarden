@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#181616">
   <title>TextWarden — Private grammar checking for Mac</title>
-  <meta name="description" content="Catch English grammar and spelling mistakes as you type. TextWarden is a fast, free, open-source writing assistant that checks your work entirely on your Mac.">
+  <meta name="description" content="Check English offline with Harper or opt in to multilingual spelling and grammar with a local LanguageTool server. TextWarden is free and open source for macOS.">
   <link rel="canonical" href="https://textwarden.io/">
   <meta property="og:title" content="TextWarden — Private grammar checking for Mac">
   <meta property="og:description" content="Catch English spelling and grammar mistakes across Mac apps, even offline. TextWarden is free and open source.">
@@ -107,7 +107,7 @@
           <div class="gallery-caption">
             <h3>Proofread in more languages.</h3>
             <p>Harper, the built-in engine, checks English offline. If you write in German, French, or another language supported by LanguageTool, you can run a LanguageTool server on your Mac and keep proofreading on-device.</p>
-            <p>Open <strong>Settings → Grammar → Grammar engine</strong> to switch. Your choice carries over to supported apps, the browser extension, and Sketch Pad. <a href="https://github.com/PhilipSchmid/textwarden/blob/main/CONFIGURATION.md#set-up-languagetool-on-macos">Set up LanguageTool with Homebrew</a>.</p>
+            <p>Open <strong>Settings → Grammar → Grammar engine</strong> to opt in. Choose a writing language for short passages or regional spelling. Your choice carries over to supported apps, the browser extension, and Sketch Pad. <a href="https://github.com/PhilipSchmid/textwarden/blob/main/CONFIGURATION.md#set-up-languagetool-on-macos">Set up LanguageTool with Homebrew</a>.</p>
           </div>
           <a class="capture" href="site/grammar-engine-full.webp" aria-label="Enlarge the Grammar engine settings">
             <span class="capture-bar"><span>Grammar engine</span><span>TextWarden Settings</span></span>
@@ -188,7 +188,7 @@
       </dialog>
       <div class="feature-notes">
         <article class="reveal" id="word-lists"><svg aria-hidden="true"><use href="#i-book"/></svg><h3>A dictionary that fits</h3><p>Six built-in word lists cover IT terminology, brand and company names, first names, surnames, internet abbreviations, and Gen Z slang. Switch each list on or off in Settings → Dictionary and add your own words.</p></article>
-        <article class="reveal"><svg aria-hidden="true"><use href="#i-feather"/></svg><h3>Readability feedback</h3><p>Once you’ve written 30 words, TextWarden can score how easy the passage is to read and flag sentences that may be too complex for your audience.</p></article>
+        <article class="reveal"><svg aria-hidden="true"><use href="#i-feather"/></svg><h3>Readability feedback</h3><p>Once you’ve written 30 words in English, TextWarden can score how easy the passage is to read and flag sentences that may be too complex for your audience.</p></article>
         <article class="reveal"><svg aria-hidden="true"><use href="#i-tune"/></svg><h3>Control by app and site</h3><p>Pause checks in one app, hide its underlines, or exclude a website. TextWarden keeps checking your writing elsewhere.</p></article>
       </div>
     </section>
@@ -227,7 +227,7 @@
         <details name="tool-controls" id="settings" open>
           <summary>Grammar settings</summary>
           <div class="control-detail">
-            <p>Choose from five English dialects and fine-tune punctuation rules, including whether to suggest the Oxford comma. For multilingual drafts, turn on <strong>Ignore selected languages</strong> and choose <strong>Edit…</strong> beside <strong>Languages to ignore</strong>.</p>
+            <p>Choose your English dialect and punctuation rules with Harper, or select a writing language with LanguageTool. To skip passages in particular languages, turn on <strong>Ignore selected languages</strong> and choose <strong>Edit…</strong>.</p>
             <a class="capture" href="site/settings-checks-full.webp" aria-label="Enlarge TextWarden settings">
               <span class="capture-bar"><span>TextWarden Settings</span><span>Grammar</span></span>
               <span class="capture-body"><img src="site/settings-checks.webp" width="1440" height="751" loading="lazy" alt="The Grammar page includes individual switches for spelling, typos, grammar, word order, agreement, and punctuation."></span>

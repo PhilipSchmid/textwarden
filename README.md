@@ -5,7 +5,7 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![macOS](https://img.shields.io/badge/macOS-14%2B-brightgreen.svg)](https://github.com/PhilipSchmid/textwarden/releases/latest)
 
-TextWarden is a free, open-source grammar checker and writing assistant for macOS. It checks English spelling, grammar, punctuation, and style while you type.
+TextWarden is a free, open-source writing assistant for macOS. It checks English as you type with bundled Harper. For spelling and grammar in other languages, opt in to LanguageTool and connect a server running on your Mac. [Multilingual setup](CONFIGURATION.md#set-up-languagetool-on-macos)
 
 **Your writing stays on your Mac by default.** The bundled grammar engine works offline and Apple Intelligence runs on-device. There is no account to create and no subscription.
 
@@ -45,8 +45,8 @@ TextWarden is a free, open-source grammar checker and writing assistant for macO
 - One-click corrections and a Fix All command for clear-cut errors
 - American, British, Canadian, Australian, and Indian English dialects
 - Custom vocabulary, the macOS learned-word dictionary, and optional word lists for technical terms, names, brands, abbreviations, and slang
-- Optional detection of 69 selectable non-English languages to avoid false positives in multilingual documents
-- Readability scores and sentence-complexity underlines for text with at least 30 words
+- Optional exclusions for 69 languages to hide suggestions in passages you want to skip
+- English readability scores and sentence-complexity underlines for text with at least 30 words
 - [Browser extension](#browser-extension) with precise underlines and native writing tools
 - Per-app pause controls, per-app underline controls, and website exclusions
 - A built-in Sketch Pad for focused drafting and revision
@@ -114,7 +114,9 @@ Choose **Preferences** from the TextWarden menu bar icon to open Settings. Press
 
 ### Choose a grammar engine
 
-**Harper** checks English offline and is ready on first launch. For multilingual proofreading, open **Settings → Grammar**, choose **LanguageTool**, and expand **Set up a local server**. It gives you the Homebrew commands to run on your Mac. Keep the address at `http://localhost:8081` and select **Test Connection**. Leave **Writing language** on **Automatic** to detect each text and use your existing dialect for English. [LanguageTool setup and shared preferences](CONFIGURATION.md#grammar-engine)
+**Harper** checks English offline and is ready on first launch. To opt in to proofreading in German, French, Spanish, or another language your server offers, open **Settings → Grammar**, choose **LanguageTool**, and expand **Set up a local server**. Run the Homebrew commands on your Mac, keep the address at `http://localhost:8081`, then choose **Test Connection**.
+
+**Writing language → Automatic** works best with a passage in one language. For a short message or a particular spelling convention, choose a language from the server’s list, such as German (Switzerland) or Portuguese (Brazil). The same choice applies in supported Mac apps, browser-extension editors, and Sketch Pad. [Multilingual proofreading and examples](CONFIGURATION.md#proofread-in-another-language)
 
 ## Browser Extension
 

@@ -7,7 +7,7 @@ struct LanguageToolConfiguration: Sendable, Hashable {
 
     /// Language code sent with each request. `auto` defers to the server.
     let language: String
-    var preferredVariant: String?
+    var preferredVariants: [String] = []
     var disabledRules: [String] = []
     var disabledCategories: [String] = []
 
@@ -496,7 +496,9 @@ final class LanguageToolClient: Sendable {
         request.setValue("application/x-www-form-urlencoded; charset=utf-8", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         var fields = [("text", text), ("language", configuration.language)]
-        if configuration.language == "auto", let variant = configuration.preferredVariant { fields.append(("preferredVariants", variant)) }
+        if configuration.language == "auto", !configuration.preferredVariants.isEmpty {
+            fields.append(("preferredVariants", configuration.preferredVariants.joined(separator: ",")))
+        }
         if !configuration.disabledRules.isEmpty { fields.append(("disabledRules", configuration.disabledRules.joined(separator: ","))) }
         if !configuration.disabledCategories.isEmpty { fields.append(("disabledCategories", configuration.disabledCategories.joined(separator: ","))) }
         request.httpBody = formEncodedBody(fields)

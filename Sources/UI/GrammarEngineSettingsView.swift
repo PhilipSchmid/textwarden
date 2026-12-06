@@ -114,7 +114,7 @@ struct GrammarEngineSettingsView: View {
         let selected = preferences.selectedGrammarEngine == engine
         let detail: LocalizedStringKey = engine == .harper
             ? "Checks English offline on this Mac."
-            : "Checks multiple languages using your LanguageTool server."
+            : "Opt in to multilingual spelling and grammar with your own server."
 
         return Button {
             preferences.selectedGrammarEngine = engine
@@ -311,7 +311,11 @@ private struct WritingLanguagePicker: View {
             }
 
             if selectedCode == LanguageToolConfiguration.defaultLanguage {
-                Text("LanguageTool detects the language of each text.")
+                Text("LanguageTool chooses one language per request. For short or mixed-language text, choose a writing language and check one language at a time.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if ["de", "pt"].contains(selectedCode) {
+                Text("Choose a regional entry from your server’s list to use a specific spelling dictionary.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }

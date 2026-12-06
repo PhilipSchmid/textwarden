@@ -41,7 +41,7 @@ final class GrammarEngineSelectionTests: XCTestCase {
         preferences.enabledCategories.remove("Spelling")
         preferences.ignoredRules = ["LanguageTool::EXAMPLE", "Harper::OTHER"]
         func form() throws -> [String: String] {
-            let configuration = try XCTUnwrap(LanguageToolProfile(preferences).configuration)
+            let configuration = try XCTUnwrap(LanguageToolProfile(preferences, region: "CH").configuration)
             let request = LanguageToolClient.makeRequest(text: "A+B", configuration: configuration)
             var query = URLComponents()
             query.percentEncodedQuery = try String(decoding: XCTUnwrap(request.httpBody), as: UTF8.self)
@@ -49,7 +49,7 @@ final class GrammarEngineSelectionTests: XCTestCase {
         }
         let automatic = try form()
         XCTAssertEqual(automatic["language"], "auto")
-        XCTAssertEqual(automatic["preferredVariants"], "en-GB")
+        XCTAssertEqual(automatic["preferredVariants"], "en-GB,de-CH,pt-PT")
         XCTAssertEqual(automatic["disabledRules"], "EXAMPLE")
         XCTAssertEqual(Set((automatic["disabledCategories"] ?? "").split(separator: ",")), ["TYPOS", "COMPOUNDING", "MISSPELLING"])
         XCTAssertEqual(automatic["text"], "A+B")
@@ -59,6 +59,24 @@ final class GrammarEngineSelectionTests: XCTestCase {
         preferences.languageToolLanguage = "en"
         XCTAssertEqual(try form()["language"], "en-GB")
         XCTAssertEqual(UserPreferences.availableDialects.map(LanguageToolProfile.englishVariant), ["en-US", "en-GB", "en-CA", "en-AU", "en-GB"])
+    }
+
+    func testAutomaticSelectsRegionalDictionariesAndExplicitCodesReachTheServer() throws {
+        let preferences = try UserPreferences(defaults: defaults())
+        preferences.selectedDialect = "Canadian"
+        for (region, german, portuguese) in [
+            ("CH", "de-CH", "pt-PT"), ("AT", "de-AT", "pt-PT"), ("BR", "de-DE", "pt-BR"),
+            ("AO", "de-DE", "pt-AO"), ("MZ", "de-DE", "pt-MZ"), ("US", "de-DE", "pt-PT"),
+        ] {
+            let config = try XCTUnwrap(LanguageToolProfile(preferences, region: region).configuration)
+            XCTAssertEqual(config.preferredVariants, ["en-CA", german, portuguese])
+        }
+        for choice in ["de", "de-AT", "pt", "pt-BR", "pl-PL"] {
+            preferences.languageToolLanguage = choice
+            let config = try XCTUnwrap(LanguageToolProfile(preferences, region: "CH").configuration)
+            XCTAssertEqual(config.language, choice)
+            XCTAssertTrue(config.preferredVariants.isEmpty)
+        }
     }
 
     func testExplicitLanguageConflictUsesTheExistingIgnoreList() throws {
@@ -193,6 +211,54 @@ final class GrammarEngineSelectionTests: XCTestCase {
         let harper = try await GrammarEngine.analyzeWithSelectedEngine("This is a sentnce.", preferences: preferences)
         XCTAssertTrue(harper.errors.contains { $0.suggestions.contains("sentence") })
         XCTAssertFalse(harper.errors.contains { $0.lintId.hasPrefix("LanguageTool::") })
+    }
+
+    func testRealServerMultilingualCorrectionsAndCleanControls() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["TEXTWARDEN_TEST_LANGUAGETOOL"] == "1", "Requires a local LanguageTool server.")
+        let preferences = try UserPreferences(defaults: defaults())
+        preferences.selectedGrammarEngine = .languageTool
+        preferences.enableMacOSDictionary = false
+        let vocabulary = CustomVocabulary(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        for (language, text, error, correction) in [
+            ("de-CH", "👩🏽‍💻 Heute fahren wir mit dem Fahhrad zur Arbeit.", "Fahhrad", "Fahrrad"),
+            ("fr", "Les enfants mange une pomme avant de partir.", "mange", "mangent"),
+            ("es", "Mañana vamos a visitar la biblioteka de nuestra ciudad.", "biblioteka", "biblioteca"),
+            ("it", "Oggi prendiamo il trreno per andare a Roma.", "trreno", "treno"),
+            ("pt-BR", "Amanhã vamos visitar a biblioteka da nossa cidade.", "biblioteka", "biblioteca"),
+            ("nl-NL", "Morgen gaan we samen met de fietss naar het station.", "fietss", "fiets"),
+            ("pl-PL", "Jutro pójdziemy do biblioteki, poniewarz chcemy wypożyczyć książkę.", "poniewarz", "ponieważ"),
+            ("ru-RU", "Завтра мы пойдём в библеотеку, чтобы взять новую книгу.", "библеотеку", "библиотеку"),
+            ("uk-UA", "Сьогодні ми підемо до біблеотеки, щоб узяти нову книжку.", "біблеотеки", "бібліотеки"),
+        ] {
+            for choice in [language, "auto"] {
+                preferences.languageToolLanguage = choice
+                let result = try await GrammarEngine.analyzeWithSelectedEngine(text, preferences: preferences)
+                let visible = GrammarErrorFilter.filter(errors: result.errors, sourceText: text, config: .fromPreferences(preferences), customVocabulary: vocabulary)
+                let match = try XCTUnwrap(visible.first { $0.suggestions.contains(correction) }, "\(choice): \(text)")
+                let range = TextIndexConverter.scalarToUTF16Range(NSRange(location: match.start, length: match.end - match.start), in: text)
+                XCTAssertEqual((text as NSString).substring(with: range), error)
+                let corrected = (text as NSString).replacingCharacters(in: range, with: correction)
+                let clean = try await GrammarEngine.analyzeWithSelectedEngine(corrected, preferences: preferences)
+                XCTAssertTrue(clean.errors.isEmpty, "\(choice): \(corrected)")
+            }
+        }
+    }
+
+    func testRealServerRespectsExplicitRegionalSpelling() async throws {
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["TEXTWARDEN_TEST_LANGUAGETOOL"] == "1", "Requires a local LanguageTool server.")
+        let preferences = try UserPreferences(defaults: defaults())
+        preferences.selectedGrammarEngine = .languageTool
+        for (text, accepted, flagged, correction) in [
+            ("Heute überqueren wir die Straße.", "de-DE", "de-CH", "Strasse"),
+            ("Eu ando de ônibus todos os dias.", "pt-BR", "pt-PT", "ónibus"),
+        ] {
+            preferences.languageToolLanguage = accepted
+            let clean = try await GrammarEngine.analyzeWithSelectedEngine(text, preferences: preferences)
+            XCTAssertTrue(clean.errors.isEmpty, accepted)
+            preferences.languageToolLanguage = flagged
+            let other = try await GrammarEngine.analyzeWithSelectedEngine(text, preferences: preferences)
+            XCTAssertTrue(other.errors.contains { $0.suggestions.contains(correction) }, flagged)
+        }
     }
 
     func testBothEnginesUseTheEditorLimitAndFindErrorsAtTheEndOfLongDrafts() async throws {
