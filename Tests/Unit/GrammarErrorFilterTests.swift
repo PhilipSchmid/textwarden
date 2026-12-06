@@ -107,6 +107,31 @@ final class GrammarErrorFilterTests: XCTestCase {
         XCTAssertFalse(filtered.contains { $0.start == start })
     }
 
+    func testWordSplitRetainsEnabledSpellingAlternatives() throws {
+        for (text, word, split, correction) in [
+            ("👩🏽‍💻 Please check the adress before sending the letter.", "adress", "a dress", "address"),
+            ("The paintings were particularly intresting.", "intresting", "int resting", "interesting"),
+        ] {
+            let errors = GrammarEngine.shared.analyzeText(text).errors
+            let spelling = try XCTUnwrap(errors.first { $0.category == "Spelling" && $0.suggestions.contains(correction) })
+            let rangeErrors = errors.filter { $0.start == spelling.start && $0.end == spelling.end }
+            var config = GrammarFilterConfig(enabledCategories: UserPreferences.allCategories, ignoredRules: [], ignoredErrorTexts: [], useMacOSDictionary: false)
+            func choices() throws -> [String] {
+                let visible = GrammarErrorFilter.filter(errors: rangeErrors, sourceText: text, config: config, customVocabulary: Vocabulary())
+                XCTAssertEqual(visible.count, 1)
+                return try XCTUnwrap(visible.first).suggestions
+            }
+            let suggestions = try choices()
+            XCTAssertEqual(suggestions.first, split)
+            XCTAssertTrue(suggestions.contains(correction), word)
+            XCTAssertEqual(Set(suggestions).count, suggestions.count)
+            config.customDictionary = [word]
+            XCTAssertFalse(try choices().contains(correction))
+            config = GrammarFilterConfig(enabledCategories: UserPreferences.allCategories, ignoredRules: [spelling.lintId], ignoredErrorTexts: [], useMacOSDictionary: false)
+            XCTAssertFalse(try choices().contains(correction))
+        }
+    }
+
     func testWordOrderIsEnabledForExistingGrammarUsersOnce() throws {
         XCTAssertTrue(UserPreferences.allCategories.contains("WordOrder"))
         XCTAssertFalse(UserPreferences.allCategories.contains("Readability"))

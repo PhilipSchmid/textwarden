@@ -7,7 +7,7 @@
         ci-check fmt fmt-rust fmt-swift lint lint-rust lint-swift \
         logs kill status reset reset-onboarding xcode version \
         release release-alpha release-beta release-rc release-upload \
-        help-book cpu-benchmark cpu-check
+        help-book cpu-benchmark cpu-check grammar-eval
 
 # Default target
 .DEFAULT_GOAL := help
@@ -104,6 +104,19 @@ test-swift: ## Run Swift tests (unit tests only, excludes performance benchmarks
 
 test-desktop: ## Run Swift tests including visible Rewrite, Compose, and setup windows
 	@TEST_RUNNER_TEXTWARDEN_TEST_DESKTOP=1 $(MAKE) test-swift
+
+EVAL_ENGINE ?= both
+grammar-eval: ## Compare grammar corrections and latency (EVAL_ENGINE=both|Harper|LanguageTool)
+	@printf 'TextWarden %s, macOS %s, %s\n' "$$(git describe --always --dirty)" "$$(sw_vers -productVersion)" "$$(sysctl -n machdep.cpu.brand_string)"
+	@set -eo pipefail; reference=$$(mktemp); trap 'rm -f "$$reference"' EXIT; \
+		case "$(EVAL_ENGINE)" in both|Harper) (cd GrammarEngine && cargo run --quiet --locked --example grammar_reference) > "$$reference";; \
+		LanguageTool) ;; *) echo "Choose EVAL_ENGINE=both, Harper or LanguageTool"; exit 2;; esac; \
+		CI= CONFIGURATION=Release ./Scripts/build-rust.sh > /dev/null; \
+		TEST_RUNNER_TEXTWARDEN_HARPER_REFERENCE="$$reference" TEST_RUNNER_TEXTWARDEN_GRAMMAR_EVAL="$(EVAL_ENGINE)" \
+		xcodebuild test -scheme TextWarden -configuration Release ENABLE_TESTABILITY=YES \
+		-destination 'platform=macOS' -parallel-testing-enabled NO -enableCodeCoverage NO \
+		-only-testing:TextWardenTests/GrammarEngineComparisonTests \
+		2>&1 | grep -E '^GRAMMAR-EVAL|\.xcresult$$|: error:|^error:|^Test Case .*failed|TEST (SUCCEEDED|FAILED)'
 
 test-e2e-tools: ## Run E2E developer-tool tests
 	@python3 Scripts/e2e-state.py self-test

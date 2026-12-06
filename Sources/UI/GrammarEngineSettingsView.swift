@@ -28,6 +28,10 @@ struct GrammarEngineSettingsView: View {
             } header: {
                 GrammarSettingsHeader(title: "Grammar engine", icon: "text.badge.checkmark",
                                       detail: "Checks spelling and grammar in your apps, browser, and Sketch Pad.")
+            } footer: {
+                if let comparison = URL(string: "https://github.com/PhilipSchmid/textwarden/blob/main/docs/testing/GRAMMAR-ENGINE-COMPARISON.md#measured-results") {
+                    Link("Compare engine test results", destination: comparison)
+                }
             }
 
             if preferences.selectedGrammarEngine == .languageTool {

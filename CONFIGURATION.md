@@ -48,6 +48,8 @@ Open **Settings → Grammar → Grammar engine** and choose **Harper** or **Lang
 - **Harper** is the default. It checks English on your Mac and is ready to use immediately.
 - **LanguageTool** is the opt-in engine for multilingual spelling and grammar. The server you choose receives the text being checked. Run it on your Mac for on-device proofreading.
 
+For measured correction rates and local response times, see the [grammar engine comparison](docs/testing/GRAMMAR-ENGINE-COMPARISON.md).
+
 #### Set up LanguageTool on macOS
 
 If you already have a LanguageTool-compatible server, enter its address in Grammar settings, choose **Save Address**, then **Test Connection**. To set up a new local server, install [Homebrew](https://brew.sh/#install) first, then run these commands in Terminal:
