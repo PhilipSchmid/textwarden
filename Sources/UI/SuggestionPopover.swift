@@ -501,8 +501,7 @@ class SuggestionPopover: NSObject, ObservableObject {
 
         // Let SwiftUI determine the size based on content
         let fittingSize = hostingView.fittingSize
-        // Auto-scale: min 380px, max 550px width to accommodate buttons and style suggestions
-        let width = min(max(fittingSize.width, 380), 550)
+        let width = min(max(fittingSize.width, 300), 550)
         // Auto-scale height with reasonable max to prevent massive popovers
         let height = min(fittingSize.height, 400)
 
@@ -795,7 +794,7 @@ class SuggestionPopover: NSObject, ObservableObject {
 
         // Step 4: Get the ACTUAL size SwiftUI wants
         let fittingSize = hostingView.fittingSize
-        let width = min(max(fittingSize.width, 380), 550)
+        let width = min(max(fittingSize.width, 300), 550)
         let height = min(fittingSize.height, 400)
 
         Logger.debug("Popover rebuildContentView: fittingSize=\(fittingSize), final=\(width)x\(height)", category: Logger.ui)
@@ -1237,7 +1236,7 @@ class SuggestionPopover: NSObject, ObservableObject {
 
         // Get the new size SwiftUI wants
         let fittingSize = hostingView.fittingSize
-        let width = min(max(fittingSize.width, 380), 550)
+        let width = min(max(fittingSize.width, 300), 550)
         let height = min(fittingSize.height, 400)
 
         // Calculate new position keeping TOP edge fixed
@@ -1870,6 +1869,16 @@ struct StylePopoverContentView: View {
         popover.isGeneratingSimplification
     }
 
+    @ViewBuilder
+    private func comparison(for suggestion: StyleSuggestionModel) -> some View {
+        if !popover.openedFromIndicator, !suggestion.diff.isEmpty {
+            StyleDiffView(diff: suggestion.diff, showInline: true)
+                .font(.system(size: baseTextSize))
+        } else {
+            BeforeAfterView(original: suggestion.originalText, suggested: suggestion.suggestedText, textSize: baseTextSize)
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let suggestion = popover.currentStyleSuggestion {
@@ -1878,6 +1887,7 @@ struct StylePopoverContentView: View {
                     accentColor: accentColor,
                     colors: colors,
                     textSize: baseTextSize * 0.85,
+                    symbol: "sparkles",
                     badge: suggestion.isReadabilitySuggestion
                         ? suggestion.targetAudience.map { "\($0) audience" } ?? "Readability"
                         : nil,
@@ -1951,49 +1961,11 @@ struct StylePopoverContentView: View {
                         .accessibilityElement(children: .combine)
                         .accessibilityLabel("Complex sentence: \(suggestion.originalText). \(suggestion.explanation)")
                     } else {
-                        if suggestion.isReadabilitySuggestion {
-                            VStack(alignment: .leading, spacing: 8) {
-                                Text("Original")
-                                    .font(.system(size: baseTextSize * 0.75, weight: .semibold))
-                                    .foregroundColor(colors.textTertiary)
-                                Text(suggestion.originalText)
-                                    .font(.system(size: baseTextSize))
-                                    .foregroundColor(colors.textPrimary.opacity(0.75))
-
-                                Divider()
-
-                                Text("Simpler version")
-                                    .font(.system(size: baseTextSize * 0.75, weight: .semibold))
-                                    .foregroundColor(accentColor)
-                                Text(suggestion.suggestedText)
-                                    .font(.system(size: baseTextSize))
-                                    .foregroundColor(colors.textPrimary)
-                            }
-                            .accessibilityElement(children: .combine)
-                            .accessibilityLabel("Original: \(suggestion.originalText). Simpler version: \(suggestion.suggestedText)")
-                        } else {
-                            ScrollView {
-                                if !suggestion.diff.isEmpty {
-                                    StyleDiffView(diff: suggestion.diff, showInline: true)
-                                        .font(.system(size: baseTextSize))
-                                        .textSelection(.enabled)
-                                } else {
-                                    // Fallback for suggestions without diff data
-                                    VStack(alignment: .leading, spacing: 4) {
-                                        Text(suggestion.originalText)
-                                            .font(.system(size: baseTextSize))
-                                            .foregroundColor(.red.opacity(0.85))
-                                            .strikethrough(true, color: .red)
-                                        Text(suggestion.suggestedText)
-                                            .font(.system(size: baseTextSize))
-                                            .foregroundColor(.green)
-                                    }
-                                }
-                            }
-                            .frame(maxHeight: 150)
-                            .accessibilityElement(children: .combine)
-                            .accessibilityLabel("Change from: \(suggestion.originalText), to: \(suggestion.suggestedText)")
+                        ViewThatFits(in: .vertical) {
+                            comparison(for: suggestion)
+                            ScrollView { comparison(for: suggestion) }
                         }
+                        .frame(maxHeight: 150)
 
                         if !suggestion.isReadabilitySuggestion {
                             Text(suggestion.explanation)
@@ -2076,79 +2048,17 @@ struct StylePopoverContentView: View {
                             .help("Skip this suggestion")
                             .accessibilityLabel("Skip suggestion")
                         } else {
-                            // Normal Accept button
-                            Button(action: { popover.acceptStyleSuggestion() }) {
-                                HStack(spacing: 4) {
-                                    Image(systemName: "checkmark")
-                                        .font(.system(size: 11, weight: .semibold))
-                                    Text(suggestion.isReadabilitySuggestion ? "Replace" : "Accept")
-                                        .font(.system(size: baseTextSize * 0.9, weight: .medium))
-                                }
-                                .foregroundColor(accentColor)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 5)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 6)
-                                        .fill(accentColor.opacity(0.12))
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            .fixedSize()
-                            .help(suggestion.isReadabilitySuggestion ? "Replace with the simpler version" : "Accept this suggestion")
-                            .accessibilityLabel(suggestion.isReadabilitySuggestion ? "Replace with simpler version" : "Accept suggestion")
-                        }
-
-                        // Reject menu and Retry button - hidden in fallback mode since we have Skip
-                        if !popover.showingCopyFallback {
-                            Menu {
-                                ForEach(SuggestionRejectionCategory.allCases, id: \.self) { category in
-                                    Button(category.displayName) {
-                                        popover.rejectStyleSuggestion(category: category)
-                                    }
-                                }
-                            } label: {
-                                HStack(spacing: 4) {
-                                    Image(systemName: "xmark")
-                                        .font(.system(size: 11, weight: .medium))
-                                    Text(suggestion.isReadabilitySuggestion ? "Dismiss" : "Reject")
-                                        .font(.system(size: baseTextSize * 0.9, weight: .medium))
-                                    Image(systemName: "chevron.down")
-                                        .font(.system(size: 8, weight: .semibold))
-                                }
-                                .foregroundColor(colors.textSecondary)
-                            }
-                            .menuStyle(.borderlessButton)
-                            .fixedSize()
-                            .accessibilityLabel(suggestion.isReadabilitySuggestion ? "Dismiss clarity suggestion" : "Reject suggestion")
-
-                            // Try Another button - regenerate style suggestion
-                            Button(action: { popover.regenerateStyleSuggestion() }) {
-                                HStack(spacing: 4) {
-                                    if popover.isRegenerating {
-                                        ProgressView()
-                                            .scaleEffect(0.6)
-                                            .frame(width: 11, height: 11)
-                                    } else {
-                                        Image(systemName: "arrow.clockwise")
-                                            .font(.system(size: 11, weight: .medium))
-                                    }
-                                    Text(suggestion.isReadabilitySuggestion ? "Try another" : "Retry")
-                                        .font(.system(size: baseTextSize * 0.9, weight: .medium))
-                                }
-                                .foregroundColor(colors.textSecondary)
-                            }
-                            .buttonStyle(.plain)
-                            .fixedSize()
-                            .disabled(popover.isRegenerating)
-                            .help(suggestion.isReadabilitySuggestion ? "Generate another simpler version" : "Generate alternative suggestion")
-                            .accessibilityLabel(suggestion.isReadabilitySuggestion ? "Try another simpler version" : "Retry suggestion")
+                            StyleSuggestionActions(isReadability: suggestion.isReadabilitySuggestion,
+                                                   isRegenerating: popover.isRegenerating, baseTextSize: baseTextSize,
+                                                   colors: colors, accentColor: accentColor, accept: popover.acceptStyleSuggestion,
+                                                   reject: popover.rejectStyleSuggestion, retry: popover.regenerateStyleSuggestion)
                         }
 
                         Spacer()
 
                         // Navigation controls - only shown when popover opened from indicator
                         if popover.openedFromIndicator, popover.totalItemCount > 1 {
-                            Text("\(popover.unifiedIndex + 1) of \(popover.totalItemCount)")
+                            Text("Issue \(popover.unifiedIndex + 1) of \(popover.totalItemCount)")
                                 .font(.system(size: baseTextSize * 0.8))
                                 .foregroundColor(colors.textSecondary)
                                 .accessibilityLabel("Suggestion \(popover.unifiedIndex + 1) of \(popover.totalItemCount)")

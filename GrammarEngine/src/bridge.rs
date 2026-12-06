@@ -34,6 +34,7 @@ mod ffi {
         fn severity(&self) -> ErrorSeverity;
         fn category(&self) -> String;
         fn lint_id(&self) -> String;
+        fn rule_name(&self) -> String;
         fn suggestions(&self) -> Vec<String>;
     }
 
@@ -132,6 +133,7 @@ pub struct GrammarError {
     severity: analyzer::ErrorSeverity,
     category: String,
     lint_id: String,
+    rule_name: String,
     suggestions: Vec<String>,
 }
 
@@ -162,6 +164,10 @@ impl GrammarError {
 
     fn lint_id(&self) -> String {
         self.lint_id.clone()
+    }
+
+    fn rule_name(&self) -> String {
+        self.rule_name.clone()
     }
 
     fn suggestions(&self) -> Vec<String> {
@@ -397,6 +403,7 @@ fn analyze_text(
             severity: err.severity,
             category: err.category,
             lint_id: err.lint_id,
+            rule_name: err.rule_name,
             suggestions: err.suggestions,
         })
         .collect();

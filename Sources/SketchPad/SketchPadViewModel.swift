@@ -1735,7 +1735,7 @@ class SketchPadViewModel: ObservableObject {
                 return GrammarErrorModel(
                     start: adjusted.start, end: adjusted.end,
                     message: error.message, severity: error.severity, category: error.category,
-                    lintId: error.lintId, suggestions: error.suggestions
+                    lintId: error.lintId, ruleName: error.ruleName, suggestions: error.suggestions
                 )
             }
             return error

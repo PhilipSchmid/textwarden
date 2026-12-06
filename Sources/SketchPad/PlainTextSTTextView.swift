@@ -15,6 +15,23 @@ import STTextView
 /// strip RTF/HTML formatting. Also provides removeFormatting() to clean up any
 /// formatted text that may have been inserted through other means.
 class PlainTextSTTextView: STTextView {
+    private var isUpdatingTextConstraints = false
+
+    override func updateConstraints() {
+        isUpdatingTextConstraints = true
+        defer { isUpdatingTextConstraints = false }
+        super.updateConstraints()
+    }
+
+    override var needsUpdateConstraints: Bool {
+        get { super.needsUpdateConstraints }
+        set {
+            // Resizing the text container synchronously invalidates its usage bounds during this same pass.
+            guard !newValue || !isUpdatingTextConstraints else { return }
+            super.needsUpdateConstraints = newValue
+        }
+    }
+
     // MARK: - Plain Text Only Pasting
 
     /// Override paste to always use plain text

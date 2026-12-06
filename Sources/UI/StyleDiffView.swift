@@ -201,29 +201,24 @@ struct BeforeAfterView: View {
     let original: String
     let suggested: String
 
+    var textSize: CGFloat = 13
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 4) {
-                Text("Before:")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .frame(width: 50, alignment: .leading)
-
-                Text(original)
-                    .font(.callout)
-                    .foregroundColor(.secondary)
-            }
-
-            HStack(alignment: .top, spacing: 4) {
-                Text("After:")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-                    .frame(width: 50, alignment: .leading)
-
-                Text(suggested)
-                    .font(.callout)
-            }
+        VStack(alignment: .leading, spacing: 7) {
+            passage("Original", text: original, color: .secondary)
+            Divider()
+            passage("Suggested", text: suggested, color: .primary)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .textSelection(.enabled)
+    }
+
+    private func passage(_ heading: String, text: String, color: Color) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(heading).font(.system(size: textSize * 0.85, weight: .semibold)).foregroundStyle(.secondary)
+            Text(text).font(.system(size: textSize)).foregroundStyle(color)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

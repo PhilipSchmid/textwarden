@@ -934,7 +934,8 @@ class AnalysisCoordinator: ObservableObject {
                     error: error,
                     allErrors: currentErrors,
                     at: position,
-                    constrainToWindow: windowFrame
+                    constrainToWindow: windowFrame,
+                    sourceText: currentErrorSourceStore.sourceText(for: error, among: currentErrors) ?? ""
                 )
             } else if isSameError(error, as: suggestionPopover.currentError) {
                 // Same error - just keep showing (cancel any pending switches)
@@ -952,7 +953,8 @@ class AnalysisCoordinator: ObservableObject {
                     error: error,
                     allErrors: currentErrors,
                     at: position,
-                    constrainToWindow: windowFrame
+                    constrainToWindow: windowFrame,
+                    sourceText: currentErrorSourceStore.sourceText(for: error, among: currentErrors) ?? ""
                 )
             }
         }
@@ -1004,7 +1006,8 @@ class AnalysisCoordinator: ObservableObject {
                     error: error,
                     allErrors: currentErrors,
                     at: position,
-                    constrainToWindow: windowFrame
+                    constrainToWindow: windowFrame,
+                    sourceText: currentErrorSourceStore.sourceText(for: error, among: currentErrors) ?? ""
                 )
                 // Lock highlight on clicked error
                 errorOverlay.setLockedHighlight(for: error)

@@ -23,6 +23,7 @@ struct MilestoneCardView: View {
     let onSupport: () -> Void
     let onDisableForever: () -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var confettiTrigger: Int = 0
 
     var body: some View {
@@ -39,8 +40,8 @@ struct MilestoneCardView: View {
                 Image("TextWardenLogo")
                     .resizable()
                     .scaledToFit()
-                    .frame(width: 100, height: 100)
-                    .shadow(color: .accentColor.opacity(0.3), radius: 10, x: 0, y: 0)
+                    .frame(width: 56, height: 56)
+                    .accessibilityHidden(true)
 
                 // Milestone achievement
                 VStack(spacing: 8) {
@@ -98,7 +99,7 @@ struct MilestoneCardView: View {
                     Button(action: onDisableForever) {
                         Text("Don't show milestone celebrations")
                             .font(.system(size: 10))
-                            .foregroundColor(.secondary.opacity(0.5))
+                            .foregroundColor(.secondary)
                     }
                     .buttonStyle(.plain)
                 }
@@ -155,8 +156,7 @@ struct MilestoneCardView: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .onAppear {
-            // Trigger confetti on appear
-            confettiTrigger += 1
+            if !reduceMotion { confettiTrigger += 1 }
         }
         .background(Color.clear)
     }

@@ -462,6 +462,7 @@ mod tests {
             severity: ErrorSeverity::Error,
             category: "Spelling".to_string(),
             lint_id: "test".to_string(),
+            rule_name: "TestRule".to_string(),
             suggestions: vec![],
         }
     }

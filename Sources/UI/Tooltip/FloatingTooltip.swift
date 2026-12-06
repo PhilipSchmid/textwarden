@@ -90,17 +90,18 @@ class TooltipPanel {
 struct TooltipContentView: View {
     let text: String
 
+    @Environment(\.colorScheme) private var systemScheme
+    @ObservedObject private var preferences = UserPreferences.shared
+
     var body: some View {
+        let scheme: ColorScheme = preferences.overlayTheme == "Light" ? .light : preferences.overlayTheme == "Dark" ? .dark : systemScheme
+        let colors = AppColors(for: scheme)
         Text(text)
             .font(.system(size: 12))
-            .foregroundColor(.white)
+            .foregroundStyle(colors.textPrimary)
             .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(Color.black.opacity(0.9))
-                    .shadow(color: .black.opacity(0.3), radius: 3, x: 0, y: 2)
-            )
+            .padding(.vertical, 5)
+            .writingAssistantSurface(colors: colors)
             .fixedSize()
     }
 }

@@ -52,8 +52,9 @@ import Foundation
     /// Grammar check category (e.g., "Spelling", "Grammar", "Style")
     @objc public let category: String
 
-    /// Unique identifier for the lint rule
+    /// Key used by stored ignore preferences.
     @objc public let lintId: String
+    let ruleName: String?
 
     /// Suggested replacements for the error
     @objc public let suggestions: [String]
@@ -66,6 +67,7 @@ import Foundation
         severity = GrammarErrorSeverity(ffiSeverity: ffiError.severity())
         category = ffiError.category().toString()
         lintId = ffiError.lint_id().toString()
+        ruleName = ffiError.rule_name().toString()
 
         // Convert RustVec<RustString> to [String]
         let rustSuggestions = ffiError.suggestions()
@@ -77,13 +79,14 @@ import Foundation
     }
 
     /// Convenience initializer for testing
-    @objc public init(start: Int, end: Int, message: String, severity: GrammarErrorSeverity, category: String, lintId: String, suggestions: [String] = []) {
+    @objc public init(start: Int, end: Int, message: String, severity: GrammarErrorSeverity, category: String, lintId: String, ruleName: String? = nil, suggestions: [String] = []) {
         self.start = start
         self.end = end
         self.message = message
         self.severity = severity
         self.category = category
         self.lintId = lintId
+        self.ruleName = ruleName
         self.suggestions = suggestions
         super.init()
     }

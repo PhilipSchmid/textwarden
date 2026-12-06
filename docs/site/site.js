@@ -42,8 +42,9 @@ if (typeof viewer.showModal === "function") {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       const image = viewerImage.querySelector("img");
-      image.src = link.href;
-      image.alt = link.querySelector("img").alt;
+      const thumbnail = link.querySelector("img");
+      image.src = thumbnail.closest("picture") ? thumbnail.currentSrc : link.href;
+      image.alt = thumbnail.alt;
       viewer.querySelector("h3").textContent = Array.from(link.querySelectorAll(".capture-bar span"), label => label.textContent).join(" · ");
       viewerImage.classList.remove("actual-size");
       viewerImage.tabIndex = -1;

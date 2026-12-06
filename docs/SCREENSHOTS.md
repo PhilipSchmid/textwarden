@@ -9,10 +9,12 @@ The spelling popover opens on **reccomend**. Choose **recommend** to replace it 
 <p align="center">
   <a href="screenshots/mail-underline.webp">
     <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="screenshots/mail-underline-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/mail-underline-mobile.webp">
-      <img src="screenshots/mail-underline.webp" width="720" alt="In a Mail draft, the pointer rests on the red underline beneath reccomend. The open popover offers recommend.">
+      <img src="screenshots/mail-underline.webp" width="310" alt="The spelling popover offers “recommend” for “reccomend,” with an Add to dictionary button.">
     </picture>
-  </a>
+  </a><br>
+  <a href="screenshots/mail-underline-dark.webp">Dark</a> · <a href="screenshots/mail-underline.webp">Light</a>
 </p>
 
 ## The floating pill
@@ -35,10 +37,12 @@ Hover over the red grammar count to see the mistake in its sentence.
 <p align="center">
   <a href="screenshots/mail-grammar.webp">
     <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="screenshots/mail-grammar-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/mail-grammar-mobile.webp">
-      <img src="screenshots/mail-grammar.webp" width="720" alt="The top of the pill is tinted red while the spelling panel shows the Mail sentence and offers recommend.">
+      <img src="screenshots/mail-grammar.webp" width="400" alt="The grammar card highlights “reccomend” in its sentence and offers “recommend.”">
     </picture>
-  </a>
+  </a><br>
+  <a href="screenshots/mail-grammar-dark.webp">Dark</a> · <a href="screenshots/mail-grammar.webp">Light</a>
 </p>
 
 ### Style in Mail
@@ -48,10 +52,12 @@ Open the purple count to see the proposed wording. Accept the edit, reject it, o
 <p align="center">
   <a href="screenshots/mail-style.webp">
     <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="screenshots/mail-style-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/mail-style-mobile.webp">
-      <img src="screenshots/mail-style.webp" width="720" alt="The purple count opens a proposed edit to a Mail draft with Accept, Reject, and Retry controls.">
+      <img src="screenshots/mail-style.webp" width="400" alt="A style suggestion compares “extra bags” with “additional bags” and offers Accept, Reject, and Retry.">
     </picture>
-  </a>
+  </a><br>
+  <a href="screenshots/mail-style-dark.webp">Dark</a> · <a href="screenshots/mail-style.webp">Light</a>
 </p>
 
 ### Grammar in WeChat
@@ -61,23 +67,27 @@ While you’re writing a WeChat message about Saturday’s train tickets, TextWa
 <p align="center">
   <a href="screenshots/wechat-agreement.webp">
     <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="screenshots/wechat-agreement-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/wechat-agreement-mobile.webp">
-      <img src="screenshots/wechat-agreement.webp" width="720" alt="A WeChat draft reads “She have our train tickets for Saturday.” TextWarden underlines have and suggests has.">
+      <img src="screenshots/wechat-agreement.webp" width="400" alt="The agreement card highlights “have” in “She have our train tickets for Saturday” and offers “has.”">
     </picture>
-  </a>
+  </a><br>
+  <a href="screenshots/wechat-agreement-dark.webp">Dark</a> · <a href="screenshots/wechat-agreement.webp">Light</a>
 </p>
 
 ## Writing in Firefox
 
-The newsletter has three spelling findings. For **tril**, TextWarden offers **trio**, **trail**, and **trim**. Here, **trail** fits the route description.
+In the walking-group newsletter, for **tril**, TextWarden offers **trio**, **trail**, and **trim**. Here, **trail** fits the route description.
 
 <p align="center">
   <a href="screenshots/firefox-underline.webp">
     <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="screenshots/firefox-underline-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/firefox-underline-mobile.webp">
-      <img src="screenshots/firefox-underline.webp" width="720" alt="A full Firefox window with three marked words in a newsletter draft. The open popover offers trio, trail, and trim for tril.">
+      <img src="screenshots/firefox-underline.webp" width="310" alt="The spelling popover offers trio, trail, and trim for “tril.”">
     </picture>
-  </a>
+  </a><br>
+  <a href="screenshots/firefox-underline-dark.webp">Dark</a> · <a href="screenshots/firefox-underline.webp">Light</a>
 </p>
 
 ### Extension controls
@@ -87,10 +97,12 @@ Open the toolbar feather to check the connection to the Mac app, toggle underlin
 <p align="center">
   <a href="screenshots/firefox-toolbar.webp">
     <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="screenshots/firefox-toolbar-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/firefox-toolbar-mobile.webp">
-      <img src="screenshots/firefox-toolbar.webp" width="720" alt="The Firefox toolbar feather and its open popup, with a connection to the Mac app, page checking, underline visibility, and site pause controls.">
+      <img src="screenshots/firefox-toolbar.webp" width="344" alt="The browser toolbar popup shows the connection status, page and underline switches, and website pause durations.">
     </picture>
-  </a>
+  </a><br>
+  <a href="screenshots/firefox-toolbar-dark.webp">Dark</a> · <a href="screenshots/firefox-toolbar.webp">Light</a>
 </p>
 
 ### Compose in Firefox
@@ -100,23 +112,27 @@ Click the pill’s pencil, describe what you want to write, and choose **Generat
 <p align="center">
   <a href="screenshots/firefox-compose.webp">
     <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="screenshots/firefox-compose-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/firefox-compose-mobile.webp">
-      <img src="screenshots/firefox-compose.webp" width="720" alt="AI Compose opened from the Firefox pill. The instruction asks for a ridge-walk invitation and the result includes the north gate meeting point.">
+      <img src="screenshots/firefox-compose.webp" width="400" alt="AI Compose shows a ridge-walk invitation ready to copy, regenerate, edit, or insert.">
     </picture>
-  </a>
+  </a><br>
+  <a href="screenshots/firefox-compose-dark.webp">Dark</a> · <a href="screenshots/firefox-compose.webp">Light</a>
 </p>
 
 ## Quick Rewrite
 
-With style checking enabled, select the passage in your app and press **Option–Shift–R** (⌥⇧R by default). The Concise style shortens this picnic invitation. Compare the two versions, then choose **Apply** to replace the selection or **Cancel** to keep it.
+With style checking enabled, select the passage in your app and press **Option–Shift–R** (⌥⇧R by default). The review shows the original passage alongside the proposed rewrite. Compare the two versions, then choose **Apply** to replace the selection or **Cancel** to keep it.
 
 <p align="center">
   <a href="screenshots/quick-rewrite.webp">
     <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="screenshots/quick-rewrite-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/quick-rewrite-mobile.webp">
-      <img src="screenshots/quick-rewrite.webp" width="720" alt="Quick Rewrite shortens a picnic invitation to two sentences: rain moves the picnic indoors, and each guest must bring a chair.">
+      <img src="screenshots/quick-rewrite.webp" width="440" alt="Quick Rewrite compares two versions of the update about reviewing 17 reports by tomorrow, with Cancel and Apply controls.">
     </picture>
-  </a>
+  </a><br>
+  <a href="screenshots/quick-rewrite-dark.webp">Dark</a> · <a href="screenshots/quick-rewrite.webp">Light</a>
 </p>
 
 ## General settings

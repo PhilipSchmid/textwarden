@@ -107,20 +107,16 @@ private struct EdgeFadeIndicators: View {
     }
 }
 
-/// Controller for showing popovers using AppKit's NSPopover
-/// Uses the same coordinate system as the underline rect calculations
+/// Presents an arrowless suggestion beside a Sketch Pad underline without taking editor focus.
 @MainActor
-class SketchPopoverController: NSObject, NSPopoverDelegate {
+class SketchPopoverController: NSObject {
     static let shared = SketchPopoverController()
 
     private var shortcutMonitor: Any?
-    private var popover: NSPopover?
+    private var popover: NonActivatingPanel?
     private var currentBaseUnderlineId: String? // Base ID without line index suffix
     private var hideTimer: Timer?
-    private var trackingArea: NSTrackingArea?
-    private weak var currentView: NSView?
-    private var currentUnderline: SketchUnderlineRect?
-    private weak var currentViewModel: SketchPadViewModel?
+    private let windowNotifications = [NSWindow.didResignKeyNotification, NSWindow.willCloseNotification, NSWindow.didResizeNotification]
 
     // Pending switch mechanism - delays switching to a new underline when a popover is already shown
     // This gives users time to move their mouse from underline to popover without accidentally switching
@@ -169,7 +165,7 @@ class SketchPopoverController: NSObject, NSPopoverDelegate {
 
         // Don't re-show if we're already showing for the same base underline
         // This prevents flickering when hovering over different lines of the same underline
-        if currentBaseUnderlineId == newBaseId, popover?.isShown == true {
+        if currentBaseUnderlineId == newBaseId, popover?.isVisible == true {
             // Cancel any pending hide timer and pending switch since we're still on the same underline
             cancelHide()
             cancelPendingSwitch()
@@ -178,7 +174,7 @@ class SketchPopoverController: NSObject, NSPopoverDelegate {
 
         // If a popover is already showing, delay the switch to give user time to reach it
         // This prevents accidentally switching when moving mouse from underline to popover
-        if popover?.isShown == true {
+        if popover?.isVisible == true {
             schedulePendingSwitch(for: underline, in: view, viewModel: viewModel)
             return
         }
@@ -288,13 +284,15 @@ class SketchPopoverController: NSObject, NSPopoverDelegate {
         let newBaseId = baseId(from: underline.id)
 
         currentBaseUnderlineId = newBaseId
-        currentView = view
-        currentUnderline = underline
-        currentViewModel = viewModel
 
         // For multi-line underlines, find all segments and use the bottom-most one for positioning
         let allSegments = viewModel.underlineRects.filter { baseId(from: $0.id) == newBaseId }
-        let bottomSegment = allSegments.max(by: { $0.rect.maxY < $1.rect.maxY }) ?? underline
+        let offset = view.enclosingScrollView?.contentView.bounds.origin ?? .zero
+        let visibleRects = allSegments.map { $0.rect.offsetBy(dx: offset.x, dy: offset.y).intersection(view.visibleRect) }
+            .filter { !$0.isEmpty }
+        guard let bottom = visibleRects.max(by: { $0.maxY < $1.maxY }),
+              let top = visibleRects.min(by: { $0.minY < $1.minY }),
+              let parent = view.window, parent.isKeyWindow, let screen = parent.screen else { return }
 
         // Create popover content with hover tracking (use original underline for data, bottom segment for position)
         let contentView = SketchPopoverContentWrapper(
@@ -311,48 +309,73 @@ class SketchPopoverController: NSObject, NSPopoverDelegate {
             }
         )
 
-        let hostingController = NSHostingController(rootView: contentView)
-        hostingController.view.frame.size = hostingController.sizeThatFits(in: CGSize(width: 350, height: 200))
-
-        let popover = NSPopover()
-        popover.contentViewController = hostingController
-        popover.behavior = .semitransient
-        popover.animates = true
-        popover.delegate = self
-
-        // Show popover at the BOTTOM segment of multi-line underlines
-        // This prevents the popover from covering the rest of the text
-        popover.show(relativeTo: bottomSegment.rect, of: view, preferredEdge: .maxY)
-
+        let hostingView = FirstMouseHostingView(rootView: contentView)
+        let size = hostingView.fittingSize
+        let frame = Self.cardFrame(size: size, top: parent.convertToScreen(view.convert(top, to: nil)),
+                                   bottom: parent.convertToScreen(view.convert(bottom, to: nil)), screen: screen.visibleFrame)
+        let popover = NonActivatingPanel(contentRect: frame,
+                                         styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        popover.backgroundColor = .clear
+        popover.isOpaque = false
+        popover.hasShadow = true
+        popover.isReleasedWhenClosed = false
+        popover.contentView = hostingView
+        parent.addChildWindow(popover, ordered: .above)
+        popover.orderFront(nil)
         self.popover = popover
-        if underline.category == .grammar {
-            shortcutMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self, weak popover] event in
-                guard let self, let popover, popover.isShown, UserPreferences.shared.keyboardShortcutsEnabled,
-                      event.window === view.window || event.window === popover.contentViewController?.view.window,
-                      let shortcut = KeyboardShortcuts.Shortcut(event: event)
-                else { return event }
-                let choices = underline.suggestions.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-                let names = KeyboardShortcuts.Name.quickApplyShortcuts
-                let index: Int?
-                if let slot = names.firstIndex(where: { KeyboardShortcuts.getShortcut(for: $0) == shortcut }),
-                   choices.indices.contains(slot)
-                {
-                    index = slot
-                } else if KeyboardShortcuts.getShortcut(for: .chooseSuggestionByNumber) == shortcut,
-                          choices.count > names.count, let anchor = popover.contentViewController?.view
-                {
-                    cancelHide()
-                    index = NumberedSuggestionMenu.choose(from: choices, in: anchor)
-                } else {
-                    return event
-                }
-                if let index, popover.isShown, self.popover === popover {
-                    viewModel.applySuggestionFromPopover(choices[index], for: underline)
-                    closeImmediately()
-                }
+        for name in windowNotifications {
+            NotificationCenter.default.addObserver(self, selector: #selector(anchorDidChange), name: name, object: parent)
+        }
+        if let clipView = view.enclosingScrollView?.contentView {
+            NotificationCenter.default.addObserver(self, selector: #selector(anchorDidChange),
+                                                   name: NSView.boundsDidChangeNotification, object: clipView)
+        }
+        shortcutMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .rightMouseDown]) { [weak self, weak popover] event in
+            guard let self, let popover, popover.isVisible else { return event }
+            if event.type != .keyDown {
+                if event.window === parent { closeImmediately() }
+                return event
+            }
+            guard event.window === parent || event.window === popover else { return event }
+            if event.keyCode == 53 {
+                closeImmediately()
                 return nil
             }
+            guard underline.category == .grammar, UserPreferences.shared.keyboardShortcutsEnabled,
+                  let shortcut = KeyboardShortcuts.Shortcut(event: event) else { return event }
+            let choices = underline.suggestions.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            let names = KeyboardShortcuts.Name.quickApplyShortcuts
+            let index: Int?
+            if let slot = names.firstIndex(where: { KeyboardShortcuts.getShortcut(for: $0) == shortcut }),
+               choices.indices.contains(slot)
+            {
+                index = slot
+            } else if KeyboardShortcuts.getShortcut(for: .chooseSuggestionByNumber) == shortcut,
+                      choices.count > names.count, let anchor = popover.contentView
+            {
+                cancelHide()
+                index = NumberedSuggestionMenu.choose(from: choices, in: anchor)
+            } else {
+                return event
+            }
+            if let index, popover.isVisible, self.popover === popover {
+                viewModel.applySuggestionFromPopover(choices[index], for: underline)
+                closeImmediately()
+            }
+            return nil
         }
+    }
+
+    static func cardFrame(size: NSSize, top: CGRect, bottom: CGRect, screen: CGRect) -> CGRect {
+        let below = bottom.minY - size.height - 4 >= screen.minY + 4
+        let anchor = below ? CGPoint(x: bottom.midX, y: bottom.minY - 4) : CGPoint(x: top.midX, y: top.maxY + 4)
+        let position = PopoverPositioner.positionFromAnchor(at: anchor, panelSize: size, direction: below ? .bottom : .top,
+                                                            constraintFrame: screen, padding: 4)
+        return CGRect(origin: position.origin, size: size)
+    }
+
+    @objc private func anchorDidChange(_: Notification) {
+        closeImmediately()
     }
 
     /// Schedule hiding with a delay (gives user time to move mouse to popover)
@@ -387,25 +410,18 @@ class SketchPopoverController: NSObject, NSPopoverDelegate {
         cancelHide()
         cancelPendingShow()
         removeShortcutMonitor()
+        for name in windowNotifications + [NSView.boundsDidChangeNotification] {
+            NotificationCenter.default.removeObserver(self, name: name, object: nil)
+        }
+        if let popover { popover.parent?.removeChildWindow(popover) }
         popover?.close()
         popover = nil
         currentBaseUnderlineId = nil
-        currentView = nil
-        currentUnderline = nil
-        currentViewModel = nil
     }
-
-    // MARK: - NSPopoverDelegate
 
     private func removeShortcutMonitor() {
         if let shortcutMonitor { NSEvent.removeMonitor(shortcutMonitor) }
         shortcutMonitor = nil
-    }
-
-    func popoverDidClose(_ notification: Notification) {
-        guard let closed = notification.object as? NSPopover, closed === popover else { return }
-        removeShortcutMonitor()
-        currentBaseUnderlineId = nil
     }
 }
 
@@ -423,7 +439,7 @@ struct SketchPopoverContentWrapper: View {
             viewModel: viewModel,
             onDismiss: onDismiss
         )
-        .onHover { isHovering in
+        .whenHovered { isHovering in
             if isHovering {
                 onMouseEnter()
             } else {
@@ -497,38 +513,19 @@ private struct SketchGrammarPopoverContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Header row with category and close button
-            HStack(alignment: .center, spacing: 8) {
-                // Category indicator dot with subtle glow
-                Circle()
-                    .fill(colors.categoryColor(for: categoryName))
-                    .frame(width: 8, height: 8)
-                    .shadow(color: colors.categoryColor(for: categoryName).opacity(0.4), radius: 3, x: 0, y: 0)
+            WritingAssistantHeader(
+                title: categoryLabel, accentColor: colors.categoryColor(for: categoryName),
+                colors: colors, textSize: captionTextSize, symbol: "text.badge.checkmark",
+                closeAccessibilityLabel: "Close suggestion", onClose: dismiss
+            )
 
-                // Category label
-                Text(categoryLabel)
-                    .font(.system(size: captionTextSize, weight: .semibold))
-                    .foregroundColor(colors.textPrimary.opacity(0.85))
-                    .lineLimit(1)
-
-                Spacer()
-
-                // Close button
-                Button(action: { dismiss() }) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundColor(colors.textTertiary)
-                        .frame(width: 18, height: 18)
-                        .background(
-                            Circle()
-                                .fill(colors.backgroundRaised.opacity(0.01))
-                        )
-                }
-                .buttonStyle(.plain)
+            if !validSuggestions.isEmpty {
+                Text("Replace “\(underline.originalText)”")
+                    .font(.system(size: baseTextSize, weight: .semibold))
+                    .lineLimit(2)
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 7)
             }
-            .padding(.horizontal, 12)
-            .padding(.top, 10)
-            .padding(.bottom, 6)
 
             // Content area - suggestions or message
             VStack(alignment: .leading, spacing: 2) {
@@ -546,90 +543,48 @@ private struct SketchGrammarPopoverContent: View {
             }
 
             // Action bar with icon buttons
-            HStack(spacing: 6) {
-                // Ignore button
-                Button(action: { ignoreSuggestion() }) {
-                    Image(systemName: "eye.slash")
-                        .font(.system(size: 12))
-                        .foregroundColor(colors.textSecondary)
-                        .frame(width: 22, height: 22)
-                }
-                .buttonStyle(.plain)
-                .help("Ignore this suggestion")
-
-                // Ignore Rule button (only for grammar errors with lintId)
-                if underline.lintId != nil {
-                    Button(action: { ignoreRule() }) {
-                        Image(systemName: "nosign")
-                            .font(.system(size: 12))
-                            .foregroundColor(colors.textSecondary)
-                            .frame(width: 22, height: 22)
-                    }
-                    .buttonStyle(.plain)
-                    .help("Ignore this rule")
-                }
-
-                // Add to Dictionary (for spelling only)
-                if underline.category == .grammar, categoryName.lowercased() == "spelling" {
-                    Button(action: { addToDictionary() }) {
-                        Image(systemName: "text.badge.plus")
-                            .font(.system(size: 12))
-                            .foregroundColor(colors.textSecondary)
-                            .frame(width: 22, height: 22)
-                    }
-                    .buttonStyle(.plain)
-                    .help("Add to dictionary")
-                }
-
-                Spacer()
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 6)
-            .background(
-                UnevenRoundedRectangle(
-                    topLeadingRadius: 0,
-                    bottomLeadingRadius: 10,
-                    bottomTrailingRadius: 10,
-                    topTrailingRadius: 0
+            grammarActions
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(
+                    UnevenRoundedRectangle(
+                        topLeadingRadius: 0,
+                        bottomLeadingRadius: 10,
+                        bottomTrailingRadius: 10,
+                        topTrailingRadius: 0
+                    )
+                    .fill(colors.backgroundElevated.opacity(0.5))
                 )
-                .fill(colors.backgroundElevated.opacity(0.5))
-            )
         }
-        // Tahoe-style background
-        .background(
-            ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(
-                        LinearGradient(
-                            colors: [colors.backgroundGradientTop, colors.backgroundGradientBottom],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                colors.border.opacity(0.5),
-                                colors.border.opacity(0.2),
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 0.5
-                    )
-            }
-        )
-        .frame(width: 240)
+        .writingAssistantSurface(colors: colors)
+        .frame(width: 310)
         .fixedSize(horizontal: false, vertical: true)
         .colorScheme(effectiveColorScheme)
     }
 
     // MARK: - Helpers
 
+    private var grammarActions: some View {
+        let addWord: (() -> Void)? = grammarCategory.lowercased() == "spelling" ? { addToDictionary() } : nil
+        return GrammarPopoverActions(ignoreTitle: "Dismiss suggestion", ruleName: grammarError?.ruleName,
+                                     ignoresWholeRule: underline.lintId?.hasPrefix("LanguageTool::") == true,
+                                     ignore: { ignoreSuggestion() }, ignoreRule: { ignoreRule() }, addWord: addWord)
+    }
+
+    private var grammarCategory: String {
+        grammarError?.category ?? "Grammar"
+    }
+
+    private var grammarError: GrammarErrorModel? {
+        viewModel.grammarErrors.first {
+            $0.lintId == underline.lintId && $0.start == underline.scalarRange.location &&
+                $0.end == NSMaxRange(underline.scalarRange)
+        }
+    }
+
     private var categoryName: String {
         switch underline.category {
-        case .grammar: "Spelling"
+        case .grammar: grammarCategory
         case .style: "Style"
         case .readability: "Readability"
         }
@@ -637,7 +592,7 @@ private struct SketchGrammarPopoverContent: View {
 
     private var categoryLabel: String {
         switch underline.category {
-        case .grammar: "Spelling"
+        case .grammar: grammarCategory
         case .style: "Style suggestion"
         case .readability: "Readability"
         }
@@ -720,38 +675,11 @@ private struct SketchStylePopoverContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Header row with category and close button
-            HStack(alignment: .center, spacing: 8) {
-                // Category indicator dot with subtle glow
-                Circle()
-                    .fill(categoryColor)
-                    .frame(width: 8, height: 8)
-                    .shadow(color: categoryColor.opacity(0.4), radius: 3, x: 0, y: 0)
-
-                // Category label
-                Text(categoryLabel)
-                    .font(.system(size: captionTextSize, weight: .semibold))
-                    .foregroundColor(colors.textPrimary.opacity(0.85))
-                    .lineLimit(1)
-
-                Spacer()
-
-                // Close button
-                Button(action: { dismiss() }) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 9, weight: .semibold))
-                        .foregroundColor(colors.textTertiary)
-                        .frame(width: 18, height: 18)
-                        .background(
-                            Circle()
-                                .fill(colors.backgroundRaised.opacity(0.01))
-                        )
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 12)
-            .padding(.top, 10)
-            .padding(.bottom, 6)
+            WritingAssistantHeader(
+                title: categoryLabel, accentColor: categoryColor,
+                colors: colors, textSize: captionTextSize, symbol: "sparkles",
+                closeAccessibilityLabel: "Close suggestion", onClose: dismiss
+            )
 
             // Diff visualization
             if let suggestion, !suggestion.diff.isEmpty {
@@ -870,31 +798,7 @@ private struct SketchStylePopoverContent: View {
                 .fill(colors.backgroundElevated.opacity(0.5))
             )
         }
-        // Tahoe-style background
-        .background(
-            ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(
-                        LinearGradient(
-                            colors: [colors.backgroundGradientTop, colors.backgroundGradientBottom],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                categoryColor.opacity(0.3),
-                                colors.border.opacity(0.2),
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 0.5
-                    )
-            }
-        )
+        .writingAssistantSurface(colors: colors)
         .frame(width: 280)
         .fixedSize(horizontal: false, vertical: true)
         .colorScheme(effectiveColorScheme)

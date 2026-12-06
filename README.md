@@ -33,10 +33,12 @@ TextWarden is a free, open-source grammar checker and writing assistant for macO
 <p align="center">
   <a href="docs/screenshots/mail-underline.webp">
     <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/mail-underline-dark.webp">
       <source media="(max-width: 600px)" srcset="docs/screenshots/mail-underline-mobile.webp">
-      <img src="docs/screenshots/mail-underline.webp" width="720" alt="In a Mail draft, the pointer rests on the red underline beneath reccomend. The open popover offers recommend.">
+      <img src="docs/screenshots/mail-underline.webp" width="310" alt="The spelling popover offers “recommend” for “reccomend,” with an Add to dictionary button.">
     </picture>
   </a><br>
+  <a href="docs/screenshots/mail-underline-dark.webp">Dark</a> · <a href="docs/screenshots/mail-underline.webp">Light</a><br>
   <em>Apple Mail · Hover over the underlined word to see the correction in your draft.</em>
 </p>
 
@@ -72,11 +74,13 @@ With style checking enabled, select a passage in your app and press **Option–S
 <p align="center">
   <a href="docs/screenshots/quick-rewrite.webp">
     <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/quick-rewrite-dark.webp">
       <source media="(max-width: 600px)" srcset="docs/screenshots/quick-rewrite-mobile.webp">
-      <img src="docs/screenshots/quick-rewrite.webp" width="720" alt="Quick Rewrite shortens a picnic invitation to two sentences: rain moves the picnic indoors, and each guest must bring a chair.">
+      <img src="docs/screenshots/quick-rewrite.webp" width="440" alt="Quick Rewrite compares two versions of the update about reviewing 17 reports by tomorrow, with Cancel and Apply controls.">
     </picture>
   </a><br>
-  <em>The Concise style shortens the second sentence to “Each guest must bring their own chair.”</em>
+  <a href="docs/screenshots/quick-rewrite-dark.webp">Dark</a> · <a href="docs/screenshots/quick-rewrite.webp">Light</a><br>
+  <em>The rewrite keeps the count of 17 reports and tomorrow’s deadline.</em>
 </p>
 
 ## Requirements
@@ -121,11 +125,13 @@ The extension adds precise underlines and TextWarden’s writing tools to Chrome
 <p align="center">
   <a href="docs/screenshots/firefox-underline.webp">
     <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/firefox-underline-dark.webp">
       <source media="(max-width: 600px)" srcset="docs/screenshots/firefox-underline-mobile.webp">
-      <img src="docs/screenshots/firefox-underline.webp" width="720" alt="A full Firefox window with three marked words in a newsletter draft. The open popover offers trio, trail, and trim for tril.">
+      <img src="docs/screenshots/firefox-underline.webp" width="310" alt="The spelling popover offers trio, trail, and trim for “tril.”">
     </picture>
   </a><br>
-  <em>Firefox · Three words are flagged. For “tril,” the route description makes “trail” the right choice.</em>
+  <a href="docs/screenshots/firefox-underline-dark.webp">Dark</a> · <a href="docs/screenshots/firefox-underline.webp">Light</a><br>
+  <em>Firefox · For “tril,” the route description makes “trail” the right choice.</em>
 </p>
 
 <details>
@@ -134,10 +140,12 @@ The extension adds precise underlines and TextWarden’s writing tools to Chrome
 <p align="center">
   <a href="docs/screenshots/firefox-toolbar.webp">
     <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/firefox-toolbar-dark.webp">
       <source media="(max-width: 600px)" srcset="docs/screenshots/firefox-toolbar-mobile.webp">
-      <img src="docs/screenshots/firefox-toolbar.webp" width="720" alt="The Firefox toolbar feather and its open popup, with a connection to the Mac app, page checking, underline visibility, and site pause controls.">
+      <img src="docs/screenshots/firefox-toolbar.webp" width="344" alt="The browser toolbar popup shows the connection status, page and underline switches, and website pause durations.">
     </picture>
   </a><br>
+  <a href="docs/screenshots/firefox-toolbar-dark.webp">Dark</a> · <a href="docs/screenshots/firefox-toolbar.webp">Light</a><br>
   <em>The toolbar feather opens checking and underline controls for the current page.</em>
 </p>
 
