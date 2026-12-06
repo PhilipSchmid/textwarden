@@ -9,9 +9,10 @@ The spelling popover opens on **reccomend**. Choose **recommend** to replace it 
 <p align="center">
   <a href="screenshots/mail-underline.webp">
     <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/mail-underline-dark-mobile.webp">
       <source media="(prefers-color-scheme: dark)" srcset="screenshots/mail-underline-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/mail-underline-mobile.webp">
-      <img src="screenshots/mail-underline.webp" width="310" alt="The spelling popover offers “recommend” for “reccomend,” with an Add to dictionary button.">
+      <img src="screenshots/mail-underline.webp" width="720" alt="The spelling popover offers “recommend” for “reccomend,” with an Add to dictionary button.">
     </picture>
   </a><br>
   <a href="screenshots/mail-underline-dark.webp">Dark</a> · <a href="screenshots/mail-underline.webp">Light</a>
@@ -37,9 +38,10 @@ Hover over the red grammar count to see the mistake in its sentence.
 <p align="center">
   <a href="screenshots/mail-grammar.webp">
     <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/mail-grammar-dark-mobile.webp">
       <source media="(prefers-color-scheme: dark)" srcset="screenshots/mail-grammar-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/mail-grammar-mobile.webp">
-      <img src="screenshots/mail-grammar.webp" width="400" alt="The grammar card highlights “reccomend” in its sentence and offers “recommend.”">
+      <img src="screenshots/mail-grammar.webp" width="720" alt="The grammar card highlights “reccomend” in its sentence and offers “recommend.”">
     </picture>
   </a><br>
   <a href="screenshots/mail-grammar-dark.webp">Dark</a> · <a href="screenshots/mail-grammar.webp">Light</a>
@@ -52,9 +54,10 @@ Open the purple count to see the proposed wording. Accept the edit, reject it, o
 <p align="center">
   <a href="screenshots/mail-style.webp">
     <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/mail-style-dark-mobile.webp">
       <source media="(prefers-color-scheme: dark)" srcset="screenshots/mail-style-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/mail-style-mobile.webp">
-      <img src="screenshots/mail-style.webp" width="400" alt="A style suggestion compares “extra bags” with “additional bags” and offers Accept, Reject, and Retry.">
+      <img src="screenshots/mail-style.webp" width="720" alt="A style suggestion compares “extra bags” with “additional bags” and offers Accept, Reject, and Retry.">
     </picture>
   </a><br>
   <a href="screenshots/mail-style-dark.webp">Dark</a> · <a href="screenshots/mail-style.webp">Light</a>
@@ -67,9 +70,10 @@ While you’re writing a WeChat message about Saturday’s train tickets, TextWa
 <p align="center">
   <a href="screenshots/wechat-agreement.webp">
     <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/wechat-agreement-dark-mobile.webp">
       <source media="(prefers-color-scheme: dark)" srcset="screenshots/wechat-agreement-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/wechat-agreement-mobile.webp">
-      <img src="screenshots/wechat-agreement.webp" width="400" alt="The agreement card highlights “have” in “She have our train tickets for Saturday” and offers “has.”">
+      <img src="screenshots/wechat-agreement.webp" width="720" alt="The agreement card highlights “have” in “She have our train tickets for Saturday” and offers “has.”">
     </picture>
   </a><br>
   <a href="screenshots/wechat-agreement-dark.webp">Dark</a> · <a href="screenshots/wechat-agreement.webp">Light</a>
@@ -82,9 +86,10 @@ In the walking-group newsletter, for **tril**, TextWarden offers **trio**, **tra
 <p align="center">
   <a href="screenshots/firefox-underline.webp">
     <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/firefox-underline-dark-mobile.webp">
       <source media="(prefers-color-scheme: dark)" srcset="screenshots/firefox-underline-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/firefox-underline-mobile.webp">
-      <img src="screenshots/firefox-underline.webp" width="310" alt="The spelling popover offers trio, trail, and trim for “tril.”">
+      <img src="screenshots/firefox-underline.webp" width="720" alt="The spelling popover offers trio, trail, and trim for “tril.”">
     </picture>
   </a><br>
   <a href="screenshots/firefox-underline-dark.webp">Dark</a> · <a href="screenshots/firefox-underline.webp">Light</a>
@@ -97,9 +102,10 @@ Open the toolbar feather to check the connection to the Mac app, toggle underlin
 <p align="center">
   <a href="screenshots/firefox-toolbar.webp">
     <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/firefox-toolbar-dark-mobile.webp">
       <source media="(prefers-color-scheme: dark)" srcset="screenshots/firefox-toolbar-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/firefox-toolbar-mobile.webp">
-      <img src="screenshots/firefox-toolbar.webp" width="344" alt="The browser toolbar popup shows the connection status, page and underline switches, and website pause durations.">
+      <img src="screenshots/firefox-toolbar.webp" width="720" alt="The browser toolbar popup shows the connection status, page and underline switches, and website pause durations.">
     </picture>
   </a><br>
   <a href="screenshots/firefox-toolbar-dark.webp">Dark</a> · <a href="screenshots/firefox-toolbar.webp">Light</a>
@@ -112,9 +118,10 @@ Click the pill’s pencil, describe what you want to write, and choose **Generat
 <p align="center">
   <a href="screenshots/firefox-compose.webp">
     <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/firefox-compose-dark-mobile.webp">
       <source media="(prefers-color-scheme: dark)" srcset="screenshots/firefox-compose-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/firefox-compose-mobile.webp">
-      <img src="screenshots/firefox-compose.webp" width="400" alt="AI Compose shows a ridge-walk invitation ready to copy, regenerate, edit, or insert.">
+      <img src="screenshots/firefox-compose.webp" width="720" alt="AI Compose shows a ridge-walk invitation ready to copy, regenerate, edit, or insert.">
     </picture>
   </a><br>
   <a href="screenshots/firefox-compose-dark.webp">Dark</a> · <a href="screenshots/firefox-compose.webp">Light</a>
@@ -127,9 +134,10 @@ With style checking enabled, select the passage in your app and press **Option�
 <p align="center">
   <a href="screenshots/quick-rewrite.webp">
     <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/quick-rewrite-dark-mobile.webp">
       <source media="(prefers-color-scheme: dark)" srcset="screenshots/quick-rewrite-dark.webp">
       <source media="(max-width: 600px)" srcset="screenshots/quick-rewrite-mobile.webp">
-      <img src="screenshots/quick-rewrite.webp" width="440" alt="Quick Rewrite compares two versions of the update about reviewing 17 reports by tomorrow, with Cancel and Apply controls.">
+      <img src="screenshots/quick-rewrite.webp" width="720" alt="Quick Rewrite compares two versions of the update about reviewing 17 reports by tomorrow, with Cancel and Apply controls.">
     </picture>
   </a><br>
   <a href="screenshots/quick-rewrite-dark.webp">Dark</a> · <a href="screenshots/quick-rewrite.webp">Light</a>
