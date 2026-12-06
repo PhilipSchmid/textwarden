@@ -55,7 +55,7 @@ struct TextRunStrategy: GeometryProvider {
                 guard let rect = singleLineBounds(for: local, in: run),
                       bounds.isNull || Self.shareLine(bounds, rect)
                 else { return nil }
-                if let composer = parser as? T3CodeContentParser {
+                if let composer = parser as? TextRunComposerParser {
                     composer.scrollAnchor = (element, run, local, rect)
                 }
                 bounds = bounds.union(rect)

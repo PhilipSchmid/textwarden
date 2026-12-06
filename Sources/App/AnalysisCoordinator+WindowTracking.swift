@@ -150,7 +150,7 @@ extension AnalysisCoordinator {
             }
 
             if currentText == lastAnalyzedText, !currentErrors.isEmpty, !overlaysHiddenDueToScroll,
-               let composer = contentParserFactory.parser(for: bundleID) as? T3CodeContentParser,
+               let composer = contentParserFactory.parser(for: bundleID) as? TextRunComposerParser,
                let anchor = composer.scrollAnchor, CFEqual(anchor.editor, element),
                let bounds = await AXAsyncBridge.boundsForRange(anchor.range, in: anchor.run, bundleID: bundleID),
                bounds != anchor.bounds, let monitored = textMonitor.monitoredElement, CFEqual(monitored, element)

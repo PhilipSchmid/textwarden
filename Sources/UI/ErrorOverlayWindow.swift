@@ -420,7 +420,7 @@ class ErrorOverlayWindow: NSPanel {
                 y: windowOrigin.y + (windowHeight - localY)
             )
 
-            let appWindowFrame = getApplicationWindowFrame()
+            let appWindowFrame = getApplicationWindowFrame(containing: screenLocation)
 
             // Trigger appropriate click callback based on target type
             switch mostSpecific {
@@ -1633,122 +1633,27 @@ class ErrorOverlayWindow: NSPanel {
 
     // MARK: - Window Frame Helpers
 
-    /// Get the application window frame for smart popover positioning
-    /// Returns the visible window frame if available
-    private func getApplicationWindowFrame() -> CGRect? {
-        Logger.debug("ErrorOverlay: getApplicationWindowFrame() called", category: Logger.ui)
-
-        guard let element = monitoredElement else {
-            Logger.debug("ErrorOverlay: getApplicationWindowFrame() - no monitoredElement", category: Logger.ui)
-            return nil
-        }
+    private func getApplicationWindowFrame(containing anchor: CGPoint? = nil) -> CGRect? {
+        guard let element = monitoredElement else { return nil }
 
         var pid: pid_t = 0
-        let pidResult = AXUIElementGetPid(element, &pid)
-        guard pidResult == .success, pid > 0 else {
-            Logger.debug("ErrorOverlay: Could not get PID from element (result: \(pidResult.rawValue))", category: Logger.ui)
-            return nil
+        if AXUIElementGetPid(element, &pid) == .success, pid > 0,
+           let window = CGWindowHelper.getFrontmostWindowBounds(for: pid),
+           let frame = Self.contentFrame(for: CoordinateMapper.toCocoaCoordinates(window), containing: anchor)
+        {
+            return frame
         }
 
-        Logger.debug("ErrorOverlay: Got PID \(pid) from element", category: Logger.ui)
+        guard let window = AccessibilityBridge.getWindowFrame(element) else { return nil }
+        return Self.contentFrame(for: CoordinateMapper.toCocoaCoordinates(window), containing: anchor)
+    }
 
-        // Try Method 1: CGWindow API (most reliable for regular apps)
-        let windowList = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]
-
-        if let windowList {
-            Logger.debug("ErrorOverlay: Got \(windowList.count) windows from CGWindowListCopyWindowInfo", category: Logger.ui)
-
-            // Find windows belonging to the monitored app's PID
-            let appWindows = windowList.filter { dict in
-                guard let ownerPID = dict[kCGWindowOwnerPID as String] as? Int32 else { return false }
-                return ownerPID == pid
-            }
-
-            Logger.debug("ErrorOverlay: Found \(appWindows.count) windows for PID \(pid)", category: Logger.ui)
-
-            // Find the frontmost window (layer 0)
-            if let frontWindow = appWindows.first(where: { dict in
-                (dict[kCGWindowLayer as String] as? Int) == 0
-            }) {
-                if let boundsDict = frontWindow[kCGWindowBounds as String] as? [String: CGFloat],
-                   let x = boundsDict["X"],
-                   let y = boundsDict["Y"],
-                   let width = boundsDict["Width"],
-                   let height = boundsDict["Height"]
-                {
-                    // CGWindow coordinates are in Quartz (top-left origin relative to primary screen's top-left)
-                    // Convert to Cocoa (bottom-left origin relative to primary screen's bottom-left)
-                    //
-                    // IMPORTANT: For multi-monitor setups, we need to use the primary screen's height
-                    // for the coordinate conversion, NOT the screen where the window is located.
-                    // Quartz origin is at top-left of primary screen, Cocoa origin is at bottom-left of primary screen.
-                    // The conversion formula is: cocoaY = primaryScreenHeight - quartzY - windowHeight
-                    //
-                    // Find primary screen (the one with origin 0,0)
-                    let primaryScreen = NSScreen.screens.first { $0.frame.origin == .zero } ?? NSScreen.main
-                    if let primaryScreen {
-                        // The global coordinate system height is the primary screen's height in this context
-                        // Actually, Quartz uses a global coordinate system where Y=0 is at the top of the primary screen
-                        // and extends downward. For multi-monitor setups, the conversion needs the primary screen height.
-                        let primaryScreenHeight = primaryScreen.frame.height
-                        let cocoaY = primaryScreenHeight - y - height
-                        var frame = NSRect(x: x, y: cocoaY, width: width, height: height)
-
-                        // Account for window chrome (title bar, borders)
-                        // Title bar is ~24px, add small margins on other sides
-                        let chromeTop: CGFloat = 24 // Title bar
-                        let chromeLeft: CGFloat = 2 // Left border
-                        let chromeRight: CGFloat = 2 // Right border
-                        let chromeBottom: CGFloat = 2 // Bottom border
-
-                        frame = frame.insetBy(dx: 0, dy: 0)
-                        frame.origin.x += chromeLeft
-                        frame.origin.y += chromeBottom
-                        frame.size.width -= (chromeLeft + chromeRight)
-                        frame.size.height -= (chromeTop + chromeBottom)
-
-                        Logger.debug("ErrorOverlay: Got window frame from CGWindow API (with chrome margins): \(frame)", category: Logger.ui)
-                        return frame
-                    }
-                }
-            }
-        }
-
-        // Try Method 2: Walk up AX hierarchy using centralized helper
-        Logger.debug("ErrorOverlay: CGWindow API failed, trying AX hierarchy", category: Logger.ui)
-
-        if let quartzFrame = AccessibilityBridge.getWindowFrame(element) {
-            Logger.debug("ErrorOverlay: Found window via AX hierarchy, frame (Quartz): \(quartzFrame)", category: Logger.ui)
-
-            // Convert from Quartz (top-left origin) to Cocoa (bottom-left origin)
-            // IMPORTANT: Must use PRIMARY screen height (where origin is 0,0), not NSScreen.main
-            // NSScreen.main returns the screen with keyboard focus, which could be an external monitor
-            // Quartz coordinates are relative to the primary screen's top-left corner
-            let primaryScreen = NSScreen.screens.first { $0.frame.origin == .zero } ?? NSScreen.main
-            if let primaryScreen {
-                let screenHeight = primaryScreen.frame.height
-                let cocoaY = screenHeight - quartzFrame.origin.y - quartzFrame.height
-
-                var frame = CGRect(x: quartzFrame.origin.x, y: cocoaY, width: quartzFrame.width, height: quartzFrame.height)
-
-                // Account for window chrome (title bar, borders)
-                let chromeTop: CGFloat = 24 // Title bar
-                let chromeLeft: CGFloat = 2 // Left border
-                let chromeRight: CGFloat = 2 // Right border
-                let chromeBottom: CGFloat = 2 // Bottom border
-
-                frame.origin.x += chromeLeft
-                frame.origin.y += chromeBottom
-                frame.size.width -= (chromeLeft + chromeRight)
-                frame.size.height -= (chromeTop + chromeBottom)
-
-                Logger.debug("ErrorOverlay: Got window frame from AX hierarchy (with chrome margins): \(frame)", category: Logger.ui)
-                return frame
-            }
-        }
-
-        Logger.debug("ErrorOverlay: All methods failed, returning nil", category: Logger.ui)
-        return nil
+    static func contentFrame(for window: CGRect, containing anchor: CGPoint?) -> CGRect? {
+        // Leave room for the title bar and borders. Auxiliary Electron windows can be smaller than the chrome.
+        guard window.width > 4, window.height > 26 else { return nil }
+        let frame = CGRect(x: window.minX + 2, y: window.minY + 2, width: window.width - 4, height: window.height - 26)
+        if let anchor, !frame.contains(anchor) { return nil }
+        return frame
     }
 
     /// Get frame of AX element in Cocoa coordinates (bottom-left origin)
@@ -2130,7 +2035,7 @@ class ErrorOverlayWindow: NSPanel {
             y: windowOrigin.y + (windowHeight - localY)
         )
 
-        let appWindowFrame = getApplicationWindowFrame()
+        let appWindowFrame = getApplicationWindowFrame(containing: screenLocation)
 
         // Clear all previous hover states via state manager
         stateManager.clearHoverState()

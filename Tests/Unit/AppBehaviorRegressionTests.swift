@@ -17,6 +17,17 @@
 import XCTest
 
 final class AppBehaviorRegressionTests: XCTestCase {
+    @MainActor
+    func testUnderlinePopoverUsesAWindowContainingItsAnchor() {
+        let anchor = CGPoint(x: 865, y: 549)
+        let auxiliary = CGRect(x: 227, y: 949, width: 66, height: 20)
+        XCTAssertNil(ErrorOverlayWindow.contentFrame(for: auxiliary, containing: nil))
+        let window = CGRect(x: 80, y: 160, width: 1280, height: 820)
+        XCTAssertEqual(ErrorOverlayWindow.contentFrame(for: window, containing: anchor),
+                       CGRect(x: 82, y: 162, width: 1276, height: 794))
+        XCTAssertNil(ErrorOverlayWindow.contentFrame(for: window.offsetBy(dx: -1800, dy: 0), containing: anchor))
+    }
+
     // MARK: - All Behaviors Collection
 
     private var allBehaviors: [AppBehavior] {

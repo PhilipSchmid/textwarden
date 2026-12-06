@@ -1,8 +1,8 @@
 import Foundation
 
-struct T3CodeBehavior: AppBehavior {
-    let bundleIdentifier = "com.t3tools.t3code"
-    let displayName = "T3 Code"
+struct TextRunComposerBehavior: AppBehavior {
+    let bundleIdentifier: String
+    let displayName: String
 
     let underlineVisibility = UnderlineVisibilityBehavior(
         showDelay: 0.15,
