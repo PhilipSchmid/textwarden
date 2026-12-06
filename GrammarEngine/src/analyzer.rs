@@ -124,12 +124,18 @@ fn build_dictionary(
         merged.add_dictionary(Arc::new(it_dict));
     }
 
-    if enable_brand_names {
-        let brand_words = slang_dict::WordlistCategory::BrandNames.load_words();
-        let mut brand_dict = MutableDictionary::new();
-        brand_dict.extend_words(brand_words);
-        merged.add_dictionary(Arc::new(brand_dict));
-    }
+    let mut brand_words = if enable_brand_names {
+        slang_dict::WordlistCategory::BrandNames.load_words()
+    } else {
+        Vec::new()
+    };
+    brand_words.push((
+        slang_dict::PRODUCT_NAME.chars().collect(),
+        Default::default(),
+    ));
+    let mut brand_dict = MutableDictionary::new();
+    brand_dict.extend_words(brand_words);
+    merged.add_dictionary(Arc::new(brand_dict));
 
     if enable_person_names {
         let person_words = slang_dict::WordlistCategory::PersonNames.load_words();

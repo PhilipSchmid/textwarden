@@ -120,6 +120,27 @@ final class GrammarEngineSelectionTests: XCTestCase {
         }
     }
 
+    func testProductNameIsAcceptedByBothEnginesWithOptionalWordlistsDisabled() async throws {
+        let preferences = try UserPreferences(defaults: defaults())
+        preferences.enableInternetAbbreviations = false
+        preferences.enableGenZSlang = false
+        preferences.enableITTerminology = false
+        preferences.enableBrandNames = false
+        preferences.enablePersonNames = false
+        preferences.enableLastNames = false
+        let text = "TextWarden is textwarden. I use TEXTWARDEN and TextWarden's shortcuts every day. This is a sentnce."
+
+        preferences.selectedGrammarEngine = .harper
+        let harper = try await GrammarEngine.analyzeWithSelectedEngine(text, preferences: preferences)
+        XCTAssertEqual(harper.errors.map { TextIndexConverter.extractErrorText(start: $0.start, end: $0.end, from: text) }, ["sentnce"])
+
+        let client = try stub(text, matches: [("TextWarden", "TYPOS"), ("textwarden", "TYPOS"), ("TEXTWARDEN", "TYPOS"),
+                                              ("TextWarden is textwarden", "GRAMMAR"), ("sentnce", "TYPOS")])
+        let languageTool = try await LanguageToolProfile(preferences).analyze(text, client: client)
+        XCTAssertEqual(languageTool.errors.map { TextIndexConverter.extractErrorText(start: $0.start, end: $0.end, from: text) },
+                       ["TextWarden is textwarden", "sentnce"])
+    }
+
     func testLanguageExclusionsApplyToWholeAndMixedDocuments() async throws {
         let preferences = try UserPreferences(defaults: defaults())
         preferences.enableLanguageDetection = true

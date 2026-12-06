@@ -6,6 +6,8 @@
 use harper_core::CharString;
 use harper_core::DictWordMetadata;
 
+pub(crate) const PRODUCT_NAME: &str = "textwarden";
+
 /// Wordlist categories available in the system
 /// Add new variants here when introducing new wordlists
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -141,6 +143,9 @@ pub fn wordlist_accepts(
 ) -> bool {
     use WordlistCategory::*;
     let lowercase = word.to_lowercase();
+    if lowercase == PRODUCT_NAME {
+        return true;
+    }
     [
         (abbreviations, InternetAbbreviations),
         (slang, GenZSlang),
