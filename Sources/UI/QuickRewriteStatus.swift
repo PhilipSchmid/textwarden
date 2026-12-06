@@ -266,8 +266,10 @@ struct QuickRewritePreviewContent: View {
             .frame(maxHeight: maximumHeight)
             Divider()
             HStack(spacing: 8) {
-                Image("FeatherLogo").renderingMode(.template).resizable().scaledToFit()
-                    .frame(width: 16, height: 16).foregroundStyle(colors.textSecondary).accessibilityHidden(true)
+                Button(status.reviewIsKeptOpen ? "Kept open" : "Keep open") { status.keepReviewOpen() }
+                    .keyboardShortcut(.space, modifiers: [])
+                    .disabled(status.reviewIsKeptOpen)
+                    .help("Keep this review open (Space)")
                 Spacer()
                 Button { onDecision(false) } label: {
                     HStack(spacing: 6) {
@@ -308,7 +310,6 @@ struct QuickRewritePreviewContent: View {
         .colorScheme(scheme)
         .onHover { status.reviewIsHovered = $0 }
         .background(Button("") { onDecision(false) }.keyboardShortcut(.escape, modifiers: .option).hidden())
-        .background(Button("Keep review open") { status.keepReviewOpen() }.keyboardShortcut(.space, modifiers: []).hidden())
     }
 
     private func comparison(colors: AppColors, size: CGFloat) -> some View {

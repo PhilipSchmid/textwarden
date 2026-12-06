@@ -190,6 +190,21 @@ final class LanguageToolClientTests: XCTestCase {
         XCTAssertEqual(error.lintId, "LanguageTool::HE_VERB_AGR")
     }
 
+    func testArticleAgreementSurvivesSpellingWordlistFiltering() throws {
+        let article = #"{"offset":0,"length":2,"message":"Use a","replacements":[{"value":"a"}],"rule":{"id":"EN_A_VS_AN","description":"Use of 'a' vs. 'an'","issueType":"misspelling","category":{"id":"MISC"}}}"#
+        let error = try XCTUnwrap(convert(article, in: "an test").first)
+        XCTAssertEqual(error.category, "Grammar")
+        XCTAssertEqual(error.ruleName, "Use of 'a' vs. 'an'")
+        XCTAssertEqual(error.suggestions, ["a"])
+    }
+
+    func testRuleNameUsesServerMetadataAndFallsBackToItsIdentifier() throws {
+        let original = match(offset: 2, length: 3, rule: "HE_VERB_AGR")
+        let named = original.replacingOccurrences(of: #""id":"HE_VERB_AGR""#, with: #""id":"HE_VERB_AGR","description":"Subject–verb agreement""#)
+        XCTAssertEqual(try convert(named, in: "I has a pen").first?.ruleName, "Subject–verb agreement")
+        XCTAssertEqual(try convert(original, in: "I has a pen").first?.ruleName, "Grammar (HE_VERB_AGR)")
+    }
+
     /// Provenance reaches the UI through the lint ID namespace, so a result from
     /// the network is not presented as though the local engine produced it.
     func testExternalResultsAreLabelledAsLanguageTool() throws {

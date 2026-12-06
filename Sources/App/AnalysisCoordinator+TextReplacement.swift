@@ -128,6 +128,7 @@ extension AnalysisCoordinator {
                         severity: err.severity,
                         category: err.category,
                         lintId: err.lintId,
+                        ruleName: err.ruleName,
                         suggestions: err.suggestions
                     )
                     Logger.debug("  Adjusted: \(err.start)-\(err.end) -> \(adjusted.start)-\(adjusted.end)", category: Logger.analysis)
@@ -2286,6 +2287,7 @@ extension AnalysisCoordinator {
                             severity: error.severity,
                             category: error.category,
                             lintId: error.lintId,
+                            ruleName: error.ruleName,
                             suggestions: error.suggestions
                         )
                         : error
@@ -2340,6 +2342,7 @@ extension AnalysisCoordinator {
             severity: error.severity,
             category: error.category,
             lintId: error.lintId,
+            ruleName: error.ruleName,
             suggestions: error.suggestions
         )
 

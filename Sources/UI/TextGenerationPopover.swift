@@ -173,6 +173,7 @@ class TextGenerationPopover: NSObject, ObservableObject {
     // MARK: - Show/Hide
 
     /// Stored open direction from indicator - used for positioning
+    private var anchorPoint = CGPoint.zero
     private var openDirection: PopoverOpenDirection = .top
 
     /// Whether the popover was opened from the capsule indicator (persists until manually dismissed)
@@ -205,6 +206,7 @@ class TextGenerationPopover: NSObject, ObservableObject {
         errorMessage = nil
 
         // Store open direction and indicator flag
+        anchorPoint = position
         openDirection = direction
         openedFromIndicator = fromIndicator
 
@@ -324,21 +326,16 @@ class TextGenerationPopover: NSObject, ObservableObject {
     // MARK: - Panel Creation
 
     private let panelWidth: CGFloat = 400
-    private let panelHeightBase: CGFloat = 520 // Without selected text
-    private let panelHeightWithSelection: CGFloat = 650 // Extra space for selected text + quick actions
-
-    /// Current panel height based on context
-    private var currentPanelHeight: CGFloat {
-        if let selected = context.selectedText, !selected.isEmpty {
-            return panelHeightWithSelection
-        }
-        return panelHeightBase
+    fileprivate func fitContent(height: CGFloat) {
+        guard let panel, height > 0, abs(panel.frame.height - ceil(height)) > 0.5 else { return }
+        panel.setContentSize(NSSize(width: panelWidth, height: ceil(height)))
+        positionPanel(at: anchorPoint)
     }
 
     private func createPanel() {
-        let height = currentPanelHeight
         let contentView = TextGenerationContentView(popover: self)
         let hostingView = FirstMouseHostingView(rootView: contentView)
+        let height = ceil(hostingView.fittingSize.height)
 
         hostingView.frame = NSRect(x: 0, y: 0, width: panelWidth, height: height)
 
@@ -375,9 +372,9 @@ class TextGenerationPopover: NSObject, ObservableObject {
 
         trackingView.subviews.forEach { $0.removeFromSuperview() }
 
-        let height = currentPanelHeight
         let contentView = TextGenerationContentView(popover: self)
         let hostingView = FirstMouseHostingView(rootView: contentView)
+        let height = ceil(hostingView.fittingSize.height)
 
         hostingView.frame = NSRect(x: 0, y: 0, width: panelWidth, height: height)
         trackingView.frame = NSRect(x: 0, y: 0, width: panelWidth, height: height)
@@ -589,6 +586,9 @@ private class TextGenTrackingView: NSView {
 struct TextGenerationContentView: View {
     @ObservedObject var popover: TextGenerationPopover
     @ObservedObject var preferences = UserPreferences.shared
+    @FocusState private var promptFocused: Bool
+    @State private var editingPrompt = false
+    @State private var copiedResult: String?
     @Environment(\.colorScheme) var systemColorScheme
 
     /// Effective color scheme based on user preference (overlay theme)
@@ -626,21 +626,20 @@ struct TextGenerationContentView: View {
             headerView
 
             VStack(alignment: .leading, spacing: 12) {
-                if hasSelectedText {
-                    selectedTextSection
-                    quickActionsSection
+                if popover.generatedResult != nil, !editingPrompt {
+                    resultSection
+                    if let error = popover.errorMessage { errorView(error) }
+                    actionButtons
+                } else {
+                    if hasSelectedText {
+                        selectedTextSection
+                        quickActionsSection
+                    }
+                    instructionSection
+                    stylePicker
+                    if let error = popover.errorMessage { errorView(error) }
+                    generateButton
                 }
-
-                instructionSection
-                stylePicker
-                generateButton
-
-                if let error = popover.errorMessage {
-                    errorView(error)
-                }
-
-                resultSection
-                actionButtons
             }
             .padding(.horizontal, 14)
             .padding(.bottom, 14)
@@ -648,6 +647,10 @@ struct TextGenerationContentView: View {
         .frame(width: 400)
         .fixedSize(horizontal: false, vertical: true)
         .writingAssistantSurface(colors: colors)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { popover.fitContent(height: $0) }
+        .onChange(of: popover.isGenerating) { _, generating in
+            if generating { editingPrompt = false }
+        }
         .colorScheme(effectiveColorScheme)
     }
 
@@ -661,10 +664,11 @@ struct TextGenerationContentView: View {
 
     private var headerView: some View {
         WritingAssistantHeader(
-            title: "AI Compose",
+            title: hasSelectedText ? "Rewrite selection" : "AI Compose",
             accentColor: colors.primary,
             colors: colors,
             textSize: baseTextSize * 0.85,
+            symbol: "square.and.pencil",
             resetAction: hasClearableContent ? { popover.clear() } : nil,
             resetAccessibilityLabel: "Clear instruction and results",
             closeAccessibilityLabel: "Close AI Compose",
@@ -747,6 +751,8 @@ struct TextGenerationContentView: View {
 
             ZStack(alignment: .topLeading) {
                 TextEditor(text: $popover.instruction)
+                    .focused($promptFocused)
+                    .onAppear { promptFocused = true }
                     .font(.system(size: baseTextSize))
                     .scrollContentBackground(.hidden)
                     .padding(8)
@@ -801,7 +807,12 @@ struct TextGenerationContentView: View {
 
     private var generateButton: some View {
         HStack {
+            Button("Cancel", action: popover.cancel)
+                .buttonStyle(.borderless)
             Spacer()
+            Text("⇧↩ New line")
+                .font(.caption)
+                .foregroundStyle(colors.textSecondary)
 
             Button(action: { popover.generate() }) {
                 HStack(spacing: 4) {
@@ -848,14 +859,22 @@ struct TextGenerationContentView: View {
     private var resultSection: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text("Result")
+                Text(hasSelectedText ? "Review rewrite" : "Review draft")
                     .font(.system(size: baseTextSize - 2, weight: .medium))
                     .foregroundColor(colors.textSecondary)
 
-                if !popover.generatedResults.isEmpty {
-                    Text("(\(popover.currentResultIndex + 1)/\(popover.generatedResults.count))")
-                        .font(.system(size: baseTextSize - 3))
-                        .foregroundColor(colors.textTertiary)
+                if popover.generatedResults.count > 1 {
+                    HStack(spacing: 5) {
+                        Button { popover.currentResultIndex -= 1 } label: { Image(systemName: "chevron.left") }
+                            .disabled(popover.isGenerating || popover.currentResultIndex == 0)
+                            .accessibilityLabel("Previous version")
+                        Text("\(popover.currentResultIndex + 1) of \(popover.generatedResults.count)").monospacedDigit()
+                        Button { popover.currentResultIndex += 1 } label: { Image(systemName: "chevron.right") }
+                            .disabled(popover.isGenerating || popover.currentResultIndex + 1 == popover.generatedResults.count)
+                            .accessibilityLabel("Next version")
+                    }
+                    .buttonStyle(.borderless)
+                    .font(.caption)
                 }
 
                 Spacer()
@@ -864,13 +883,22 @@ struct TextGenerationContentView: View {
                 if popover.generatedResult != nil {
                     HStack(spacing: 10) {
                         // Copy button
-                        Button(action: { popover.copyToClipboard() }) {
-                            Image(systemName: "doc.on.doc")
+                        Button(action: {
+                            popover.copyToClipboard()
+                            copiedResult = popover.generatedResult
+                        }) {
+                            Image(systemName: copiedResult == popover.generatedResult ? "checkmark" : "doc.on.doc")
                                 .font(.system(size: 13))
                                 .foregroundColor(colors.textSecondary)
                         }
                         .buttonStyle(.plain)
-                        .help("Copy to clipboard")
+                        .help(copiedResult == popover.generatedResult ? "Copied" : "Copy to clipboard")
+                        .accessibilityLabel(copiedResult == popover.generatedResult ? "Copied" : "Copy draft")
+                        .task(id: copiedResult) {
+                            guard copiedResult != nil else { return }
+                            try? await Task.sleep(for: .seconds(2))
+                            if !Task.isCancelled { copiedResult = nil }
+                        }
 
                         // Try another button
                         Button(action: { popover.tryAnother() }) {
@@ -885,32 +913,18 @@ struct TextGenerationContentView: View {
                 }
             }
 
-            // Result text area
-            ScrollView {
-                if let result = popover.generatedResult {
-                    Text(result)
-                        .font(.system(size: baseTextSize - 1))
-                        .foregroundColor(colors.textPrimary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .textSelection(.enabled)
-                } else if popover.isGenerating {
-                    HStack {
-                        ProgressView()
-                            .scaleEffect(0.6)
-                        Text("Generating...")
-                            .font(.system(size: baseTextSize - 1))
-                            .foregroundColor(colors.textTertiary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .center)
-                } else {
-                    Text("Generated text will appear here")
-                        .font(.system(size: baseTextSize - 1))
-                        .foregroundColor(colors.textTertiary)
-                        .italic()
-                        .frame(maxWidth: .infinity, alignment: .center)
-                }
+            if popover.isGenerating {
+                ProgressView("Generating another version…")
+                    .controlSize(.small)
             }
-            .frame(height: 100)
+            ScrollView {
+                Text(popover.generatedResult ?? "")
+                    .font(.system(size: baseTextSize))
+                    .foregroundStyle(colors.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
+            }
+            .frame(height: 132)
             .padding(8)
             .background(
                 RoundedRectangle(cornerRadius: 6)
@@ -925,7 +939,10 @@ struct TextGenerationContentView: View {
 
     private var actionButtons: some View {
         HStack(spacing: 8) {
-            // Cancel button
+            Button("Edit instructions") { editingPrompt = true }
+                .disabled(popover.isGenerating)
+                .buttonStyle(.borderless)
+            Spacer()
             Button(action: { popover.cancel() }) {
                 Text("Cancel")
                     .font(.system(size: baseTextSize - 1, weight: .medium))
@@ -936,7 +953,7 @@ struct TextGenerationContentView: View {
 
             // Insert button
             Button(action: { popover.insertGeneratedText() }) {
-                Text("Insert")
+                Text(hasSelectedText ? "Replace selection" : "Insert")
                     .font(.system(size: baseTextSize - 1, weight: .medium))
                     .frame(maxWidth: .infinity)
             }

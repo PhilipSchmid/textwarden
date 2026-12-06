@@ -229,6 +229,7 @@ struct LanguageToolMatch: Decodable {
         }
 
         let id: String
+        let description: String?
         let category: Category
         /// Internationalization Tag Set classification, set per rule. Optional
         /// because custom and older rules omit it.
@@ -558,8 +559,10 @@ final class LanguageToolClient: Sendable {
                 return nil
             }
 
-            let category = category(forCategory: match.rule.category.id, issueType: match.rule.issueType)
+            // LanguageTool labels article agreement as a misspelling, but both articles are valid words.
+            let category = match.rule.id == "EN_A_VS_AN" ? "Grammar" : category(forCategory: match.rule.category.id, issueType: match.rule.issueType)
 
+            let ruleName = match.rule.description?.trimmingCharacters(in: .whitespacesAndNewlines)
             return GrammarErrorModel(
                 start: scalarOffset + start,
                 end: scalarOffset + end,
@@ -567,6 +570,7 @@ final class LanguageToolClient: Sendable {
                 severity: severity(forTextWardenCategory: category),
                 category: category,
                 lintId: "\(lintIdPrefix)::\(match.rule.id)",
+                ruleName: ruleName.flatMap { $0.isEmpty ? nil : $0 } ?? "\(category) (\(match.rule.id))",
                 suggestions: match.replacements.map(\.value)
             )
         }

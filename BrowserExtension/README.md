@@ -22,6 +22,11 @@ Click the toolbar feather on a page, then focus an editor. Access uses temporary
 - Pause site covers every path on that origin, for one hour, 24 hours, or until resumed.
 - Show underlines applies to the current document. Global and per-browser pauses remain in the Mac app.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/screenshots/firefox-toolbar-dark.webp">
+  <img src="../docs/screenshots/firefox-toolbar.webp" width="344" alt="TextWarden’s connected browser popup with controls for the current page and website.">
+</picture>
+
 Text fields and simple rich-text editors support corrections and Undo. Google Docs, ProseMirror, Quill, Lexical, cross-origin frames, and shadow-root editors are not supported yet. AI Compose and Rewrite require macOS 26+, Apple Intelligence, and Style checking enabled.
 
 Opening the toolbar starts TextWarden when needed. A lost connection clears stale indicators and disables writing actions; recovery requests fresh text rather than replaying old edits. Use Open TextWarden & reconnect if automatic recovery fails. TextWarden checks native-host registration when a supported browser launches or becomes active.

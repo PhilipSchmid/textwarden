@@ -16,6 +16,7 @@ struct WritingAssistantHeader: View {
     let accentColor: Color
     let colors: AppColors
     let textSize: CGFloat
+    var symbol = "text.badge.checkmark"
     var badge: String?
     var resetAction: (() -> Void)?
     var resetAccessibilityLabel = "Reset"
@@ -24,9 +25,11 @@ struct WritingAssistantHeader: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Circle()
-                .fill(accentColor)
-                .frame(width: 8, height: 8)
+            Image(systemName: symbol)
+                .font(.system(size: textSize, weight: .semibold))
+                .foregroundStyle(accentColor)
+                .frame(width: 22, height: 22)
+                .background(accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 5))
                 .accessibilityHidden(true)
 
             Text(title)
@@ -65,7 +68,7 @@ struct WritingAssistantHeader: View {
                     .frame(width: 24, height: 24)
             }
             .buttonStyle(.plain)
-            .help("Close (⌥Esc)")
+            .help(closeAccessibilityLabel)
             .accessibilityLabel(closeAccessibilityLabel)
         }
         .padding(.horizontal, 14)
@@ -76,20 +79,175 @@ struct WritingAssistantHeader: View {
 
 extension View {
     func writingAssistantSurface(colors: AppColors) -> some View {
-        background(
-            RoundedRectangle(cornerRadius: 10)
-                .fill(
-                    LinearGradient(
-                        colors: [colors.backgroundGradientTop, colors.backgroundGradientBottom],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
+        background(colors.background, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(colors.borderEmphasis.opacity(0.7), lineWidth: 0.75)
+                    .allowsHitTesting(false)
+            }
+    }
+}
+
+struct GrammarPopoverActions: View {
+    let ignoreTitle: String
+    let ruleName: String?
+    var ignoresWholeRule = false
+    let ignore: () -> Void
+    let ignoreRule: () -> Void
+    var addWord: (() -> Void)?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let addWord {
+                Button("Add to dictionary", action: addWord)
+            } else {
+                Button(ignoreTitle, action: ignore)
+                    .buttonStyle(.accessoryBar)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 8)
+            if addWord != nil || ruleName != nil {
+                SuggestionMenuButton(actions: self)
+                    .fixedSize()
+            }
+        }
+        .controlSize(.small)
+        .buttonStyle(.bordered)
+    }
+}
+
+private struct SuggestionMenuButton: NSViewRepresentable {
+    let actions: GrammarPopoverActions
+
+    func makeNSView(context _: Context) -> Button {
+        let button = Button(title: "More", target: nil, action: #selector(Button.openMenu))
+        button.target = button
+        button.controlSize = .small
+        button.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        button.bezelStyle = .accessoryBar
+        button.showsBorderOnlyWhileMouseInside = true
+        button.contentTintColor = .secondaryLabelColor
+        button.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil)
+        button.imagePosition = .imageTrailing
+        button.setAccessibilityLabel("More suggestion actions")
+        button.setAccessibilityRole(.menuButton)
+        return button
+    }
+
+    func updateNSView(_ button: Button, context _: Context) {
+        button.actions = actions
+    }
+
+    final class Button: NSButton {
+        var actions: GrammarPopoverActions?
+
+        @objc func openMenu() {
+            guard let actions else { return }
+            let menu = NSMenu()
+            if actions.addWord != nil {
+                menu.addItem(withTitle: actions.ignoreTitle, action: #selector(ignoreOnce), keyEquivalent: "").target = self
+            }
+            if let ruleName = actions.ruleName {
+                menu.addItem(.sectionHeader(title: "Rule: \(ruleName)"))
+                let title = actions.ignoresWholeRule ? "Ignore rule for future checks" : "Ignore future matches like this"
+                menu.addItem(withTitle: title, action: #selector(ignoreRule), keyEquivalent: "").target = self
+            }
+            guard let window, let screen = window.screen else { return }
+            let trigger = window.convertToScreen(convert(bounds, to: nil))
+            let size = menu.size
+            let below = trigger.minY - 6
+            // When opening upward, keep the commands within reach of the footer button.
+            let above = trigger.maxY + 2 + size.height
+            let y = below - size.height < screen.visibleFrame.minY && above <= screen.visibleFrame.maxY ? above : below
+            let x = userInterfaceLayoutDirection == .rightToLeft ? trigger.minX : trigger.maxX - size.width
+            let point = convert(window.convertPoint(fromScreen: NSPoint(x: x, y: y)), from: nil)
+            menu.popUp(positioning: nil, at: point, in: self)
+        }
+
+        @objc private func ignoreOnce() {
+            actions?.ignore()
+        }
+
+        @objc private func ignoreRule() {
+            actions?.ignoreRule()
+        }
+    }
+}
+
+struct StyleSuggestionActions: View {
+    var isReadability = false
+    var isRegenerating = false
+    let baseTextSize: CGFloat
+    let colors: AppColors
+    let accentColor: Color
+    let accept: () -> Void
+    let reject: (SuggestionRejectionCategory) -> Void
+    let retry: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Button(action: accept) {
+                HStack(spacing: 4) {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 11, weight: .semibold))
+                    Text(isReadability ? "Replace" : "Accept")
+                        .font(.system(size: baseTextSize * 0.9, weight: .medium))
+                }
+                .foregroundColor(accentColor)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(accentColor.opacity(0.12))
                 )
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(colors.border.opacity(0.55), lineWidth: 0.5)
-                )
-        )
+            }
+            .buttonStyle(.plain)
+            .fixedSize()
+            .help(isReadability ? "Replace with the simpler version" : "Accept this suggestion")
+            .accessibilityLabel(isReadability ? "Replace with simpler version" : "Accept suggestion")
+            Menu {
+                ForEach(SuggestionRejectionCategory.allCases, id: \.self) { category in
+                    Button(category.displayName) {
+                        reject(category)
+                    }
+                }
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 11, weight: .medium))
+                    Text(isReadability ? "Dismiss" : "Reject")
+                        .font(.system(size: baseTextSize * 0.9, weight: .medium))
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 8, weight: .semibold))
+                }
+                .foregroundColor(colors.textSecondary)
+            }
+            .menuStyle(.borderlessButton)
+            .fixedSize()
+            .accessibilityLabel(isReadability ? "Dismiss clarity suggestion" : "Reject suggestion")
+
+            // Try Another button - regenerate style suggestion
+            Button(action: retry) {
+                HStack(spacing: 4) {
+                    if isRegenerating {
+                        ProgressView()
+                            .scaleEffect(0.6)
+                            .frame(width: 11, height: 11)
+                    } else {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.system(size: 11, weight: .medium))
+                    }
+                    Text(isReadability ? "Try another" : "Retry")
+                        .font(.system(size: baseTextSize * 0.9, weight: .medium))
+                }
+                .foregroundColor(colors.textSecondary)
+            }
+            .buttonStyle(.plain)
+            .fixedSize()
+            .disabled(isRegenerating)
+            .help(isReadability ? "Generate another simpler version" : "Generate alternative suggestion")
+            .accessibilityLabel(isReadability ? "Try another simpler version" : "Retry suggestion")
+        }
     }
 }
 
@@ -268,31 +426,7 @@ private struct ReadabilityTipsPopoverContent: View {
         }
         .padding(12)
         .frame(width: 280)
-        // Match the main popover styling: gradient background with subtle border
-        .background(
-            ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(
-                        LinearGradient(
-                            colors: [themedColors.backgroundGradientTop, themedColors.backgroundGradientBottom],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                themedColors.border.opacity(0.5),
-                                themedColors.border.opacity(0.2),
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 0.5
-                    )
-            }
-        )
+        .writingAssistantSurface(colors: themedColors)
         .colorScheme(effectiveColorScheme)
     }
 }
@@ -328,15 +462,7 @@ struct HoverTooltipModifier: ViewModifier {
             }
             .overlay(alignment: .top) {
                 if showTooltip {
-                    Text(text)
-                        .font(.system(size: 11))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .background(
-                            RoundedRectangle(cornerRadius: 4)
-                                .fill(Color.black.opacity(0.85))
-                        )
+                    TooltipContentView(text: text)
                         .offset(y: -28)
                         .fixedSize()
                         .transition(.opacity.combined(with: .scale(scale: 0.95)))
@@ -916,6 +1042,16 @@ struct PopoverContentView: View {
                     .padding(.bottom, 4)
                 }
 
+                if !validSuggestions.isEmpty, !isAIRephrase, !popover.showingCopyFallback,
+                   let word = TextIndexConverter.extractErrorText(start: error.start, end: error.end, from: popover.sourceText), !word.isEmpty
+                {
+                    Text("Replace “\(word)”")
+                        .font(.system(size: bodyTextSize, weight: .semibold))
+                        .lineLimit(2)
+                        .padding(.horizontal, 14)
+                        .padding(.bottom, 7)
+                }
+
                 // Sentence context (shown when opened from indicator for better context)
                 if popover.openedFromIndicator, !popover.sourceText.isEmpty {
                     SentenceContextView(
@@ -1036,8 +1172,12 @@ struct PopoverContentView: View {
 
                     } else if !validSuggestions.isEmpty {
                         GrammarSuggestionList(suggestions: validSuggestions, colors: colors, textSize: bodyTextSize,
-                                              shortcutsEnabled: preferences.keyboardShortcutsEnabled, apply: popover.applySuggestion)
-                            .disabled(popover.isProcessing)
+                                              shortcutsEnabled: preferences.keyboardShortcutsEnabled)
+                        { choice in
+                            guard popover.currentError === error else { return }
+                            popover.applySuggestion(choice)
+                        }
+                        .disabled(popover.isProcessing)
                     } else {
                         // No suggestions - show the error message
                         Text(error.message)
@@ -1050,33 +1190,9 @@ struct PopoverContentView: View {
 
                 // Action bar with secondary actions and navigation
                 HStack(spacing: 6) {
-                    Menu {
-                        Button("Ignore suggestion", systemImage: "eye.slash") {
-                            popover.dismissError(error)
-                        }
-                        Button("Ignore this rule", systemImage: "nosign") {
-                            popover.ignoreRule(error)
-                        }
-                        if error.category == "Spelling" {
-                            Button("Add to dictionary", systemImage: "text.badge.plus") {
-                                popover.addToDictionary(error)
-                            }
-                        }
-                    } label: {
-                        Label("More", systemImage: "ellipsis.circle")
-                            .font(.system(size: captionTextSize, weight: .medium))
-                            .foregroundColor(colors.textSecondary)
-                    }
-                    .menuStyle(.borderlessButton)
-                    .fixedSize()
-                    .disabled(popover.isProcessing)
-                    .accessibilityLabel("More suggestion actions")
-
-                    Spacer()
-
                     // Navigation controls - only shown when popover opened from indicator
                     if popover.openedFromIndicator, popover.totalItemCount > 1 {
-                        Text("\(popover.unifiedIndex + 1) of \(popover.totalItemCount)")
+                        Text("Issue \(popover.unifiedIndex + 1) of \(popover.totalItemCount)")
                             .font(.system(size: captionTextSize - 1, weight: .medium))
                             .foregroundColor(colors.textSecondary.opacity(0.7))
 
@@ -1108,6 +1224,13 @@ struct PopoverContentView: View {
                             .hoverTooltip("Next")
                         }
                     }
+                    GrammarPopoverActions(
+                        ignoreTitle: "Ignore this text", ruleName: error.ruleName, ignoresWholeRule: error.lintId.hasPrefix("LanguageTool::"),
+                        ignore: { popover.dismissError(error) },
+                        ignoreRule: { popover.ignoreRule(error) },
+                        addWord: error.category == "Spelling" ? { popover.addToDictionary(error) } : nil
+                    )
+                    .disabled(popover.isProcessing)
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -1129,8 +1252,7 @@ struct PopoverContentView: View {
             }
         }
         .writingAssistantSurface(colors: colors)
-        // Width: 400 for indicator with sentence context (match style popover), 300 for AI rephrase/copy fallback, 220 for inline
-        .frame(width: popover.openedFromIndicator && !popover.sourceText.isEmpty ? 400 : (isAIRephraseError || popover.showingCopyFallback ? 300 : 240))
+        .frame(width: popover.openedFromIndicator && !popover.sourceText.isEmpty ? 400 : (isAIRephraseError || popover.showingCopyFallback ? 320 : 310))
         .fixedSize(horizontal: false, vertical: true)
         .colorScheme(effectiveColorScheme)
         .accessibilityElement(children: .contain)
@@ -1206,27 +1328,36 @@ struct GrammarSuggestionList: View {
     @State private var hoveredIndex: Int?
 
     var body: some View {
-        if suggestions.count > 6 {
-            ScrollView { LazyVStack(alignment: .leading, spacing: 2) { rows } }
-                .frame(height: 200)
-        } else {
-            ViewThatFits(in: .vertical) {
-                VStack(alignment: .leading, spacing: 2) { rows }.fixedSize(horizontal: false, vertical: true)
-                ScrollView { VStack(alignment: .leading, spacing: 2) { rows } }.frame(height: 200)
+        VStack(alignment: .leading, spacing: 3) {
+            rows
+            if suggestions.count > 3 {
+                Menu("Show all \(suggestions.count) replacements") {
+                    ForEach(suggestions.indices, id: \.self) { index in
+                        Button {
+                            apply(suggestions[index])
+                        } label: {
+                            let shortcut = shortcutsEnabled ? KeyboardShortcuts.Name.quickApplyDescription(at: index) : nil
+                            Text([suggestions[index], shortcut].compactMap(\.self).joined(separator: "    "))
+                        }
+                    }
+                }
+                .menuStyle(.borderlessButton)
+                .fixedSize()
+                .controlSize(.small)
             }
-            .frame(maxHeight: 200)
         }
+        .padding(.horizontal, 10)
     }
 
     private var rows: some View {
-        ForEach(suggestions.indices, id: \.self) { index in
+        ForEach(suggestions.indices.prefix(3), id: \.self) { index in
             let suggestion = suggestions[index]
             let shortcut = shortcutsEnabled ? KeyboardShortcuts.Name.quickApplyDescription(at: index) : nil
             Button { apply(suggestion) } label: {
                 HStack(spacing: 8) {
                     Text(suggestion)
                         .font(.system(size: textSize, weight: .medium))
-                        .foregroundStyle(colors.link)
+                        .foregroundStyle(colors.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let shortcut {
                         Text(shortcut)
@@ -1236,7 +1367,7 @@ struct GrammarSuggestionList: View {
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(RoundedRectangle(cornerRadius: 6).fill(hoveredIndex == index ? colors.link.opacity(0.12) : .clear))
+                .background(RoundedRectangle(cornerRadius: 6).fill(hoveredIndex == index ? colors.link.opacity(0.14) : colors.backgroundRaised.opacity(0.72)))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)

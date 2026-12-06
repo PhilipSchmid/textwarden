@@ -45,7 +45,7 @@ struct MenuBarTooltipView: View {
                         .frame(width: 36, height: 36)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("TextWarden is ready!")
+                        Text("TextWarden is ready")
                             .font(.headline)
                             .foregroundColor(textColor)
                         Text("Running in the background")
@@ -54,19 +54,13 @@ struct MenuBarTooltipView: View {
                     }
                 }
 
-                Text("TextWarden now runs silently in the background, checking your writing as you type. Click this menu bar icon anytime to:")
+                Text("Click the TextWarden menu bar icon to pause checking, manage an app, or open Settings.")
                     .font(.callout)
                     .foregroundColor(secondaryTextColor)
                     .fixedSize(horizontal: false, vertical: true)
 
-                VStack(alignment: .leading, spacing: 6) {
-                    BulletPoint(text: "Pause or resume checking globally", colorScheme: colorScheme)
-                    BulletPoint(text: "Control checking per application", colorScheme: colorScheme)
-                    BulletPoint(text: "Open settings and view statistics", colorScheme: colorScheme)
-                }
-
                 Button(action: onDismiss) {
-                    Text("Got it!")
+                    Text("Got it")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
@@ -92,28 +86,6 @@ private struct Triangle: Shape {
         path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
         path.closeSubpath()
         return path
-    }
-}
-
-/// Bullet point row
-private struct BulletPoint: View {
-    let text: String
-    let colorScheme: ColorScheme
-
-    private var textColor: Color {
-        colorScheme == .dark ? Color(white: 0.85) : Color(white: 0.25)
-    }
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Circle()
-                .fill(Color.accentColor)
-                .frame(width: 6, height: 6)
-                .padding(.top, 5)
-            Text(text)
-                .font(.callout)
-                .foregroundColor(textColor)
-        }
     }
 }
 

@@ -5,7 +5,6 @@
 //  Interactive tutorial showing how to use TextWarden's UI elements
 //
 
-import KeyboardShortcuts
 import SwiftUI
 
 // MARK: - Tutorial Step
@@ -39,7 +38,7 @@ enum TutorialStep: Int, CaseIterable {
         case .clickStyleSection:
             "Purple suggestions use Apple Intelligence to improve clarity, tone, or style. Review the rewrite, then choose Accept to apply it."
         case .clickComposeSection:
-            "AI Compose can start a draft or rewrite selected text. Describe the change, choose a tone, select Generate, review the result, then Insert it."
+            "AI Compose can start a draft or rewrite selected text. Describe the change, choose a tone, select Generate, review the result, then choose Replace selection."
         case .rightClickIndicator:
             "Right-click the control for pause, settings, and app-specific options. Click anywhere on the menu to continue to positioning."
         case .complete:
@@ -62,8 +61,8 @@ struct GettingStartedTutorialView: View {
     @State private var showContextMenu = false
     @State private var pulseUnderline = true
     @State private var grammarFixed = false
-    @State private var styleApplied = false
-    @State private var composeApplied = false
+    @State private var styleRewrite: String?
+    @State private var composedText: String?
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -73,10 +72,10 @@ struct GettingStartedTutorialView: View {
 
     /// Text content that changes as user progresses
     private var displayedText: String {
-        if composeApplied {
-            "I would greatly appreciate your detailed feedback."
-        } else if styleApplied {
-            "I would appreciate your feedback."
+        if let composedText {
+            composedText
+        } else if let styleRewrite {
+            styleRewrite
         } else if grammarFixed {
             "I wanted to receive your feedback."
         } else {
@@ -88,8 +87,18 @@ struct GettingStartedTutorialView: View {
         grammarFixed ? 0 : 1
     }
 
+    @ObservedObject private var preferences = UserPreferences.shared
+
+    private var overlayColorScheme: ColorScheme {
+        switch preferences.overlayTheme {
+        case "Dark": .dark
+        case "Light": .light
+        default: colorScheme
+        }
+    }
+
     private var stageHasLeadingCallout: Bool {
-        tutorialStep != .complete && !showComposePopover
+        tutorialStep != .complete && !showComposePopover && !showStylePopover && !showSuggestionPopover
     }
 
     /// Which section to highlight in the indicator
@@ -185,6 +194,7 @@ struct GettingStartedTutorialView: View {
 
                             HStack(spacing: 24) {
                                 activePopover
+                                    .environment(\.colorScheme, overlayColorScheme)
                                 tutorialIndicator
                             }
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -303,10 +313,10 @@ struct GettingStartedTutorialView: View {
             .transition(.scale.combined(with: .opacity))
         } else if showStylePopover {
             TutorialStylePopover(
-                onApply: {
+                onApply: { rewrite in
                     withAnimation {
                         showStylePopover = false
-                        styleApplied = true
+                        styleRewrite = rewrite
                         tutorialStep = .clickComposeSection
                     }
                 },
@@ -317,10 +327,11 @@ struct GettingStartedTutorialView: View {
             .transition(.scale.combined(with: .opacity))
         } else if showComposePopover {
             TutorialComposePopover(
-                onApply: {
+                selectedText: displayedText,
+                onApply: { result in
                     withAnimation {
                         showComposePopover = false
-                        composeApplied = true
+                        composedText = result
                         tutorialStep = .rightClickIndicator
                     }
                 },
@@ -388,10 +399,10 @@ struct GettingStartedTutorialView: View {
                 grammarFixed = false
                 tutorialStep = .clickUnderline
             case .clickComposeSection:
-                styleApplied = false
+                styleRewrite = nil
                 tutorialStep = .clickStyleSection
             case .rightClickIndicator:
-                composeApplied = false
+                composedText = nil
                 tutorialStep = .clickComposeSection
             case .complete:
                 break // Can't go back from complete
@@ -625,221 +636,63 @@ private struct TutorialIndicatorInteractive: View {
 // MARK: - Tutorial Style Popover
 
 private struct TutorialStylePopover: View {
-    let onApply: () -> Void
+    let onApply: (String) -> Void
     let onClose: () -> Void
 
     @Environment(\.colorScheme) private var colorScheme
-
-    private var colors: AppColors {
-        AppColors(for: colorScheme)
-    }
-
-    /// Build inline diff view showing removed (red strikethrough) and added (green) text
-    private var inlineDiffText: Text {
-        // Original: "I wanted to receive your feedback."
-        // Suggested: "I would appreciate your feedback."
-        // Diff: "I " + removed("wanted to receive") + added("would appreciate") + " your feedback."
-        Text("I ")
-            .foregroundColor(colors.textPrimary) +
-            Text("wanted to receive")
-            .foregroundColor(colors.error)
-            .strikethrough(true, color: colors.error) +
-            Text(" ")
-            .foregroundColor(colors.textPrimary) +
-            Text("would appreciate")
-            .foregroundColor(colors.success) +
-            Text(" your feedback.")
-            .foregroundColor(colors.textPrimary)
-    }
+    @State private var alternate = false
 
     var body: some View {
+        let colors = AppColors(for: colorScheme)
+        let suggested = alternate ? "I’d welcome your feedback." : "I would appreciate your feedback."
         VStack(alignment: .leading, spacing: 0) {
-            WritingAssistantHeader(
-                title: "Style suggestion",
-                accentColor: colors.style,
-                colors: colors,
-                textSize: 12,
-                closeAccessibilityLabel: "Close style suggestion",
-                onClose: onClose
-            )
-
-            inlineDiffText
-                .font(.system(size: 13))
+            WritingAssistantHeader(title: "Style suggestion", accentColor: colors.style, colors: colors, textSize: 12,
+                                   symbol: "sparkles", closeAccessibilityLabel: "Close style suggestion", onClose: onClose)
+            BeforeAfterView(original: "I wanted to receive your feedback.", suggested: suggested)
                 .padding(.horizontal, 14)
-                .padding(.bottom, 10)
-
-            HStack(spacing: 10) {
-                Button(action: onApply) {
-                    HStack(spacing: 4) {
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 11, weight: .semibold))
-                        Text("Accept")
-                            .font(.system(size: 12, weight: .medium))
-                    }
-                    .foregroundColor(colors.style)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
-                    .background(
-                        RoundedRectangle(cornerRadius: 6)
-                            .fill(colors.style.opacity(0.12))
-                    )
-                }
-                .buttonStyle(.plain)
-                .overlay(alignment: .leading) {
-                    TutorialRightCallout(text: "Accept to apply")
-                }
-
-                HStack(spacing: 4) {
-                    Image(systemName: "xmark")
-                    Text("Reject")
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 8, weight: .semibold))
-                }
-                .font(.system(size: 12, weight: .medium))
-                .foregroundColor(colors.textSecondary)
-
-                HStack(spacing: 4) {
-                    Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 11, weight: .medium))
-                    Text("Retry")
-                }
-                .font(.system(size: 12, weight: .medium))
-                .foregroundColor(colors.textSecondary)
-
+            Text("Makes the request more direct.")
+                .foregroundStyle(.secondary)
+                .font(.callout)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+            HStack {
+                StyleSuggestionActions(baseTextSize: 13, colors: colors, accentColor: colors.style,
+                                       accept: { onApply(suggested) }, reject: { _ in onClose() }, retry: { alternate.toggle() })
                 Spacer()
             }
+            .controlSize(.small)
             .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(.vertical, 8)
             .background(colors.backgroundElevated.opacity(0.5))
         }
-        .frame(width: 300)
+        .frame(width: 320)
         .writingAssistantSurface(colors: colors)
         .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
     }
 }
-
-// MARK: - Tutorial Compose Popover
 
 private struct TutorialComposePopover: View {
-    let onApply: () -> Void
+    let selectedText: String
+    let onApply: (String) -> Void
     let onClose: () -> Void
-
-    @Environment(\.colorScheme) private var colorScheme
-    @State private var selectedStyle: WritingStyle = .formal
-    @State private var generatedText: String?
-
-    private var colors: AppColors {
-        AppColors(for: colorScheme)
-    }
+    @StateObject private var compose = TextGenerationPopover()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            WritingAssistantHeader(
-                title: "AI Compose",
-                accentColor: colors.primary,
-                colors: colors,
-                textSize: 12,
-                closeAccessibilityLabel: "Close AI Compose",
-                onClose: onClose
-            )
-
-            VStack(alignment: .leading, spacing: 12) {
-                Text("What should change?")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(colors.textSecondary)
-
-                Text("Make it more professional and grateful")
-                    .font(.system(size: 13))
-                    .foregroundColor(colors.textPrimary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .frame(height: 56, alignment: .topLeading)
-                    .padding(9)
-                    .background(
-                        RoundedRectangle(cornerRadius: 7)
-                            .fill(colors.backgroundElevated)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 7)
-                            .stroke(colors.border, lineWidth: 0.5)
-                    )
-
-                Text("Style")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(colors.textSecondary)
-
-                Picker("Style", selection: $selectedStyle) {
-                    ForEach(WritingStyle.allCases, id: \.self) { style in
-                        Text(style.displayName).tag(style)
-                    }
+        TextGenerationContentView(popover: compose)
+            .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+            .onAppear {
+                compose.context = GenerationContext(selectedText: selectedText, surroundingText: nil,
+                                                    fullTextLength: selectedText.count, cursorPosition: nil, source: .selection)
+                compose.instruction = "Make it more professional and grateful"
+                compose.selectedStyle = .formal
+                compose.onGenerate = { _, _, _, variation in
+                    variation == nil ? "I would greatly appreciate your detailed feedback." : "Thank you for taking the time to share your feedback."
                 }
-                .labelsHidden()
-                .pickerStyle(.segmented)
-                .controlSize(.small)
-
-                HStack {
-                    Spacer()
-                    Button(action: {
-                        generatedText = "I would greatly appreciate your detailed feedback."
-                    }) {
-                        Image(systemName: "sparkles")
-                        Text("Generate")
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(colors.primary)
-                    .overlay(alignment: .leading) {
-                        if generatedText == nil {
-                            TutorialRightCallout(text: "Click Generate")
-                        }
-                    }
-                }
-
-                Text("Result")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundColor(colors.textSecondary)
-
-                Text(generatedText ?? "Generated text will appear here")
-                    .font(.system(size: 12))
-                    .foregroundColor(generatedText == nil ? colors.textTertiary : colors.textPrimary)
-                    .italic(generatedText == nil)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .frame(height: 62)
-                    .background(
-                        RoundedRectangle(cornerRadius: 6)
-                            .fill(colors.backgroundElevated)
-                    )
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 6)
-                            .stroke(colors.border, lineWidth: 0.5)
-                    )
-
-                HStack(spacing: 8) {
-                    Button(action: onClose) {
-                        Text("Cancel")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
-                    .controlSize(.large)
-
-                    Button(action: onApply) {
-                        Text("Insert")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(colors.primary)
-                    .controlSize(.large)
-                    .disabled(generatedText == nil)
-                }
+                compose.onInsertText = onApply
+                compose.onHide = onClose
             }
-            .padding(.horizontal, 14)
-            .padding(.bottom, 14)
-        }
-        .frame(width: 400)
-        .writingAssistantSurface(colors: colors)
-        .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
     }
 }
-
-// MARK: - Tutorial Suggestion Popover (matches PopoverContentView)
 
 private struct TutorialSuggestionPopover: View {
     let suggestion: String
@@ -848,67 +701,25 @@ private struct TutorialSuggestionPopover: View {
 
     @Environment(\.colorScheme) private var colorScheme
     @ObservedObject private var preferences = UserPreferences.shared
-    @State private var isHovered = false
-
-    private var colors: AppColors {
-        AppColors(for: colorScheme)
-    }
-
-    private var shortcutDescription: String? {
-        guard preferences.keyboardShortcutsEnabled,
-              let shortcut = KeyboardShortcuts.getShortcut(for: KeyboardShortcuts.Name.quickApplyShortcuts[0])
-        else {
-            return nil
-        }
-        return shortcut.description
-    }
 
     var body: some View {
+        let colors = AppColors(for: colorScheme)
         VStack(alignment: .leading, spacing: 0) {
-            WritingAssistantHeader(
-                title: "Spelling mistake",
-                accentColor: colors.error,
-                colors: colors,
-                textSize: 12,
-                closeAccessibilityLabel: "Close spelling suggestion",
-                onClose: onClose
-            )
-
-            Button(action: onApply) {
-                HStack {
-                    Text(suggestion)
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundColor(colors.link)
-                    Spacer()
-                    if let shortcutDescription {
-                        Text(shortcutDescription)
-                            .font(.system(size: 10, weight: .medium))
-                            .foregroundColor(colors.textTertiary)
-                    }
-                }
+            WritingAssistantHeader(title: "Spelling", accentColor: colors.error, colors: colors, textSize: 12,
+                                   symbol: "text.badge.checkmark", closeAccessibilityLabel: "Close spelling suggestion", onClose: onClose)
+            Text("Replace “recieve”")
+                .font(.system(size: 13, weight: .semibold))
                 .padding(.horizontal, 14)
-                .padding(.vertical, 7)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .background(isHovered ? colors.primarySubtle : Color.clear)
-            .contentShape(Rectangle())
-            .onHover { isHovered = $0 }
-            .overlay(alignment: .leading) {
-                TutorialRightCallout(text: "Click to apply")
-            }
-
-            HStack {
-                Label("More", systemImage: "ellipsis.circle")
-                    .font(.system(size: 12))
-                    .foregroundColor(colors.textSecondary)
-                Spacer()
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 6)
-            .background(colors.backgroundElevated.opacity(0.5))
+                .padding(.bottom, 7)
+            GrammarSuggestionList(suggestions: [suggestion], colors: colors, textSize: 13,
+                                  shortcutsEnabled: preferences.keyboardShortcutsEnabled) { _ in onApply() }
+            GrammarPopoverActions(ignoreTitle: "Ignore this text", ruleName: "Spelling",
+                                  ignore: onClose, ignoreRule: onClose, addWord: onClose)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(colors.backgroundElevated.opacity(0.5))
         }
-        .frame(width: 240)
+        .frame(width: 310)
         .writingAssistantSurface(colors: colors)
         .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
     }

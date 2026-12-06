@@ -6,11 +6,12 @@ use crate::language_filter::LanguageFilter;
 use crate::slang_dict;
 use harper_core::spell::{MergedDictionary, MutableDictionary};
 use harper_core::{
-    linting::{Lint, LintGroup, LintKind, Linter, Suggestion},
+    linting::{Lint, LintGroup, LintKind, Suggestion},
     parsers::MarkdownOptions,
     Dialect, Document, Punctuation,
 };
-use std::sync::{Arc, Mutex};
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 use tracing;
 
@@ -169,6 +170,7 @@ pub struct GrammarError {
     pub severity: ErrorSeverity,
     pub category: String,
     pub lint_id: String,
+    pub rule_name: String,
     pub suggestions: Vec<String>,
 }
 
@@ -886,14 +888,43 @@ pub fn analyze_text(
 
     // Perform linting
     tracing::debug!("Running Harper linter");
-    let mut lints = linter.lint(&document);
-    lints.extend(missing_punctuation_space_lints(&document));
+    let grouped = linter.organized_lints(&document);
+    // Rule descriptions belong to the curated rule set and are independent of the document.
+    static RULE_TITLES: OnceLock<HashMap<String, String>> = OnceLock::new();
+    let titles = RULE_TITLES.get_or_init(|| {
+        linter
+            .all_descriptions()
+            .into_iter()
+            .map(|(id, description)| {
+                let title = match id {
+                    "AnA" => "Choosing “a” or “an”",
+                    "SpellCheck" => "Spelling",
+                    "PronounVerbAgreement" => "Pronoun–verb agreement",
+                    _ => description
+                        .split(". ")
+                        .next()
+                        .unwrap_or(description)
+                        .trim_end_matches('.'),
+                };
+                (id.to_owned(), title.replace('`', ""))
+            })
+            .collect()
+    });
+    let lints = grouped
+        .into_iter()
+        .flat_map(|(rule, lints)| {
+            let title = titles
+                .get(&rule)
+                .filter(|title| !title.is_empty())
+                .cloned()
+                .unwrap_or(rule);
+            lints.into_iter().map(move |lint| (title.clone(), lint))
+        })
+        .chain(
+            missing_punctuation_space_lints(&document)
+                .map(|lint| ("Punctuation spacing".to_owned(), lint)),
+        );
     let harper_lint_ms = lint_start.elapsed().as_millis() as u64;
-    tracing::debug!(
-        "Harper linter found {} lints ({}ms)",
-        lints.len(),
-        harper_lint_ms
-    );
 
     // Count words (approximate - split on whitespace)
     let word_count = text.split_whitespace().count();
@@ -905,16 +936,14 @@ pub fn analyze_text(
 
     // Convert Harper lints to our GrammarError format
     let mut errors: Vec<GrammarError> = lints
-        .into_iter()
-        .map(|lint| {
+        .map(|(rule_name, lint)| {
             let span = lint.span;
             let message = lint.message;
 
             // Extract the category from Harper's LintKind
             let category = lint.lint_kind.to_string_key();
 
-            // Create a unique lint_id by combining category with normalized message
-            // This ensures each specific rule gets its own identifier
+            // Existing ignore preferences match this diagnostic key, independently of the rule name.
             // Example: "Formatting::horizontal_ellipsis_must_have_3_dots"
             let message_key = message
                 .to_lowercase()
@@ -979,6 +1008,7 @@ pub fn analyze_text(
                 message,
                 severity,
                 category,
+                rule_name,
                 lint_id,
                 suggestions,
             }
@@ -1187,6 +1217,27 @@ mod tests {
                 result.errors
             );
         }
+    }
+
+    #[test]
+    fn article_rule_has_a_readable_title() {
+        let result = analyze_suggestion_fixture("This is an test.");
+        assert!(result
+            .errors
+            .iter()
+            .any(|e| e.rule_name == "Choosing “a” or “an”"));
+    }
+
+    #[test]
+    fn spelling_has_a_readable_title_and_keeps_its_existing_ignore_key() {
+        let result = analyze_suggestion_fixture("We followed the tril uphill.");
+        let error = result
+            .errors
+            .iter()
+            .find(|e| e.lint_id == "Spelling::did_you_mean_to_spell_tril_this_way")
+            .expect("tril spelling suggestion");
+        assert_eq!(error.rule_name, "Spelling");
+        assert_ne!(error.rule_name, error.message);
     }
 
     #[test]
@@ -3058,6 +3109,7 @@ mod tests {
             harper_core::Dialect::American,
         );
 
+        use harper_core::linting::Linter;
         let lints = linter.lint(&document);
 
         println!("Text: '{}'", text);
@@ -6197,6 +6249,7 @@ mod tests {
             severity: ErrorSeverity::Warning,
             category: "Capitalization".to_string(),
             lint_id: "UncapitalizedSentences".to_string(),
+            rule_name: "TestRule".to_string(),
             suggestions: vec!["Learning".to_string()],
         }
     }
@@ -6257,6 +6310,7 @@ mod tests {
             severity: ErrorSeverity::Error,
             category: "Spelling".to_string(),
             lint_id: "SpellingError".to_string(),
+            rule_name: "TestRule".to_string(),
             suggestions: vec!["learning".to_string()],
         }];
 
@@ -6410,6 +6464,7 @@ mod tests {
             severity: ErrorSeverity::Error,
             category: "Spelling".to_string(),
             lint_id: "Spelling".to_string(),
+            rule_name: "TestRule".to_string(),
             suggestions: vec!["learning".to_string()],
         }];
 

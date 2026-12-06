@@ -32,9 +32,9 @@ main{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 
 .page-address h1,.page-address small,#siteScope{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.website-settings{margin-top:12px}
-.website-heading{padding:10px 12px 7px}
-.pause-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 10px 10px}
-.pause-options button,.resume-action{min-height:34px;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:7px 5px;font-size:11px}
+.website-settings{margin-top:12px;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0}
+.website-heading{padding:12px 1px 8px}
+.pause-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 1px 6px}
+.pause-options button,.resume-action{min-height:34px;border:1px solid var(--line);border-radius:7px;background:var(--card);padding:7px 5px;font-size:11px}
 .pause-options button:focus-visible,.resume-action:focus-visible{outline-offset:-3px}
 .resume-action{display:block;width:calc(100% - 20px);margin:0 10px 10px;font-size:12px;font-weight:600}

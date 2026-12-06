@@ -539,6 +539,7 @@ extension AnalysisCoordinator {
                     severity: error.severity,
                     category: error.category,
                     lintId: error.lintId,
+                    ruleName: error.ruleName,
                     suggestions: [sentence, cachedRephrase]
                 )
                 enhancedErrors[index] = enhancedError

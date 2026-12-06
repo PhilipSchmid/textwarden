@@ -177,31 +177,8 @@ class UnderlineHoverTracker: NSObject {
             // This prevents re-showing when moving between line segments of the same underline
             if currentHoveredBaseId != newBaseId {
                 currentHoveredBaseId = newBaseId
-                // The underline rect is in viewport-relative coordinates:
-                // underlineRect.x = segmentFrame.x + gutterWidth - scrollOffset.x
-                // To get document (text view) coordinates for popover positioning,
-                // we add scrollOffset back. The gutterWidth is already included.
-                let scrollOffset = textView.enclosingScrollView?.contentView.bounds.origin ?? .zero
-                let documentRect = CGRect(
-                    x: underline.rect.origin.x + scrollOffset.x,
-                    y: underline.rect.origin.y + scrollOffset.y,
-                    width: underline.rect.width,
-                    height: underline.rect.height
-                )
-                // Create a temporary underline with document coordinates for the popover
-                let popoverUnderline = SketchUnderlineRect(
-                    id: underline.id,
-                    rect: documentRect,
-                    category: underline.category,
-                    message: underline.message,
-                    range: underline.range,
-                    scalarRange: underline.scalarRange,
-                    suggestions: underline.suggestions,
-                    originalText: underline.originalText,
-                    lintId: underline.lintId
-                )
                 SketchPopoverController.shared.show(
-                    for: popoverUnderline,
+                    for: underline,
                     in: textView,
                     viewModel: viewModel
                 )

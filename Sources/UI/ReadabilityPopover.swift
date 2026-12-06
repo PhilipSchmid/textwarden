@@ -277,33 +277,9 @@ struct ReadabilityPopoverContentView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let result = popover.result {
-                // Header with title and close button
-                HStack(alignment: .center, spacing: 8) {
-                    Image(systemName: "text.book.closed")
-                        .font(.system(size: 14))
-                        .foregroundColor(Color(scoreColor(for: result)))
-
-                    Text("Readability Score")
-                        .font(.system(size: baseTextSize * 0.9, weight: .semibold))
-                        .foregroundColor(colors.textPrimary.opacity(0.85))
-
-                    Spacer()
-
-                    Button(action: { popover.hide() }) {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 9, weight: .semibold))
-                            .foregroundColor(colors.textTertiary)
-                            .frame(width: 18, height: 18)
-                            .background(
-                                Circle()
-                                    .fill(colors.backgroundRaised.opacity(0.01))
-                            )
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(.horizontal, 12)
-                .padding(.top, 10)
-                .padding(.bottom, 6)
+                WritingAssistantHeader(title: "Readability", accentColor: colors.clarity, colors: colors,
+                                       textSize: baseTextSize, symbol: "text.book.closed",
+                                       closeAccessibilityLabel: "Close readability", onClose: popover.hide)
 
                 // Score display
                 HStack(spacing: 12) {
@@ -375,7 +351,7 @@ struct ReadabilityPopoverContentView: View {
                         .padding(.horizontal, 12)
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Tips to improve:")
+                        Text("Reading tips")
                             .font(.system(size: baseTextSize * 0.85, weight: .medium))
                             .foregroundColor(colors.textPrimary)
 
@@ -413,30 +389,7 @@ struct ReadabilityPopoverContentView: View {
                     .padding()
             }
         }
-        .background(
-            ZStack {
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(
-                        LinearGradient(
-                            colors: [colors.backgroundGradientTop, colors.backgroundGradientBottom],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-                RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [
-                                colors.border.opacity(0.5),
-                                colors.border.opacity(0.2),
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 0.5
-                    )
-            }
-        )
+        .writingAssistantSurface(colors: colors)
         .frame(width: 280)
         .fixedSize(horizontal: false, vertical: true)
         .colorScheme(effectiveColorScheme)
@@ -451,46 +404,37 @@ struct ScoreLegendView: View {
     let targetAudience: TargetAudience?
 
     /// Generate audience-relative legend items based on the threshold
-    private var legendItems: [(range: String, label: String, color: NSColor)] {
+    private var legendItems: [(range: String, label: String)] {
         guard let audience = targetAudience else {
             // Fallback to default ranges if no audience specified
             return [
-                ("70+", "Easy to read", .systemGreen),
-                ("50-69", "Moderate", .systemYellow),
-                ("30-49", "Difficult", .systemOrange),
-                ("0-29", "Very difficult", .systemRed),
+                ("70+", "Easy to read"),
+                ("50-69", "Moderate"),
+                ("30-49", "Difficult"),
+                ("0-29", "Very difficult"),
             ]
         }
 
         let threshold = Int(audience.minimumFleschScore)
 
         return [
-            ("\(threshold + 10)+", "Excellent", .systemGreen),
-            ("\(threshold)-\(threshold + 9)", "Meeting target", .systemYellow),
-            ("\(threshold - 10)-\(threshold - 1)", "Slightly complex", .systemOrange),
-            ("<\(threshold - 10)", "Too complex", .systemRed),
+            ("\(threshold + 10)+", "Excellent"),
+            ("\(threshold)-\(threshold + 9)", "Meeting target"),
+            ("\(threshold - 10)-\(threshold - 1)", "Slightly complex"),
+            ("<\(threshold - 10)", "Too complex"),
         ]
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        Menu("Score ranges") {
             ForEach(legendItems, id: \.range) { item in
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(Color(item.color))
-                        .frame(width: 6, height: 6)
-
-                    Text(item.range)
-                        .font(.system(size: fontSize, weight: .medium).monospacedDigit())
-                        .foregroundColor(colors.textSecondary)
-                        .frame(width: 50, alignment: .leading)
-
-                    Text(item.label)
-                        .font(.system(size: fontSize))
-                        .foregroundColor(colors.textTertiary)
-                }
+                Text("\(item.range) · \(item.label)")
             }
         }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+        .font(.system(size: fontSize))
+        .foregroundStyle(colors.textSecondary)
     }
 }
 
