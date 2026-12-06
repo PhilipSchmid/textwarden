@@ -1,5 +1,6 @@
 import AppKit
 @testable import TextWarden
+import UniformTypeIdentifiers
 import XCTest
 
 final class StartupSetupTests: XCTestCase {
@@ -12,6 +13,37 @@ final class StartupSetupTests: XCTestCase {
     func testExistingUsersOnlyRecoverMissingAccess() {
         XCTAssertEqual(StartupSetup.required(hasCompletedOnboarding: true, hasPermission: false), .restoreAccessibility)
         XCTAssertNil(StartupSetup.required(hasCompletedOnboarding: true, hasPermission: true))
+    }
+
+    @MainActor
+    func testRecoveryDragSuppliesTheExactAppFileURL() async throws {
+        let app = URL(fileURLWithPath: "/Volumes/Test Apps/TextWarden.app", isDirectory: true)
+        let item = AccessibilityRecoveryGuide(appURL: app).appDragItem()
+        let data: Data = try await withCheckedThrowingContinuation { continuation in
+            _ = item.loadDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier) { data, error in
+                if let data { continuation.resume(returning: data) }
+                else { continuation.resume(throwing: error ?? CocoaError(.fileReadUnknown)) }
+            }
+        }
+        XCTAssertEqual(URL(dataRepresentation: data, relativeTo: nil)?.standardizedFileURL, app.standardizedFileURL)
+    }
+
+    @MainActor
+    func testGuideFitsBesideSettingsAndOnNarrowDisplays() {
+        let size = CGSize(width: 360, height: 300)
+        let display = CGRect(x: -1600, y: 120, width: 1600, height: 900)
+        for x in [-1570, -850] {
+            let settings = CGRect(x: x, y: 220, width: 740, height: 710)
+            let origin = AccessibilityRecoveryPanel.guideOrigin(size: size, settings: settings, visible: display)
+            let guide = CGRect(origin: origin, size: size)
+            XCTAssertTrue(display.contains(guide))
+            XCTAssertFalse(guide.intersects(settings))
+        }
+        let small = CGRect(x: 0, y: 0, width: 900, height: 620)
+        for settings in [small, nil] {
+            let origin = AccessibilityRecoveryPanel.guideOrigin(size: size, settings: settings, visible: small)
+            XCTAssertTrue(small.contains(CGRect(origin: origin, size: size)))
+        }
     }
 
     @MainActor
