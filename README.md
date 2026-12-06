@@ -24,23 +24,19 @@ TextWarden is a free, open-source grammar checker and writing assistant for macO
 
 ## Why TextWarden?
 
-- **On-device proofreading:** Choose the bundled Harper engine or a local LanguageTool server in **Settings → Grammar**. Optional AI features use Apple Intelligence on your Mac. The default setup works offline.
+- **On-device proofreading:** Check English offline with the bundled Harper engine, or set up a local LanguageTool server in **Settings → Grammar** to proofread in other languages. Both options keep proofreading on your Mac.
 - **Works in many Mac apps:** Apple Mail, WeChat, and Firefox are a few of the [supported apps](#supported-apps).
 - **Fast feedback:** TextWarden underlines errors when an app provides the location of each word. In apps without word locations, use the [optional floating pill](docs/SCREENSHOTS.md#the-floating-pill) to review suggestions.
-- **A rewrite without leaving your app:** Improve selected text using your preferred writing style, then review the changes before applying them.
+- **Quick Rewrite:** Select a passage, review a rewrite in your preferred style, and apply it in the same app.
 - **No account or subscription:** Download the app and grant Accessibility permission. Your usage statistics and custom dictionary stay on your Mac.
 
 <p align="center">
-  <a href="docs/screenshots/mail-underline.webp">
-    <picture>
-      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/screenshots/mail-underline-dark-mobile.webp">
-      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/mail-underline-dark.webp">
-      <source media="(max-width: 600px)" srcset="docs/screenshots/mail-underline-mobile.webp">
-      <img src="docs/screenshots/mail-underline.webp" width="720" alt="The spelling popover offers “recommend” for “reccomend,” with an Add to dictionary button.">
-    </picture>
-  </a><br>
-  <a href="docs/screenshots/mail-underline-dark.webp">Dark</a> · <a href="docs/screenshots/mail-underline.webp">Light</a><br>
-  <em>Apple Mail · Hover over the underlined word to see the correction in your draft.</em>
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/screenshots/benefits-dark-mobile.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/benefits-dark.webp">
+    <source media="(max-width: 600px)" srcset="docs/screenshots/benefits-mobile.webp">
+    <img src="docs/screenshots/benefits.webp" width="720" alt="Harper checks English offline by default. A local LanguageTool server adds multilingual proofreading on your Mac. See corrections as you type. Quick Rewrite revises selected text, and AI Compose drafts from a prompt using on-device Apple Intelligence. Works in supported Mac apps, browser text fields, and Sketch Pad without an account or subscription.">
+  </picture>
 </p>
 
 ## Features
@@ -148,6 +144,19 @@ Click the toolbar feather on a page to start checking. To draft from an instruct
 ## How It Works
 
 After you grant permission, TextWarden reads the text field you are typing in and checks it with the grammar engine selected in Settings → Grammar (Harper by default). Suggestions appear as underlines or in a small floating indicator beside the app. If you enable **Ignore selected languages**, TextWarden hides grammar suggestions in passages it confidently identifies as one of those languages.
+
+<p align="center">
+  <a href="docs/screenshots/mail-underline.webp">
+    <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/screenshots/mail-underline-dark-mobile.webp">
+      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/mail-underline-dark.webp">
+      <source media="(max-width: 600px)" srcset="docs/screenshots/mail-underline-mobile.webp">
+      <img src="docs/screenshots/mail-underline.webp" width="720" alt="The spelling popover offers “recommend” for “reccomend,” with an Add to dictionary button.">
+    </picture>
+  </a><br>
+  <a href="docs/screenshots/mail-underline-dark.webp">Dark</a> · <a href="docs/screenshots/mail-underline.webp">Light</a><br>
+  <em>Apple Mail · Hover over the underlined word to see the correction in your draft.</em>
+</p>
 
 Both engines check up to **100,000 UTF-16 units** per native text field, browser-extension editor, or Sketch Pad document. Most letters count as one unit. Some emoji count as several. Above the limit, checking pauses and your writing stays intact. Local LanguageTool checks eligible drafts in parts of up to 20,000 units by default. For off-device servers, that setting limits the whole document and oversized drafts stay on your Mac. [Grammar checking limits](CONFIGURATION.md#how-much-text-can-textwarden-check)
 
