@@ -153,12 +153,25 @@ enum GrammarErrorFilter {
         }
 
         guard !splits.isEmpty else { return errors }
-        return errors.filter { error in
+        var spellings: [NSRange: [String]] = [:]
+        for error in errors where error.category == "Spelling" && error.start >= 0 && error.end > error.start {
+            let range = NSRange(location: error.start, length: error.end - error.start)
+            if splits[range] != nil {
+                spellings[range, default: []].append(contentsOf: error.suggestions)
+            }
+        }
+        return errors.compactMap { error in
             guard error.start >= 0, error.end > error.start,
-                  ["Spelling", "Typo", "BoundaryError"].contains(error.category),
-                  let split = splits[NSRange(location: error.start, length: error.end - error.start)]
-            else { return true }
-            return error === split
+                  ["Spelling", "Typo", "BoundaryError"].contains(error.category) else { return error }
+            let range = NSRange(location: error.start, length: error.end - error.start)
+            guard let split = splits[range] else { return error }
+            guard error === split else { return nil }
+            guard let alternatives = spellings[range] else { return split }
+            var seen = Set(split.suggestions)
+            let additional = alternatives.filter { seen.insert($0).inserted }
+            guard !additional.isEmpty else { return split }
+            return GrammarErrorModel(start: split.start, end: split.end, message: split.message, severity: split.severity,
+                                     category: split.category, lintId: split.lintId, ruleName: split.ruleName, suggestions: split.suggestions + additional)
         }
     }
 
