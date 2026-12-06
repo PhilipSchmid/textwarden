@@ -23,8 +23,10 @@ Click the toolbar feather on a page, then focus an editor. Access uses temporary
 - Show underlines applies to the current document. Global and per-browser pauses remain in the Mac app.
 
 <picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../docs/screenshots/firefox-toolbar-dark-mobile.webp">
   <source media="(prefers-color-scheme: dark)" srcset="../docs/screenshots/firefox-toolbar-dark.webp">
-  <img src="../docs/screenshots/firefox-toolbar.webp" width="344" alt="TextWarden’s connected browser popup with controls for the current page and website.">
+  <source media="(max-width: 600px)" srcset="../docs/screenshots/firefox-toolbar-mobile.webp">
+  <img src="../docs/screenshots/firefox-toolbar.webp" width="720" alt="TextWarden’s connected browser popup with controls for the current page and website.">
 </picture>
 
 Text fields and simple rich-text editors support corrections and Undo. Google Docs, ProseMirror, Quill, Lexical, cross-origin frames, and shadow-root editors are not supported yet. AI Compose and Rewrite require macOS 26+, Apple Intelligence, and Style checking enabled.

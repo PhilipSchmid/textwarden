@@ -33,9 +33,10 @@ TextWarden is a free, open-source grammar checker and writing assistant for macO
 <p align="center">
   <a href="docs/screenshots/mail-underline.webp">
     <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/screenshots/mail-underline-dark-mobile.webp">
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/mail-underline-dark.webp">
       <source media="(max-width: 600px)" srcset="docs/screenshots/mail-underline-mobile.webp">
-      <img src="docs/screenshots/mail-underline.webp" width="310" alt="The spelling popover offers “recommend” for “reccomend,” with an Add to dictionary button.">
+      <img src="docs/screenshots/mail-underline.webp" width="720" alt="The spelling popover offers “recommend” for “reccomend,” with an Add to dictionary button.">
     </picture>
   </a><br>
   <a href="docs/screenshots/mail-underline-dark.webp">Dark</a> · <a href="docs/screenshots/mail-underline.webp">Light</a><br>
@@ -74,9 +75,10 @@ With style checking enabled, select a passage in your app and press **Option–S
 <p align="center">
   <a href="docs/screenshots/quick-rewrite.webp">
     <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/screenshots/quick-rewrite-dark-mobile.webp">
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/quick-rewrite-dark.webp">
       <source media="(max-width: 600px)" srcset="docs/screenshots/quick-rewrite-mobile.webp">
-      <img src="docs/screenshots/quick-rewrite.webp" width="440" alt="Quick Rewrite compares two versions of the update about reviewing 17 reports by tomorrow, with Cancel and Apply controls.">
+      <img src="docs/screenshots/quick-rewrite.webp" width="720" alt="Quick Rewrite compares two versions of the update about reviewing 17 reports by tomorrow, with Cancel and Apply controls.">
     </picture>
   </a><br>
   <a href="docs/screenshots/quick-rewrite-dark.webp">Dark</a> · <a href="docs/screenshots/quick-rewrite.webp">Light</a><br>
@@ -125,9 +127,10 @@ The extension adds precise underlines and TextWarden’s writing tools to Chrome
 <p align="center">
   <a href="docs/screenshots/firefox-underline.webp">
     <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/screenshots/firefox-underline-dark-mobile.webp">
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/firefox-underline-dark.webp">
       <source media="(max-width: 600px)" srcset="docs/screenshots/firefox-underline-mobile.webp">
-      <img src="docs/screenshots/firefox-underline.webp" width="310" alt="The spelling popover offers trio, trail, and trim for “tril.”">
+      <img src="docs/screenshots/firefox-underline.webp" width="720" alt="The spelling popover offers trio, trail, and trim for “tril.”">
     </picture>
   </a><br>
   <a href="docs/screenshots/firefox-underline-dark.webp">Dark</a> · <a href="docs/screenshots/firefox-underline.webp">Light</a><br>
@@ -140,9 +143,10 @@ The extension adds precise underlines and TextWarden’s writing tools to Chrome
 <p align="center">
   <a href="docs/screenshots/firefox-toolbar.webp">
     <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/screenshots/firefox-toolbar-dark-mobile.webp">
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/firefox-toolbar-dark.webp">
       <source media="(max-width: 600px)" srcset="docs/screenshots/firefox-toolbar-mobile.webp">
-      <img src="docs/screenshots/firefox-toolbar.webp" width="344" alt="The browser toolbar popup shows the connection status, page and underline switches, and website pause durations.">
+      <img src="docs/screenshots/firefox-toolbar.webp" width="720" alt="The browser toolbar popup shows the connection status, page and underline switches, and website pause durations.">
     </picture>
   </a><br>
   <a href="docs/screenshots/firefox-toolbar-dark.webp">Dark</a> · <a href="docs/screenshots/firefox-toolbar.webp">Light</a><br>
