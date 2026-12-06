@@ -32,6 +32,7 @@ final class SettingsSearchTests: XCTestCase {
         XCTAssertEqual(destination("complexity underlines"), "Enable Readability Analysis")
         XCTAssertEqual(destination("Oxford comma"), "Punctuation")
         XCTAssertEqual(destination("LanguageTool server address"), "Grammar engine")
+        XCTAssertEqual(destination("multilingual proofreading"), "Grammar engine")
         XCTAssertEqual(destination("quick rewrite hotkey"), "Quick Rewrite Selected Text")
         XCTAssertEqual(destination("example.test"), "site:*.example.test")
         XCTAssertEqual(Set(SettingsSearchItem.matches(items, query: "Sample").map(\.anchor)), ["word:Sample", "word:sample", "ignored:Sample"])

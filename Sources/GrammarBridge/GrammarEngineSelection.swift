@@ -15,14 +15,19 @@ struct LanguageToolProfile: Sendable {
     private let excludedLanguages: [String]
     private let abbreviations, slang, terminology, brands, names, surnames: Bool
 
-    @MainActor init(_ preferences: UserPreferencesProviding) {
+    @MainActor init(_ preferences: UserPreferencesProviding, region: String? = Locale.current.region?.identifier) {
         let override = preferences.languageToolLanguage.trimmingCharacters(in: .whitespacesAndNewlines)
-        let variant = Self.englishVariant(for: preferences.selectedDialect)
+        let english = Self.englishVariant(for: preferences.selectedDialect)
         var config = LanguageToolConfiguration(endpointString: preferences.languageToolEndpoint,
-                                               language: override == "en" ? variant : override,
+                                               language: override == "en" ? english : override,
                                                timeout: LanguageToolConfiguration.defaultTimeout,
                                                characterLimit: preferences.languageToolCharacterLimit)
-        config?.preferredVariant = variant
+        if config?.language == LanguageToolConfiguration.defaultLanguage {
+            // Detection supplies a language, but spelling may require a regional dictionary.
+            let german = ["AT": "de-AT", "CH": "de-CH"][region ?? ""] ?? "de-DE"
+            let portuguese = ["BR": "pt-BR", "AO": "pt-AO", "MZ": "pt-MZ"][region ?? ""] ?? "pt-PT"
+            config?.preferredVariants = [english, german, portuguese]
+        }
         let prefix = LanguageToolClient.lintIdPrefix + "::"
         config?.disabledRules = preferences.ignoredRules.filter { $0.hasPrefix(prefix) }
             .map { String($0.dropFirst(prefix.count)) }.sorted()

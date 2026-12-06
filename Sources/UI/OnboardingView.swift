@@ -437,7 +437,7 @@ struct OnboardingView: View {
                         .font(.title3)
                         .fontWeight(.semibold)
 
-                    Text("Configure dialect and multilingual support")
+                    Text("Choose your English dialect and any languages to skip")
                         .font(.body)
                         .foregroundColor(.secondary)
                 }
@@ -461,20 +461,19 @@ struct OnboardingView: View {
 
                 Divider()
 
-                // Multilingual Support
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Multilingual Writing")
+                    Text("Languages to ignore")
                         .font(.body)
                         .fontWeight(.semibold)
 
-                    Text("Select languages that should not receive English grammar checks. TextWarden ignores only passages it detects confidently, so uncertain text remains checked.")
+                    Text("Select languages whose suggestions you want to hide. TextWarden skips passages it can identify confidently.")
                         .font(.body)
                         .foregroundColor(.secondary)
 
                     languageSelector
                 }
 
-                Text("You can change these settings anytime in Settings → Grammar.")
+                Text("To proofread in another language, choose LanguageTool under Settings → Grammar and connect your server.")
                     .font(.body)
                     .foregroundColor(.secondary)
             }

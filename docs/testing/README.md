@@ -16,6 +16,23 @@ For the host-app canaries below, use a dedicated Mac or a macOS VM with its own 
 
 This is intentionally not a scenario framework. The host UI changes between application releases; keep app-specific navigation in Computer Use and promote only repeated, semantic operations to the dependency-free driver. One-off AX probes, screenshots, compiled binaries, and fixtures belong in `/private/tmp`, not the repository.
 
+## Multilingual grammar checks
+
+With a local LanguageTool server listening on port 8081, run `TEST_RUNNER_TEXTWARDEN_TEST_LANGUAGETOOL=1 make test-swift`. The multilingual cases in [GrammarEngineSelectionTests](../../Tests/Unit/GrammarEngineSelectionTests.swift) use the app’s selected engine, bundled word lists, and error filter. They check for a specific correction in Automatic and explicit mode, apply it at the returned range, and submit the corrected sentence again. They also exercise words that are correct in only one of two regional dictionaries.
+
+When evaluating a different server, test language discovery, automatic detection, and correction quality separately.
+
+| Check | Observations on stock Homebrew LanguageTool 6.8 |
+| --- | --- |
+| Submit a short sample for each entry from `GET /v2/languages` | All 60 advertised language and variant codes accepted a check. Some aliases returned the same checking language. |
+| Compare Automatic with an explicit language | Automatic identified the base language in 28 of 31 single-language samples. It chose Catalan for the Asturian sample, Spanish for Galician, and Breton for Crimean Tatar. These are individual examples from a server without fastText configured. |
+| Include deliberate mistakes and corrected controls | On 18 short examples, the server offered the intended correction in 12 with the old English-only variant hint and 15 with German and Portuguese hints added. Explicit languages also produced 15, and all 18 corrected controls were clean with an explicit language. The server missed Spanish *Mis amigos está muy contentos con el resultado.*, Japanese *明日は学校にに行きます。*, and Chinese *我明天要去去北京参加会议。*. |
+| Mix languages in one request | In a French-majority sample, the server found the French agreement error and flagged German words as French misspellings. Inspect the matched text and proposed correction as well as the number of findings. |
+
+For a host-app check, use a disposable document. Verify that the underline covers the intended word, apply the correction, and check the surrounding text and the new indicator count. An emoji before the error exercises conversion from LanguageTool’s UTF-16 offsets.
+
+On macOS with LanguageTool 6.8, the installed candidate applied German, French, and Ukrainian corrections in TextEdit, Spanish in Mail, and Polish in Sketch Pad. The Vivaldi extension applied the French correction and browser Undo restored the original text. The Grammar settings picker listed German (Switzerland) and Portuguese (Brazil) from the loopback server.
+
 ## Start and inspect a run
 
 ```bash

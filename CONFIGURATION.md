@@ -46,7 +46,7 @@ Onboarding asks whether to enable automatic checks and saves that choice. Update
 Open **Settings → Grammar → Grammar engine** and choose **Harper** or **LanguageTool**. The choice applies to supported apps, the browser extension, and Sketch Pad. If you enabled the external server in an earlier preview, TextWarden selects LanguageTool and keeps your server settings.
 
 - **Harper** is the default. It checks English on your Mac and is ready to use immediately.
-- **LanguageTool** checks writing with a LanguageTool-compatible server. We recommend running it on your Mac. It can proofread other languages supported by your server.
+- **LanguageTool** is the opt-in engine for multilingual spelling and grammar. The server you choose receives the text being checked. Run it on your Mac for on-device proofreading.
 
 #### Set up LanguageTool on macOS
 
@@ -69,10 +69,19 @@ Homebrew starts the service again at login. For the current login only, use `bre
 | Setting | How LanguageTool uses it |
 | --- | --- |
 | Server address | Keep `http://localhost:8081` for on-device checking. If you edit the address, choose **Save Address** to use it. The saved server receives the text being checked. TextWarden accepts a base URL or the full `/v2/check` path and refuses redirects. |
-| Writing language | **Automatic** detects the language of each text. To check every passage in one language, choose its name from the list supplied by your server. Previously saved language overrides remain selected. |
+| Writing language | **Automatic** asks the server to choose one language per request. Choose a language or region from the server’s list to use it for every request. Previously saved language overrides remain selected. |
 | English dialect | Appears beneath **Writing language** when **Automatic** or **English** is selected. It controls regional spelling and usage when checking English, such as American *color* or British *colour*. American, British, Canadian and Australian English use their corresponding variants. LanguageTool uses British English for Indian English. Harper supports all five dialects. |
 | Size per request | On localhost the default is 20,000 UTF-16 units per request. LanguageTool checks longer text in consecutive parts. TextWarden places each suggestion at its original position and displays results once all parts succeed. Rules that depend on context across a split can miss a suggestion. |
 | Maximum document size | For an off-device server, the same saved number limits the entire document. Above it, TextWarden sends none of the document. Both size settings accept 1,000–100,000 UTF-16 units. |
+
+#### Proofread in another language
+
+After **Test Connection** succeeds, open **Language preferences → Writing language**. The choices come from your saved server. Its version, dictionaries, and rules determine what it can catch. To try French, choose **French** and type *Les enfants mange une pomme avant de partir.* A standard LanguageTool 6.8 server suggests *mangent*. After applying it, the sentence reads *Les enfants mangent une pomme avant de partir.*
+
+- **One language per draft.** Automatic works best with a few sentences in the same language. It can misidentify a short message or apply one language’s spelling rules to another paragraph in a bilingual draft. For predictable results, check the passages in separate fields or Sketch Pad documents and select the language for each.
+- **Regional spelling.** Automatic uses your saved English dialect. For German it uses the macOS region in Austria and Switzerland, with Germany as the fallback. For Portuguese it uses the regional dictionary in Brazil, Angola, and Mozambique, with Portugal as the fallback. When you select a language explicitly, choose a specific region for regional spelling. Plain **German** can return grammar findings while missing spelling errors. For example, Swiss Standard German uses *Strasse*, and German as written in Germany uses *Straße*.
+- **Ignored languages and words.** Leave the language you want to check off **Languages to ignore**. The 69 entries in that list belong to TextWarden’s exclusion detector. Under **Settings → Dictionary**, enabled word lists can also hide a spelling finding. For example, the first-name list contains *Farrad*. To try German spelling with the default lists, use *Heute fahren wir mit dem Fahhrad zur Arbeit.* and look for *Fahrrad*.
+- **Other writing tools.** Readability uses the English Flesch formula. You can turn it off under **Style & Readability**. Quick Rewrite and AI Compose use Apple Intelligence, which has its own language support.
 
 #### How much text can TextWarden check?
 
@@ -120,7 +129,7 @@ Matching is case-insensitive. You can also enable **Import macOS learned words**
 
 Under **Settings → Grammar → Language preferences**, LanguageTool shows **Writing language** first. Both engines share your saved English dialect and ignored languages. Harper checks English, so it shows the dialect directly.
 
-Language detection is off by default. Enable **Ignore selected languages** to hide grammar suggestions in passages confidently detected as a selected language. Choose **Edit…** beside **Languages to ignore** to search by name or code and select languages. Changes apply as you select them. Click **Done**, press **Escape**, or click the dimmed Settings window to close the list.
+**Ignore selected languages** is off by default. Enable it to hide grammar suggestions in passages confidently detected as a selected language. Choose **Edit…** beside **Languages to ignore** to search by name or code and select languages. Changes apply as you select them. Click **Done**, press **Escape**, or click the dimmed Settings window to close the list.
 
 The searchable selector contains all 69 non-English languages supported by the bundled detector. Search by English name, native name, or ISO 639-3 code. Selected languages appear first when the search field is empty.
 

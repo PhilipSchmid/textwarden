@@ -45,7 +45,8 @@ Open **Settings → Grammar**, select **LanguageTool**, and click **Test Connect
 | Secure connection failed or access denied | Check the certificate or server access settings. For an on-device installation, use the recommended `http://localhost:8081` address. |
 | LanguageTool rejected the check | Choose **Automatic** under **Writing language**, or select a language offered by your server. **Test Connection** refreshes an unavailable language list after the server recovers. |
 | Text exceeds the limit | Both engines pause above 100,000 UTF-16 units per editor. Split the draft into smaller documents to resume. Local LanguageTool automatically checks eligible drafts in parts. If your saved server is off-device, its **Maximum document size** can be lower. Above that setting, none of the document is sent. |
-| Connected, but I expected a suggestion | Check the English dialect, enabled categories, accepted words, ignored rules and excluded languages. A successful connection can produce zero suggestions. |
+| Connected, but I expected a suggestion | **Test Connection** checks that the server responds. Try the French or German sample in [Proofread in another language](CONFIGURATION.md#proofread-in-another-language). Check enabled categories, accepted words and name lists, ignored rules, and excluded languages. |
+| Words are flagged in the wrong language | Select the language or regional spelling in **Writing language**. Automatic chooses one language per request and can guess wrong on short or mixed text. If this happens frequently on longer passages, see LanguageTool’s [fastText setup for local servers](https://dev.languagetool.org/http-server). |
 
 The floating indicator and menu bar can open Grammar settings when LanguageTool is unavailable. Sketch Pad shows the reason in Insights. See [Grammar engine setup](CONFIGURATION.md#grammar-engine).
 
