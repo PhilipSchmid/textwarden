@@ -112,40 +112,43 @@ struct AccessibilityRecoveryGuide: View {
             Text("Turn on TextWarden")
                 .font(.title2.bold())
                 .accessibilityAddTraits(.isHeader)
-            Text("In System Settings, turn on the switch beside TextWarden.")
+            Text("In System Settings, click the switch beside TextWarden as shown below.")
                 .foregroundStyle(.secondary)
-            Divider()
-            DisclosureGroup("TextWarden isn’t listed") {
-                VStack(alignment: .leading, spacing: 8) {
-                    if #available(macOS 27.3, *) {
-                        Text("Click + and select TextWarden. If a file picker opens, you can drag this icon into it to select the running app.")
-                    } else {
-                        Text("Drag this app icon into the list, or click + and choose this copy of TextWarden.")
-                    }
-                    HStack(spacing: 10) {
-                        HStack {
-                            Image(nsImage: NSWorkspace.shared.icon(forFile: appURL.path))
-                                .resizable()
-                                .frame(width: 36, height: 36)
-                            Text(verbatim: appURL.lastPathComponent)
-                                .fontWeight(.medium)
-                        }
-                        .onDrag { appDragItem() }
-                        Spacer()
-                        Button("Show in Finder") {
-                            NSWorkspace.shared.activateFileViewerSelecting([appURL])
-                        }
-                        .buttonStyle(.link)
-                    }
-                    .padding(8)
-                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+            HStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    Image(nsImage: NSWorkspace.shared.icon(forFile: appURL.path))
+                        .resizable()
+                        .frame(width: 30, height: 30)
+                    Text(verbatim: appURL.lastPathComponent)
+                        .fontWeight(.medium)
                 }
-                .padding(.top, 6)
+                .onDrag { appDragItem() }
+                .accessibilityElement(children: .combine)
+                .accessibilityHint("Drag this app to add it to System Settings.")
+                Spacer(minLength: 0)
+                PermissionSwitchDemo()
             }
-            DisclosureGroup("TextWarden is already enabled") {
-                Text("Turn TextWarden off and on again. If access is still missing, remove its entry and use + to add the running app again.")
-                    .padding(.top, 6)
+            .padding(10)
+            .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
+
+            VStack(alignment: .leading, spacing: 5) {
+                Text("TextWarden isn’t listed?").font(.headline)
+                if #available(macOS 27.3, *) {
+                    Text("Click + and select TextWarden. If a file picker opens, drag the app icon above into it.")
+                } else {
+                    Text("Drag the app icon above into the list, or click + and choose TextWarden.")
+                }
+                Button("Show in Finder") {
+                    NSWorkspace.shared.activateFileViewerSelecting([appURL])
+                }
+                .buttonStyle(.link)
             }
+
+            VStack(alignment: .leading, spacing: 5) {
+                Text("Switch already on?").font(.headline)
+                Text("Turn it off and on again. If access is still missing, remove the old entry and add this copy again.")
+            }
+            Divider()
             Label("Waiting for access", systemImage: "clock")
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -157,5 +160,59 @@ struct AccessibilityRecoveryGuide: View {
 
     func appDragItem() -> NSItemProvider {
         NSItemProvider(object: appURL as NSURL)
+    }
+}
+
+/// Illustrates the action in System Settings without changing or simulating the actual grant.
+private struct PermissionSwitchDemo: View {
+    private enum Phase { case idle, hover, press, release, hold }
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var phase: Phase = .idle
+
+    var body: some View {
+        let enabled = reduceMotion || phase == .release || phase == .hold
+        let showPointer = !reduceMotion && phase != .idle && phase != .hold
+
+        Capsule()
+            .fill(enabled ? Color.accentColor : Color.secondary.opacity(0.35))
+            .frame(width: 34, height: 20)
+            .overlay(alignment: .leading) {
+                Circle()
+                    .fill(.white)
+                    .frame(width: 16, height: 16)
+                    .offset(x: enabled ? 16 : 2)
+            }
+            .overlay {
+                Image(nsImage: NSCursor.arrow.image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 24)
+                    .scaleEffect(phase == .press ? 0.8 : 1, anchor: .topLeading)
+                    .offset(x: showPointer ? 7 : -7, y: showPointer ? 10 : 14)
+                    .opacity(showPointer ? 1 : 0)
+            }
+            .accessibilityHidden(true)
+            .allowsHitTesting(false)
+            .task(id: reduceMotion) {
+                phase = .idle
+                guard !reduceMotion else { return }
+                try? await demonstrateClicks()
+            }
+    }
+
+    private func demonstrateClicks() async throws {
+        while !Task.isCancelled {
+            try await Task.sleep(for: .seconds(1.2))
+            withAnimation(.easeInOut(duration: 0.65)) { phase = .hover }
+            try await Task.sleep(for: .seconds(0.9))
+            withAnimation(.easeOut(duration: 0.12)) { phase = .press }
+            try await Task.sleep(for: .seconds(0.25))
+            withAnimation(.easeOut(duration: 0.2)) { phase = .release }
+            try await Task.sleep(for: .seconds(0.65))
+            withAnimation(.easeOut(duration: 0.3)) { phase = .hold }
+            try await Task.sleep(for: .seconds(5))
+            phase = .idle
+        }
     }
 }
