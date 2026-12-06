@@ -125,22 +125,6 @@ Choose **Preferences** from the TextWarden menu bar icon to open Settings. Press
 The extension adds precise underlines and TextWarden’s writing tools to Chrome, Brave, Vivaldi, Firefox, Zen, and Safari. It uses the grammar engine selected in TextWarden. Google Docs and complex web editors are not supported yet.
 
 <p align="center">
-  <a href="docs/screenshots/firefox-underline.webp">
-    <picture>
-      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/screenshots/firefox-underline-dark-mobile.webp">
-      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/firefox-underline-dark.webp">
-      <source media="(max-width: 600px)" srcset="docs/screenshots/firefox-underline-mobile.webp">
-      <img src="docs/screenshots/firefox-underline.webp" width="720" alt="The spelling popover offers trio, trail, and trim for “tril.”">
-    </picture>
-  </a><br>
-  <a href="docs/screenshots/firefox-underline-dark.webp">Dark</a> · <a href="docs/screenshots/firefox-underline.webp">Light</a><br>
-  <em>Firefox · For “tril,” the route description makes “trail” the right choice.</em>
-</p>
-
-<details>
-<summary>See the Firefox toolbar popup</summary>
-
-<p align="center">
   <a href="docs/screenshots/firefox-toolbar.webp">
     <picture>
       <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/screenshots/firefox-toolbar-dark-mobile.webp">
@@ -152,8 +136,6 @@ The extension adds precise underlines and TextWarden’s writing tools to Chrome
   <a href="docs/screenshots/firefox-toolbar-dark.webp">Dark</a> · <a href="docs/screenshots/firefox-toolbar.webp">Light</a><br>
   <em>The toolbar feather opens checking and underline controls for the current page.</em>
 </p>
-
-</details>
 
 In TextWarden, open **Settings → Browser Extensions** and choose **Install Extension…** next to your browser.
 
@@ -194,9 +176,9 @@ TextWarden is tuned for the apps below. Some apps give macOS less information ab
 | Apple Notes | Full | Full |
 | Apple Messages | Full | Full |
 | Apple Calendar | Full | Full |
-| [Apple Pages](docs/applications/PAGES.md) | Full | Full |
-| [Apple Numbers](docs/applications/NUMBERS.md) | Text in the active cell editor | Text in the active cell editor |
-| [Apple Keynote](docs/applications/KEYNOTE.md) | Slide text in edit mode | Slide text in edit mode |
+| Apple Pages | Full | Full |
+| Apple Numbers | Text in the active cell editor | Text in the active cell editor |
+| Apple Keynote | Slide text in edit mode | Slide text in edit mode |
 | Apple Reminders | Full | Full |
 | TextEdit | Full | Full |
 | Notion | Full | Partial[^notion] |

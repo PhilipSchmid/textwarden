@@ -18,6 +18,22 @@ The spelling popover opens on **reccomend**. Choose **recommend** to replace it 
   <a href="screenshots/mail-underline-dark.webp">Dark</a> · <a href="screenshots/mail-underline.webp">Light</a>
 </p>
 
+## Multiple spelling suggestions
+
+For “Wear sturdy shoes on the tril,” the spelling popover offers **trio**, **trail**, and **trim**. Choose **trail** to correct the sentence.
+
+<p align="center">
+  <a href="screenshots/firefox-underline.webp">
+    <picture>
+      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/firefox-underline-dark-mobile.webp">
+      <source media="(prefers-color-scheme: dark)" srcset="screenshots/firefox-underline-dark.webp">
+      <source media="(max-width: 600px)" srcset="screenshots/firefox-underline-mobile.webp">
+      <img src="screenshots/firefox-underline.webp" width="720" alt="The spelling popover offers trio, trail, and trim for “tril.”">
+    </picture>
+  </a><br>
+  <a href="screenshots/firefox-underline-dark.webp">Dark</a> · <a href="screenshots/firefox-underline.webp">Light</a>
+</p>
+
 ## The floating pill
 
 The pill is optional. Its top control opens grammar, the middle opens style suggestions, and the pencil opens AI Compose.
@@ -80,20 +96,6 @@ While you’re writing a WeChat message about Saturday’s train tickets, TextWa
 </p>
 
 ## Writing in Firefox
-
-In the walking-group newsletter, for **tril**, TextWarden offers **trio**, **trail**, and **trim**. Here, **trail** fits the route description.
-
-<p align="center">
-  <a href="screenshots/firefox-underline.webp">
-    <picture>
-      <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/firefox-underline-dark-mobile.webp">
-      <source media="(prefers-color-scheme: dark)" srcset="screenshots/firefox-underline-dark.webp">
-      <source media="(max-width: 600px)" srcset="screenshots/firefox-underline-mobile.webp">
-      <img src="screenshots/firefox-underline.webp" width="720" alt="The spelling popover offers trio, trail, and trim for “tril.”">
-    </picture>
-  </a><br>
-  <a href="screenshots/firefox-underline-dark.webp">Dark</a> · <a href="screenshots/firefox-underline.webp">Light</a>
-</p>
 
 ### Extension controls
 
