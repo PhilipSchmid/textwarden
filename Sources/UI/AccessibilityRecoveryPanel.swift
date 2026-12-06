@@ -112,7 +112,7 @@ struct AccessibilityRecoveryGuide: View {
             Text("Turn on TextWarden")
                 .font(.title2.bold())
                 .accessibilityAddTraits(.isHeader)
-            Text("In System Settings, open Privacy & Security → Accessibility and allow TextWarden.")
+            Text("In System Settings, turn on the switch beside TextWarden.")
                 .foregroundStyle(.secondary)
             Divider()
             DisclosureGroup("TextWarden isn’t listed") {
@@ -120,7 +120,7 @@ struct AccessibilityRecoveryGuide: View {
                     if #available(macOS 27.3, *) {
                         Text("Click + and select TextWarden. If a file picker opens, you can drag this icon into it to select the running app.")
                     } else {
-                        Text("Drag this app icon into the Accessibility list, or click + and choose this copy of TextWarden.")
+                        Text("Drag this app icon into the list, or click + and choose this copy of TextWarden.")
                     }
                     HStack(spacing: 10) {
                         HStack {

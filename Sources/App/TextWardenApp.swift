@@ -353,11 +353,19 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        // Recovery can also start from Settings after a grant was revoked during this launch.
-        permission.onPermissionGranted = { [weak self] in self?.handlePermissionGranted(for: .restoreAccessibility) }
-        permission.startPolling()
-        openOnboardingWindow()
+        requestAccessibilityPermission()
         (onboardingWindow as? AccessibilityRecoveryPanel)?.openGuide()
+    }
+
+    @MainActor
+    @objc func requestAccessibilityPermission() {
+        let permission = PermissionManager.shared
+        guard !permission.isPermissionGranted else { return }
+        if UserPreferences.shared.hasCompletedOnboarding {
+            permission.onPermissionGranted = { [weak self] in self?.handlePermissionGranted(for: .restoreAccessibility) }
+            permission.startPolling()
+        }
+        openOnboardingWindow()
     }
 
     @MainActor
