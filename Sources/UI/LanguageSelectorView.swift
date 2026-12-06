@@ -5,7 +5,7 @@ import SwiftUI
 
 struct LanguageSelectorView: View {
     @Binding var selectedLanguageCodes: Set<String>
-    var maxHeight: CGFloat = 300
+    var maxHeight: CGFloat? = 300
     var dismissEditor: (() -> Void)?
     @State private var searchText = ""
 
@@ -22,21 +22,47 @@ struct LanguageSelectorView: View {
                 return true
             }
             .accessibilityLabel("Search languages")
-            List(matches) { language in
-                languageToggle(language)
+            if let maxHeight {
+                languageList.frame(height: maxHeight)
+                selectionSummary
+            } else {
+                selectionSummary
+                if matches.isEmpty {
+                    ContentUnavailableView.search(text: searchText)
+                } else {
+                    ViewThatFits(in: .vertical) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(matches) { language in
+                                languageToggle(language)
+                                Divider()
+                            }
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        languageList.frame(height: 260)
+                    }
+                    .frame(maxHeight: 260)
+                }
             }
-            .listStyle(.inset)
-            .frame(height: maxHeight)
-            .overlay {
-                if matches.isEmpty { ContentUnavailableView.search(text: searchText) }
-            }
-            HStack {
-                Text("\(selectedLanguageCodes.count) selected")
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Button("Clear Selection") { selectedLanguageCodes.removeAll() }
-                    .disabled(selectedLanguageCodes.isEmpty)
-            }
+        }
+    }
+
+    private var languageList: some View {
+        List(matches) { language in
+            languageToggle(language)
+        }
+        .listStyle(.inset)
+        .overlay {
+            if matches.isEmpty { ContentUnavailableView.search(text: searchText) }
+        }
+    }
+
+    private var selectionSummary: some View {
+        HStack {
+            Text("\(selectedLanguageCodes.count) selected")
+                .foregroundStyle(.secondary)
+            Spacer()
+            Button("Clear Selection") { selectedLanguageCodes.removeAll() }
+                .disabled(selectedLanguageCodes.isEmpty)
         }
     }
 

@@ -91,7 +91,7 @@ Apple Intelligence features additionally require macOS 26, a supported Mac with 
 
 1. Download the latest TextWarden installer (`.dmg`) from [GitHub Releases](https://github.com/PhilipSchmid/textwarden/releases/latest).
 2. Drag TextWarden into the Applications folder and open it.
-3. Grant Accessibility permission when macOS asks.
+3. Choose **Open System Settings…** in onboarding and turn on TextWarden. The guide confirms access automatically. Return to onboarding and choose **Continue**.
 4. Start typing in a supported app.
 
 The download works on both Intel and Apple Silicon Macs. To avoid overlapping suggestions, turn off the other app's built-in spelling and grammar checker when you use TextWarden there.

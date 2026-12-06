@@ -181,12 +181,6 @@ enum TimingConstants {
     /// Delay for Electron/WhatsApp clipboard operations
     static let electronClipboardDelay: TimeInterval = 0.5
 
-    // MARK: - Onboarding
-
-    /// Maximum wait time before showing permission troubleshooting (30 seconds)
-    /// Reduced from 5 minutes to help users who have stale permission entries from previous installations
-    static let maxPermissionWait: TimeInterval = 30
-
     // MARK: - Statistics
 
     /// Maximum age for cached statistics (30 days)

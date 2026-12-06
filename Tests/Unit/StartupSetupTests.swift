@@ -72,7 +72,7 @@ final class StartupSetupTests: XCTestCase {
     }
 
     @MainActor
-    func testGrantClosesRecoveryButKeepsFirstRunOpen() throws {
+    func testGrantConfirmsRecoveryButKeepsFirstRunOpen() async throws {
         try requireDesktopWindows()
         let delegate = AppDelegate()
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 420),
@@ -86,9 +86,25 @@ final class StartupSetupTests: XCTestCase {
         XCTAssertTrue(window.isVisible, "First-time users must still finish their setup")
         XCTAssertNotNil(delegate.analysisCoordinator)
 
+        let panel = AccessibilityRecoveryPanel()
+        delegate.onboardingWindow = panel
+        panel.orderFront(nil)
+        panel.showAccessGranted()
+        XCTAssertEqual(panel.title, "Access granted")
+        panel.close()
+        let recovery = AccessibilityRecoveryPanel()
+        delegate.onboardingWindow = recovery
+        recovery.orderFront(nil)
         delegate.handlePermissionGranted(for: .restoreAccessibility)
-        XCTAssertFalse(window.isVisible, "Existing users should return directly to the app")
+        XCTAssertEqual(recovery.title, "Access restored")
+        XCTAssertTrue(recovery.isVisible)
         XCTAssertNotNil(delegate.analysisCoordinator)
+        try await Task.sleep(for: .seconds(3))
+        XCTAssertTrue(recovery.isVisible)
+        try await Task.sleep(for: .seconds(1.5))
+        XCTAssertFalse(recovery.isVisible)
+        delegate.handlePermissionGranted(for: .restoreAccessibility)
+        XCTAssertFalse(recovery.isVisible)
     }
 
     @MainActor

@@ -31,13 +31,8 @@ struct OnboardingView: View {
     @ObservedObject private var updaterViewModel = UpdaterViewModel.shared
 
     @State private var currentStep: OnboardingStep = .overview
-    @State private var isPolling = false
-    @State private var pollingTimer: Timer?
-    @State private var elapsedTime: TimeInterval = 0
-    @State private var showTimeoutWarning = false
+    @State private var permissionGuide: AccessibilityRecoveryPanel?
     @State private var appleIntelligenceStatus: AppleIntelligenceStatus = .checking
-
-    private let maxWaitTime: TimeInterval = TimingConstants.maxPermissionWait
 
     /// Steps that show the large header (logo and titles)
     private var isLargeHeaderStep: Bool {
@@ -62,29 +57,31 @@ struct OnboardingView: View {
                 // Scrollable content area for all other steps
                 ScrollView {
                     VStack(spacing: 16) {
-                        // Header - larger on overview and sponsoring, compact on other steps
-                        VStack(spacing: isLargeHeaderStep ? 12 : 8) {
-                            Image("TextWardenLogo")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: isLargeHeaderStep ? 100 : 80,
-                                       height: isLargeHeaderStep ? 100 : 80)
-                                .accessibilityHidden(true) // Decorative
+                        if currentStep != .languageDetection {
+                            // Header - larger on overview and sponsoring, compact on other steps
+                            VStack(spacing: isLargeHeaderStep ? 12 : 8) {
+                                Image("TextWardenLogo")
+                                    .resizable()
+                                    .scaledToFit()
+                                    .frame(width: isLargeHeaderStep ? 100 : 80,
+                                           height: isLargeHeaderStep ? 100 : 80)
+                                    .accessibilityHidden(true) // Decorative
 
-                            Text("Welcome to TextWarden")
-                                .font(isLargeHeaderStep ? .largeTitle : .title2)
-                                .fontWeight(.bold)
-                                .accessibilityAddTraits(.isHeader)
+                                Text("Welcome to TextWarden")
+                                    .font(isLargeHeaderStep ? .largeTitle : .title2)
+                                    .fontWeight(.bold)
+                                    .accessibilityAddTraits(.isHeader)
 
-                            Text("Your Privacy-First Grammar Checker")
-                                .font(isLargeHeaderStep ? .title3 : .subheadline)
-                                .foregroundColor(.secondary)
+                                Text("Your Privacy-First Grammar Checker")
+                                    .font(isLargeHeaderStep ? .title3 : .subheadline)
+                                    .foregroundColor(.secondary)
+                            }
+                            .padding(.top, isLargeHeaderStep ? 12 : 8)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityLabel("Welcome to TextWarden, Your Privacy-First Grammar Checker")
+
+                            Divider()
                         }
-                        .padding(.top, isLargeHeaderStep ? 12 : 8)
-                        .accessibilityElement(children: .combine)
-                        .accessibilityLabel("Welcome to TextWarden, Your Privacy-First Grammar Checker")
-
-                        Divider()
 
                         // Content based on current step
                         Group {
@@ -113,6 +110,7 @@ struct OnboardingView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 24)
+                        .padding(.top, currentStep == .languageDetection ? 20 : 0)
                         .padding(.bottom, 16)
                     }
                     .frame(width: 580)
@@ -132,13 +130,6 @@ struct OnboardingView: View {
 
                     Spacer()
 
-                    // Cancel button during timeout
-                    if showTimeoutWarning {
-                        Button("Cancel") {
-                            closeOnboardingWindow()
-                        }
-                    }
-
                     // Continue/action button
                     navigationButton
                 }
@@ -148,11 +139,15 @@ struct OnboardingView: View {
         }
         .frame(width: 640)
         .frame(maxHeight: .infinity)
-        .onAppear {
-            checkPermissionAndUpdateStep()
+        .onChange(of: permissionManager.isPermissionGranted) { _, granted in
+            if granted, currentStep == .permissionRequest {
+                permissionGuide?.showAccessGranted()
+                currentStep = .verification
+            }
         }
         .onDisappear {
-            stopPolling()
+            permissionGuide?.close()
+            permissionGuide = nil
         }
     }
 
@@ -209,114 +204,12 @@ struct OnboardingView: View {
         }
     }
 
-    @State private var showStaleEntryHelp = false
-
     private var permissionRequestStep: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            Text("Grant Accessibility Permission")
-                .font(.title2)
-                .fontWeight(.semibold)
-
-            VStack(alignment: .leading, spacing: 14) {
-                StepRow(number: 1, text: "Click 'Open System Settings' below")
-                StepRow(number: 2, text: "Navigate to Privacy & Security → Accessibility")
-                StepRow(number: 3, text: "Find 'TextWarden' in the list and enable it")
-                StepRow(number: 4, text: "Return to TextWarden - we'll detect the change automatically")
-            }
-            .padding(.vertical, 8)
-
-            if isPolling {
-                HStack(spacing: 12) {
-                    ProgressView()
-                        .scaleEffect(0.8)
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Waiting for permission...")
-                            .font(.body)
-                            .foregroundColor(.secondary)
-
-                        if showTimeoutWarning {
-                            Text("Taking longer than expected. Need help?")
-                                .font(.body)
-                                .foregroundColor(.orange)
-                        }
-                    }
-                }
-                .padding(.top, 8)
-            }
-
-            // Proactive help for users who already had TextWarden
-            if !showTimeoutWarning, !showStaleEntryHelp {
-                Button {
-                    showStaleEntryHelp = true
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "questionmark.circle")
-                        Text("Already enabled TextWarden before?")
-                    }
-                    .font(.subheadline)
-                    .foregroundColor(.accentColor)
-                }
-                .buttonStyle(.plain)
-                .padding(.top, 4)
-            }
-
-            if showTimeoutWarning || showStaleEntryHelp {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(showStaleEntryHelp && !showTimeoutWarning ? "Upgrading from a previous version?" : "Having trouble?")
-                        .font(.title3)
-                        .fontWeight(.semibold)
-
-                    Text("If you already see TextWarden enabled but it's not working, you likely have a **stale permission entry** from a previous installation.")
-                        .font(.body)
-                        .foregroundColor(.secondary)
-
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("To fix this:")
-                            .font(.body)
-                            .fontWeight(.medium)
-
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack(alignment: .top, spacing: 8) {
-                                Text("1.")
-                                    .font(.body)
-                                    .fontWeight(.semibold)
-                                    .frame(width: 20)
-                                Text("In System Settings → Accessibility, **remove** TextWarden from the list (select it and click the minus button)")
-                                    .font(.body)
-                                    .foregroundColor(.secondary)
-                            }
-                            HStack(alignment: .top, spacing: 8) {
-                                Text("2.")
-                                    .font(.body)
-                                    .fontWeight(.semibold)
-                                    .frame(width: 20)
-                                Text("Click the **plus button** and add TextWarden from /Applications")
-                                    .font(.body)
-                                    .foregroundColor(.secondary)
-                            }
-                            HStack(alignment: .top, spacing: 8) {
-                                Text("3.")
-                                    .font(.body)
-                                    .fontWeight(.semibold)
-                                    .frame(width: 20)
-                                Text("Make sure the **new entry** is enabled")
-                                    .font(.body)
-                                    .foregroundColor(.secondary)
-                            }
-                        }
-                    }
-
-                    Text("This happens when upgrading from a previous version with a different code signature.")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                        .italic()
-                }
-                .padding(.top, 12)
-                .padding(12)
-                .background(Color.orange.opacity(0.1))
-                .cornerRadius(8)
-            }
+        VStack(alignment: .leading, spacing: 12) {
+            Label("Waiting for Accessibility access", systemImage: "clock")
+                .font(.title2.bold())
+            Text("Turn on TextWarden in System Settings. Setup continues here when access is granted.")
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -328,11 +221,11 @@ struct OnboardingView: View {
                     .foregroundColor(.green)
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Permission Granted!")
+                    Text("Accessibility access granted")
                         .font(.title2)
                         .fontWeight(.semibold)
 
-                    Text("Grammar checking is now active")
+                    Text("TextWarden can now check text and apply suggestions in other apps.")
                         .font(.title3)
                         .foregroundColor(.secondary)
                 }
@@ -619,7 +512,7 @@ struct OnboardingView: View {
     private var languageSelector: some View {
         LanguageSelectorView(
             selectedLanguageCodes: $selectedLanguages,
-            maxHeight: 210
+            maxHeight: nil
         )
     }
 
@@ -937,9 +830,9 @@ struct OnboardingView: View {
         case .overview:
             "Get Started"
         case .welcome:
-            "Continue"
+            "Open System Settings…"
         case .permissionRequest:
-            showTimeoutWarning ? "Retry" : "Open System Settings"
+            "Reopen Permission Guide…"
         case .verification:
             "Continue"
         case .launchAtLogin:
@@ -973,20 +866,16 @@ struct OnboardingView: View {
                 currentStep = .welcome
             }
 
-        case .welcome:
-            Logger.info("Onboarding: Requesting Accessibility permission...", category: Logger.permissions)
-            // Request permission (triggers system dialog)
-            permissionManager.requestPermission()
+        case .welcome, .permissionRequest:
+            if permissionManager.isPermissionGranted {
+                currentStep = .verification
+                return
+            }
             currentStep = .permissionRequest
-            startPolling()
-
-        case .permissionRequest:
-            Logger.info("Onboarding: Opening System Settings...", category: Logger.permissions)
-            // Open System Settings for manual permission grant
-            permissionManager.openSystemPreferences()
-            startPolling()
-            showTimeoutWarning = false
-            elapsedTime = 0
+            permissionManager.startPolling()
+            let guide = permissionGuide ?? AccessibilityRecoveryPanel()
+            permissionGuide = guide
+            guide.openGuide()
 
         case .verification:
             Logger.info("Onboarding: Verification complete, moving to launch at login...", category: Logger.ui)
@@ -1077,57 +966,6 @@ struct OnboardingView: View {
             Logger.debug("Onboarding: FoundationModels not available", category: Logger.ui)
         #endif
     }
-
-    private func checkPermissionAndUpdateStep() {
-        // Always show overview first, even if permissions are already granted
-        // The user can proceed through the steps normally
-        // Only skip to verification if we're already past the overview
-        if permissionManager.isPermissionGranted, currentStep != .overview {
-            currentStep = .verification
-            stopPolling()
-        }
-    }
-
-    private func startPolling() {
-        guard !isPolling else {
-            Logger.debug("Onboarding: Already polling, skipping", category: Logger.permissions)
-            return
-        }
-
-        Logger.debug("OnboardingView.startPolling: Starting UI polling (interval: \(TimingConstants.permissionPolling)s) - this polls via checkPermissionStatus()", category: Logger.permissions)
-        isPolling = true
-        elapsedTime = 0
-
-        // Poll for permission changes
-        // NOTE: This is SEPARATE from PermissionManager.startPolling() which is also running!
-        // Both timers poll at the same interval. Whichever detects the transition first will call the callback.
-        pollingTimer = Timer.scheduledTimer(withTimeInterval: TimingConstants.permissionPolling, repeats: true) { _ in
-            Task { @MainActor in
-                elapsedTime += TimingConstants.permissionPolling
-
-                // Check if permission was granted (this calls PermissionManager.checkPermissionStatus)
-                permissionManager.checkPermissionStatus()
-
-                if permissionManager.isPermissionGranted {
-                    Logger.info("Onboarding: Permission is now granted - advancing to verification step", category: Logger.permissions)
-                    currentStep = .verification
-                    stopPolling()
-                } else if elapsedTime >= maxWaitTime {
-                    Logger.warning("Onboarding: Timeout reached after \(elapsedTime) seconds", category: Logger.permissions)
-                    showTimeoutWarning = true
-                    stopPolling()
-                } else if Int(elapsedTime) % 10 == 0 {
-                    Logger.debug("Onboarding: Still waiting... (\(Int(elapsedTime))s elapsed)", category: Logger.permissions)
-                }
-            }
-        }
-    }
-
-    private func stopPolling() {
-        isPolling = false
-        pollingTimer?.invalidate()
-        pollingTimer = nil
-    }
 }
 
 // MARK: - Supporting Views
@@ -1191,29 +1029,6 @@ private struct FeatureCard: View {
         .cornerRadius(10)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(title): \(description)")
-    }
-}
-
-private struct StepRow: View {
-    let number: Int
-    let text: String
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Text("\(number)")
-                .font(.subheadline)
-                .fontWeight(.bold)
-                .foregroundColor(.white)
-                .frame(width: 26, height: 26)
-                .background(Color.accentColor)
-                .clipShape(Circle())
-                .accessibilityHidden(true) // Number badge is visual only
-
-            Text(text)
-                .font(.body)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("Step \(number): \(text)")
     }
 }
 
