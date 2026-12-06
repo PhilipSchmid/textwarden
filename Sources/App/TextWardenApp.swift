@@ -346,55 +346,52 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @MainActor
+    @objc func openAccessibilitySettingsWithGuide() {
+        let permission = PermissionManager.shared
+        guard UserPreferences.shared.hasCompletedOnboarding, !permission.isPermissionGranted else {
+            permission.openSystemSettings()
+            return
+        }
+
+        // Recovery can also start from Settings after a grant was revoked during this launch.
+        permission.onPermissionGranted = { [weak self] in self?.handlePermissionGranted(for: .restoreAccessibility) }
+        permission.startPolling()
+        openOnboardingWindow()
+        (onboardingWindow as? AccessibilityRecoveryPanel)?.openGuide()
+    }
+
+    @MainActor
     @objc func openOnboardingWindow() {
         guard let setup = StartupSetup.required(
             hasCompletedOnboarding: UserPreferences.shared.hasCompletedOnboarding,
             hasPermission: PermissionManager.shared.isPermissionGranted
         ) else { return }
 
-        if let onboardingWindow {
+        if let onboardingWindow, onboardingWindow.isVisible {
             onboardingWindow.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
             return
         }
 
         Logger.info("Creating setup window: \(setup)", category: Logger.ui)
-        let content = Group {
-            switch setup {
-            case .onboarding:
-                OnboardingView()
-            case .restoreAccessibility:
-                AccessibilityRecoveryView(onClose: { [weak self] in self?.closeOnboardingWindow() })
-            }
+        let window: NSWindow
+        switch setup {
+        case .onboarding:
+            window = NSWindow(contentViewController: NSHostingController(rootView: OnboardingView()))
+            window.title = "Welcome to TextWarden"
+            window.styleMask = [.titled, .closable]
+            window.isReleasedWhenClosed = false
+            window.setContentSize(NSSize(width: 640, height: 760))
+        case .restoreAccessibility:
+            window = AccessibilityRecoveryPanel()
         }
-        let window = NSWindow(contentViewController: NSHostingController(rootView: content))
-        window.title = setup == .onboarding ? "Welcome to TextWarden" : "Restore Accessibility Access"
-        window.styleMask = [.titled, .closable]
-        window.isReleasedWhenClosed = false // We manage the lifecycle manually
-        window.setContentSize(setup == .onboarding ? NSSize(width: 640, height: 760) : NSSize(width: 520, height: 420))
         window.center()
 
         // Store strong reference to prevent premature deallocation
         onboardingWindow = window
 
-        // Clean up reference after window closes (with delay for animations)
-        NotificationCenter.default.addObserver(
-            forName: NSWindow.willCloseNotification,
-            object: window,
-            queue: .main
-        ) { [weak self] _ in
-            // Delay cleanup to let window animations complete (macOS 26 fix)
-            DispatchQueue.main.asyncAfter(deadline: .now() + TimingConstants.windowCleanupDelay) {
-                self?.onboardingWindow = nil
-                if self?.settingsWindow?.isVisible != true,
-                   self?.tutorialWindow?.isVisible != true,
-                   !SketchPadWindowController.shared.isVisible
-                {
-                    NSApp.setActivationPolicy(.accessory)
-                }
-                Logger.debug("Setup window closed", category: Logger.ui)
-            }
-        }
+        NotificationCenter.default.addObserver(self, selector: #selector(setupWindowWillClose(_:)),
+                                               name: NSWindow.willCloseNotification, object: window)
 
         // Temporarily switch to regular mode to show window
         NSApp.setActivationPolicy(.regular)
@@ -403,6 +400,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
 
         Logger.info("Onboarding window displayed", category: Logger.ui)
+    }
+
+    @MainActor
+    @objc private func setupWindowWillClose(_ notification: Notification) {
+        guard let window = notification.object as? NSWindow else { return }
+        NotificationCenter.default.removeObserver(self, name: NSWindow.willCloseNotification, object: window)
+        // Let the closing animation finish before returning to menu bar mode.
+        DispatchQueue.main.asyncAfter(deadline: .now() + TimingConstants.windowCleanupDelay) { [weak self, weak window] in
+            guard let self, let window, onboardingWindow === window else { return }
+            onboardingWindow = nil
+            if settingsWindow?.isVisible != true, tutorialWindow?.isVisible != true, !SketchPadWindowController.shared.isVisible {
+                NSApp.setActivationPolicy(.accessory)
+            }
+        }
     }
 
     /// Close the onboarding window and return to menu bar mode

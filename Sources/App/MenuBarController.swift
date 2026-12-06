@@ -523,7 +523,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
     }
 
     @objc private func openAccessibilitySettings() {
-        PermissionManager.shared.openSystemSettings()
+        NSApp.sendAction(#selector(AppDelegate.openAccessibilitySettingsWithGuide), to: nil, from: self)
     }
 
     /// Update menu to reflect current pause state

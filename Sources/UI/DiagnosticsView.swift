@@ -12,7 +12,6 @@ import UniformTypeIdentifiers
 
 struct DiagnosticsView: View {
     @ObservedObject var preferences: UserPreferences
-    @ObservedObject private var permissionManager = PermissionManager.shared
     @ObservedObject private var runtimeHealth = RuntimeHealthStore.shared
     @State private var isExporting: Bool = false
     @State private var showingExportSuccess: Bool = false
@@ -472,7 +471,7 @@ struct DiagnosticsView: View {
         switch snapshot.action {
         case .grantPermission:
             Button("Open Accessibility Settings") {
-                permissionManager.openSystemSettings()
+                NSApp.sendAction(#selector(AppDelegate.openAccessibilitySettingsWithGuide), to: nil, from: nil)
             }
         case .resume:
             let title = snapshot.resumeScope.flatMap { scope -> String? in

@@ -53,11 +53,11 @@ The floating indicator and menu bar can open Grammar settings when LanguageTool 
 
 TextWarden needs Accessibility permission to monitor and edit text in other apps.
 
-1. In **Settings → General → Permissions**, click **Open Accessibility Settings…**. This opens **System Settings → Privacy & Security → Accessibility**.
-2. Enable TextWarden.
-3. Restart the host app whose text you want to check.
+1. In the **Resume text checking** window, choose **Open System Settings…**. You can reopen the guide from **TextWarden Settings → General → Permissions → Open Accessibility Settings…** while access is missing.
+2. In **System Settings → Privacy & Security → Accessibility**, allow TextWarden. The guide closes automatically when macOS reports that access is restored.
+3. If the app is missing, expand **TextWarden isn’t listed**. Drag the app icon into the list where supported, or click **+** and choose the running copy of TextWarden. **Show in Finder** reveals its location.
 
-If permission remains stuck, remove TextWarden from the list, launch `/Applications/TextWarden.app` again, and grant access to that exact copy. Rebuilt or differently signed apps can appear as a new identity to macOS.
+If TextWarden is already enabled, turn it off and on again. If access remains stuck, remove its old entry and add the running copy again. Rebuilt or differently signed apps can appear as a new identity to macOS.
 
 ## Text Is Not Being Checked
 

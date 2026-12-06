@@ -59,7 +59,7 @@ struct GeneralPreferencesView: View {
                         .foregroundStyle(.secondary)
 
                     Button("Open Accessibility Settings…") {
-                        permissionManager.openSystemSettings()
+                        NSApp.sendAction(#selector(AppDelegate.openAccessibilitySettingsWithGuide), to: nil, from: nil)
                     }
                     .buttonStyle(.link)
 
