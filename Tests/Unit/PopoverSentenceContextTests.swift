@@ -9,6 +9,40 @@ import XCTest
 
 final class PopoverSentenceContextTests: XCTestCase {
     @MainActor
+    func testRuleMenuFitsLongNamesFromEitherEngine() throws {
+        let button = SuggestionMenuButton.Button()
+        let harperRule = "Expands memory-related abbreviations (B, kB, MB, GB, TB, PB, KiB, MiB, GiB, TiB, PiB, etc.) to their full forms "
+            + "(byte, kilobyte, megabyte, gigabyte, terabyte, petabyte, kibibyte, mebibyte, gibibyte, tebibyte, pebibyte, etc.)"
+        let serverRule = "Agreement\tcheck\n" + String(repeating: "語👩🏽‍💻", count: 80)
+        for (name, wholeRule) in [(harperRule, false), (serverRule, true)] {
+            var ignored = false
+            button.actions = GrammarPopoverActions(ignoreTitle: "Ignore this text", ruleName: name, ignoresWholeRule: wholeRule,
+                                                   ignore: {}, ignoreRule: { ignored = true })
+            let menu = try XCTUnwrap(button.makeMenu())
+            let header = try XCTUnwrap(menu.items.first(where: \.isSectionHeader))
+            XCTAssertLessThanOrEqual(menu.size.width, 290)
+            XCTAssertTrue(header.title.hasPrefix("Rule: " + name.prefix(6)))
+            XCTAssertTrue(header.title.hasSuffix("…"))
+            let singleLineTitle = "Rule: " + name.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            XCTAssertTrue(singleLineTitle.hasPrefix(header.title.dropLast()))
+            XCTAssertEqual(header.toolTip, name)
+            XCTAssertEqual(header.accessibilityLabel(), "Rule: \(name)")
+            menu.performActionForItem(at: 1)
+            XCTAssertTrue(ignored)
+        }
+    }
+
+    @MainActor
+    func testShortRuleNameAppearsInFull() throws {
+        let button = SuggestionMenuButton.Button()
+        for name in ["Spelling", "Avoid '  '"] {
+            button.actions = GrammarPopoverActions(ignoreTitle: "Ignore this text", ruleName: name, ignore: {}, ignoreRule: {})
+            let menu = try XCTUnwrap(button.makeMenu())
+            XCTAssertEqual(menu.items.first(where: \.isSectionHeader)?.title, "Rule: \(name)")
+        }
+    }
+
+    @MainActor
     func testSketchCardClearsWrappedUnderlineAtBothScreenEdges() {
         let screen = CGRect(x: -1000, y: 0, width: 1000, height: 800)
         let size = CGSize(width: 310, height: 175)
