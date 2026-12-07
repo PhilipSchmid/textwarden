@@ -25,6 +25,9 @@ swift-bridge-build = "0.1.59"
 [dev-dependencies]
 criterion = { version = "0.8", features = ["html_reports"] }
 
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+libc = "0.2"
+
 [profile.release]
 opt-level = 3
 lto = true

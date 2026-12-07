@@ -92,11 +92,11 @@ final class GrammarEngineSelectionTests: XCTestCase {
         XCTAssertNil(preferences.ignoredLanguageToolLanguage)
     }
 
-    private func stub(_ text: String, matches: [(String, String)]) throws -> LanguageToolClient {
+    private func stub(_ text: String, matches: [(String, String)], suggestions: [String: [String]] = [:]) throws -> LanguageToolClient {
         let client = StubbedClient.make()
         let rows: [[String: Any]] = matches.map { word, category in
             let range = (text as NSString).range(of: word)
-            return ["offset": range.location, "length": range.length, "message": "test", "replacements": [],
+            return ["offset": range.location, "length": range.length, "message": "test", "replacements": suggestions[word, default: []].map { ["value": $0] },
                     "rule": ["id": category, "category": ["id": category]]]
         }
         let body = try JSONSerialization.data(withJSONObject: ["matches": rows])
@@ -104,6 +104,17 @@ final class GrammarEngineSelectionTests: XCTestCase {
             (StubURLProtocol.okResponse(for: request.url?.absoluteString ?? ""), body)
         }
         return client
+    }
+
+    func testNameListsPreserveCapitalizationCorrections() async throws {
+        let preferences = try UserPreferences(defaults: defaults())
+        preferences.enablePersonNames = true
+        preferences.enableLastNames = true
+        let text = "tuesday montag Aaban"
+        let client = try stub(text, matches: [("tuesday", "TYPOS"), ("montag", "TYPOS"), ("Aaban", "TYPOS")],
+                              suggestions: ["tuesday": ["Tuesday"], "montag": ["Montag"], "Aaban": ["Alan"]])
+        let result = try await LanguageToolProfile(preferences).analyze(text, client: client)
+        XCTAssertEqual(result.errors.map(\.suggestions), [["Tuesday"], ["Montag"]])
     }
 
     func testEnabledWordlistSuppressesOnlySpelling() async throws {

@@ -66,7 +66,10 @@ struct LanguageToolProfile: Sendable {
         let errors = matches.filter { match in
             if excluded.contains(where: { $0.lowerBound <= match.start && match.end <= $0.upperBound }) { return false }
             guard match.category == "Spelling", let start = indices[match.start], let end = indices[match.end] else { return true }
-            return !wordlist_accepts(String(text[start ..< end]), abbreviations, slang, terminology, brands, names, surnames)
+            let word = String(text[start ..< end])
+            // Lowercase words such as "tuesday" can coincide with entries in the name lists.
+            let correctsCapitalization = match.suggestions.contains { $0 != word && $0.lowercased() == word }
+            return !wordlist_accepts(word, abbreviations, slang, terminology, brands, names && !correctsCapitalization, surnames && !correctsCapitalization)
         }
         return GrammarAnalysisResult(errors: errors, wordCount: text.split(whereSeparator: \.isWhitespace).count,
                                      analysisTimeMs: (DispatchTime.now().uptimeNanoseconds - started) / 1_000_000, isNonEnglishDocument: skip)

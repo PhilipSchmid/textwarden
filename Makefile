@@ -7,7 +7,7 @@
         ci-check fmt fmt-rust fmt-swift lint lint-rust lint-swift \
         logs kill status reset reset-onboarding xcode version \
         release release-alpha release-beta release-rc release-upload \
-        help-book cpu-benchmark cpu-check grammar-eval
+        help-book cpu-benchmark cpu-check grammar-eval grammar-memory harper-memory
 
 # Default target
 .DEFAULT_GOAL := help
@@ -117,6 +117,16 @@ grammar-eval: ## Compare grammar corrections and latency (EVAL_ENGINE=both|Harpe
 		-destination 'platform=macOS' -parallel-testing-enabled NO -enableCodeCoverage NO \
 		-only-testing:TextWardenTests/GrammarEngineComparisonTests \
 		2>&1 | grep -E '^GRAMMAR-EVAL|\.xcresult$$|: error:|^error:|^Test Case .*failed|TEST (SUCCEEDED|FAILED)'
+
+grammar-memory: ## Measure app and local server memory on the shared English corpus
+	@CI= CONFIGURATION=Release ./Scripts/build-rust.sh > /dev/null
+	@bash Scripts/grammar-memory.sh
+
+harper-memory: ## Isolate stock Harper and the configured Rust analyzer without the Mac app
+	@set -eo pipefail; cd $(RUST_DIR); for mode in control stock lists-off defaults; do \
+		HARPER_MEMORY_MODE="$$mode" cargo test --locked --release --lib memory_tests::isolated_harper -- --exact --ignored --nocapture \
+			| grep -F "HARPER-MEMORY $$mode |"; \
+	done
 
 test-e2e-tools: ## Run E2E developer-tool tests
 	@python3 Scripts/e2e-state.py self-test

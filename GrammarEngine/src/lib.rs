@@ -5,5 +5,7 @@
 pub mod analyzer;
 pub mod bridge;
 pub mod language_filter;
+#[cfg(all(test, target_os = "macos"))]
+mod memory_tests;
 pub mod slang_dict;
 pub mod swift_logger;

@@ -1,6 +1,6 @@
 # TextWarden for browsers
 
-Adds browser underlines and TextWarden’s native writing tools to Chrome, Brave, Vivaldi, Firefox, Zen, and Safari. The Mac app uses the grammar engine selected in **Settings → Grammar**. Harper checks English offline. To check another language, choose LanguageTool in the Mac app and connect your server. Browser editors share the writing language, dialect, spelling lists and ignored rules with native editors. If checking fails, the indicator explains how to recover. [Multilingual setup and examples](../CONFIGURATION.md#proofread-in-another-language)
+Adds browser underlines and TextWarden’s native writing tools to Chrome, Brave, Vivaldi, Firefox, Zen, and Safari. The Mac app uses the grammar engine selected in **Settings → Grammar**. Harper checks English out of the box. To check another language, choose LanguageTool in the Mac app and connect your server. Both engines work offline when the server runs on your Mac. Browser editors share the writing language, dialect, spelling lists and ignored rules with native editors. If checking fails, the indicator explains how to recover. [Multilingual setup and examples](../CONFIGURATION.md#proofread-in-another-language)
 
 ## Install
 
