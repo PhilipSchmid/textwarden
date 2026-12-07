@@ -99,6 +99,20 @@ def prepare_safari(plist, destination, info_path):
     Path(info_path).write_bytes(plistlib.dumps(info))
 
 
+def reviewer_source(output):
+    inputs = [EXTENSION / name for name in (*RUNTIME_FILES, *LOCALE_FILES)]
+    inputs.extend(sorted((EXTENSION / 'app-locales').glob('*/messages.json')))
+    with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED) as archive:
+        for path in [*inputs, Path(__file__).resolve(), ROOT / 'Info.plist', ROOT / 'LICENSE']:
+            archive.write(path, path.relative_to(ROOT))
+        archive.writestr('README.md', (
+            'Extract this archive and run the following command from its root using Python 3.8 or later. '
+            'Only the Python standard library is required.\n\n'
+            '    python3 Scripts/browser-extension.py prepare Info.plist firefox-build --browser firefox\n\n'
+            'The firefox-build directory contains the submitted extension files before Mozilla signing. '
+            'The build generates localization-data.js from the JSON translation catalogs.\n'))
+
+
 def package(app, output, browser='chromium'):
     app, output = Path(app), Path(output)
     expected = version(app / 'Contents/Info.plist')
@@ -156,6 +170,7 @@ if __name__ == '__main__':
     pack = commands.add_parser('package')
     pack.add_argument('app'); pack.add_argument('output')
     pack.add_argument('--browser', choices=['chromium', 'firefox'], default='chromium')
+    commands.add_parser('reviewer-source').add_argument('output')
     check = commands.add_parser('verify')
     check.add_argument('archive'); check.add_argument('version'); check.add_argument('numeric')
     check.add_argument('--browser', choices=['chromium', 'firefox'], default='chromium')
@@ -164,4 +179,5 @@ if __name__ == '__main__':
     if args.command == 'prepare': prepare(args.plist, args.destination, args.browser)
     elif args.command == 'prepare-safari': prepare_safari(args.plist, args.destination, args.info)
     elif args.command == 'package': package(args.app, args.output, args.browser)
+    elif args.command == 'reviewer-source': reviewer_source(args.output)
     else: verify(args.archive, args.version, args.numeric, args.browser, args.signed)
