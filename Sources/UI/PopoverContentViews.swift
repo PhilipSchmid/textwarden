@@ -116,7 +116,7 @@ struct GrammarPopoverActions: View {
     }
 }
 
-private struct SuggestionMenuButton: NSViewRepresentable {
+struct SuggestionMenuButton: NSViewRepresentable {
     let actions: GrammarPopoverActions
 
     func makeNSView(context _: Context) -> Button {
@@ -141,18 +141,23 @@ private struct SuggestionMenuButton: NSViewRepresentable {
     final class Button: NSButton {
         var actions: GrammarPopoverActions?
 
-        @objc func openMenu() {
-            guard let actions else { return }
+        func makeMenu() -> NSMenu? {
+            guard let actions else { return nil }
             let menu = NSMenu()
             if actions.addWord != nil {
                 menu.addItem(withTitle: actions.ignoreTitle, action: #selector(ignoreOnce), keyEquivalent: "").target = self
             }
             if let ruleName = actions.ruleName {
-                menu.addItem(.sectionHeader(title: "Rule: \(ruleName)"))
                 let title = actions.ignoresWholeRule ? "Ignore rule for future checks" : "Ignore future matches like this"
-                menu.addItem(withTitle: title, action: #selector(ignoreRule), keyEquivalent: "").target = self
+                let command = menu.addItem(withTitle: title, action: #selector(ignoreRule), keyEquivalent: "")
+                command.target = self
+                insertRuleHeader(ruleName, before: command, in: menu)
             }
-            guard let window, let screen = window.screen else { return }
+            return menu
+        }
+
+        @objc func openMenu() {
+            guard let window, let screen = window.screen, let menu = makeMenu() else { return }
             let trigger = window.convertToScreen(convert(bounds, to: nil))
             let size = menu.size
             let below = trigger.minY - 6
@@ -162,6 +167,32 @@ private struct SuggestionMenuButton: NSViewRepresentable {
             let x = userInterfaceLayoutDirection == .rightToLeft ? trigger.minX : trigger.maxX - size.width
             let point = convert(window.convertPoint(fromScreen: NSPoint(x: x, y: y)), from: nil)
             menu.popUp(positioning: nil, at: point, in: self)
+        }
+
+        private func insertRuleHeader(_ ruleName: String, before command: NSMenuItem, in menu: NSMenu) {
+            // The 310-point Sketch Pad popover has 10-point footer insets on each side.
+            let maximumWidth = max(290, menu.size.width)
+            let fullTitle = "Rule: \(ruleName)"
+            let title = String(fullTitle.map { $0.isNewline || $0 == "\t" ? " " : $0 })
+            let header = NSMenuItem.sectionHeader(title: title)
+            menu.insertItem(header, at: menu.index(of: command))
+            guard menu.size.width > maximumWidth else { return }
+
+            var lowerBound = 0
+            var upperBound = title.count
+            while lowerBound < upperBound {
+                let count = (lowerBound + upperBound + 1) / 2
+                header.title = title.prefix(count) + "…"
+                if menu.size.width <= maximumWidth {
+                    lowerBound = count
+                } else {
+                    upperBound = count - 1
+                }
+            }
+
+            header.title = title.prefix(lowerBound).trimmingCharacters(in: .whitespaces) + "…"
+            header.toolTip = ruleName
+            header.setAccessibilityLabel(fullTitle)
         }
 
         @objc private func ignoreOnce() {
