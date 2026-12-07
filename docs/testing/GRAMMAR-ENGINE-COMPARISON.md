@@ -8,7 +8,7 @@ On 7 December 2026, I tested a Release build on an Apple M5 Pro with macOS 27.2.
 
 | Engine | Language | Writing language | Repairs / 100 (first choice) | Extra findings | Quiet / 120 | Correction F1 · accuracy | Warm median / p95 | Speed |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Harper | English | Built in | 56 (51) | 4 | 118/120 | 70.0% · 3/5 | 19.4 / 45.3 ms | 3/5 |
+| Harper | English | Built in | 56 (51) | 4 | 118/120 | 70.0% · 3/5 | 4.5 / 30.3 ms | 3/5 |
 | LanguageTool | English | en-US | 69 (65) | 4 | 118/120 | 79.8% · 3/5 | 6.5 / 9.6 ms | 5/5 |
 | LanguageTool | English | Automatic | 69 (65) | 4 | 118/120 | 79.8% · 3/5 | 6.2 / 9.1 ms | 5/5 |
 | LanguageTool | German | de-DE | 57 (50) | 7 | 120/120 | 69.5% · 2/5 | 399.0 / 453.4 ms | 1/5 |
@@ -36,6 +36,25 @@ Across the six additional languages, LanguageTool repaired 6/6 spelling errors w
 
 Most samples are short (median 8–9 words per language, range 3–47). The dots summarize these samples on one machine. They can change with the corpus, hardware, server configuration, connection or engine version. When updating the ratings, run the full comparison and copy the explicit-language speed and accuracy grades to the engine picker.
 
+### What does TextWarden add to Harper’s check time?
+
+At `1ea0aae`, the Release app took 20.3 ms at the median and 46.9 ms at p95 in a repeat run. The bridge read memory before and after every analysis by refreshing every running process. In isolation, those two reads took 13.7 ms at the median. Asking for TextWarden’s process ID alone took 0.095 ms for the pair and still supplied both memory readings.
+
+With the narrower reads, three Release runs over all 220 English passages measured warm median/p95 times of 5.0/30.1, 4.3/30.8 and 4.5/30.3 ms. The table reports the median of each statistic across the three runs. All three p95 values fell just above the 30 ms threshold for four dots. Every run repaired 56 of 100 errors and left 118 of 120 controls quiet. The editor and direct-reference records matched the earlier run on every passage. A standalone reusable Harper linter with its stock dictionary took 0.69 ms at the median on the first pass and 0.15 ms on the repeat. The Settings rating measures delivery through TextWarden with its dictionaries, rules and filtering enabled.
+
+### How much does the LanguageTool server configuration matter?
+
+The ratings above use the local 6.8 server's defaults. To isolate the server cost, I warmed a fresh server with eight passages per language, then sent 40 previously unseen passages per language in shuffled order over loopback. I repeated the experiment with only `pipelineCaching=true` changed. This allows LanguageTool to reuse an initialized checker for compatible requests. The sentence-result cache stayed disabled. The table gives median HTTP round-trip time in milliseconds.
+
+| Language | Default, explicit | Default, Automatic | Pipeline caching, explicit | Pipeline caching, Automatic |
+| --- | ---: | ---: | ---: | ---: |
+| English | 8.0 | 8.5 | 2.9 | 2.8 |
+| German | 412.4 | 483.9 | 6.1 | 6.0 |
+| French | 536.1 | 543.6 | 4.7 | 5.0 |
+| Spanish | 4.7 | 5.2 | 2.4 | 2.4 |
+
+Each passage produced the same finding count and reported language with both configurations. In a separate direct run over all 220 English passages, repeat p95 was 10.2 ms in explicit mode and 9.9 ms in Automatic. English is close to the 10 ms boundary between four and five dots. [LanguageTool server configuration](https://dev.languagetool.org/http-server)
+
 ## Setup and memory
 
 The setup score describes the steps for a new local installation. Harper earns **5/5** because it ships with TextWarden and is ready at first launch. Local LanguageTool earns **3/5** because the user installs the server, starts it and tests the connection. These are setup judgments. Speed and correction accuracy come from the corpus.
@@ -51,7 +70,7 @@ Run `make grammar-memory` on macOS with the Homebrew `languagetool` formula inst
 | LanguageTool 2 | 87.9 / 481.2 | 99.3 / 973.0 | 1,072.4 | 1,074.7 |
 | LanguageTool 3 | 90.9 / 473.3 | 102.5 / 966.2 | 1,068.7 | 1,070.4 |
 
-The median warm total was **375 MB for TextWarden with Harper** and **1.07 GB for TextWarden with local LanguageTool**. The LanguageTool server accounted for roughly 966 MB. A remote server uses that memory on its own host. The app figures include the XCTest host. Server configuration, active languages and passage length can change the footprint, and brief allocations during a check can exceed the sampled maximum.
+These whole-app trials preceded the change to sample only TextWarden’s process. The median warm total was **375 MB for TextWarden with Harper** and **1.07 GB for TextWarden with local LanguageTool**. The LanguageTool server accounted for roughly 966 MB. A remote server uses that memory on its own host. The app figures include the XCTest host. Server configuration, active languages and passage length can change the footprint, and brief allocations during a check can exceed the sampled maximum.
 
 ### How much memory does Harper itself add?
 

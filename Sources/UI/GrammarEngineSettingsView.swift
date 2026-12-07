@@ -225,8 +225,8 @@ private struct GrammarEngineRatings: View {
                     GridRow {
                         heading("Engine", alignment: .leading)
                         heading("Language", alignment: .leading)
-                        heading("Speed")
-                            .help("Time to return suggestions after warming up on the test Mac.")
+                        heading("Speed in app")
+                            .help("Time for TextWarden to return suggestions after warming up on the test Mac.")
                         heading("Accuracy")
                             .help("Rewards correct suggestions and accounts for missed errors and extra alerts.")
                     }
@@ -236,7 +236,7 @@ private struct GrammarEngineRatings: View {
                     row("LanguageTool", "French", speed: 1, accuracy: 4)
                     row("LanguageTool", "Spanish", speed: 5, accuracy: 3)
                 }
-                Text("More dots mean easier setup, faster checks or better accuracy. Each rated language has 220 test passages.")
+                Text("More dots mean easier setup, faster checks or better accuracy. Each language has 220 test passages. LanguageTool used a local server with pipeline caching off (the default).")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

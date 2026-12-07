@@ -118,7 +118,7 @@ fn read_process_memory(pid: Option<Pid>) -> u64 {
                 return 0;
             }
         };
-        sys.refresh_processes(ProcessesToUpdate::All, false);
+        sys.refresh_processes(ProcessesToUpdate::Some(&[pid]), false);
         return sys.process(pid).map(|p| p.memory()).unwrap_or(0);
     }
     0
