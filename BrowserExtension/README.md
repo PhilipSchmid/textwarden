@@ -16,6 +16,8 @@ Signed, notarized Safari builds need no Developer mode. Unsigned builds require 
 
 ## Use
 
+The toolbar menu and suggestion controls follow the Mac app’s display language. Choose one of 28 languages in **Settings → General → Display language**. Connected controls update immediately. Before the first connection, the toolbar menu uses the browser’s language. It remembers the Mac app’s choice for subsequent visits. Choose your writing language separately under **Grammar**. [Display language settings](../CONFIGURATION.md#display-language)
+
 Click the toolbar feather on a page, then focus an editor. Access uses temporary `activeTab` permission: a different origin, including a different port, needs another click. Returning through browser history may also require one. Saved rules do not grant browser access.
 
 - Check this page saves a rule for its scheme, host, port, and case-sensitive path. Queries and fragments are ignored.

@@ -12,10 +12,8 @@ struct SupportedLanguage: Hashable, Identifiable, Sendable {
         code
     }
 
-    var secondaryName: String? {
-        nativeName.compare(englishName, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
-            ? nil
-            : nativeName
+    var pickerLabel: String {
+        englishName.caseInsensitiveCompare(nativeName) == .orderedSame ? englishName : "\(englishName) (\(nativeName))"
     }
 
     func matches(_ query: String) -> Bool {
@@ -31,6 +29,19 @@ struct SupportedLanguage: Hashable, Identifiable, Sendable {
         value
             .folding(options: [.caseInsensitive, .diacriticInsensitive], locale: .current)
             .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+extension SupportedLanguage {
+    init(localeIdentifier code: String, nativeName: String? = nil, fallback: String? = nil) {
+        let english: String = switch code {
+        case "bn": "Bengali"
+        case "pt-BR": "Brazilian Portuguese"
+        case "pt-PT": "European Portuguese"
+        case "zh-Hans": "Simplified Chinese"
+        default: Locale(identifier: "en").localizedString(forIdentifier: code) ?? fallback ?? code
+        }
+        self.init(code: code, englishName: english, nativeName: nativeName ?? Locale(identifier: code).localizedString(forIdentifier: code) ?? english)
     }
 }
 

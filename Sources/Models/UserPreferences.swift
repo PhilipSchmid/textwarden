@@ -1446,6 +1446,8 @@ class UserPreferences: ObservableObject {
 
     /// Reset all preferences to defaults
     func resetToDefaults() {
+        defaults.removeObject(forKey: DisplayLanguage.preferenceKey)
+        NotificationCenter.default.post(name: DisplayLanguage.didChange, object: nil)
         hasCompletedOnboarding = false
         hasShownMenuBarTooltip = false
         pauseDuration = .active

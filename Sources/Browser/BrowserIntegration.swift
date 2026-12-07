@@ -138,6 +138,13 @@ final class BrowserIntegration: ObservableObject {
             listener = try listen(in: BrowserWire.directory)
             isListening = true
             startSafariListener()
+            NotificationCenter.default.publisher(for: DisplayLanguage.didChange)
+                .sink { [weak self] _ in
+                    guard let self else { return }
+                    for connection in connections.values {
+                        connection.send(BrowserMessage(kind: "status", action: "displayLanguageChanged", displayLanguage: DisplayLanguage.current))
+                    }
+                }.store(in: &observers)
             UserPreferences.shared.objectWillChange
                 .merge(with: NotificationCenter.default.publisher(for: .grammarEngineSettingsChanged).map { _ in () })
                 .debounce(for: .milliseconds(50), scheduler: RunLoop.main)
@@ -466,6 +473,7 @@ final class BrowserIntegration: ObservableObject {
                                        siteEnabled: siteEnabled, sitePausedUntil: siteURL.flatMap { UserPreferences.siteKey($0) }.flatMap { preferences.websitePausedUntil[$0]?.timeIntervalSince1970 }, siteInherited: inherited,
                                        appPaused: preferences.getPauseDuration(for: browser) != .active,
                                        globalPaused: !preferences.isEnabled, theme: preferences.appTheme,
+                                       displayLanguage: DisplayLanguage.current,
                                        appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
                                        appBuild: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
                                        browserPause: preferences.getPauseDuration(for: browser).rawValue,

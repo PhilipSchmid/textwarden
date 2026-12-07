@@ -16,10 +16,10 @@ enum CheckingState: String, Codable, Equatable {
 
     var displayName: String {
         switch self {
-        case .active: "Active"
-        case .limited: "Limited support"
-        case .recovering: "Recovering"
-        case .inactive: "Paused"
+        case .active: DisplayLanguage.formatted("Active")
+        case .limited: DisplayLanguage.formatted("Limited support")
+        case .recovering: DisplayLanguage.formatted("Recovering")
+        case .inactive: DisplayLanguage.formatted("Paused")
         }
     }
 }
@@ -39,34 +39,34 @@ enum InactiveReason: String, Codable, Equatable {
 
     var displayMessage: String {
         switch self {
-        case .permission: "Accessibility permission is needed to check writing in other apps."
-        case .globalPause: "TextWarden is paused."
-        case .appPause: "TextWarden is paused for this app."
-        case .siteDisabled: "TextWarden is disabled for this website."
-        case .consentRequired: "Choose how TextWarden works here."
-        case .secureField: "TextWarden never reads password or protected fields."
-        case .unsupportedField: "This field does not provide the information TextWarden needs."
-        case .unsupportedApplication: "TextWarden is not used in this app."
-        case .grammarEngineUnavailable: "LanguageTool could not check this text. Test the connection in Settings → Grammar or choose Harper."
-        case .grammarTextLimit: GrammarTextLimit.message
-        case .noEditableField: "Move the cursor to an editable text field to start checking."
+        case .permission: DisplayLanguage.formatted("Accessibility permission is needed to check writing in other apps.")
+        case .globalPause: DisplayLanguage.formatted("TextWarden is paused.")
+        case .appPause: DisplayLanguage.formatted("TextWarden is paused for this app.")
+        case .siteDisabled: DisplayLanguage.formatted("TextWarden is disabled for this website.")
+        case .consentRequired: DisplayLanguage.formatted("Choose how TextWarden works here.")
+        case .secureField: DisplayLanguage.formatted("TextWarden never reads password or protected fields.")
+        case .unsupportedField: DisplayLanguage.formatted("This field does not provide the information TextWarden needs.")
+        case .unsupportedApplication: DisplayLanguage.formatted("TextWarden is not used in this app.")
+        case .grammarEngineUnavailable: DisplayLanguage.formatted("LanguageTool could not check this text. Test the connection in Settings → Grammar or choose Harper.")
+        case .grammarTextLimit: DisplayLanguage.formatted("Grammar checking pauses above \(GrammarTextLimit.maximum.formatted()) characters. Shorten the text to resume.")
+        case .noEditableField: DisplayLanguage.formatted("Move the cursor to an editable text field to start checking.")
         }
     }
 
     /// Short status used in the fixed-width menu-bar menu.
     var menuMessage: String {
         switch self {
-        case .permission: "Permission needed"
-        case .globalPause: "Paused"
-        case .appPause: "Paused in this app"
-        case .siteDisabled: "Disabled on this website"
-        case .consentRequired: "Choose how TextWarden works here"
-        case .secureField: "Protected field"
-        case .unsupportedField: "Unsupported text field"
-        case .unsupportedApplication: "Not used in this app"
-        case .grammarEngineUnavailable: "LanguageTool unavailable"
-        case .grammarTextLimit: "Text exceeds grammar engine limit"
-        case .noEditableField: "No editable text field"
+        case .permission: DisplayLanguage.formatted("Permission needed")
+        case .globalPause: DisplayLanguage.formatted("Paused")
+        case .appPause: DisplayLanguage.formatted("Paused in this app")
+        case .siteDisabled: DisplayLanguage.formatted("Disabled on this website")
+        case .consentRequired: DisplayLanguage.formatted("Choose how TextWarden works here")
+        case .secureField: DisplayLanguage.formatted("Protected field")
+        case .unsupportedField: DisplayLanguage.formatted("Unsupported text field")
+        case .unsupportedApplication: DisplayLanguage.formatted("Not used in this app")
+        case .grammarEngineUnavailable: DisplayLanguage.formatted("LanguageTool unavailable")
+        case .grammarTextLimit: DisplayLanguage.formatted("Text exceeds grammar engine limit")
+        case .noEditableField: DisplayLanguage.formatted("No editable text field")
         }
     }
 }
@@ -245,24 +245,24 @@ struct RuntimeHealthSnapshot: Equatable {
     var title: String {
         switch state {
         case .active:
-            capabilities.supportLabel
+            DisplayLanguage.text(capabilities.supportLabel)
         case .limited:
-            grammarFailureDetail ?? grammarFailure?.displayMessage ?? capabilities.supportLabel
+            grammarFailureDetail ?? grammarFailure?.displayMessage ?? DisplayLanguage.text(capabilities.supportLabel)
         case .recovering:
-            "Recovering"
+            DisplayLanguage.formatted("Recovering")
         case .inactive:
-            reason?.displayMessage ?? "TextWarden is paused."
+            reason?.displayMessage ?? DisplayLanguage.formatted("TextWarden is paused.")
         }
     }
 
     var menuTitle: String {
         switch state {
         case .active, .limited:
-            grammarFailure?.menuMessage ?? capabilities.supportLabel
+            grammarFailure?.menuMessage ?? DisplayLanguage.text(capabilities.supportLabel)
         case .recovering:
-            "Recovering"
+            DisplayLanguage.formatted("Recovering")
         case .inactive:
-            reason?.menuMessage ?? "Paused"
+            reason?.menuMessage ?? DisplayLanguage.formatted("Paused")
         }
     }
 

@@ -57,7 +57,7 @@ struct ApplicationSettingsView: View {
                                 .settingAnchor("Show underlines for an app")
                                 .font(.headline)
                             Spacer()
-                            Text(filteredSupportedApps.count == 1 ? "1 app" : "\(filteredSupportedApps.count) apps")
+                            Text("\(filteredSupportedApps.count) apps")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -112,7 +112,7 @@ struct ApplicationSettingsView: View {
                                     Text("Other Applications")
                                         .font(.headline)
                                     Spacer()
-                                    Text(filteredOtherApps.count == 1 ? "1 app" : "\(filteredOtherApps.count) apps")
+                                    Text("\(filteredOtherApps.count) apps")
                                         .font(.caption)
                                         .foregroundColor(.secondary)
                                 }
@@ -229,13 +229,13 @@ struct ApplicationSettingsView: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.application]
         panel.directoryURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
-        panel.prompt = "Pause Application"
+        panel.prompt = DisplayLanguage.formatted("Pause Application")
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.begin { response in
             guard response == .OK, let url = panel.url else { return }
             guard let bundleID = Bundle(url: url)?.bundleIdentifier, !bundleID.isEmpty else {
-                applicationError = "The selected app has no bundle identifier. Choose a macOS application."
+                applicationError = DisplayLanguage.formatted("The selected app has no bundle identifier. Choose a macOS application.")
                 return
             }
             preferences.discoveredApplications.insert(bundleID)
@@ -482,22 +482,23 @@ private struct ApplicationRow: View {
 
     private var statusDescription: String? {
         if app.policy.requiresSafeTrialConsent, preferences.safeTrialApplications.contains(app.bundleIdentifier) {
-            return "Safe trial · indicator and copy-only fixes"
+            return DisplayLanguage.formatted("Safe trial · indicator and copy-only fixes")
         }
         if needsSafeTrialConsent,
            app.policy == .pausedByDefault,
            preferences.getPauseDuration(for: app.bundleIdentifier) != .active
         {
-            return "Paused by default"
+            return DisplayLanguage.formatted("Paused by default")
         }
         if needsSafeTrialConsent {
-            return "Approval required before checking text"
+            return DisplayLanguage.formatted("Approval required before checking text")
         }
         return nil
     }
 
     private func formatTime(_ date: Date) -> String {
         let formatter = DateFormatter()
+        formatter.locale = DisplayLanguage.formattingLocale
         formatter.timeStyle = .short
         return formatter.string(from: date)
     }

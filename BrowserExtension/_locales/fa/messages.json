@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "متن را با استفاده از اپلیکیشن TextWarden می‌توانید در یک مسیر محلی بررسی کنید. از منوی بارگذاری ابزار، متن فعلی را بررسی کنید."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "پیشنهاد دستور زبان: $1"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "پیشنهادهای دستوری: $1"
+  },
+  "ui_1_hour": {
+    "message": "یک ساعت"
+  },
+  "ui_1_style_suggestion": {
+    "message": "پیشنهاد سبک: $1"
+  },
+  "ui_1_style_suggestions": {
+    "message": "پیشنهادهای نگارشی: $1"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 پیشنهاد"
+  },
+  "ui_1_suggestions": {
+    "message": "پیشنهادها: $1"
+  },
+  "ui_24_hours": {
+    "message": "ساعت 24"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "متن بیشتری اضافه کن تا سطح خوانا بودن محاسبه شود"
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "همه صفحات در $1"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "همه صفحات این سایت"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence نیاز به macOS 26 یا جدیدتر دارد."
+  },
+  "ui_check_this_page": {
+    "message": "بررسی نوشتار این صفحه"
+  },
+  "ui_checking_enabled": {
+    "message": "بررسی فعال است"
+  },
+  "ui_checking_is_paused": {
+    "message": "بررسی متوقف شده"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "بررسی برای این صفحه موقتاً متوقف شده است."
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "بررسی برای این سایت موقتاً متوقف شده است."
+  },
+  "ui_checking_locally": {
+    "message": "در حال بررسی روی این دستگاه…"
+  },
+  "ui_checking_page_availability": {
+    "message": "درخواست دسترسی به صفحه را بررسی می‌کند..."
+  },
+  "ui_checking_style_clarity": {
+    "message": "بررسی سبک و وضوح..."
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "یک فیلد متنی مورد پشتیبانی را کلیک کنید."
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "ابتدا یک فیلد متن پشتیبان را کلیک کنید."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "دیالوگ مورد نظر را ببند و مجدد این پیشنهاد را امتحان کنید."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "به برنامهٔ مک متصل است"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "اتصال به اپلیکیشن مک…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "به TextWarden متصل می‌شود…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "به اپلیکیشن TextWarden در این مک بسته شده است…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "برای تغییر موقعیت: از طریق انتقال، برای گزینش گزینه‌های TextWarden: کلیک راست"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "در تنظیمات TextWarden، وارد کردن قابلیت خوانایی را فعال کنید."
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "در تنظیمات TextWarden، چک کردن سبک را فعال کنید."
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "بسته $1 · نسخه مک $2 (ساخت $3). هر دو را از یک نسخه یکسان نصب کنید"
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "بررسی دستور زبان برای تمام برنامه‌ها موقتاً متوقف شده است."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "چک کردن لغات بیش از $1 کاراکتر است. کوتاه کردن متن برای تکرار."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "اپلیکیشن مک دسترسی ندارد"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "نحوه کنترل قوانینی که این سایت را موقتاً متوقف می‌کند…"
+  },
+  "ui_more": {
+    "message": "بیشتر"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "خطای دستوری پیدا نشد"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "پیشنهاد دستوری وجود ندارد"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "نیاز به ویرایش نیست."
+  },
+  "ui_no_style_suggestions": {
+    "message": "نکاتی برای سبک متن پیشنهاد نشده است"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "هنوز پیشنهادی در دست نیست."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "TextWarden را از ابزار نمایش مرورگر خود باز کنید."
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "متن TextWarden را باز کن و مجدد متصل شود"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "تنظیمات TextWarden را باز کن…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "TextWarden را باز کنید. افزونه هنگام آماده شدن اتصال مرورگر، دوباره متصل می‌شود."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "برای بررسی نوشتار این صفحه باز کنید"
+  },
+  "ui_page_controls": {
+    "message": "گزینه‌های صفحه"
+  },
+  "ui_pause_this_website": {
+    "message": "توقف موقت بررسی این وب‌سایت"
+  },
+  "ui_pause_website_checking": {
+    "message": "توقف موقت بررسی وب‌سایت"
+  },
+  "ui_paused": {
+    "message": "معلق"
+  },
+  "ui_paused_everywhere": {
+    "message": "توقف در همه جا"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "توقف در این مرورگر"
+  },
+  "ui_paused_on_this_page": {
+    "message": "در این صفحه توقف یافته"
+  },
+  "ui_paused_on_this_website": {
+    "message": "توقف در این سایت"
+  },
+  "ui_paused_until_1": {
+    "message": "موقتاً متوقف شده تا $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "موقتاً متوقف شده تا دوباره اجرا شود"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "به TextWarden متصل می‌شود..."
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "این صفحه را مجدد بارگذاری کنید، سپس از ابزار نقره‌ای در تب مرورگر خود، TextWarden را باز کنید."
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "این صفحه را مجدد بارگذاری کنید تا با TextWarden دوباره متصل شوید."
+  },
+  "ui_resume_in_1": {
+    "message": "ادامه در $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "ادامه در مرورگر"
+  },
+  "ui_resume_website": {
+    "message": "ادامه دادن سایت"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "به این ویرایش باز بگردید و دوباره تلاش کنید. هیچ چیز تغییر نکرده است."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "به مرورگر خود بگردید تا این پیشنهاد را باز کنید."
+  },
+  "ui_rewrite_cancelled": {
+    "message": "تغییرات لغو شد."
+  },
+  "ui_rewriting_locally": {
+    "message": "نوشتن متن درون‌سیستمی…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "یک بخش کوتاه‌تر را برای Apple Intelligence انتخاب کنید."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "متن مورد نظر را در یک ویرایشگر پشتیبان را انتخاب کنید."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "متن را انتخاب کنید تا بازنویسی کنید."
+  },
+  "ui_show_underlines": {
+    "message": "نمایش زیرخط‌ها"
+  },
+  "ui_style_clarity": {
+    "message": "سبک و وضوح"
+  },
+  "ui_suggestions": {
+    "message": "پیشنهادها"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "تنظیمات مرورگر در TextWarden"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden پاسخ داد نیست."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden اتصال قطع شده است. یک ویرایشگر دیگر را انتخاب یا وارد کنید تا دوباره اتصال برقرار شود."
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden اتصال گذارده. این صفحه را مجدد بارگذاری کنید تا دوباره اتصال یابد."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden در حال پاسخ دادن نیست. اپل را باز کن یا گزینه مجدد ارتباط را انتخاب کنید."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden پاسخ داده نمی‌دهد. اپلیکیشن را باز کنید تا دوباره متصل شود."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden پاسخ داده نمی‌دهد. ابزارهای نوشتن در دسترس نیستند. برنامه را باز کنید و دوباره تلاش کنید."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "TextWarden برای این صفحه موقتاً متوقف شده است."
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden در $1 موقتاً متوقف شده."
+  },
+  "ui_textwarden_page_options": {
+    "message": "گزینه‌های صفحه TextWarden"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "فایل TextWarden به‌روز شد. این صفحه را مجدد بارگذاری کنید تا به‌طور مجدد متصل شوید."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "ابزارهای نوشتن TextWarden"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "افزونه امکان اتصال را نداشته است. این منو را در صفحه‌ای معمولی ببند و دوباره باز کنید."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "بازسازی افزوده شد. این منو را ببند و مجدد باز کنید."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "متن تغییر کرد. منتظر پیشنهادهای به روز شده باشید."
+  },
+  "ui_this_browser": {
+    "message": "این مرورگر"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "این ویرایشگر نمی‌توانست اصلاح را با ایمنی اعمال کند."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "این افزونه نمی‌تواند از میزبان سیستمی استفاده کند. باید افزونه مربوط به TextWarden را نصب کنید."
+  },
+  "ui_this_page": {
+    "message": "صفحه فعلی"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "این صفحه TextWarden را مجاز نمی‌کند. یک صفحه معمولی باز کنید تا از ابزارهای نوشتن استفاده کنید."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "تعداد پیشنهادهای بیش از حد برای نمایش یکجا است. بخش کوتاهی را بررسی کنید."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "در این صفحه دسترسی ندارد"
+  },
+  "ui_until_resumed": {
+    "message": "تا زمان ازسرگیری"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "برای سبک و وضوح، یک متن کوتاه‌تر استفاده کنید."
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "از موتور بررسی دستوری انتخاب‌شده استفاده می‌کند"
+  },
+  "ui_website_paused": {
+    "message": "وبسایت موقتاً متوقف شده"
+  },
+  "ui_website_settings": {
+    "message": "تنظیمات وب‌سایت"
+  }
+}

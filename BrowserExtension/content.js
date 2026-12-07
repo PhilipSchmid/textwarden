@@ -5,6 +5,8 @@
   // Extension updates replace the isolated world but can leave its old DOM behind.
   document.querySelectorAll("textwarden-overlay").forEach(overlay => overlay.remove());
   let port, pausedSession;
+  const locale = globalThis.textWardenLocale;
+  const t = (key, ...args) => locale.text(key, ...args);
   const policySession = crypto.randomUUID();
   let policyURL = location.origin + location.pathname;
   let applyingReplacement = false, hoverSuppressed = false, rewriting = false;
@@ -16,7 +18,17 @@
   let grammarFailure;
   let showUnderlines = true, underlineThickness = 2, checkingEnabled = true;
   let editorLimit = 20000; // Used with older native hosts.
-  const limitMessage = () => `Grammar checking pauses above ${editorLimit.toLocaleString()} characters. Shorten the text to resume.`;
+  const limitMessage = "Grammar checking pauses above $1 characters. Shorten the text to resume.";
+  let statusKey = "", statusArgs = [];
+  function localizedStatus(key, ...args) {
+    if (!key) return "";
+    return key === limitMessage ? t(key, editorLimit.toLocaleString(locale.formattingLanguage)) : t(key, ...args);
+  }
+  function setStatus(key, ...args) {
+    statusKey = key;
+    statusArgs = args;
+    status.textContent = localizedStatus(key, ...args);
+  }
   let presentation = { width: 36, sectionHeight: 36, cornerRadius: 12, hoverEnabled: true, hoverDelay: 0, styleEnabled: true, alwaysShow: true, grammarColor: "orange" };
   let hoverTimer, hoveredIssue, drag, position, suppressClick = false, wordTargets = [];
   const style = document.createElement("style");
@@ -74,13 +86,13 @@
   const spinner = document.createElement("span"); spinner.className = "spinner"; spinner.setAttribute("aria-hidden", "true");
   function button(parent, title, action, icon, className = "") {
     const element = document.createElement("button"); element.type = "button";
-    element.className = className; element.title = title; element.setAttribute("aria-label", title);
+    element.className = className; element.title = t(title); element.setAttribute("aria-label", t(title));
     if (icon) element.append(createIcon(icon));
     else element.textContent = title;
     element.addEventListener("mousedown", (event) => event.preventDefault());
     element.addEventListener("click", action); parent.append(element); return element;
   }
-  function grammar() { if (grammarFailure) { status.textContent = grammarFailure; menu.hidden = false; scheduleRender(); } else if (issues.length) send("show", { errorID: issues[0].id, action: "indicator" }); }
+  function grammar() { if (grammarFailure) { setStatus(grammarFailure); menu.hidden = false; scheduleRender(); } else if (issues.length) send("show", { errorID: issues[0].id, action: "indicator" }); }
   const suggestions = button(toolbar, "Suggestions", grammar, null, "grammar");
   const toolButtons = [];
   for (const [title, kind] of [["Style & Clarity", "style"], ["AI Compose", "compose"]]) {
@@ -134,7 +146,7 @@
     try {
       const result = await extensionAPI.runtime.sendMessage({ target: "textwarden-background", action: "menu" });
       if (result?.error) throw new Error(result.error);
-    } catch { status.textContent = "Reload this page, then open TextWarden from your browser’s toolbar."; menu.hidden = false; scheduleRender(); }
+    } catch { setStatus("Reload this page, then open TextWarden from your browser’s toolbar."); menu.hidden = false; scheduleRender(); }
   }
   function startHover(issue, fromIndicator = false) {
     if (!presentation.hoverEnabled || drag?.moved || hoverSuppressed) return;
@@ -158,14 +170,18 @@
   function updateUI() {
     toolbar.hidden = !enabled || !field || reconnectNeeded || (!grammarFailure && !issues.length && !presentation.alwaysShow && !presentation.styleEnabled);
     suggestions.disabled = !issues.length && !grammarFailure; suggestions.textContent = grammarFailure ? "!" : !checkingEnabled ? "Ⅱ" : issues.length ? (issues.length > 9 ? "9+" : String(issues.length)) : "✓";
-    suggestions.title = grammarFailure || status.textContent || "Suggestions";
-    suggestions.setAttribute("aria-label", grammarFailure || (issues.length ? `${issues.length} grammar ${issues.length === 1 ? "suggestion" : "suggestions"}` : checkingEnabled ? "No grammar suggestions" : "Checking is paused"));
-    for (const [item] of toolButtons) item.disabled = !field || !checkingEnabled;
+    suggestions.title = localizedStatus(grammarFailure) || status.textContent || t("Suggestions");
+    suggestions.setAttribute("aria-label", localizedStatus(grammarFailure) || (issues.length ? t(issues.length === 1 ? "$1 grammar suggestion" : "$1 grammar suggestions", issues.length) : checkingEnabled ? t("No grammar suggestions") : t("Checking is paused")));
+    for (const [item, kind] of toolButtons) {
+      item.disabled = !field || !checkingEnabled;
+      item.title = t(kind === "style" ? "Style & Clarity" : "AI Compose");
+      item.setAttribute("aria-label", item.title);
+    }
     for (const [item, kind] of toolButtons) { item.hidden = !presentation.styleEnabled; item.classList.toggle("working", kind === "style" && presentation.styleLoading); }
     const count = presentation.styleCount;
     styleButton.replaceChildren(presentation.styleLoading ? spinner : count == null ? createIcon(icons.rewrite) : count === 0 ? "✓" : count > 9 ? "9+" : String(count));
     styleButton.classList.toggle("success", count === 0);
-    styleButton.title = presentation.styleLoading ? "Checking Style & Clarity…" : count == null ? "Style & Clarity" : count === 0 ? "No style suggestions" : `${count} style ${count === 1 ? "suggestion" : "suggestions"}`;
+    styleButton.title = presentation.styleLoading ? t("Checking Style & Clarity…") : count == null ? t("Style & Clarity") : count === 0 ? t("No style suggestions") : t(count === 1 ? "$1 style suggestion" : "$1 style suggestions", count);
     styleButton.setAttribute("aria-label", styleButton.title);
     toolbar.classList.toggle("single", !presentation.styleEnabled);
     host.style.setProperty("--pill-width", `${presentation.width}px`);
@@ -178,7 +194,7 @@
       const enabledChanged = state.enabled !== lastPageState?.enabled;
       lastPageState = state;
       try { extensionAPI.runtime.sendMessage({ target: "textwarden-popup", page: state, enabledChanged }).catch(() => {}); }
-      catch { status.textContent = "TextWarden was updated. Reload this page to reconnect."; }
+      catch { setStatus("TextWarden was updated. Reload this page to reconnect."); }
     }
   }
   function requestPolicy() {
@@ -336,14 +352,14 @@
       if (!port) connect();
       const indicator = ["compose", "readability"].includes(kind) || kind === "show" && ["indicator", "indicatorHover", "style", "styleHover"].includes(extra.action) ? indicatorGeometry() : undefined;
       port.postMessage({ version: 1, kind, session, revision, ...extra, ...(indicator ? { indicator } : {}) });
-    } catch { status.textContent = "TextWarden was updated. Reload this page to reconnect."; }
+    } catch { setStatus("TextWarden was updated. Reload this page to reconnect."); }
   }
 
   function connectionLost(detail) {
     reconnectNeeded = true; checkingEnabled = false; issues = []; pendingTool = null; rewriting = false;
     clearTimeout(hoverTimer); hoveredIssue = null;
     presentation.styleLoading = false; presentation.styleCount = null;
-    marks.replaceChildren(); status.textContent = detail; updateUI();
+    marks.replaceChildren(); setStatus(detail); updateUI();
   }
   let healthPending = false;
   async function checkConnection(userInitiated = false) {
@@ -387,7 +403,7 @@
     endHover(); send("release"); grammarFailure = null; field = null; session = null; checkedText = ""; pendingTool = null; issues = []; suggestions.disabled = true;
     observer.disconnect(); resizeObserver.disconnect();
     clearTimeout(timer); marks.replaceChildren();
-    status.textContent = "Click a supported text field."; menu.hidden = true; updateUI();
+    setStatus("Click a supported text field."); menu.hidden = true; updateUI();
   }
 
   function focus(element) {
@@ -414,11 +430,11 @@
       if (eligible(field) !== field) { release(); return; }
       const { text } = extract();
       if (text.length > editorLimit) {
-        checkedText = ""; grammarFailure = limitMessage(); status.textContent = grammarFailure; updateUI(); scheduleRender(); return;
+        checkedText = ""; grammarFailure = limitMessage; setStatus(grammarFailure); updateUI(); scheduleRender(); return;
       }
       grammarFailure = null;
       checkedText = text;
-      status.textContent = "Checking locally…"; updateUI();
+      setStatus("Checking locally…"); updateUI();
       send("snapshot", { text });
     }, 600);
   }
@@ -454,11 +470,11 @@
 
   function requestTool(kind) {
     if (!field?.isConnected || eligible(field) !== field || document.hidden) {
-      status.textContent = "Click a supported text field first."; return;
+      setStatus("Click a supported text field first."); return;
     }
     const selection = selectionRange(), { text } = extract();
-    if (text.length > editorLimit) { status.textContent = limitMessage(); return; }
-    if (!selection) { status.textContent = "Select text in a supported editor."; return; }
+    if (text.length > editorLimit) { setStatus(limitMessage); return; }
+    if (!selection) { setStatus("Select text in a supported editor."); return; }
     if (text !== checkedText) changed();
     clearTimeout(timer); checkedText = text;
     send(kind, { text, ...selection });
@@ -538,8 +554,20 @@
 
   function scheduleRender() { if (!frame) frame = requestAnimationFrame(render); }
 
+  function applyDisplayLanguage(language) {
+    if (language) locale.select(language);
+    status.textContent = localizedStatus(statusKey, ...statusArgs);
+    host.lang = locale.language;
+    toolbar.dir = menu.dir = locale.direction;
+    toolbar.setAttribute("aria-label", t("TextWarden writing tools"));
+    menu.setAttribute("aria-label", t("TextWarden page options"));
+    toolbar.title = t("Drag to reposition · Right-click for TextWarden options");
+  }
   function receive(message) {
     if (message.version !== 1) return;
+    if (message.action === "displayLanguageChanged" && message.displayLanguage) {
+      applyDisplayLanguage(message.displayLanguage); updateUI(); return;
+    }
     if (message.kind === "connection") {
       if (message.status !== "connected") {
         connectionLost(message.detail);
@@ -548,6 +576,7 @@
     }
     if (message.kind === "configuration" && message.session === policySession) {
       if (message.pageURL === location.origin + location.pathname) {
+        applyDisplayLanguage(message.displayLanguage);
         editorLimit = Number.isSafeInteger(message.editorLimit) && message.editorLimit > 0 ? message.editorLimit : 20000;
         setEnabled(message.pageEnabled !== false);
       }
@@ -563,14 +592,14 @@
     if (field && eligible(field) !== field) { release(); return; }
     if (message.kind === "request" && message.action === "grammar") {
       if (grammarFailure || issues.length) grammar();
-      else status.textContent = "No suggestions are available yet.";
+      else setStatus("No suggestions are available yet.");
       return;
     }
     if (message.kind === "request" && message.action === "style") { send("show", { action: "style" }); return; }
     if (message.kind === "request" && ["compose", "rewrite", "readability"].includes(message.action)) { requestTool(message.action); return; }
     if (message.kind === "status") {
       if (message.action === "editFailed") editFailure = message.status;
-      status.textContent = message.status; rewriting = message.status === "Rewriting locally…";
+      setStatus(message.status); rewriting = message.status === "Rewriting locally…";
       if (message.action === "disconnected") {
         reconnectNeeded = true; checkingEnabled = false; issues = []; marks.replaceChildren();
       } else if (!rewriting && !message.status?.startsWith("Readability:") && field && document.hasFocus()) { menu.hidden = false; scheduleRender(); }
@@ -587,7 +616,9 @@
       suggestions.disabled = !issues.length;
       showUnderlines = message.showUnderlines !== false;
       underlineThickness = Number.isFinite(message.underlineThickness) ? Math.min(5, Math.max(1, message.underlineThickness)) : 2;
-      status.textContent = editFailure ?? message.status ?? (issues.length ? `${issues.length} ${issues.length === 1 ? "suggestion" : "suggestions"}` : "No grammar issues found");
+      if (editFailure || message.status) setStatus(editFailure || message.status);
+      else if (issues.length) setStatus(issues.length === 1 ? "$1 suggestion" : "$1 suggestions", issues.length);
+      else setStatus("No grammar issues found");
       if (message.presentation) presentation = message.presentation;
       if (message.theme) host.dataset.theme = message.theme;
       updateUI(); scheduleRender();
@@ -641,7 +672,7 @@
         } else { send("applied", { status: "ok", text: expected }); }
         updateUI();
       } else { send("applied", { status: "failed" }); changed(); }
-      if (!applied) { editFailure = "This editor could not apply the correction safely."; status.textContent = editFailure; menu.hidden = false; updateUI(); scheduleRender(); }
+      if (!applied) { editFailure = "This editor could not apply the correction safely."; setStatus(editFailure); menu.hidden = false; updateUI(); scheduleRender(); }
     }
   }
 

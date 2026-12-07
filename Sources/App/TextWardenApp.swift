@@ -25,6 +25,7 @@ enum StartupSetup: Equatable {
 
 @main
 struct TextWardenApp: App {
+    @AppStorage(DisplayLanguage.preferenceKey) private var displayLanguage = DisplayLanguage.system
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var permissionManager = PermissionManager.shared
 
@@ -35,31 +36,40 @@ struct TextWardenApp: App {
                 .frame(width: 0, height: 0)
                 .hidden()
         }
+        .environment(\.locale, Locale(identifier: DisplayLanguage.resolve(displayLanguage, preferred: Bundle.main.preferredLocalizations)))
         .defaultSize(width: 0, height: 0)
         .windowResizability(.contentSize)
         .commands {
             // App menu customizations
             CommandGroup(replacing: .appInfo) {
-                Button("About TextWarden") {
+                Button(DisplayLanguage.formatted("About TextWarden")) {
                     PreferencesWindowController.shared.selectTab(.about)
                     NSApp.sendAction(#selector(AppDelegate.openSettingsWindow(selectedTab:)), to: nil, from: nil)
                 }
             }
 
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates...") {
+                Button(DisplayLanguage.formatted("Check for Updates...")) {
                     UpdaterViewModel.shared.checkForUpdates()
                 }
             }
 
-            CommandGroup(after: .help) {
-                Button("Replay Tutorial") {
+            CommandGroup(replacing: .help) {
+                Button(DisplayLanguage.formatted("TextWarden Help")) {
+                    let language = DisplayLanguage.current
+                    if language != Bundle.main.preferredLocalizations.first,
+                       let index = DisplayLanguage.helpPage(in: language),
+                       NSWorkspace.shared.open(index) { return }
+                    NSApp.showHelp(nil)
+                }
+                Divider()
+                Button(DisplayLanguage.formatted("Replay Tutorial")) {
                     NSApp.sendAction(#selector(AppDelegate.openTutorialWindow), to: nil, from: nil)
                 }
             }
 
             CommandGroup(replacing: .appSettings) {
-                Button("Settings...") {
+                Button(DisplayLanguage.formatted("Settings...")) {
                     PreferencesWindowController.shared.selectTab(.general)
                     NSApp.sendAction(#selector(AppDelegate.openSettingsWindow(selectedTab:)), to: nil, from: nil)
                 }
@@ -68,7 +78,7 @@ struct TextWardenApp: App {
 
             // Replace default New Window with New Sketch
             CommandGroup(replacing: .newItem) {
-                Button("New Sketch") {
+                Button(DisplayLanguage.formatted("New Sketch")) {
                     // Show Sketch Pad window if not visible
                     SketchPadWindowController.shared.showWindow()
                     // Create new sketch
@@ -79,7 +89,7 @@ struct TextWardenApp: App {
 
             // Add Save command
             CommandGroup(replacing: .saveItem) {
-                Button("Save") {
+                Button(DisplayLanguage.formatted("Save")) {
                     Task {
                         await SketchPadViewModel.shared.saveCurrentDocument()
                     }
@@ -91,47 +101,47 @@ struct TextWardenApp: App {
             TextEditingCommands()
 
             // Format menu for Sketch Pad text formatting
-            CommandMenu("Format") {
-                Button("Bold") {
+            CommandMenu(DisplayLanguage.formatted("Format")) {
+                Button(DisplayLanguage.formatted("Bold")) {
                     SketchPadViewModel.shared.toggleBold()
                 }
                 .keyboardShortcut("b", modifiers: .command)
 
-                Button("Italic") {
+                Button(DisplayLanguage.formatted("Italic")) {
                     SketchPadViewModel.shared.toggleItalic()
                 }
                 .keyboardShortcut("i", modifiers: .command)
 
-                Button("Underline") {
+                Button(DisplayLanguage.formatted("Underline")) {
                     SketchPadViewModel.shared.toggleUnderline()
                 }
                 .keyboardShortcut("u", modifiers: .command)
 
-                Button("Strikethrough") {
+                Button(DisplayLanguage.formatted("Strikethrough")) {
                     SketchPadViewModel.shared.toggleStrikethrough()
                 }
                 .keyboardShortcut("x", modifiers: [.command, .shift])
 
                 Divider()
 
-                Button("Heading 1") {
+                Button(DisplayLanguage.formatted("Heading 1")) {
                     SketchPadViewModel.shared.toggleHeading(level: 1)
                 }
                 .keyboardShortcut("1", modifiers: .command)
 
-                Button("Heading 2") {
+                Button(DisplayLanguage.formatted("Heading 2")) {
                     SketchPadViewModel.shared.toggleHeading(level: 2)
                 }
                 .keyboardShortcut("2", modifiers: .command)
 
-                Button("Heading 3") {
+                Button(DisplayLanguage.formatted("Heading 3")) {
                     SketchPadViewModel.shared.toggleHeading(level: 3)
                 }
                 .keyboardShortcut("3", modifiers: .command)
 
                 Divider()
 
-                Button("Clear Formatting") {
+                Button(DisplayLanguage.formatted("Clear Formatting")) {
                     SketchPadViewModel.shared.clearFormatting()
                 }
                 .keyboardShortcut("\\", modifiers: .command)
@@ -189,6 +199,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         // Initialize unified logging (Rust → Swift bridge)
         Logger.registerRustLogCallback()
 
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshWindowLanguage), name: DisplayLanguage.didChange, object: nil)
         BrowserIntegration.shared.start()
 
         // Initialize Rust logging (with Swift callback now registered)
@@ -369,6 +380,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @MainActor
+    @objc private func refreshWindowLanguage() {
+        if let onboardingWindow, !(onboardingWindow is AccessibilityRecoveryPanel) {
+            onboardingWindow.title = DisplayLanguage.formatted("Welcome to TextWarden")
+        }
+        tutorialWindow?.title = DisplayLanguage.formatted("TextWarden Tutorial")
+        settingsWindow?.title = PreferencesWindowController.shared.windowTitle
+    }
+
+    @MainActor
     @objc func openOnboardingWindow() {
         guard let setup = StartupSetup.required(
             hasCompletedOnboarding: UserPreferences.shared.hasCompletedOnboarding,
@@ -385,8 +405,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let window: NSWindow
         switch setup {
         case .onboarding:
-            window = NSWindow(contentViewController: NSHostingController(rootView: OnboardingView()))
-            window.title = "Welcome to TextWarden"
+            window = NSWindow(contentViewController: NSHostingController(rootView: LocalizedRoot(content: OnboardingView())))
+            window.title = DisplayLanguage.formatted("Welcome to TextWarden")
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false
             window.setContentSize(NSSize(width: 640, height: 760))
@@ -449,8 +469,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             onComplete: closeTutorial,
             onBackToOnboarding: nil
         )
-        let window = NSWindow(contentViewController: NSHostingController(rootView: tutorial))
-        window.title = "TextWarden Tutorial"
+        let window = NSWindow(contentViewController: NSHostingController(rootView: LocalizedRoot(content: tutorial)))
+        window.title = DisplayLanguage.formatted("TextWarden Tutorial")
         window.styleMask = [.titled, .closable, .miniaturizable]
         window.isReleasedWhenClosed = false
         window.setContentSize(NSSize(width: 640, height: 760))
@@ -539,7 +559,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         Logger.debug("Creating new settings window", category: Logger.ui)
 
         let preferencesView = PreferencesView()
-        let hostingController = NSHostingController(rootView: preferencesView)
+        let hostingController = NSHostingController(rootView: LocalizedRoot(content: preferencesView))
 
         let window = SettingsWindow(contentViewController: hostingController)
         PreferencesWindowController.shared.applyTheme(to: window)

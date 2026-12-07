@@ -2,47 +2,59 @@ const extensionAPI = globalThis.browser ?? chrome;
 const $ = (id) => document.getElementById(id);
 let tab, origin, native, configuration, page = { enabled: false, pageUnderlines: true }, pending;
 let connectionState = "connecting", connectionDetail = "Connecting to the TextWarden app on this Mac…";
+const locale = globalThis.textWardenLocale;
+const t = (key, ...args) => locale.text(key, ...args);
+function applyLanguage(code) {
+  if (code) locale.select(code);
+  document.documentElement.lang = locale.language;
+  document.documentElement.dir = locale.direction;
+  for (const element of document.querySelectorAll("[data-label]")) element.textContent = t(element.dataset.label);
+  for (const element of document.querySelectorAll("[data-aria]")) element.setAttribute("aria-label", t(element.dataset.aria));
+  for (const element of document.querySelectorAll("[data-title]")) element.title = t(element.dataset.title);
+}
+applyLanguage(globalThis.localStorage?.getItem("displayLanguage"));
 const session = crypto.randomUUID();
 
 function render() {
   const supported = Boolean(origin), connected = Boolean(configuration);
+  if (!supported) $("site").textContent = t("Unavailable on this page");
   const pageEnabled = configuration?.pageEnabled ?? page.enabled;
   $("enabled").disabled = !supported || !connected || configuration?.siteEnabled === false;
   $("enabled").checked = pageEnabled;
   $("underlines").disabled = !supported || !connected || !pageEnabled;
   $("underlines").checked = page.pageUnderlines;
   const sitePaused = configuration?.siteEnabled === false, siteInherited = Boolean(configuration?.siteInherited);
-  $("websiteLabel").textContent = sitePaused ? "Website paused" : "Pause this website";
+  $("websiteLabel").textContent = sitePaused ? t("Website paused") : t("Pause this website");
   $("website").hidden = !sitePaused || siteInherited;
   $("website").disabled = !supported || !connected || siteInherited;
   $("sitePauseMenu").hidden = !supported || !connected || sitePaused || siteInherited;
   for (const button of document.querySelectorAll("[data-pause]")) button.disabled = $("sitePauseMenu").hidden;
   $("siteScope").textContent = sitePaused && configuration.sitePausedUntil
-    ? `Paused until ${new Date(configuration.sitePausedUntil * 1000).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}`
-    : sitePaused ? "Paused until resumed"
-    : origin ? `All pages on ${new URL(origin).host}` : "All pages on this website";
+    ? t("Paused until $1", new Date(configuration.sitePausedUntil * 1000).toLocaleString(locale.formattingLanguage, { weekday: "short", hour: "numeric", minute: "2-digit" }))
+    : sitePaused ? t("Paused until resumed")
+    : origin ? t("All pages on $1", new URL(origin).host) : t("All pages on this website");
   $("siteScope").title = $("siteScope").textContent;
   $("websiteRules").hidden = !configuration?.siteInherited;
   $("settings").disabled = !connected;
-  const browserName = ({ "com.google.Chrome": "Google Chrome", "com.brave.Browser": "Brave", "org.mozilla.firefox": "Firefox", "app.zen-browser.zen": "Zen", "com.apple.Safari": "Safari" })[configuration?.browserBundleID] ?? "this browser";
+  const browserName = ({ "com.google.Chrome": "Google Chrome", "com.brave.Browser": "Brave", "org.mozilla.firefox": "Firefox", "app.zen-browser.zen": "Zen", "com.apple.Safari": "Safari" })[configuration?.browserBundleID] ?? t("this browser");
   const paused = configuration?.appPaused || configuration?.globalPaused;
   $("pauseNotice").hidden = !paused;
-  $("pauseText").textContent = configuration?.globalPaused ? "Grammar checking is paused for all applications." : `TextWarden is paused in ${browserName}.`;
-  $("resume").textContent = configuration?.globalPaused ? "Open TextWarden settings…" : `Resume in ${browserName}`;
+  $("pauseText").textContent = configuration?.globalPaused ? t("Grammar checking is paused for all applications.") : t("TextWarden is paused in $1.", browserName);
+  $("resume").textContent = configuration?.globalPaused ? t("Open TextWarden settings…") : t("Resume in $1", browserName);
   $("connection").dataset.state = connected ? "connected" : connectionState;
-  $("connection").textContent = connected ? "Connected to Mac app" : connectionState === "connecting" ? "Connecting to Mac app…" : "Mac app unavailable";
+  $("connection").textContent = connected ? t("Connected to Mac app") : connectionState === "connecting" ? t("Connecting to Mac app…") : t("Mac app unavailable");
   $("reconnect").hidden = connected || connectionState === "connecting" || !native;
-  $("status").textContent = !connected ? connectionDetail
-    : !supported ? "This page does not allow TextWarden. Open a regular web page to use writing tools."
-    : !configuration.siteEnabled ? "Checking is paused for this website."
+  $("status").textContent = !connected ? t(connectionDetail)
+    : !supported ? t("This page does not allow TextWarden. Open a regular web page to use writing tools.")
+    : !configuration.siteEnabled ? t("Checking is paused for this website.")
     : paused ? ""
-    : !pageEnabled ? "Checking is paused for this page."
+    : !pageEnabled ? t("Checking is paused for this page.")
     : "";
   $("status").hidden = !$("status").textContent;
   document.documentElement.dataset.theme = configuration?.theme ?? "System";
 }
 
-function fail(message) { $("error").textContent = message; $("error").hidden = false; }
+function fail(message) { $("error").textContent = t(message); $("error").hidden = false; }
 function unavailable(detail) {
   clearTimeout(pending);
   pending = null; configuration = null; connectionState = "disconnected"; connectionDetail = detail;
@@ -88,17 +100,23 @@ $("settings").addEventListener("click", () => configure("settings"));
     const url = new URL(tab?.url);
     if (!tab.incognito && ["http:", "https:"].includes(url.protocol)) origin = url.origin;
   } catch {}
-  $("site").textContent = origin ? new URL(origin).host : "Unavailable on this page";
+  $("site").textContent = origin ? new URL(origin).host : t("Unavailable on this page");
   $("pagePath").hidden = !origin;
   $("pagePath").textContent = origin ? new URL(tab.url).pathname : "";
   $("site").title = $("site").textContent;
   $("pagePath").title = $("pagePath").textContent;
-  $("siteScope").textContent = origin ? `All pages on ${new URL(origin).host}` : "All pages on this website";
+  $("siteScope").textContent = origin ? t("All pages on $1", new URL(origin).host) : t("All pages on this website");
   if (origin) page = (await pageCommand("status").catch(() => null)) ?? page;
   render();
   native = extensionAPI.runtime.connect({ name: "textwarden-popup" });
   native.onMessage.addListener((message) => {
     if (message.version !== 1) return;
+    if (message.action === "displayLanguageChanged" && message.displayLanguage) {
+      applyLanguage(message.displayLanguage);
+      globalThis.localStorage?.setItem("displayLanguage", locale.language);
+      render();
+      return;
+    }
     if (message.kind === "connection") {
       if (message.status !== "connected") {
         unavailable(message.detail);
@@ -109,6 +127,10 @@ $("settings").addEventListener("click", () => configure("settings"));
     }
     if (message.kind !== "configuration" || message.session !== session) return;
     clearTimeout(pending); pending = null;
+    if (message.displayLanguage) {
+      applyLanguage(message.displayLanguage);
+      globalThis.localStorage?.setItem("displayLanguage", locale.language);
+    }
     configuration = message; connectionState = "connected"; $("error").hidden = true; render();
     const manifest = extensionAPI.runtime.getManifest();
     const version = manifest.version_name ?? manifest.version;
@@ -116,7 +138,7 @@ $("settings").addEventListener("click", () => configure("settings"));
       && manifest.version === `${message.appVersion.split("-")[0]}.${message.appBuild}`
       && (!manifest.version_name || message.appVersion === version);
     if (matches) $("version").textContent = `v${message.appVersion}`;
-    else if (message.appVersion) fail(`Extension ${manifest.version} · Mac app ${message.appVersion} (build ${message.appBuild ?? "unknown"}). Install both from the same release.`);
+    else if (message.appVersion) fail(t("Extension $1 · Mac app $2 (build $3). Install both from the same release.", manifest.version, message.appVersion, message.appBuild ?? "unknown"));
   });
   native.onDisconnect.addListener(() => {
     void extensionAPI.runtime.lastError;

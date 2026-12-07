@@ -61,7 +61,7 @@ final class QuickRewriteStatus: ObservableObject {
                 let textWidth = max((original as NSString).size(withAttributes: [.font: font]).width,
                                     (proposed as NSString).size(withAttributes: [.font: font]).width)
                 let width = min(max(320, ceil(textWidth) + 24), min(440, screen.visibleFrame.width - 32))
-                let hosting = NSHostingView(rootView: view.frame(width: width).fixedSize(horizontal: false, vertical: true))
+                let hosting = NSHostingView(rootView: LocalizedRoot(content: view.frame(width: width).fixedSize(horizontal: false, vertical: true)))
                 panel.contentView = hosting
                 let size = hosting.fittingSize
                 let target = NSRect(x: screen.visibleFrame.midX - size.width / 2, y: screen.visibleFrame.minY + 24, width: size.width, height: size.height)
@@ -124,7 +124,7 @@ final class QuickRewriteStatus: ObservableObject {
     /// Never display the framework's debug description: it can contain source text.
     static func failureMessage(for error: Error, cancelled: Bool) -> String {
         if cancelled || error is CancellationError {
-            return "Rewrite cancelled"
+            return DisplayLanguage.formatted("Rewrite cancelled")
         }
         if let error = error as? FoundationModelsError {
             switch error {
@@ -138,19 +138,19 @@ final class QuickRewriteStatus: ObservableObject {
             if #available(macOS 26.0, *), let error = error as? LanguageModelSession.GenerationError {
                 switch error {
                 case .guardrailViolation, .refusal:
-                    return "Apple Intelligence could not process this selection · text left unchanged"
+                    return DisplayLanguage.formatted("Apple Intelligence could not process this selection · text left unchanged")
                 case .exceededContextWindowSize:
-                    return "Select a shorter passage · text left unchanged"
+                    return DisplayLanguage.formatted("Select a shorter passage · text left unchanged")
                 case .unsupportedLanguageOrLocale:
-                    return "Apple Intelligence does not support this language · text left unchanged"
+                    return DisplayLanguage.formatted("Apple Intelligence does not support this language · text left unchanged")
                 case .assetsUnavailable:
-                    return "Apple Intelligence is unavailable · text left unchanged"
+                    return DisplayLanguage.formatted("Apple Intelligence is unavailable · text left unchanged")
                 default:
                     break
                 }
             }
         #endif
-        return "Could not rewrite. Please try again · text left unchanged"
+        return DisplayLanguage.formatted("Could not rewrite. Please try again · text left unchanged")
     }
 
     func show(_ message: String, busy: Bool = false, completion: Completion? = nil) {
@@ -198,7 +198,7 @@ final class QuickRewriteStatus: ObservableObject {
         .frame(width: width)
         .fixedSize(horizontal: false, vertical: true)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
-        let hosting = NSHostingView(rootView: content)
+        let hosting = NSHostingView(rootView: LocalizedRoot(content: content))
         let size = hosting.fittingSize
         panel.contentView = hosting
         panel.setFrame(NSRect(x: screen.visibleFrame.midX - size.width / 2, y: screen.visibleFrame.minY + 24, width: size.width, height: size.height), display: true)
@@ -244,9 +244,9 @@ struct QuickRewritePreviewContent: View {
         case .standard:
             nil
         case .transformation:
-            "Generated using transformation mode after a blocked attempt. Check the meaning."
+            DisplayLanguage.formatted("Generated using transformation mode after a blocked attempt. Check the meaning.")
         case .quotationExtraction:
-            "This rewrite omits text around a quotation. Check the meaning."
+            DisplayLanguage.formatted("This rewrite omits text around a quotation. Check the meaning.")
         }
     }
 

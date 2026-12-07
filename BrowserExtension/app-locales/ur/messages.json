@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "TextWarden Mac ایپ کے ذریعے موجودہ ایڈیٹر کو مقامی طور پر چیک کریں۔ موجودہ صفحہ چیک کرنے کے لیے ٹول بار مینو کا استعمال کریں۔"
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "$1 قواعد کی تجویز"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "$1 قواعد کی تجاویز"
+  },
+  "ui_1_hour": {
+    "message": "1 گھنٹہ"
+  },
+  "ui_1_style_suggestion": {
+    "message": "$1 اسٹائل کی تجویز"
+  },
+  "ui_1_style_suggestions": {
+    "message": "$1 اسٹائل کی تجاویز"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 تجویز"
+  },
+  "ui_1_suggestions": {
+    "message": "$1 تجاویز"
+  },
+  "ui_24_hours": {
+    "message": "24 گھنٹے"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "پڑھنے کی صلاحیت (readability) کا حساب لگانے کے لیے مزید متن شامل کریں۔"
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "$1 پر تمام صفحات"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "اس ویب سائٹ کے تمام صفحات"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence کے لیے macOS 26 یا اس سے متاثر ورژن درکار ہے۔"
+  },
+  "ui_check_this_page": {
+    "message": "یہ صفحہ چیک کریں"
+  },
+  "ui_checking_enabled": {
+    "message": "چیکنگ فعال ہے"
+  },
+  "ui_checking_is_paused": {
+    "message": "چیک کرنا روک دیا گیا ہے"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "اس صفحے کے لیے چیکنگ روک دی گئی ہے۔"
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "اس ویب سائٹ کے لیے چیکنگ روک دی گئی ہے۔"
+  },
+  "ui_checking_locally": {
+    "message": "مقامی طور پر چیک کیا جا رہا ہے…"
+  },
+  "ui_checking_page_availability": {
+    "message": "صفحے کی دستیابی چیک کی جا رہی ہے…"
+  },
+  "ui_checking_style_clarity": {
+    "message": "اسٹائل اور وضاحت کی جانچ ہو رہی ہے…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "کسی سپورٹڈ ٹیکسٹ فیلڈ پر کلک کریں۔"
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "پہلے کسی سپورٹڈ ٹیکسٹ فیلڈ پر کلک کریں۔"
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "کھلا ہوا ڈائیلاگ بند کریں، پھر یہ تجویز دوبارہ آزمائیں۔"
+  },
+  "ui_connected_to_mac_app": {
+    "message": "Mac ایپ سے منسلک ہے"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Mac ایپ سے کنیکٹ ہو رہا ہے…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "TextWarden سے منسلک ہو رہا ہے…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "اس Mac پر TextWarden ایپ سے منسلک ہو رہا ہے…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "دوبارہ ترتیب دینے کے لیے ڈریگ کریں · TextWarden کے اختیارات کے لیے رائٹ کلک کریں"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "TextWarden کی ترتیبات میں Readability کو فعال کریں۔"
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "TextWarden کی ترتیبات میں Style checking کو فعال کریں۔"
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "Extension $1 · Mac app $2 (build $3)۔ دونوں کو ایک ہی ریلیز سے انسٹال کریں۔"
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "تمام ایپلی کیشنز کے لیے قواعد کی جانچ کا عمل روک دیا گیا ہے۔"
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "قواعد کی جانچ $1 حروف سے اوپر رک جاتی ہے۔ دوبارہ شروع کرنے کے لیے متن کو مختصر کریں۔"
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Mac ایپ دستیاب نہیں ہے"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "اس اصول کا انتظام کریں جو اس ویب سائٹ کو روکتا ہے…"
+  },
+  "ui_more": {
+    "message": "مزید"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "کوئی قواعدی مسئلہ نہیں ملا"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "کوئی قواعد کی تجاویز نہیں ہیں"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "کوئی دوبارہ تحریر تجویز نہیں کی گئی۔"
+  },
+  "ui_no_style_suggestions": {
+    "message": "اسٹائل کی کوئی تجاویز نہیں ہیں"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "ابھی کوئی تجاویز دستیاب نہیں ہیں۔"
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "اپنے براؤزر کے ٹول بار سے TextWarden کھولیں۔"
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "TextWarden کھولیں اور دوبارہ منسلک کریں"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "TextWarden کی ترتیبات کھولیں…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "TextWarden کھولیں۔ جب براؤزر کنکشن تیار ہو جائے گا تو ایکسٹینشن دوبارہ منسلک ہو جائے گی۔"
+  },
+  "ui_open_to_check_this_page": {
+    "message": "اس صفحے کو چیک کرنے کے لیے کھولیں"
+  },
+  "ui_page_controls": {
+    "message": "صفحہ کنٹرولز"
+  },
+  "ui_pause_this_website": {
+    "message": "اس ویب سائٹ پر جانچ روکیں"
+  },
+  "ui_pause_website_checking": {
+    "message": "ویب سائٹ کی جانچ روک دیں"
+  },
+  "ui_paused": {
+    "message": "روکا گیا"
+  },
+  "ui_paused_everywhere": {
+    "message": "ہر جگہ روک دیا گیا"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "اس براؤزر میں روک دیا گیا ہے"
+  },
+  "ui_paused_on_this_page": {
+    "message": "اس صفحے پر روک دیا گیا ہے"
+  },
+  "ui_paused_on_this_website": {
+    "message": "اس ویب سائٹ پر روک دیا گیا ہے"
+  },
+  "ui_paused_until_1": {
+    "message": "$1 تک وقف ہے"
+  },
+  "ui_paused_until_resumed": {
+    "message": "دوبارہ شروع ہونے تک معطل"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "TextWarden سے دوبارہ منسلک ہو رہا ہے…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "اس صفحہ کو دوبارہ لوڈ کریں، پھر اپنے براؤزر کے ٹول بار سے TextWarden کھولیں۔"
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "TextWarden کو دوبارہ منسلک کرنے کے لیے اس صفحے کو ری لوڈ کریں۔"
+  },
+  "ui_resume_in_1": {
+    "message": "$1 میں دوبارہ شروع کریں"
+  },
+  "ui_resume_in_browser": {
+    "message": "براؤزر میں دوبارہ شروع کریں"
+  },
+  "ui_resume_website": {
+    "message": "ویب سائٹ دوبارہ شروع کریں"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "اس ایڈیٹر پر واپس آئیں اور دوبارہ کوشش کریں۔ کچھ بھی تبدیل نہیں کیا گیا۔"
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "اس تجویز کو کھولنے کے لیے اپنے براؤزر پر واپس جائیں۔"
+  },
+  "ui_rewrite_cancelled": {
+    "message": "دوبارہ لکھنا منسوخ کر دیا گیا۔"
+  },
+  "ui_rewriting_locally": {
+    "message": "مقامی طور پر دوبارہ لکھا جا رہا ہے…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Apple Intelligence کے لیے مختصر اقتباس منتخب کریں۔"
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "کسی سپورٹڈ ایڈیٹر میں ٹیکسٹ منتخب کریں۔"
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "دوبارہ لکھنے کے لیے متن منتخب کریں۔"
+  },
+  "ui_show_underlines": {
+    "message": "الفاظ کے نیچے لکیریں دکھائیں"
+  },
+  "ui_style_clarity": {
+    "message": "اسٹائل اور وضاحت"
+  },
+  "ui_suggestions": {
+    "message": "تجاویز"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "TextWarden کی براؤزر ترتیبات"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden نے جواب نہیں دیا۔"
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden کا رابطہ منقطع ہو گیا۔ دوبارہ منسلک کرنے کے لیے کسی دوسرے ایڈیٹر پر کلک کریں یا ٹائپ کریں۔"
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden کا رابطہ منقطع ہو گیا ہے۔ دوبارہ منسلک کرنے کے لیے اس صفحے کو ری لوڈ کریں۔"
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden جواب نہیں دے رہا۔ ایپ کھولیں یا Reconnect منتخب کریں۔"
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden جواب نہیں دے رہا۔ دوبارہ منسلک کرنے کے لیے ایپ کھولیں۔"
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden جواب نہیں دے رہا۔ تحریری ٹولز دستیاب نہیں ہیں۔ ایپ کھولیں اور دوبارہ کوشش کریں۔"
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "اس صفحے کے لیے TextWarden روک دیا گیا ہے۔"
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden $1 میں وقفہ پر ہے۔"
+  },
+  "ui_textwarden_page_options": {
+    "message": "TextWarden صفحہ کے اختیارات"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden کو اپ ڈیٹ کر دیا گیا ہے۔ دوبارہ منسلک کرنے کے لیے اس صفحہ کو ری لوڈ کریں۔"
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "TextWarden رائٹنگ ٹولز"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "ایکسٹینشن منسلک نہ ہو سکی۔ اس مینو کو بند کریں اور کسی عام ویب پیج پر دوبارہ کھولیں۔"
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "ایکسٹینشن کو اپ ڈیٹ کر دیا گیا ہے۔ اس مینو کو بند کر کے دوبارہ کھولیں۔"
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "متن تبدیل ہو گیا ہے۔ اپ ڈیٹ شدہ تجاویز کا انتظار کریں۔"
+  },
+  "ui_this_browser": {
+    "message": "یہ براؤزر"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "اس ایڈیٹر میں تصحیح کو محفوظ طریقے سے لاگو نہیں کیا جا سکا۔"
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "یہ ایکسٹینشن نیٹو ہوسٹ استعمال نہیں کر سکتی۔ TextWarden کے ساتھ فراہم کردہ ایکسٹینشن انسٹال کریں۔"
+  },
+  "ui_this_page": {
+    "message": "یہ صفحہ"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "یہ صفحہ TextWarden کی اجازت نہیں دیتا۔ لکھنے کے ٹولز استعمال کرنے کے لیے کوئی عام ویب پیج کھولیں۔"
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "ایک ساتھ دکھانے کے لیے بہت زیادہ تجاویز ہیں۔ کوئی مختصر حصہ چیک کریں۔"
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "اس صفحے پر دستیاب نہیں ہے"
+  },
+  "ui_until_resumed": {
+    "message": "دوبارہ شروع کرنے تک"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "اسٹائل اور وضاحت کے لیے مختصر اقتباس استعمال کریں۔"
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "آپ کا منتخب کردہ قواعد کا انجن استعمال ہوتا ہے"
+  },
+  "ui_website_paused": {
+    "message": "اس ویب سائٹ پر جانچ رکی ہوئی ہے"
+  },
+  "ui_website_settings": {
+    "message": "ویب سائٹ کی ترتیبات"
+  }
+}

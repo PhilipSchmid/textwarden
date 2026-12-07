@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TextWarden",
   "version": "0.7.3.51",
-  "description": "Check the current editor locally with the TextWarden Mac app. Use the toolbar menu to check the current page.",
+  "description": "__MSG_extensionDescription__",
   "permissions": [
     "activeTab",
     "scripting",
@@ -11,6 +11,8 @@
   "background": {
     "service_worker": "background.js",
     "scripts": [
+      "localization-data.js",
+      "localization.js",
       "background.js"
     ]
   },
@@ -44,5 +46,6 @@
     "gecko_android": {
       "strict_min_version": "142.0"
     }
-  }
+  },
+  "default_locale": "en"
 }

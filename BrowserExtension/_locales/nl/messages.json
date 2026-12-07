@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "Controleer de huidige editor lokaal met de TextWarden Mac-app. Gebruik het toolbar-menu om de huidige pagina te controleren."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "$1 grammatica-suggestie"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "Grammaticasuggesties: $1"
+  },
+  "ui_1_hour": {
+    "message": "1 uur"
+  },
+  "ui_1_style_suggestion": {
+    "message": "$1 stijlvoorstel"
+  },
+  "ui_1_style_suggestions": {
+    "message": "Stijlsuggesties: $1"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 voorstel"
+  },
+  "ui_1_suggestions": {
+    "message": "Suggesties: $1"
+  },
+  "ui_24_hours": {
+    "message": "24 uur"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "Voeg meer tekst toe om de leesbaarheid te berekenen"
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "Alle pagina's op $1"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "Alle pagina's op deze website"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence vereist macOS 26 of nieuwer."
+  },
+  "ui_check_this_page": {
+    "message": "Controleer de tekst op deze pagina"
+  },
+  "ui_checking_enabled": {
+    "message": "Controle ingeschakeld"
+  },
+  "ui_checking_is_paused": {
+    "message": "Controle is gepauzeerd"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "Controle is opgeschort voor deze pagina."
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "Controle wordt op dit website vertraagd."
+  },
+  "ui_checking_locally": {
+    "message": "Tekst wordt op dit apparaat gecontroleerd…"
+  },
+  "ui_checking_page_availability": {
+    "message": "Controleer of de pagina beschikbaar is…"
+  },
+  "ui_checking_style_clarity": {
+    "message": "Controleer Stijl & Duidelijkheid…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "klik op een ondersteunde tekstveld."
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "Klik eerst op een ondersteunde tekstveld."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "Sluit het openstaande dialoog, dan probeer je de suggestie opnieuw."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "Verbonden met de Mac-app"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Verbinding met Mac-app..."
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "Verbinding met TextWarden..."
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "Verbinding maken met de TextWarden-app op dit Mac…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "Sleepen om te verplaatsen · Rechtermuisklik voor TextWarden-opties"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "Zet leesbaarheid in de instellingen van TextWarden in."
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "Stel de stijlcontrole in TextWarden in."
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "Extension $1 · Mac-app $2 (build $3). Installeer beide uit dezelfde release."
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "Grammaticacontrole is opgeschort voor alle toepassingen."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "Grammaticacontrole pauzeert bij meer dan $1 tekens. Korten de tekst om te doorgaan."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Mac-app niet beschikbaar"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "Beheer de regel die deze website pauzeert…"
+  },
+  "ui_more": {
+    "message": "Meer"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "Geen grammaticafouten gevonden"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "Geen grammaticasuggesties"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "Geen herstructurering voorstel."
+  },
+  "ui_no_style_suggestions": {
+    "message": "Geen stijlvoorstellen"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "Geen suggesties zijn beschikbaar."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Open TextWarden uit de werkbalk van je browser."
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "TextWarden openen en opnieuw verbinden"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "Open instellingen van TextWarden…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "Open TextWarden. De extensie zal zich herstellen wanneer de browserverbinding klaar is."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "Open om deze pagina te controleren"
+  },
+  "ui_page_controls": {
+    "message": "Paginaopties"
+  },
+  "ui_pause_this_website": {
+    "message": "Controle op deze website pauzeren"
+  },
+  "ui_pause_website_checking": {
+    "message": "Websitecontrole pauzeren"
+  },
+  "ui_paused": {
+    "message": "Gepauzeerd"
+  },
+  "ui_paused_everywhere": {
+    "message": "Pauzeer overal"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "Pauzeer in deze browser"
+  },
+  "ui_paused_on_this_page": {
+    "message": "Pauzeer op deze pagina"
+  },
+  "ui_paused_on_this_website": {
+    "message": "Pauzeer op deze website"
+  },
+  "ui_paused_until_1": {
+    "message": "Gepauzeerd tot $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "Gepauzeerd tot herstel"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "Herverbinding met TextWarden…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Laad deze pagina opnieuw, dan open je TextWarden via de toolbar van je browser"
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "Laad deze pagina opnieuw om de verbinding met TextWarden op te nemen."
+  },
+  "ui_resume_in_1": {
+    "message": "Voortzetten in $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "Hervatten in browser"
+  },
+  "ui_resume_website": {
+    "message": "Website opnieuw starten"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "Ga terug naar deze editor en probeer opnieuw. Niets is gewijzigd."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "Ga terug naar je browser om deze suggestie te openen."
+  },
+  "ui_rewrite_cancelled": {
+    "message": "Herstructurering geannuleerd."
+  },
+  "ui_rewriting_locally": {
+    "message": "Lokale herstructurering…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Kies een kortere tekststuk voor Apple Intelligence."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "Selecteer tekst in een ondersteunde editor."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "Kies tekst om te herschrijven."
+  },
+  "ui_show_underlines": {
+    "message": "Onderstrepingen tonen"
+  },
+  "ui_style_clarity": {
+    "message": "Stijl en helderheid"
+  },
+  "ui_suggestions": {
+    "message": "Suggesties"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "Browserinstellingen van TextWarden"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden heeft geen reactie gegeven."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden is verbonden. Klik op een andere editor of typ om te verbinden"
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden is verbonden. Laad deze pagina opnieuw om verbonden te worden."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden reageert niet. Open de app of kies Reconnect."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden reageert niet. Open de app om verbonden te worden."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden reageert niet. Schrijftools zijn niet beschikbaar. Open de app en probeer opnieuw."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "TextWarden is voor deze pagina ingeschakeld."
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden is gepauzeerd in $1."
+  },
+  "ui_textwarden_page_options": {
+    "message": "Opties voor de TextWarden-pagina"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden is bijgewerkt. Laad deze pagina opnieuw om verbonden te worden."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "TextWarden schrijftools"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "De extensie kon niet verbinden. Sluit en open deze menu op een reguliere webpagina."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "De extensie is bijgewerkt. Sluit en open deze menu opnieuw."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "De tekst is gewijzigd. Wacht op bijgewerkte suggesties."
+  },
+  "ui_this_browser": {
+    "message": "deze browser"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "De editor kon de correctie veilig niet toepassen."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "Deze extensie kan de native host niet gebruiken. Installeer de extensie die wordt geleverd met TextWarden."
+  },
+  "ui_this_page": {
+    "message": "Deze pagina"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "Deze pagina toont geen ondersteuning voor TextWarden. Open een reguliere webpagina om schrijftools te gebruiken."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "Teveel suggesties om tegelijk te tonen. Controleer een kortere sectie."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "Niet beschikbaar op deze pagina"
+  },
+  "ui_until_resumed": {
+    "message": "Tot hervatting"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "Gebruik een kortere tekst voor Stijl & Duidelijkheid."
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "Gebruikt de geselecteerde grammaticacontrole"
+  },
+  "ui_website_paused": {
+    "message": "Website is opgehaald"
+  },
+  "ui_website_settings": {
+    "message": "Website-instellingen"
+  }
+}

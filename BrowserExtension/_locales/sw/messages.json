@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "Kagua mhariri wa sasa ndani ya programu ya TextWarden ya Mac. Tumia menyu ya kielezo cha zana kukagua ukurasa wa sasa."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "$1 pendekezo la sarufi"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "$1 mapendekezo ya sarufi"
+  },
+  "ui_1_hour": {
+    "message": "saa 1"
+  },
+  "ui_1_style_suggestion": {
+    "message": "$1 pendekezo la mtindo"
+  },
+  "ui_1_style_suggestions": {
+    "message": "$1 mapendekezo ya mtindo"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 pendekezo"
+  },
+  "ui_1_suggestions": {
+    "message": "$1 mapendekezo"
+  },
+  "ui_24_hours": {
+    "message": "saa 24"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "Ongeza maandishi zaidi ili kupiga hesabu ya urahisi wa kusoma."
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "Kurasa zote kwenye $1"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "Ukurasa wote kwenye tovuti hii"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence inahitaji macOS 26 au zaidi."
+  },
+  "ui_check_this_page": {
+    "message": "Kagua ukurasa huu"
+  },
+  "ui_checking_enabled": {
+    "message": "Ukikagua imewashwa"
+  },
+  "ui_checking_is_paused": {
+    "message": "Uchunguzi umesitishwa"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "Ukaguzi umesitishwa kwa ukurasa huu."
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "Ukaguzi umesitishwa kwa tovuti hii."
+  },
+  "ui_checking_locally": {
+    "message": "Inakaguliwa ndani ya kifaa…"
+  },
+  "ui_checking_page_availability": {
+    "message": "Ukikagua upatikanaji wa ukurasa…"
+  },
+  "ui_checking_style_clarity": {
+    "message": "Ukikagua Mtindo na Uwazi…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "Bofya sehemu ya maandishi inayozingatiwa."
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "Bonyeza sehemu ya maandishi inayozingatiwa kwanza."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "Funga kidialogi kilichofunguliwa, kisha jaribu pendekezo hili tena."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "Imeunganishwa na programu ya Mac"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Inaunganishwa na programu ya Mac…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "Inaunganishwa na TextWarden…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "Inaunganisha kwenye programu ya TextWarden kwenye Mac hii…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "Buruta ili kubadilisha nafasi · Bofya kulia kwa chaguzi za TextWarden"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "Washa Readability katika mipangilio ya TextWarden."
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "Washa ukaguzi wa Mtindo katika mipangilio ya TextWarden."
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "Extension $1 · Mac app $2 (build $3). Sakinisha zote kutoka toleo moja."
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "Ukaguzi wa sarufi umesitishwa kwa programu zote."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "Ukaguzi wa sarufi unasimama juu ya herufi $1. Fupisha maandishi ili kuendelea."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Programu ya Mac haipatikani"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "Dhibiti kanuni inayozuia tovuti hii…"
+  },
+  "ui_more": {
+    "message": "Zaidi"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "Hakuna matatizo ya sarufi yaliyopatikana"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "Hakuna mapendekezo ya sarufi"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "Hakuna mabadiliko yanayopendekezwa."
+  },
+  "ui_no_style_suggestions": {
+    "message": "Hakuna mapendekezo ya mtindo"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "Hakuna mapendekezo yanayopatikana kwa sasa."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Fungua TextWarden kutoka kwenye toolbar ya kivinjari chako."
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "Fungua TextWarden na uunganishe tena"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "Fungua mipangilio ya TextWarden…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "Fungua TextWarden. Kiunganishi kitatafuta muunganisho tena wakati muunganisho wa kivinjari utakapokuwa tayari."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "Fungua ili kukagua ukurasa huu"
+  },
+  "ui_page_controls": {
+    "message": "Udhibiti wa ukurasa"
+  },
+  "ui_pause_this_website": {
+    "message": "Sitisha ukaguzi kwenye tovuti hii"
+  },
+  "ui_pause_website_checking": {
+    "message": "Simamisha ukaguzi wa tovuti"
+  },
+  "ui_paused": {
+    "message": "Imesimama"
+  },
+  "ui_paused_everywhere": {
+    "message": "Imesimishwa kila mahali"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "Imesimishwa kwenye kivinjari hiki"
+  },
+  "ui_paused_on_this_page": {
+    "message": "Imesimishwa kwenye ukurasa huu"
+  },
+  "ui_paused_on_this_website": {
+    "message": "Imesimishwa kwenye tovuti hii"
+  },
+  "ui_paused_until_1": {
+    "message": "Imesitishwa hadi $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "Imesitishwa hadi iendelee"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "Inaunganishwa tena na TextWarden…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Pakia upya ukurasa huu, kisha ufungue TextWarden kutoka kwenye toolbar ya kivinjari chako."
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "Pakia upya ukurasa huu ili kuunganisha TextWarden tena."
+  },
+  "ui_resume_in_1": {
+    "message": "Anza tena katika $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "Endelea kwenye kivinjari"
+  },
+  "ui_resume_website": {
+    "message": "Endelea kwenye tovuti"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "Rudi kwenye edita hii na ujaribu tena. Hakuna kilichobadilishwa."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "Rudi kwenye kivinjari chako ili kufungua pendekezo hili."
+  },
+  "ui_rewrite_cancelled": {
+    "message": "Uandishi upya ulikataliwa."
+  },
+  "ui_rewriting_locally": {
+    "message": "Unaandikwa upya ndani ya kifaa…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Chagua kifungu kifupi zaidi kwa ajili ya Apple Intelligence."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "Chagua maandishi kwenye edita inayokubaliwa."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "Chagua maandishi ya kuandika upya."
+  },
+  "ui_show_underlines": {
+    "message": "Onyesha mistari chini ya maneno"
+  },
+  "ui_style_clarity": {
+    "message": "Mtindo na Uwazi"
+  },
+  "ui_suggestions": {
+    "message": "Mapendekezo"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "Mipangilio ya kivinjari ya TextWarden"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden haikujibu."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden imekatishwa muunganisho. Bonyeza mhariri mwingine au andika ili kuunganisha tena."
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden imekatika. Pakia upya ukurasa huu ili kuunganishwa tena."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden haijibu. Fungua programu au chagua Unganisha upya."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden haijibu. Fungua programu ili kuunganishwa tena."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden haijibu. Zana za uandishi hazipatikani. Fungua programu na ujaribu tena."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "TextWarden imesitishwa kwa ajili ya ukurasa huu."
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden imesitishwa katika $1."
+  },
+  "ui_textwarden_page_options": {
+    "message": "Chaguzi za ukurasa wa TextWarden"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden imesasishwa. Pakia upya ukurasa huu ili kuunganishwa tena."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "Zana za uandishi za TextWarden"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "Kiungo kilishindwa kuunganishwa. Funga na ufungue tena menyu hii kwenye ukurasa wa kawaida wa wavuti."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "Kiunganishi kimesasishwa. Funga na ufungue upya menyu hii."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "Maandishi yamebadilika. Subiri mapendekezo yaliyosasishwa."
+  },
+  "ui_this_browser": {
+    "message": "kivinjari hiki"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "Mhariri huu haukuweza kutumia marekebisho kwa usalama."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "Kiunganishi hiki hakiwezi kutumia host asilia. Sakinisha kiunganishi kilichotolewa pamoja na TextWarden."
+  },
+  "ui_this_page": {
+    "message": "Ukurasa huu"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "Ukurasa huu hauruhusu TextWarden. Fungua ukurasa wa kawaida wa wavuti ili kutumia zana za uandishi."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "Mapendekezo mengi sana kuonyeshwa kwa wakati mmoja. Kagua sehemu fupi zaidi."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "Haiwezekani kwenye ukurasa huu"
+  },
+  "ui_until_resumed": {
+    "message": "Hadi ukaguzi uendelee"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "Tumia kifungu kifupi zaidi kwa ajili ya Mtindo na Uwazi."
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "Hutumia injini ya sarufi uliyochagua"
+  },
+  "ui_website_paused": {
+    "message": "Ukaguzi umesitishwa kwenye tovuti hii"
+  },
+  "ui_website_settings": {
+    "message": "Mipangilio ya tovuti"
+  }
+}

@@ -141,17 +141,13 @@ struct SketchPadStatusBar: View {
                 Circle()
                     .fill(statusColor)
                     .frame(width: 6, height: 6)
-                Text(viewModel.saveStatus.displayText)
+                Text(LocalizedStringKey(viewModel.saveStatus.displayText))
             }
 
             Spacer()
 
             // Word count
-            HStack(spacing: 4) {
-                Text("\(viewModel.wordCount)")
-                    .fontWeight(.medium)
-                Text("words")
-            }
+            Text("\(viewModel.wordCount) words")
 
             StatusDivider()
 

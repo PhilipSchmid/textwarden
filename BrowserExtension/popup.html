@@ -2,23 +2,23 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TextWarden</title><link rel="stylesheet" href="popup.css"></head>
 <body>
-<header><img src="icon.png" width="44" height="44" alt=""><div><strong>TextWarden</strong><span id="connection" role="status" data-state="connecting">Connecting to Mac app…</span></div><span id="version" class="badge"></span></header>
-<main><button id="reconnect" class="link" hidden>Open TextWarden &amp; reconnect</button>
-  <div class="page-address"><span class="page-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg></span><div><h1 id="site">This page</h1><small id="pagePath" hidden></small></div></div>
-  <section aria-label="Page controls">
-    <label class="row"><span><strong>Check this page</strong></span><input id="enabled" type="checkbox" role="switch" disabled></label>
-    <label class="row"><span>Show underlines</span><input id="underlines" type="checkbox" role="switch" checked disabled></label>
+<header><img src="icon.png" width="44" height="44" alt=""><div><strong>TextWarden</strong><span id="connection" role="status" data-state="connecting" data-label="Connecting to Mac app…">Connecting to Mac app…</span></div><span id="version" class="badge"></span></header>
+<main><button id="reconnect" class="link" hidden data-label="Open TextWarden &amp; reconnect">Open TextWarden &amp; reconnect</button>
+  <div class="page-address"><span class="page-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg></span><div><h1 id="site" dir="auto">This page</h1><small id="pagePath" dir="ltr" hidden></small></div></div>
+  <section aria-label="Page controls" data-aria="Page controls">
+    <label class="row"><span><strong data-label="Check this page">Check this page</strong></span><input id="enabled" type="checkbox" role="switch" disabled></label>
+    <label class="row"><span data-label="Show underlines">Show underlines</span><input id="underlines" type="checkbox" role="switch" checked disabled></label>
   </section>
-  <p id="status" role="status">Checking page availability…</p>
-  <section class="website-settings" aria-label="Website settings">
-    <div class="website-heading"><strong id="websiteLabel">Pause this website</strong><small id="siteScope">All pages on this website</small></div>
-    <div id="sitePauseMenu" class="pause-options" role="group" aria-label="Pause website checking" hidden><button data-pause="Paused for 1 Hour">1 hour</button><button data-pause="Paused for 24 Hours">24 hours</button><button data-pause="Paused Until Resumed">Until resumed</button></div>
-    <button id="website" class="resume-action" disabled hidden>Resume website</button>
-    <button id="websiteRules" class="link" hidden>Manage the rule that pauses this website…</button>
+  <p id="status" role="status" data-label="Checking page availability…">Checking page availability…</p>
+  <section class="website-settings" aria-label="Website settings" data-aria="Website settings">
+    <div class="website-heading"><strong id="websiteLabel" data-label="Pause this website">Pause this website</strong><small id="siteScope" data-label="All pages on this website">All pages on this website</small></div>
+    <div id="sitePauseMenu" class="pause-options" role="group" aria-label="Pause website checking" data-aria="Pause website checking" hidden><button data-pause="Paused for 1 Hour" data-label="1 hour">1 hour</button><button data-pause="Paused for 24 Hours" data-label="24 hours">24 hours</button><button data-pause="Paused Until Resumed" data-label="Until resumed">Until resumed</button></div>
+    <button id="website" class="resume-action" disabled hidden data-label="Resume website">Resume website</button>
+    <button id="websiteRules" class="link" hidden data-label="Manage the rule that pauses this website…">Manage the rule that pauses this website…</button>
   </section>
-  <div id="pauseNotice" class="notice" hidden><p id="pauseText"></p><button id="resume" class="link">Resume in browser</button></div>
+  <div id="pauseNotice" class="notice" hidden><p id="pauseText"></p><button id="resume" class="link" data-label="Resume in browser">Resume in browser</button></div>
   <p id="error" role="alert" hidden></p>
 </main>
-<footer><button id="settings" class="link" aria-label="TextWarden browser settings" title="TextWarden browser settings" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 4-.5 2-2 .9-1.9-.6-2 3.4L5 11v2l-1.4 1.3 2 3.4 1.9-.6 2 .9.5 2h4l.5-2 2-.9 1.9.6 2-3.4L19 13v-2l1.4-1.3-2-3.4-1.9.6-2-.9-.5-2Z"/><circle cx="12" cy="12" r="3"/></svg></button><span>Uses your selected grammar engine</span></footer>
-<script src="popup.js"></script>
+<footer><button id="settings" class="link" aria-label="TextWarden browser settings" data-aria="TextWarden browser settings" title="TextWarden browser settings" data-title="TextWarden browser settings" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 4-.5 2-2 .9-1.9-.6-2 3.4L5 11v2l-1.4 1.3 2 3.4 1.9-.6 2 .9.5 2h4l.5-2 2-.9 1.9.6 2-3.4L19 13v-2l1.4-1.3-2-3.4-1.9.6-2-.9-.5-2Z"/><circle cx="12" cy="12" r="3"/></svg></button><span data-label="Uses your selected grammar engine">Uses your selected grammar engine</span></footer>
+<script src="localization-data.js"></script><script src="localization.js"></script><script src="popup.js"></script>
 </body></html>

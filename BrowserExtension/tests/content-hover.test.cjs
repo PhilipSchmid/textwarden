@@ -177,10 +177,12 @@ test("reinjection refreshes policy without duplicating the active content script
 
 test("reconnecting content hides its pill until fresh results restore checking", () => {
   const source = readFileSync(require.resolve("../content.js"), "utf8");
-  const handler = source.slice(source.indexOf("  function updateUI("), source.indexOf("  function requestPolicy("));
+  const handler = source.slice(source.indexOf("  const limitMessage ="), source.indexOf("  let presentation ="))
+    + source.slice(source.indexOf("  function updateUI("), source.indexOf("  function requestPolicy("));
   const item = () => ({ classList: { toggle() {} }, setAttribute() {}, replaceChildren() {} });
   const styleButton = item();
   const context = vm.createContext({
+    t: (key, ...args) => key.replace(/\$(\d+)/g, (_, index) => args[index - 1]),
     enabled: true, field: {}, reconnectNeeded: false, issues: [{ id: 1 }], checkingEnabled: true, grammarFailure: null,
     presentation: { styleEnabled: true }, toolbar: { classList: { toggle() {} }, style: { setProperty() {} } },
     suggestions: item(), styleButton, toolButtons: [[styleButton, "style"]], status: { textContent: "" },
@@ -218,9 +220,11 @@ test("scroll and resize cannot restore a reconnecting pill", () => {
 
 test("connection loss clears stale grammar, AI progress, and queued writing actions", () => {
   const source = readFileSync(require.resolve("../content.js"), "utf8");
-  const handler = source.slice(source.indexOf("  function connectionLost("), source.indexOf("  function connect("));
+  const handler = source.slice(source.indexOf("  const limitMessage ="), source.indexOf("  let presentation ="))
+    + source.slice(source.indexOf("  function connectionLost("), source.indexOf("  function connect("));
   let cleared = 0, updated = 0;
   const context = vm.createContext({
+    t: (key, ...args) => key.replace(/\$(\d+)/g, (_, index) => args[index - 1]),
     reconnectNeeded: false, checkingEnabled: true, issues: [{}], pendingTool: "compose", rewriting: true,
     hoverTimer: 1, hoveredIssue: {}, presentation: { styleLoading: true, styleCount: 3 },
     marks: { replaceChildren() { cleared++; } }, status: {}, clearTimeout() {}, updateUI() { updated++; },

@@ -334,7 +334,7 @@ class TextGenerationPopover: NSObject, ObservableObject {
 
     private func createPanel() {
         let contentView = TextGenerationContentView(popover: self)
-        let hostingView = FirstMouseHostingView(rootView: contentView)
+        let hostingView = FirstMouseHostingView(rootView: LocalizedRoot(content: contentView))
         let height = ceil(hostingView.fittingSize.height)
 
         hostingView.frame = NSRect(x: 0, y: 0, width: panelWidth, height: height)
@@ -373,7 +373,7 @@ class TextGenerationPopover: NSObject, ObservableObject {
         trackingView.subviews.forEach { $0.removeFromSuperview() }
 
         let contentView = TextGenerationContentView(popover: self)
-        let hostingView = FirstMouseHostingView(rootView: contentView)
+        let hostingView = FirstMouseHostingView(rootView: LocalizedRoot(content: contentView))
         let height = ceil(hostingView.fittingSize.height)
 
         hostingView.frame = NSRect(x: 0, y: 0, width: panelWidth, height: height)
@@ -443,7 +443,7 @@ class TextGenerationPopover: NSObject, ObservableObject {
         guard !isGenerating else { return }
         let requestInstruction = instruction.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !requestInstruction.isEmpty else {
-            errorMessage = "Please enter an instruction"
+            errorMessage = DisplayLanguage.formatted("Please enter an instruction")
             return
         }
         do { try GenerationContext.validateSelection(context.selectedText) } catch {
@@ -472,15 +472,15 @@ class TextGenerationPopover: NSObject, ObservableObject {
                 let result = try await onGenerate(requestInstruction, requestStyle, requestContext, variationSeed)
                 guard !Task.isCancelled, generationID == id else { return }
                 guard !result.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                    errorMessage = "No text returned. Please try again."
+                    errorMessage = DisplayLanguage.formatted("No text returned. Please try again.")
                     return
                 }
                 if result == requestContext.selectedText {
-                    errorMessage = "No changes suggested. Try another instruction or add the details you want included."
+                    errorMessage = DisplayLanguage.formatted("No changes suggested. Try another instruction or add the details you want included.")
                     return
                 }
                 if generatedResults.contains(result) {
-                    errorMessage = "No new variation. Try another instruction or style."
+                    errorMessage = DisplayLanguage.formatted("No new variation. Try another instruction or style.")
                 } else {
                     generatedResults.append(result)
                 }
@@ -724,7 +724,7 @@ struct TextGenerationContentView: View {
             HStack(spacing: 4) {
                 Image(systemName: icon)
                     .font(.system(size: 10))
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.system(size: baseTextSize - 2, weight: .medium))
             }
             .foregroundColor(popover.isGenerating ? colors.textTertiary : colors.textSecondary)
@@ -794,7 +794,7 @@ struct TextGenerationContentView: View {
 
             Picker("Style", selection: $popover.selectedStyle) {
                 ForEach(WritingStyle.allCases, id: \.self) { style in
-                    Text(style.displayName).tag(style)
+                    Text(LocalizedStringKey(style.displayName)).tag(style)
                 }
             }
             .labelsHidden()

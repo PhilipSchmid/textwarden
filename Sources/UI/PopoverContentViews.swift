@@ -32,7 +32,7 @@ struct WritingAssistantHeader: View {
                 .background(accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 5))
                 .accessibilityHidden(true)
 
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.system(size: textSize, weight: .semibold))
                 .foregroundColor(colors.textPrimary.opacity(0.9))
                 .lineLimit(1)
@@ -41,7 +41,7 @@ struct WritingAssistantHeader: View {
             Spacer()
 
             if let badge {
-                Text(badge)
+                Text(LocalizedStringKey(badge))
                     .font(.system(size: textSize * 0.88, weight: .medium))
                     .foregroundColor(accentColor)
                     .padding(.horizontal, 7)
@@ -57,8 +57,8 @@ struct WritingAssistantHeader: View {
                         .frame(width: 24, height: 24)
                 }
                 .buttonStyle(.plain)
-                .help(resetAccessibilityLabel)
-                .accessibilityLabel(resetAccessibilityLabel)
+                .help(Text(LocalizedStringKey(resetAccessibilityLabel)))
+                .accessibilityLabel(Text(LocalizedStringKey(resetAccessibilityLabel)))
             }
 
             Button(action: onClose) {
@@ -68,8 +68,8 @@ struct WritingAssistantHeader: View {
                     .frame(width: 24, height: 24)
             }
             .buttonStyle(.plain)
-            .help(closeAccessibilityLabel)
-            .accessibilityLabel(closeAccessibilityLabel)
+            .help(Text(LocalizedStringKey(closeAccessibilityLabel)))
+            .accessibilityLabel(Text(LocalizedStringKey(closeAccessibilityLabel)))
         }
         .padding(.horizontal, 14)
         .padding(.top, 10)
@@ -101,7 +101,7 @@ struct GrammarPopoverActions: View {
             if let addWord {
                 Button("Add to dictionary", action: addWord)
             } else {
-                Button(ignoreTitle, action: ignore)
+                Button(LocalizedStringKey(ignoreTitle), action: ignore)
                     .buttonStyle(.accessoryBar)
                     .foregroundStyle(.secondary)
             }
@@ -120,7 +120,7 @@ struct SuggestionMenuButton: NSViewRepresentable {
     let actions: GrammarPopoverActions
 
     func makeNSView(context _: Context) -> Button {
-        let button = Button(title: "More", target: nil, action: #selector(Button.openMenu))
+        let button = Button(title: DisplayLanguage.formatted("More"), target: nil, action: #selector(Button.openMenu))
         button.target = button
         button.controlSize = .small
         button.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
@@ -129,12 +129,14 @@ struct SuggestionMenuButton: NSViewRepresentable {
         button.contentTintColor = .secondaryLabelColor
         button.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil)
         button.imagePosition = .imageTrailing
-        button.setAccessibilityLabel("More suggestion actions")
+        button.setAccessibilityLabel(DisplayLanguage.formatted("More suggestion actions"))
         button.setAccessibilityRole(.menuButton)
         return button
     }
 
     func updateNSView(_ button: Button, context _: Context) {
+        button.title = DisplayLanguage.formatted("More")
+        button.setAccessibilityLabel(DisplayLanguage.formatted("More suggestion actions"))
         button.actions = actions
     }
 
@@ -145,11 +147,11 @@ struct SuggestionMenuButton: NSViewRepresentable {
             guard let actions else { return nil }
             let menu = NSMenu()
             if actions.addWord != nil {
-                menu.addItem(withTitle: actions.ignoreTitle, action: #selector(ignoreOnce), keyEquivalent: "").target = self
+                menu.addItem(withTitle: DisplayLanguage.text(actions.ignoreTitle), action: #selector(ignoreOnce), keyEquivalent: "").target = self
             }
             if let ruleName = actions.ruleName {
                 let title = actions.ignoresWholeRule ? "Ignore rule for future checks" : "Ignore future matches like this"
-                let command = menu.addItem(withTitle: title, action: #selector(ignoreRule), keyEquivalent: "")
+                let command = menu.addItem(withTitle: DisplayLanguage.text(title), action: #selector(ignoreRule), keyEquivalent: "")
                 command.target = self
                 insertRuleHeader(ruleName, before: command, in: menu)
             }
@@ -172,7 +174,7 @@ struct SuggestionMenuButton: NSViewRepresentable {
         private func insertRuleHeader(_ ruleName: String, before command: NSMenuItem, in menu: NSMenu) {
             // The 310-point Sketch Pad popover has 10-point footer insets on each side.
             let maximumWidth = max(290, menu.size.width)
-            let fullTitle = "Rule: \(ruleName)"
+            let fullTitle = DisplayLanguage.formatted("Rule: \(ruleName)")
             let title = String(fullTitle.map { $0.isNewline || $0 == "\t" ? " " : $0 })
             let header = NSMenuItem.sectionHeader(title: title)
             menu.insertItem(header, at: menu.index(of: command))
@@ -238,7 +240,7 @@ struct StyleSuggestionActions: View {
             .accessibilityLabel(isReadability ? "Replace with simpler version" : "Accept suggestion")
             Menu {
                 ForEach(SuggestionRejectionCategory.allCases, id: \.self) { category in
-                    Button(category.displayName) {
+                    Button(LocalizedStringKey(category.displayName)) {
                         reject(category)
                     }
                 }
@@ -295,28 +297,28 @@ enum ReadabilityTipsHelper {
             [] // Good readability, no tips needed
         case 60 ..< 70:
             [
-                "Consider breaking longer sentences into shorter ones",
-                "Replace some complex words with simpler alternatives",
+                DisplayLanguage.formatted("Consider breaking longer sentences into shorter ones"),
+                DisplayLanguage.formatted("Replace some complex words with simpler alternatives"),
             ]
         case 50 ..< 60:
             [
-                "Use shorter sentences (aim for 15-20 words)",
-                "Replace multi-syllable words where possible",
-                "Break up long paragraphs",
+                DisplayLanguage.formatted("Use shorter sentences (aim for 15-20 words)"),
+                DisplayLanguage.formatted("Replace multi-syllable words where possible"),
+                DisplayLanguage.formatted("Break up long paragraphs"),
             ]
         case 30 ..< 50:
             [
-                "Significantly shorten your sentences",
-                "Use simpler, everyday vocabulary",
-                "Consider your audience's reading level",
-                "Remove unnecessary jargon",
+                DisplayLanguage.formatted("Significantly shorten your sentences"),
+                DisplayLanguage.formatted("Use simpler, everyday vocabulary"),
+                DisplayLanguage.formatted("Consider your audience's reading level"),
+                DisplayLanguage.formatted("Remove unnecessary jargon"),
             ]
         default:
             [
-                "Rewrite using much simpler language",
-                "Keep sentences under 15 words",
-                "Use common, one or two-syllable words",
-                "Consider breaking into multiple shorter pieces",
+                DisplayLanguage.formatted("Rewrite using much simpler language"),
+                DisplayLanguage.formatted("Keep sentences under 15 words"),
+                DisplayLanguage.formatted("Use common, one or two-syllable words"),
+                DisplayLanguage.formatted("Consider breaking into multiple shorter pieces"),
             ]
         }
     }
@@ -421,7 +423,7 @@ private struct ReadabilityTipsPopoverContent: View {
                     Image(systemName: "person.2")
                         .font(.system(size: 11))
                         .foregroundColor(themedColors.textSecondary)
-                    Text("Target audience: \(audience)")
+                    Text("Target audience: \(DisplayLanguage.text(audience))")
                         .font(.system(size: fontSize * 0.9))
                         .foregroundColor(themedColors.textSecondary)
                 }
@@ -1016,19 +1018,19 @@ struct PopoverContentView: View {
     private func formatCategory(_ category: String) -> String {
         switch category.lowercased() {
         case "spelling":
-            "Spelling mistake"
+            DisplayLanguage.formatted("Spelling mistake")
         case "capitalization":
-            "Capitalization"
+            DisplayLanguage.formatted("Capitalization")
         case "grammar":
-            "Grammar"
+            DisplayLanguage.formatted("Grammar")
         case "wordorder":
-            "Word Order"
+            DisplayLanguage.formatted("Word Order")
         case "punctuation":
-            "Punctuation"
+            DisplayLanguage.formatted("Punctuation")
         case "readability":
-            "Readability"
+            DisplayLanguage.formatted("Readability")
         case "style":
-            "Style suggestion"
+            DisplayLanguage.formatted("Style suggestion")
         default:
             category
         }
@@ -1340,11 +1342,11 @@ struct PopoverContentView: View {
     private func severityAccessibilityLabel(for severity: GrammarErrorSeverity) -> String {
         switch severity {
         case .error:
-            "Error: Critical grammar issue"
+            DisplayLanguage.formatted("Error: Critical grammar issue")
         case .warning:
-            "Warning: Grammar suggestion"
+            DisplayLanguage.formatted("Warning: Grammar suggestion")
         case .info:
-            "Info: Style recommendation"
+            DisplayLanguage.formatted("Info: Style recommendation")
         }
     }
 }

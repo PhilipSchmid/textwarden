@@ -309,7 +309,7 @@ class SketchPopoverController: NSObject {
             }
         )
 
-        let hostingView = FirstMouseHostingView(rootView: contentView)
+        let hostingView = FirstMouseHostingView(rootView: LocalizedRoot(content: contentView))
         let size = hostingView.fittingSize
         let frame = Self.cardFrame(size: size, top: parent.convertToScreen(view.convert(top, to: nil)),
                                    bottom: parent.convertToScreen(view.convert(bottom, to: nil)), screen: screen.visibleFrame)

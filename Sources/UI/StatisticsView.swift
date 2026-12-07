@@ -39,7 +39,7 @@ struct StatisticsView: View {
 
                         Picker("", selection: $selectedTimeRange) {
                             ForEach(TimeRange.allCases, id: \.self) { range in
-                                Text(range.rawValue).tag(range)
+                                Text(LocalizedStringKey(range.rawValue)).tag(range)
                             }
                         }
                         .settingAnchor("Time period")
@@ -664,7 +664,7 @@ private struct MetricCard: View {
                     .font(.system(size: 18, weight: .bold, design: .rounded))
                     .foregroundColor(.primary)
 
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.system(size: 10, weight: .medium))
                     .foregroundColor(.secondary)
                     .lineLimit(1)
@@ -760,7 +760,7 @@ private struct InsightRow: View {
                 .foregroundColor(color)
                 .frame(width: 28)
 
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.body)
                 .foregroundColor(.secondary)
 
@@ -782,7 +782,7 @@ private struct LatencyRow: View {
 
     var body: some View {
         HStack {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .frame(width: 70, alignment: .leading)
@@ -835,7 +835,7 @@ private struct AppleIntelligenceLatencyRow: View {
 
         VStack(alignment: .leading, spacing: 4) {
             // Metric label
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(.subheadline)
                 .fontWeight(.medium)
                 .foregroundColor(.primary)
@@ -956,7 +956,7 @@ private struct ActionRow: View {
 
     var body: some View {
         HStack {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .frame(width: 90, alignment: .leading)

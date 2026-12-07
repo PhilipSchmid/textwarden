@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "Kiểm tra trình soạn thảo hiện tại cục bộ bằng ứng dụng Mac TextWarden. Sử dụng menu thanh công cụ để kiểm tra trang hiện tại."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "$1 gợi ý ngữ pháp"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "$1 gợi ý ngữ pháp"
+  },
+  "ui_1_hour": {
+    "message": "1 giờ"
+  },
+  "ui_1_style_suggestion": {
+    "message": "gợi ý phong cách $1"
+  },
+  "ui_1_style_suggestions": {
+    "message": "$1 gợi ý phong cách"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 gợi ý"
+  },
+  "ui_1_suggestions": {
+    "message": "$1 gợi ý"
+  },
+  "ui_24_hours": {
+    "message": "24 giờ"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "Thêm thêm văn bản để tính toán độ dễ đọc."
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "Tất cả các trang trên $1"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "Tất cả các trang trên trang web này"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence yêu cầu macOS 26 hoặc mới hơn."
+  },
+  "ui_check_this_page": {
+    "message": "Kiểm tra trang này"
+  },
+  "ui_checking_enabled": {
+    "message": "Đang kiểm tra"
+  },
+  "ui_checking_is_paused": {
+    "message": "Đã tạm dừng kiểm tra"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "Việc kiểm tra đã bị tạm dừng cho trang này."
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "Việc kiểm tra đã được tạm dừng cho trang web này."
+  },
+  "ui_checking_locally": {
+    "message": "Đang kiểm tra cục bộ…"
+  },
+  "ui_checking_page_availability": {
+    "message": "Đang kiểm tra tính khả dụng của trang…"
+  },
+  "ui_checking_style_clarity": {
+    "message": "Đang kiểm tra Phong cách & Độ rõ ràng…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "Nhấp vào một trường văn bản được hỗ trợ."
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "Vui lòng chọn một trường văn bản được hỗ trợ trước."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "Đóng hộp thoại đang mở, sau đó thử lại gợi ý này."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "Đã kết nối với ứng dụng Mac"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Đang kết nối với ứng dụng Mac…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "Đang kết nối với TextWarden…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "Đang kết nối với ứng dụng TextWarden trên máy Mac này…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "Kéo để thay đổi vị trí · Nhấp chuột phải để xem các tùy chọn của TextWarden"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "Bật tính năng Readability trong cài đặt TextWarden."
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "Bật kiểm tra Phong cách trong cài đặt TextWarden."
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "Tiện ích mở rộng $1 · Ứng dụng Mac $2 (bản dựng $3). Hãy cài đặt cả hai từ cùng một bản phát hành."
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "Việc kiểm tra ngữ pháp đã bị tạm dừng cho tất cả các ứng dụng."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "Việc kiểm tra ngữ pháp tạm dừng khi vượt quá $1 ký tự. Hãy rút ngắn văn bản để tiếp tục."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Ứng dụng Mac không khả dụng"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "Quản lý quy tắc tạm dừng trang web này…"
+  },
+  "ui_more": {
+    "message": "Thêm"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "Không tìm thấy lỗi ngữ pháp nào"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "Không có gợi ý ngữ pháp"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "Không có đề xuất viết lại."
+  },
+  "ui_no_style_suggestions": {
+    "message": "Không có gợi ý về phong cách"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "Chưa có gợi ý nào khả dụng."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Mở TextWarden từ thanh công cụ của trình duyệt."
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "Mở TextWarden & kết nối lại"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "Mở cài đặt TextWarden…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "Mở TextWarden. Tiện ích mở rộng sẽ kết nối lại khi kết nối trình duyệt đã sẵn sàng."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "Mở để kiểm tra trang này"
+  },
+  "ui_page_controls": {
+    "message": "Điều khiển trang"
+  },
+  "ui_pause_this_website": {
+    "message": "Tạm dừng kiểm tra trên trang web này"
+  },
+  "ui_pause_website_checking": {
+    "message": "Tạm dừng kiểm tra trang web"
+  },
+  "ui_paused": {
+    "message": "Đã tạm dừng"
+  },
+  "ui_paused_everywhere": {
+    "message": "Đã tạm dừng ở mọi nơi"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "Đã tạm dừng trên trình duyệt này"
+  },
+  "ui_paused_on_this_page": {
+    "message": "Đã tạm dừng trên trang này"
+  },
+  "ui_paused_on_this_website": {
+    "message": "Đã tạm dừng trên trang web này"
+  },
+  "ui_paused_until_1": {
+    "message": "Đã tạm dừng cho đến $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "Đã tạm dừng cho đến khi tiếp tục"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "Đang kết nối lại với TextWarden…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Tải lại trang này, sau đó mở TextWarden từ thanh công cụ của trình duyệt."
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "Tải lại trang này để kết nối lại TextWarden."
+  },
+  "ui_resume_in_1": {
+    "message": "Tiếp tục trong $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "Tiếp tục trên trình duyệt"
+  },
+  "ui_resume_website": {
+    "message": "Tiếp tục trang web"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "Quay lại trình soạn thảo này và thử lại. Không có gì thay đổi."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "Quay lại trình duyệt để mở gợi ý này."
+  },
+  "ui_rewrite_cancelled": {
+    "message": "Đã hủy viết lại."
+  },
+  "ui_rewriting_locally": {
+    "message": "Đang viết lại cục bộ…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Chọn một đoạn văn ngắn hơn cho Apple Intelligence."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "Chọn văn bản trong một trình soạn thảo được hỗ trợ."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "Chọn văn bản để viết lại."
+  },
+  "ui_show_underlines": {
+    "message": "Hiện gạch chân"
+  },
+  "ui_style_clarity": {
+    "message": "Phong cách & Độ rõ ràng"
+  },
+  "ui_suggestions": {
+    "message": "Gợi ý"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "Cài đặt trình duyệt của TextWarden"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden không phản hồi."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden đã bị ngắt kết nối. Nhấp vào một trình soạn thảo khác hoặc nhập liệu để kết nối lại."
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden đã bị ngắt kết nối. Hãy tải lại trang này để kết nối lại."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden không phản hồi. Hãy mở ứng dụng hoặc chọn Kết nối lại."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden không phản hồi. Hãy mở ứng dụng để kết nối lại."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden không phản hồi. Các công cụ viết hiện không khả dụng. Hãy mở ứng dụng và thử lại."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "TextWarden đã tạm dừng cho trang này."
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden đang tạm dừng trong $1."
+  },
+  "ui_textwarden_page_options": {
+    "message": "Tùy chọn trang TextWarden"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden đã được cập nhật. Hãy tải lại trang này để kết nối lại."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "Công cụ viết TextWarden"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "Không thể kết nối với tiện ích. Hãy đóng và mở lại menu này trên một trang web thông thường."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "Tiện ích mở rộng đã được cập nhật. Hãy đóng và mở lại menu này."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "Văn bản đã thay đổi. Vui lòng đợi các gợi ý được cập nhật."
+  },
+  "ui_this_browser": {
+    "message": "trình duyệt này"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "Trình chỉnh sửa không thể áp dụng bản sửa lỗi một cách an toàn."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "Tiện ích mở rộng này không thể sử dụng host gốc. Hãy cài đặt tiện ích mở rộng đi kèm với TextWarden."
+  },
+  "ui_this_page": {
+    "message": "Trang này"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "Trang này không cho phép TextWarden. Hãy mở một trang web thông thường để sử dụng các công cụ viết."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "Có quá nhiều gợi ý để hiển thị cùng lúc. Hãy kiểm tra một đoạn ngắn hơn."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "Không khả dụng trên trang này"
+  },
+  "ui_until_resumed": {
+    "message": "Cho đến khi tiếp tục"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "Sử dụng đoạn văn ngắn hơn cho mục Phong cách & Độ rõ nét."
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "Sử dụng công cụ kiểm tra ngữ pháp bạn đã chọn"
+  },
+  "ui_website_paused": {
+    "message": "Đã tạm dừng kiểm tra trên trang web này"
+  },
+  "ui_website_settings": {
+    "message": "Cài đặt trang web"
+  }
+}

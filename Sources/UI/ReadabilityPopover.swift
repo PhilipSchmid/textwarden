@@ -190,7 +190,7 @@ class ReadabilityPopover: NSObject, ObservableObject {
         guard let panel, let trackingView else { return }
 
         let contentView = ReadabilityPopoverContentView(popover: self)
-        let hostingView = NSHostingView(rootView: contentView)
+        let hostingView = NSHostingView(rootView: LocalizedRoot(content: contentView))
 
         // Let the hosting view calculate its intrinsic size
         let fittingSize = hostingView.fittingSize
@@ -289,7 +289,7 @@ struct ReadabilityPopoverContentView: View {
                         .foregroundColor(Color(scoreColor(for: result)))
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(result.label)
+                        Text(LocalizedStringKey(result.label))
                             .font(.system(size: baseTextSize, weight: .semibold))
                             .foregroundColor(colors.textPrimary)
 
@@ -311,10 +311,10 @@ struct ReadabilityPopoverContentView: View {
                             Image(systemName: "person.2")
                                 .font(.system(size: 11))
                                 .foregroundColor(colors.textSecondary)
-                            Text("For: \(analysis.targetAudience.displayName)")
+                            Text("For: \(DisplayLanguage.text(analysis.targetAudience.displayName))")
                                 .font(.system(size: baseTextSize * 0.85, weight: .medium))
                                 .foregroundColor(colors.textPrimary)
-                            Text("(\(analysis.targetAudience.audienceDescription))")
+                            Text("(\(DisplayLanguage.text(analysis.targetAudience.audienceDescription)))")
                                 .font(.system(size: baseTextSize * 0.8))
                                 .foregroundColor(colors.textTertiary)
                         }
@@ -324,7 +324,7 @@ struct ReadabilityPopoverContentView: View {
                                 Image(systemName: "exclamationmark.triangle")
                                     .font(.system(size: 11))
                                     .foregroundColor(.purple)
-                                Text("\(analysis.complexSentenceCount) sentence\(analysis.complexSentenceCount == 1 ? "" : "s") may be too complex")
+                                Text("Potentially complex sentences: \(analysis.complexSentenceCount)")
                                     .font(.system(size: baseTextSize * 0.85))
                                     .foregroundColor(.purple)
                             }
@@ -408,20 +408,20 @@ struct ScoreLegendView: View {
         guard let audience = targetAudience else {
             // Fallback to default ranges if no audience specified
             return [
-                ("70+", "Easy to read"),
-                ("50-69", "Moderate"),
-                ("30-49", "Difficult"),
-                ("0-29", "Very difficult"),
+                ("70+", DisplayLanguage.formatted("Easy to read")),
+                ("50-69", DisplayLanguage.formatted("Moderate")),
+                ("30-49", DisplayLanguage.formatted("Difficult")),
+                ("0-29", DisplayLanguage.formatted("Very difficult")),
             ]
         }
 
         let threshold = Int(audience.minimumFleschScore)
 
         return [
-            ("\(threshold + 10)+", "Excellent"),
-            ("\(threshold)-\(threshold + 9)", "Meeting target"),
-            ("\(threshold - 10)-\(threshold - 1)", "Slightly complex"),
-            ("<\(threshold - 10)", "Too complex"),
+            ("\(threshold + 10)+", DisplayLanguage.formatted("Excellent")),
+            ("\(threshold)-\(threshold + 9)", DisplayLanguage.formatted("Meeting target")),
+            ("\(threshold - 10)-\(threshold - 1)", DisplayLanguage.formatted("Slightly complex")),
+            ("<\(threshold - 10)", DisplayLanguage.formatted("Too complex")),
         ]
     }
 

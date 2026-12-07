@@ -20,13 +20,13 @@ enum SketchSaveStatus: Equatable {
     var displayText: String {
         switch self {
         case .saved:
-            "Saved"
+            DisplayLanguage.formatted("Saved")
         case .saving:
-            "Saving..."
+            DisplayLanguage.formatted("Saving...")
         case .unsaved:
-            "Unsaved"
+            DisplayLanguage.formatted("Unsaved")
         case let .error(message):
-            "Error: \(message)"
+            DisplayLanguage.formatted("Error: \(message)")
         }
     }
 }
@@ -121,7 +121,7 @@ class SketchPadViewModel: ObservableObject {
     private var analysisInProgressForDocuments: Set<UUID> = []
 
     /// Editable document title
-    @Published var documentTitle: String = "Untitled" {
+    @Published var documentTitle: String = DisplayLanguage.formatted("Untitled") {
         didSet {
             if !isInitializing, documentTitle != oldValue {
                 markAsUnsaved()
@@ -717,7 +717,7 @@ class SketchPadViewModel: ObservableObject {
             // Create initial empty document (using new markdown format)
             let newDoc = SketchDocument(
                 id: UUID(),
-                title: "Untitled",
+                title: DisplayLanguage.formatted("Untitled"),
                 markdown: "",
                 createdAt: Date(),
                 modifiedAt: Date()
@@ -776,7 +776,7 @@ class SketchPadViewModel: ObservableObject {
 
         let newDoc = SketchDocument(
             id: UUID(),
-            title: "Untitled",
+            title: DisplayLanguage.formatted("Untitled"),
             markdown: "",
             createdAt: Date(),
             modifiedAt: Date()

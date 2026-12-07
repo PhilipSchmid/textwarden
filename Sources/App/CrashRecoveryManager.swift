@@ -97,18 +97,11 @@ class CrashRecoveryManager {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             let alert = NSAlert()
-            alert.messageText = "TextWarden encountered repeated crashes"
-            alert.informativeText = """
-            The app has crashed \(restartAttempts) times. \
-            This may indicate a serious issue. Would you like to:
-
-            • Reset preferences and try again
-            • View crash logs
-            • Quit the application
-            """
-            alert.addButton(withTitle: "Reset & Restart")
-            alert.addButton(withTitle: "View Logs")
-            alert.addButton(withTitle: "Quit")
+            alert.messageText = DisplayLanguage.formatted("TextWarden encountered repeated crashes")
+            alert.informativeText = DisplayLanguage.formatted("TextWarden has crashed \(restartAttempts) times. You can reset your preferences and try again, view the crash logs, or quit.")
+            alert.addButton(withTitle: DisplayLanguage.formatted("Reset & Restart"))
+            alert.addButton(withTitle: DisplayLanguage.formatted("View Logs"))
+            alert.addButton(withTitle: DisplayLanguage.formatted("Quit"))
             alert.alertStyle = .critical
 
             let response = alert.runModal()

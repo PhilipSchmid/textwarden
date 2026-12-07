@@ -11,6 +11,7 @@ import SwiftUI
 // MARK: - Website Settings
 
 struct WebsiteSettingsView: View {
+    @Environment(\.locale) private var locale
     @ObservedObject var preferences: UserPreferences
     @Environment(\.settingsDestination) private var destination
     @State private var searchText = ""
@@ -99,7 +100,9 @@ struct WebsiteSettingsView: View {
                                 Spacer()
 
                                 // Status indicator
-                                Text(preferences.websitePausedUntil[website].map { "Until " + $0.formatted(date: .abbreviated, time: .shortened) } ?? "Disabled")
+                                Text(preferences.websitePausedUntil[website].map { date in
+                                    DisplayLanguage.formatted("Until \(date.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: locale)))")
+                                } ?? DisplayLanguage.formatted("Disabled"))
                                     .font(.caption)
                                     .foregroundColor(.orange)
                                     .padding(.horizontal, 8)
@@ -127,7 +130,7 @@ struct WebsiteSettingsView: View {
                         Text("Disabled Websites")
                             .font(.headline)
                         Spacer()
-                        Text("\(preferences.disabledWebsites.count) \(preferences.disabledWebsites.count == 1 ? "website" : "websites")")
+                        Text("\(preferences.disabledWebsites.count) websites")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }

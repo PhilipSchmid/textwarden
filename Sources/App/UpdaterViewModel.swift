@@ -23,7 +23,7 @@ final class UpdaterDelegate: NSObject, SPUUpdaterDelegate {
     /// Callback to update status on success (no error in update cycle)
     var onSuccess: ((Date) -> Void)?
     /// Callback to update status on error
-    var onError: ((String) -> Void)?
+    var onError: ((Date) -> Void)?
     /// Whether to include experimental channel in updates
     var includeExperimentalUpdates: Bool = false
 
@@ -38,10 +38,7 @@ final class UpdaterDelegate: NSObject, SPUUpdaterDelegate {
                     self?.onSuccess?(Date())
                 } else {
                     Logger.warning("Update check failed: \(error.localizedDescription) (domain: \(error.domain), code: \(error.code))", category: Logger.lifecycle)
-                    let formatter = DateFormatter()
-                    formatter.dateStyle = .short
-                    formatter.timeStyle = .short
-                    self?.onError?(formatter.string(from: Date()))
+                    self?.onError?(Date())
                 }
             } else {
                 Logger.info("Update check completed successfully", category: Logger.lifecycle)
@@ -98,10 +95,19 @@ final class UpdaterViewModel: ObservableObject {
         }
     }
 
-    /// Cached status text for display (updated only when status changes)
-    @Published var statusText: String = "Last checked: Never" {
-        didSet {
-            UserDefaults.standard.set(statusText, forKey: "TWUpdateStatusText")
+    func statusText(in locale: Locale) -> String {
+        let date = lastUpdateCheckDate?.formatted(Date.FormatStyle(date: .numeric, time: .shortened, locale: locale))
+        switch checkStatus {
+        case .checking: return DisplayLanguage.formatted("Checking...", in: locale.identifier)
+        case .success:
+            if let date { return DisplayLanguage.formatted("Up to date (\(date))", in: locale.identifier) }
+            return DisplayLanguage.formatted("Up to date", in: locale.identifier)
+        case .error:
+            if let date { return DisplayLanguage.formatted("Failed to check (\(date))", in: locale.identifier) }
+            return DisplayLanguage.formatted("Failed to check", in: locale.identifier)
+        case .idle:
+            if let date { return DisplayLanguage.formatted("Last checked: \(date)", in: locale.identifier) }
+            return DisplayLanguage.formatted("Last checked: Never", in: locale.identifier)
         }
     }
 
@@ -146,14 +152,9 @@ final class UpdaterViewModel: ObservableObject {
         delegate.includeExperimentalUpdates = experimentalEnabled
 
         // Load last update check date from Sparkle's UserDefaults
-        lastUpdateCheckDate = updaterController.updater.lastUpdateCheckDate
+        lastUpdateCheckDate = UserDefaults.standard.object(forKey: "TWLastUpdateAttempt") as? Date ?? updaterController.updater.lastUpdateCheckDate
 
         // Restore persisted status (survives app restarts and view recreation)
-        if let savedStatusText = UserDefaults.standard.string(forKey: "TWUpdateStatusText") {
-            statusText = savedStatusText
-        } else {
-            statusText = "Last checked: \(formatDate(lastUpdateCheckDate))"
-        }
         if let savedStatusRaw = UserDefaults.standard.string(forKey: "TWUpdateCheckStatus"),
            let savedStatus = UpdateCheckStatus(rawValue: savedStatusRaw)
         {
@@ -174,14 +175,15 @@ final class UpdaterViewModel: ObservableObject {
             isUpdateCheckInProgress = false
             checkStatus = .success
             lastUpdateCheckDate = date
-            statusText = "Up to date (\(formatDate(date)))"
+            UserDefaults.standard.set(date, forKey: "TWLastUpdateAttempt")
         }
 
-        delegate.onError = { [weak self] timestamp in
+        delegate.onError = { [weak self] date in
             guard let self else { return }
             isUpdateCheckInProgress = false
             checkStatus = .error
-            statusText = "Failed to check (\(timestamp))"
+            lastUpdateCheckDate = date
+            UserDefaults.standard.set(date, forKey: "TWLastUpdateAttempt")
         }
 
         // Sparkle handles automatic checks every 24h when automaticallyChecksForUpdates is true
@@ -202,7 +204,6 @@ final class UpdaterViewModel: ObservableObject {
         Logger.info("Manual update check triggered", category: Logger.lifecycle)
         isUpdateCheckInProgress = true
         checkStatus = .checking
-        statusText = "Checking..."
         updaterController.checkForUpdates(nil)
         // Status will be updated by the delegate callback
     }
@@ -222,25 +223,6 @@ final class UpdaterViewModel: ObservableObject {
         isUpdateCheckInProgress = true
         updaterController.updater.checkForUpdatesInBackground()
         // lastUpdateCheckDate will be updated by the delegate callback
-    }
-
-    /// Format a date for display
-    private func formatDate(_ date: Date?) -> String {
-        guard let date else {
-            return "Never"
-        }
-        let formatter = DateFormatter()
-        formatter.dateStyle = .short
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
-    }
-
-    /// Format a date for display (non-optional)
-    private func formatDate(_ date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateStyle = .short
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
     }
 
     /// Whether currently checking for updates

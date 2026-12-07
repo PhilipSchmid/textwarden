@@ -37,6 +37,7 @@ struct SketchDocument: Identifiable, Codable {
     /// Formatted timestamp for display
     var formattedTimestamp: String {
         let formatter = RelativeDateTimeFormatter()
+        formatter.locale = DisplayLanguage.formattingLocale
         formatter.unitsStyle = .abbreviated
         return formatter.localizedString(for: modifiedAt, relativeTo: Date())
     }

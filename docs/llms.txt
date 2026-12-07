@@ -4,6 +4,8 @@
 
 The built-in Harper engine checks English offline. For other languages, TextWarden sends the text to the LanguageTool server the user chooses. A server running on localhost keeps proofreading on the Mac. Optional style suggestions, Quick Rewrite and AI Compose use on-device Apple Intelligence on a compatible M-series Mac with macOS 26 or later.
 
+The display language setting in onboarding and General settings applies to the interface, bundled Help, and browser extensions. It offers 28 choices. The writing language is configured separately in Grammar settings.
+
 ## Product and installation
 
 - [Official website](https://textwarden.io/): Features, examples and privacy.

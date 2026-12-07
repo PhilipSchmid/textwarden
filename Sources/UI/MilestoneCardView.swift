@@ -167,7 +167,7 @@ struct TransparentBackgroundView<Content: View>: NSViewRepresentable {
     @ViewBuilder let content: Content
 
     func makeNSView(context _: Context) -> NSView {
-        let hostingView = NSHostingView(rootView: content)
+        let hostingView = NSHostingView(rootView: LocalizedRoot(content: content))
         hostingView.wantsLayer = true
         hostingView.layer?.backgroundColor = .clear
         return hostingView
@@ -182,7 +182,7 @@ struct TransparentBackgroundView<Content: View>: NSViewRepresentable {
 @MainActor
 class MilestoneCardWindowController {
     private var window: NSWindow?
-    private var hostingController: NSHostingController<MilestoneCardView>?
+    private var hostingController: NSHostingController<LocalizedRoot<MilestoneCardView>>?
     private var clickMonitor: Any?
 
     /// Show the milestone card near the menu bar button
@@ -218,7 +218,7 @@ class MilestoneCardWindowController {
             }
         )
 
-        hostingController = NSHostingController(rootView: cardView)
+        hostingController = NSHostingController(rootView: LocalizedRoot(content: cardView))
 
         // Create the window
         let window = NSWindow(contentViewController: hostingController!)

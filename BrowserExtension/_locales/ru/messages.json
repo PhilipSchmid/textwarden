@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "Проверьте текущий редактор локально с помощью приложения TextWarden для Mac. Используйте меню в панели инструментов, чтобы проверить текущую страницу."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "Рекомендация по грамматике: $1"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "Грамматические рекомендации: $1"
+  },
+  "ui_1_hour": {
+    "message": "1 час"
+  },
+  "ui_1_style_suggestion": {
+    "message": "$1 предложение по стилю"
+  },
+  "ui_1_style_suggestions": {
+    "message": "Рекомендации по стилю: $1"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 предложение"
+  },
+  "ui_1_suggestions": {
+    "message": "Рекомендации: $1"
+  },
+  "ui_24_hours": {
+    "message": "24 часа"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "Добавьте текст, чтобы рассчитать степень понятности"
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "Все страницы на $1"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "Все страницы этого сайта"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence требует macOS 26 или новее."
+  },
+  "ui_check_this_page": {
+    "message": "Проверять текст на этой странице"
+  },
+  "ui_checking_enabled": {
+    "message": "Проверка включена"
+  },
+  "ui_checking_is_paused": {
+    "message": "Проверка приостановлена"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "Проверка приостановлена для этой страницы."
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "Проверка приостановлена для этого сайта."
+  },
+  "ui_checking_locally": {
+    "message": "Проверка на этом устройстве…"
+  },
+  "ui_checking_page_availability": {
+    "message": "Проверка доступности страницы..."
+  },
+  "ui_checking_style_clarity": {
+    "message": "Проверка стиля и ясности…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "нажмите на поддерживаемое поле ввода текста."
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "Нажмите сначала поддерживаемое поле ввода."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "Закройте открытое окно, затем попробуйте этот совет снова."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "Подключено к приложению для Mac"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Соединение с приложением Mac…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "Соединение с TextWarden…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "Соединение с приложением TextWarden на этом Mac…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "Перемещение с помощью перетаскивания · правый клик для настроек TextWarden"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "Включите Readability в настройках TextWarden"
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "Включите проверку стиля в настройках TextWarden"
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "Расширение $1 · Mac-приложение $2 (версия $3). Устанавливайте оба из одного выпуска."
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "Проверка грамматики приостановлена для всех приложений."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "Пересмотр грамматики перерывы выше $1 символов."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Программа для Mac недоступна"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "Управление правилом, которое приостанавливает работу этого сайта…"
+  },
+  "ui_more": {
+    "message": "Больше"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "Грамматических ошибок не найдено"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "Нет предложений по грамматике"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "Нет предложенных переписок."
+  },
+  "ui_no_style_suggestions": {
+    "message": "Советов по стилю нет"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "Рекомендаций пока нет."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Откройте TextWarden из панели инструментов браузера"
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "Открыть TextWarden и переподключиться"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "Открыть настройки TextWarden…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "Откройте TextWarden. Расширение переподключится, когда станет доступен соединение с браузером."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "Открыть для проверки текста на странице"
+  },
+  "ui_page_controls": {
+    "message": "Параметры страницы"
+  },
+  "ui_pause_this_website": {
+    "message": "Приостановить проверку на этом сайте"
+  },
+  "ui_pause_website_checking": {
+    "message": "Приостановить проверку сайта"
+  },
+  "ui_paused": {
+    "message": "Пауза"
+  },
+  "ui_paused_everywhere": {
+    "message": "Приостановлено повсеместно"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "Приостановлено в этом браузере"
+  },
+  "ui_paused_on_this_page": {
+    "message": "Пауза на этой странице"
+  },
+  "ui_paused_on_this_website": {
+    "message": "Приостановлено на этом сайте"
+  },
+  "ui_paused_until_1": {
+    "message": "Приостановлено до $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "Приостановлено до возобновления"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "Переподключение к TextWarden…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Перезагрузите эту страницу, затем откройте TextWarden из панели инструментов браузера"
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "Перезагрузите страницу, чтобы снова подключиться к TextWarden."
+  },
+  "ui_resume_in_1": {
+    "message": "Продолжить в $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "Продолжить в браузере"
+  },
+  "ui_resume_website": {
+    "message": "Продолжить работу с сайтом"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "Вернитесь к этому редактору и попробуйте снова. Ничего не было изменено."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "Вернитесь в браузер, чтобы открыть это предложение."
+  },
+  "ui_rewrite_cancelled": {
+    "message": "Отменено переписывание."
+  },
+  "ui_rewriting_locally": {
+    "message": "Переход к локальному переписыванию…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Выберите более короткий отрывок для Apple Intelligence."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "Выделите текст в поддерживаемом редакторе."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "Выделите текст для переписки."
+  },
+  "ui_show_underlines": {
+    "message": "Показывать подчёркивания"
+  },
+  "ui_style_clarity": {
+    "message": "Стиль и ясность"
+  },
+  "ui_suggestions": {
+    "message": "Предложения"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "Настройки браузера в TextWarden"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden не отвечает."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden отключен. Нажмите на другой редактор или введите текст, чтобы восстановить соединение"
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden отключен. Перезагрузите страницу, чтобы восстановить соединение."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden не отвечает. Откройте приложение или выберите «Переподключиться»."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden не отвечает. Откройте приложение, чтобы восстановить соединение."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden не отвечает. Инструменты редактирования недоступны. Откройте приложение и попробуйте снова."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "TextWarden временно отключен для этой страницы."
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden приостановлен в $1."
+  },
+  "ui_textwarden_page_options": {
+    "message": "Опции страницы TextWarden"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden был обновлён. Перезагрузите эту страницу, чтобы восстановить соединение."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "Инструменты написания TextWarden"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "Расширение не может подключиться. Закройте и снова откройте это меню на обычной веб-странице."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "Расширение обновлено. Закройте и снова откройте это меню."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "Текст изменился. Подождите обновлённых предложений."
+  },
+  "ui_this_browser": {
+    "message": "этот браузер"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "Редактор не смог безопасно применить исправление."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "Этот расширение не может использовать собственный хост. Установите расширение, поставляемое с TextWarden."
+  },
+  "ui_this_page": {
+    "message": "Этот экран"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "Эта страница не поддерживает TextWarden. Откройте обычную веб-страницу, чтобы использовать инструменты редактирования."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "Слишком много предложений для отображения одновременно. Проверьте более короткий фрагмент."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "Недоступно на этой странице"
+  },
+  "ui_until_resumed": {
+    "message": "До возобновления"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "Используйте более короткий текст для Style & Clarity"
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "Используется выбранный модуль проверки грамматики"
+  },
+  "ui_website_paused": {
+    "message": "Сайт временно приостановлен"
+  },
+  "ui_website_settings": {
+    "message": "Настройки сайта"
+  }
+}

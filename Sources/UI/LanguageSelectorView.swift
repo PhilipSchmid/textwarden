@@ -4,6 +4,7 @@
 import SwiftUI
 
 struct LanguageSelectorView: View {
+    @Environment(\.locale) private var locale
     @Binding var selectedLanguageCodes: Set<String>
     var maxHeight: CGFloat? = 300
     var dismissEditor: (() -> Void)?
@@ -11,7 +12,8 @@ struct LanguageSelectorView: View {
 
     private var matches: [SupportedLanguage] {
         let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
-        return UserPreferences.availableLanguages.filter { query.isEmpty || $0.matches(query) }
+        return UserPreferences.availableLanguages
+            .filter { query.isEmpty || $0.matches(query) || name(of: $0).localizedCaseInsensitiveContains(query) }
     }
 
     var body: some View {
@@ -69,16 +71,7 @@ struct LanguageSelectorView: View {
     private func languageToggle(_ language: SupportedLanguage) -> some View {
         Toggle(isOn: selectionBinding(for: language.code)) {
             HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(language.englishName)
-                        .font(.body)
-
-                    if let secondaryName = language.secondaryName {
-                        Text(secondaryName)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
+                Text(verbatim: language.pickerLabel)
 
                 Spacer(minLength: 12)
 
@@ -90,7 +83,7 @@ struct LanguageSelectorView: View {
         }
         .toggleStyle(.checkbox)
         .padding(.vertical, 3)
-        .accessibilityLabel(accessibilityLabel(for: language))
+        .accessibilityLabel(Text(verbatim: "\(language.pickerLabel), \(language.code.uppercased())"))
     }
 
     private func selectionBinding(for code: String) -> Binding<Bool> {
@@ -106,10 +99,7 @@ struct LanguageSelectorView: View {
         )
     }
 
-    private func accessibilityLabel(for language: SupportedLanguage) -> String {
-        if let secondaryName = language.secondaryName {
-            return "\(language.englishName), \(secondaryName), \(language.code.uppercased())"
-        }
-        return "\(language.englishName), \(language.code.uppercased())"
+    private func name(of language: SupportedLanguage) -> String {
+        locale.localizedString(forLanguageCode: language.code) ?? language.englishName
     }
 }

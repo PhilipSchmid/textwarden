@@ -145,7 +145,7 @@ private struct ReadabilityScoreSection: View {
                     VStack(alignment: .leading, spacing: 2) {
                         // Scope label (Document/Selection)
                         HStack(spacing: 4) {
-                            Text(scopeLabel)
+                            Text(LocalizedStringKey(scopeLabel))
                                 .font(.caption2)
                                 .fontWeight(.medium)
                                 .foregroundColor(isShowingSelection ? .accentColor : .secondary)
@@ -156,7 +156,7 @@ private struct ReadabilityScoreSection: View {
                                         .fill(isShowingSelection ? Color.accentColor.opacity(0.15) : Color.secondary.opacity(0.1))
                                 )
 
-                            Text(result.label)
+                            Text(LocalizedStringKey(result.label))
                                 .font(.subheadline)
                                 .fontWeight(.semibold)
                                 .foregroundColor(.primary)
@@ -187,13 +187,13 @@ private struct ReadabilityScoreSection: View {
     private func scoreDescription(for score: Double) -> String {
         switch score {
         case 80...:
-            "Easy to read for most audiences"
+            DisplayLanguage.formatted("Easy to read for most audiences")
         case 60 ..< 80:
-            "Suitable for general audiences"
+            DisplayLanguage.formatted("Suitable for general audiences")
         case 40 ..< 60:
-            "May require some effort to read"
+            DisplayLanguage.formatted("May require some effort to read")
         default:
-            "Consider simplifying the text"
+            DisplayLanguage.formatted("Consider simplifying the text")
         }
     }
 }
@@ -212,20 +212,20 @@ private struct AIInsightsSection: View {
             [] // Good readability, no tips needed
         case 60 ..< 70:
             [
-                "Consider breaking longer sentences into shorter ones",
-                "Replace some complex words with simpler alternatives",
+                DisplayLanguage.formatted("Consider breaking longer sentences into shorter ones"),
+                DisplayLanguage.formatted("Replace some complex words with simpler alternatives"),
             ]
         case 50 ..< 60:
             [
-                "Aim for sentences of 15-20 words",
-                "Replace multi-syllable words where possible",
-                "Break up long paragraphs",
+                DisplayLanguage.formatted("Aim for sentences of 15-20 words"),
+                DisplayLanguage.formatted("Replace multi-syllable words where possible"),
+                DisplayLanguage.formatted("Break up long paragraphs"),
             ]
         default:
             [
-                "Use shorter, simpler sentences",
-                "Replace jargon with everyday words",
-                "Consider your target audience's reading level",
+                DisplayLanguage.formatted("Use shorter, simpler sentences"),
+                DisplayLanguage.formatted("Replace jargon with everyday words"),
+                DisplayLanguage.formatted("Consider your target audience's reading level"),
             ]
         }
     }
@@ -370,12 +370,12 @@ private struct AnalyzingCard: View {
                 .symbolEffect(.pulse, options: .repeating)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.subheadline)
                     .fontWeight(.medium)
                     .foregroundColor(.primary)
 
-                Text(subtitle)
+                Text(LocalizedStringKey(subtitle))
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -432,7 +432,7 @@ private struct QualityBadge: View {
     }
 
     var body: some View {
-        Text(quality.text)
+        Text(LocalizedStringKey(quality.text))
             .font(.caption2)
             .fontWeight(.bold)
             .foregroundColor(.white)
@@ -662,7 +662,7 @@ private struct DismissedIndicator: View {
                 NSCursor.pop()
             }
         }
-        .help("Restore \(count) dismissed suggestion\(count == 1 ? "" : "s")")
+        .help("Restore dismissed suggestions: \(count)")
     }
 }
 
@@ -708,7 +708,7 @@ private struct InsightCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     // Header: Category + Position
                     HStack {
-                        Text(categoryLabel)
+                        Text(LocalizedStringKey(categoryLabel))
                             .font(.caption)
                             .fontWeight(.semibold)
 
@@ -851,11 +851,11 @@ private struct InsightCard: View {
     private var categoryLabel: String {
         switch insight.category {
         case .correctness:
-            "Spelling"
+            DisplayLanguage.formatted("Spelling")
         case .style:
-            "Style"
+            DisplayLanguage.formatted("Style")
         case .clarity:
-            "Clarity"
+            DisplayLanguage.formatted("Clarity")
         }
     }
 }
@@ -878,7 +878,7 @@ private struct MoreMenuRow: View {
                     .foregroundColor(.secondary)
                     .frame(width: 20)
 
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.system(size: 13))
                     .foregroundColor(.primary)
 
@@ -1702,7 +1702,7 @@ private struct DynamicHeightTextEditor: View {
                 .overlay(alignment: .topLeading) {
                     // Placeholder
                     if text.isEmpty {
-                        Text(placeholder)
+                        Text(LocalizedStringKey(placeholder))
                             .font(.body)
                             .foregroundColor(.secondary)
                             .padding(.leading, 13)

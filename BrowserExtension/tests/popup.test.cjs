@@ -7,7 +7,7 @@ function event() {
   const listeners = [];
   return { addListener(fn) { listeners.push(fn); }, emit(...args) { for (const fn of listeners) fn(...args); } };
 }
-async function harness({ noReceiver = false, url = "https://example.com/editor", manifest = { version_name: "0.5.2", version: "0.5.2.38" } } = {}) {
+async function harness({ translations = {}, noReceiver = false, url = "https://example.com/editor", manifest = { version_name: "0.5.2", version: "0.5.2.38" } } = {}) {
   const elements = new Map(), timers = new Map(), sent = [];
   const element = id => {
     if (!elements.has(id)) elements.set(id, { dataset: {}, hidden: false, disabled: false, textContent: "", setAttribute(name, value) { this[name] = value; }, listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; } });
@@ -19,8 +19,8 @@ async function harness({ noReceiver = false, url = "https://example.com/editor",
     runtime: { id: "extension", onMessage: event(), getManifest: () => manifest, connect: () => port },
     tabs: { query: async () => [{ id: 1, url }], sendMessage: async () => noReceiver ? undefined : ({ enabled: true, pageUnderlines: true, hasEditor: true, hasSelection: true, issueCount: 2, status: "2 suggestions" }) },
   };
-  vm.runInNewContext(readFileSync(require.resolve("../popup.js"), "utf8"), {
-    chrome, URL, crypto: { randomUUID: () => "popup-session" },
+  vm.runInNewContext(["../localization.js", "../popup.js"].map(file => readFileSync(require.resolve(file), "utf8")).join("\n"), {
+    textWardenMessages: translations, chrome, URL, crypto: { randomUUID: () => "popup-session" },
     document: { getElementById: element, querySelectorAll: selector => selector === "[data-pause]" ? pauses : [], documentElement: { dataset: {} } },
     setTimeout(fn, delay) { timers.set(fn, delay); return fn; }, clearTimeout(fn) { timers.delete(fn); },
   });
@@ -145,4 +145,13 @@ test("healthy status stays quiet and website pauses stay visible", async () => {
   assert.equal(h.element("website").hidden, false);
   assert.equal(h.element("siteScope").textContent, "Paused until resumed");
   assert.equal(h.element("status").hidden, false);
+});
+
+
+test("app language overrides the browser and survives a disconnect", async () => {
+  const h = await harness({ translations: { en: {}, ar: { "Connected to Mac app": "متصل بالتطبيق", "Mac app unavailable": "التطبيق غير متاح" } } });
+  h.reply({ displayLanguage: "ar" });
+  assert.equal(h.element("connection").textContent, "متصل بالتطبيق");
+  h.port.onDisconnect.emit();
+  assert.equal(h.element("connection").textContent, "التطبيق غير متاح");
 });

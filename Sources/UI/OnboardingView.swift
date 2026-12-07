@@ -155,6 +155,11 @@ struct OnboardingView: View {
 
     private var overviewStep: some View {
         VStack(alignment: .leading, spacing: 16) {
+            DisplayLanguagePicker()
+            Text(DisplayLanguagePicker.proofreadingHint)
+                .font(.callout)
+                .foregroundStyle(.secondary)
+
             Text("Write with confidence, everywhere.")
                 .font(.title2)
                 .fontWeight(.semibold)
@@ -433,7 +438,7 @@ struct OnboardingView: View {
                     .foregroundColor(.accentColor)
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Language Settings")
+                    Text("Proofreading preferences")
                         .font(.title3)
                         .fontWeight(.semibold)
 
@@ -472,10 +477,6 @@ struct OnboardingView: View {
 
                     languageSelector
                 }
-
-                Text("To proofread in another language, choose LanguageTool under Settings → Grammar and connect your server.")
-                    .font(.body)
-                    .foregroundColor(.secondary)
             }
         }
     }
@@ -491,7 +492,7 @@ struct OnboardingView: View {
                     HStack {
                         Image(systemName: selectedDialect == dialect ? "checkmark.circle.fill" : "circle")
                             .foregroundColor(selectedDialect == dialect ? .accentColor : .secondary)
-                        Text(dialect)
+                        Text(LocalizedStringKey(dialect))
                             .font(.body)
                             .lineLimit(1)
                     }
@@ -799,7 +800,7 @@ struct OnboardingView: View {
         .accessibilityHint(actionButtonHint)
     }
 
-    private var actionButtonHint: String {
+    private var actionButtonHint: LocalizedStringKey {
         switch currentStep {
         case .overview:
             "Double tap to begin the setup process"
@@ -827,25 +828,25 @@ struct OnboardingView: View {
     private var actionButtonTitle: String {
         switch currentStep {
         case .overview:
-            "Get Started"
+            DisplayLanguage.formatted("Get Started")
         case .welcome:
-            "Open System Settings…"
+            DisplayLanguage.formatted("Open System Settings…")
         case .permissionRequest:
-            "Reopen Permission Guide…"
+            DisplayLanguage.formatted("Reopen Permission Guide…")
         case .verification:
-            "Continue"
+            DisplayLanguage.formatted("Continue")
         case .launchAtLogin:
-            "Continue"
+            DisplayLanguage.formatted("Continue")
         case .writingEnhancements:
-            "Continue"
+            DisplayLanguage.formatted("Continue")
         case .languageDetection:
-            "Continue"
+            DisplayLanguage.formatted("Continue")
         case .websiteExclusion:
-            "Continue"
+            DisplayLanguage.formatted("Continue")
         case .gettingStarted:
-            "" // Tutorial has its own navigation
+            DisplayLanguage.formatted("") // Tutorial has its own navigation
         case .sponsoring:
-            "Finish Setup"
+            DisplayLanguage.formatted("Finish Setup")
         }
     }
 
@@ -983,17 +984,17 @@ private struct FeatureRow: View {
                 .accessibilityHidden(true) // Icon is decorative
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.body)
                     .fontWeight(.semibold)
 
-                Text(description)
+                Text(LocalizedStringKey(description))
                     .font(.subheadline)
                     .foregroundColor(.secondary)
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title): \(description)")
+        .accessibilityLabel(Text(LocalizedStringKey(title)) + Text(", ") + Text(LocalizedStringKey(description)))
     }
 }
 
@@ -1009,12 +1010,12 @@ private struct FeatureCard: View {
                 .foregroundColor(.accentColor)
                 .accessibilityHidden(true)
 
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.subheadline)
                 .fontWeight(.semibold)
                 .multilineTextAlignment(.center)
 
-            Text(description)
+            Text(LocalizedStringKey(description))
                 .font(.caption)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -1027,7 +1028,7 @@ private struct FeatureCard: View {
         .background(Color.secondary.opacity(0.1))
         .cornerRadius(10)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title): \(description)")
+        .accessibilityLabel(Text(LocalizedStringKey(title)) + Text(", ") + Text(LocalizedStringKey(description)))
     }
 }
 

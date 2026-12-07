@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "Перевірте поточний редактор локально за допомогою додатку TextWarden для Mac. Використовуйте меню у панелі інструментів, щоб перевірити поточну сторінку."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "Порада з граматики: $1"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "Поради з граматики: $1"
+  },
+  "ui_1_hour": {
+    "message": "1 година"
+  },
+  "ui_1_style_suggestion": {
+    "message": "Стилістична порада: $1"
+  },
+  "ui_1_style_suggestions": {
+    "message": "Стилістичні поради: $1"
+  },
+  "ui_1_suggestion": {
+    "message": "Пропозиція: $1"
+  },
+  "ui_1_suggestions": {
+    "message": "Пропозиції: $1"
+  },
+  "ui_24_hours": {
+    "message": "24 години"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "Додайте більше тексту, щоб розрахувати рівень читаності"
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "Усі сторінки на $1"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "Всі сторінки цього сайту"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence вимагає macOS 26 або новішої."
+  },
+  "ui_check_this_page": {
+    "message": "Перевіряти текст на цій сторінці"
+  },
+  "ui_checking_enabled": {
+    "message": "Перевірку ввімкнено"
+  },
+  "ui_checking_is_paused": {
+    "message": "Перевірка призупинена"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "Перевірка призупинена для цього сторінки."
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "Перевірка призупинена для цього сайту."
+  },
+  "ui_checking_locally": {
+    "message": "Перевірка на цьому пристрої…"
+  },
+  "ui_checking_page_availability": {
+    "message": "Перевірка доступності сторінки..."
+  },
+  "ui_checking_style_clarity": {
+    "message": "Перевірка стилю та чіткості…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "клацніть у підтримуваному полі тексту."
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "Натисніть на підтримуваний поле тексту спочатку."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "Закрийте відкритий діалог, потім спробуйте цю пропозицію ще раз."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "Підключено до програми для Mac"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Підключення до Mac-прикладу…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "Підключення до TextWarden…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "Підключення до додатку TextWarden на цьому Mac…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "Проводити перенос — правий клік для налаштувань TextWarden"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "Увімкніть читаність у налаштуваннях TextWarden."
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "Увімкніть перевірку стилю у налаштуваннях TextWarden"
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "Додаток $1 · Mac-додаток $2 (версія $3). Встановіть обидва з одного випуску."
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "Перевірка граматики призупинена для всіх додатків."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "Перевірка граматики призупинена при більш ніж $1 символів. Зменшіть текст, щоб продовжити."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Мак-додаток недоступний"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "Керуйте правилом, яке призупинює цей сайт…"
+  },
+  "ui_more": {
+    "message": "Більше"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "Граматичних помилок не знайдено"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "Немає граматичних пропозицій"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "Немає запропонованих переписувань."
+  },
+  "ui_no_style_suggestions": {
+    "message": "Жодних пропозицій стилю"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "Ще немає запропонованих варіантів."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Відкрийте TextWarden з панелі інструментів браузера."
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "Відкрити TextWarden і з'єднати ще раз"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "Відкрити налаштування TextWarden…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "Відкрийте TextWarden. Додаток з'єднається знову, коли стан з'єднання браузера стане готовим."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "Відкрити для перевірки тексту на сторінці"
+  },
+  "ui_page_controls": {
+    "message": "Параметри сторінки"
+  },
+  "ui_pause_this_website": {
+    "message": "Призупинити перевірку на цьому сайті"
+  },
+  "ui_pause_website_checking": {
+    "message": "Призупинити перевірку сайту"
+  },
+  "ui_paused": {
+    "message": "Пауза"
+  },
+  "ui_paused_everywhere": {
+    "message": "Призупинено повсюдно"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "Призупинено в цьому браузері"
+  },
+  "ui_paused_on_this_page": {
+    "message": "Призупинено на цій сторінці"
+  },
+  "ui_paused_on_this_website": {
+    "message": "Призупинено на цьому сайті"
+  },
+  "ui_paused_until_1": {
+    "message": "Призупинено до $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "Паузовано до повторного запуску"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "Повторне з'єднання з TextWarden…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Перезавантажте цю сторінку, потім відкрийте TextWarden з панелі інструментів браузера"
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "Перезавантажте цю сторінку, щоб з'єднатися з TextWarden."
+  },
+  "ui_resume_in_1": {
+    "message": "Продовжити в $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "Продовжити у браузері"
+  },
+  "ui_resume_website": {
+    "message": "Продовжити сайт"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "Поверніться до цього редактора і спробуйте ще раз. Нічого не було змінено."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "Поверніться до браузера, щоб відкрити цю пропозицію."
+  },
+  "ui_rewrite_cancelled": {
+    "message": "Відмовлено від переписування."
+  },
+  "ui_rewriting_locally": {
+    "message": "Переписування локально…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Виберіть коротший відрізок для Apple Intelligence."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "Виберіть текст у підтримуваному редакторі."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "Виберіть текст для перепису."
+  },
+  "ui_show_underlines": {
+    "message": "Показувати підкреслення"
+  },
+  "ui_style_clarity": {
+    "message": "Стиль і ясність"
+  },
+  "ui_suggestions": {
+    "message": "Пропозиції"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "Параметри браузера в TextWarden"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden не відповів."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden від’єднаний. Клацніть по іншому редактору або почніть тиражувати, щоб з’єднати"
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden від’єднаний. Перезавантажте цю сторінку, щоб з’єднатися."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden не відповідає. Відкрийте додаток або виберіть Пов’язати."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden не відповідає. Відкрийте додаток, щоб з'єднатися."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden не відповідає. Наряджені інструменти недоступні. Відкрийте додаток і спробуйте ще раз."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "TextWarden припинено для цього сторінки."
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden припинено в $1."
+  },
+  "ui_textwarden_page_options": {
+    "message": "Опції сторінки TextWarden"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden було оновлено. Перезавантажте цю сторінку, щоб з'єднатися."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "Інструменти написання TextWarden"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "Додаток не зміг з'єднатися. Закрийте та відкрийте це меню на звичайному веб-сторінці."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "Розширення було оновлено. Закрийте та відкрийте це меню знову."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "Текст змінився. Чекайте оновлені пропозиції."
+  },
+  "ui_this_browser": {
+    "message": "цей браузер"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "Цей редактор не може застосувати виправлення безпечно."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "Цей додаток не може використовувати вбудований хост. Встановіть додаток, що надається разом із TextWarden."
+  },
+  "ui_this_page": {
+    "message": "Ця сторінка"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "Ця сторінка не дозволяє TextWarden. Відкрийте звичайну сторінку, щоб використовувати інструменти для написання."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "Забагато запропонованих варіантів для відображення. Перевірте коротший фрагмент."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "Недоступно на цій сторінці"
+  },
+  "ui_until_resumed": {
+    "message": "До відновлення"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "Використовуйте коротший текст для стилю та чіткості."
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "Використовується вибраний засіб перевірки граматики"
+  },
+  "ui_website_paused": {
+    "message": "Сайт припинено"
+  },
+  "ui_website_settings": {
+    "message": "Параметри сайту"
+  }
+}

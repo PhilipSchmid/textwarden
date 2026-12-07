@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "تحقق من المحرر الحالي محليًا باستخدام تطبيق TextWarden للماك. استخدم قائمة الأدوات لفحص الصفحة الحالية."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "$1 توصية قواعد لغوية"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "اقتراحات القواعد: $1"
+  },
+  "ui_1_hour": {
+    "message": "ساعة واحدة"
+  },
+  "ui_1_style_suggestion": {
+    "message": "اقتراح نمط: $1"
+  },
+  "ui_1_style_suggestions": {
+    "message": "اقتراحات الأسلوب: $1"
+  },
+  "ui_1_suggestion": {
+    "message": "اقتراح بقيمة $1"
+  },
+  "ui_1_suggestions": {
+    "message": "الاقتراحات: $1"
+  },
+  "ui_24_hours": {
+    "message": "24 ساعة"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "أضف نصًا إضافيًا لحساب مستوى قابلية القراءة"
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "جميع الصفحات على $1"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "جميع الصفحات في هذا الموقع"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "تطلب Apple Intelligence نظام macOS 26 أو أحدث."
+  },
+  "ui_check_this_page": {
+    "message": "تدقيق هذه الصفحة"
+  },
+  "ui_checking_enabled": {
+    "message": "التدقيق مفعّل"
+  },
+  "ui_checking_is_paused": {
+    "message": "التحقق مُجمد"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "التحقق مُجمَّد لصفحة هذه."
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "التحقق مُوقف للصفحة الحالية."
+  },
+  "ui_checking_locally": {
+    "message": "جارٍ التدقيق محليًا…"
+  },
+  "ui_checking_page_availability": {
+    "message": "فحص توافر الصفحة..."
+  },
+  "ui_checking_style_clarity": {
+    "message": "التحقق من الأسلوب والوضوح..."
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "انقر على حقل نص مدعوم."
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "انقر على حقل نص مدعوم أولاً."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "أغلق المحادثة المفتوحة، ثم جرّب هذه التوصية مرة أخرى."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "متصل بتطبيق Mac"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "الاتصال بتطبيق Mac..."
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "الاتصال بـ TextWarden…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "الاتصال بتطبيق TextWarden على هذا Mac…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "جر للإعادة الترتيب · اضغط بزر الماوس الأيمن لخيارات TextWarden"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "أعد تفعيل وظيفة القابلية في إعدادات TextWarden."
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "أعد تفعيل تحقق النمط في إعدادات TextWarden."
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "التوسعة $1 · تطبيق Mac $2 (الإصدار $3). تثبيت كلاهما من نفس الإصدار."
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "تم تجميد تحقق القواعد لجميع التطبيقات."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "تراجع فحص النحو فوق $1 حرفًا."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "التطبيق غير متوفر على ماك"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "إدارة القاعدة التي توقف هذه الموقع…"
+  },
+  "ui_more": {
+    "message": "أكثر"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "لم يُعثر على أخطاء نحوية"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "لا توجد اقتراحات نحوية"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "لا توجد توصية بتعديل."
+  },
+  "ui_no_style_suggestions": {
+    "message": "لا توجد اقتراحات لأسلوب الكتابة"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "لا توجد اقتراحات متاحة حاليًا."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "افتح TextWarden من شريط الأداة في متصفحك."
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "افتح TextWarden واتصل مجددًا"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "فتح إعدادات TextWarden…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "افتح TextWarden. سيعود التوسعة للاتصال عندما تكون الاتصال بجهاز المتصفح جاهزًا."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "افتح لتدقيق هذه الصفحة"
+  },
+  "ui_page_controls": {
+    "message": "خيارات الصفحة"
+  },
+  "ui_pause_this_website": {
+    "message": "إيقاف التدقيق مؤقتًا في هذا الموقع"
+  },
+  "ui_pause_website_checking": {
+    "message": "إيقاف تدقيق الموقع مؤقتًا"
+  },
+  "ui_paused": {
+    "message": "مُجمَّد"
+  },
+  "ui_paused_everywhere": {
+    "message": "مُوقف في كل الأماكن"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "مُوقوف في هذا المتصفح"
+  },
+  "ui_paused_on_this_page": {
+    "message": "تم التوقف على هذه الصفحة"
+  },
+  "ui_paused_on_this_website": {
+    "message": "مُوقوف على هذا الموقع"
+  },
+  "ui_paused_until_1": {
+    "message": "مُجمَّد حتى $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "مُوقف حتى التحديث"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "يتم الاتصال مجددًا بـ TextWarden..."
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "أعد تحميل هذه الصفحة، ثم افتح TextWarden من شريط أدوات المتصفح."
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "إعادة تحميل الصفحة لربط TextWarden."
+  },
+  "ui_resume_in_1": {
+    "message": "استمرار في $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "استمرار في المتصفح"
+  },
+  "ui_resume_website": {
+    "message": "استمرار الموقع"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "أعد تصفح هذا المحرر وحاول مرة أخرى. لم يتم تغيير أي شيء."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "أعد الذهاب إلى متصفحك لفتح هذه التسجيل."
+  },
+  "ui_rewrite_cancelled": {
+    "message": "التعديل تم إلغاؤه."
+  },
+  "ui_rewriting_locally": {
+    "message": "الكتابة محليًا…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "اختر فقرة أقصر لـ Apple Intelligence."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "اختر النص في محرر مدعوم."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "اختر النص لتعديله"
+  },
+  "ui_show_underlines": {
+    "message": "إظهار خطوط تحت الأخطاء"
+  },
+  "ui_style_clarity": {
+    "message": "الأسلوب والوضوح"
+  },
+  "ui_suggestions": {
+    "message": "الاقتراحات"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "إعدادات المتصفح في TextWarden"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "لم يرد TextWarden."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "تم تفكيك TextWarden. اضغط على محرر آخر أو اكتب لربطه مجددًا."
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "تم اتصال TextWarden. جرّب إعادة تحميل هذه الصفحة للاتصال."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "لا يرد TextWarden. افتح التطبيق أو اختر \"الاتصال مجددًا\"."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden لا يستجيب. افتح التطبيق للاتصال مجددًا."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden غير متجاوب. أدوات الكتابة غير متاحة. افتح التطبيق وحاول مرة أخرى."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "تم توقف TextWarden لهذا الصفحة."
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "تم توقف TextWarden في $1."
+  },
+  "ui_textwarden_page_options": {
+    "message": "خيارات صفحة TextWarden"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "تم تحديث TextWarden. اعيد تحميل هذه الصفحة للاتصال."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "أداة كتابة TextWarden"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "لم يُكُن التوسعة قادرة على الاتصال. اغلق وافتح هذا القائمة مرة أخرى على صفحة ويب عادية."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "تم تحديث التوسعة. اغلق وافتح هذه القائمة مرة أخرى."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "تغير النص. انتظر اقتراحات محدثة."
+  },
+  "ui_this_browser": {
+    "message": "المتصفح هذا"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "لا يمكن للوحة التحرير تطبيق التصحيح بسلام."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "لا يمكن لهذا التوسعة استخدام المضيف المدمج. يجب تثبيت التوسعة المقدمة مع TextWarden."
+  },
+  "ui_this_page": {
+    "message": "هذه الصفحة"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "هذه الصفحة لا تسمح بـ TextWarden. افتح صفحة ويب عادية لاستخدام أدوات الكتابة."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "عدد كبير جدًا من التساؤلات لعرضها في نفس الوقت. تحقق من قسم أقصر."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "غير متاحة على هذه الصفحة"
+  },
+  "ui_until_resumed": {
+    "message": "حتى استئناف التدقيق"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "استخدم نصًا أقصر لتحسين النمط والوضوح."
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "يستخدم محرّك التدقيق الذي اخترته"
+  },
+  "ui_website_paused": {
+    "message": "الصفحة متوقفة"
+  },
+  "ui_website_settings": {
+    "message": "إعدادات الموقع"
+  }
+}

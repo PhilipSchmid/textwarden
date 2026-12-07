@@ -94,13 +94,13 @@ extension View {
 enum AccessibilityAnnouncement {
     /// Post an accessibility announcement for screen readers
     static func post(_ message: String, priority _: AccessibilityAnnouncementPriority = .high) {
-        AccessibilityNotification.Announcement(message).post()
+        AccessibilityNotification.Announcement(DisplayLanguage.text(message)).post()
     }
 
     /// Post an announcement after a delay (useful for state changes)
     static func postDelayed(_ message: String, delay: TimeInterval = TimingConstants.accessibilityAnnounce) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-            AccessibilityNotification.Announcement(message).post()
+            AccessibilityNotification.Announcement(DisplayLanguage.text(message)).post()
         }
     }
 }

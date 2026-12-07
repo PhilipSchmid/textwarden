@@ -106,6 +106,32 @@ final class SettingsSearchTests: XCTestCase {
         }
     }
 
+    func testSettingsRebuildsSplitViewWhenLanguageChangesDirection() async throws {
+        let controller = PreferencesWindowController()
+        func settings(_ direction: LayoutDirection) -> some View {
+            PreferencesView(controller: controller).environment(\.layoutDirection, direction)
+        }
+        let host = NSHostingController(rootView: settings(.leftToRight))
+        let window = NSWindow(contentViewController: host)
+        window.setContentSize(NSSize(width: 920, height: 650))
+        func split(in view: NSView) -> NSSplitView? {
+            if let split = view as? NSSplitView { return split }
+            return view.subviews.lazy.compactMap { split(in: $0) }.first
+        }
+        var previous: NSSplitView?
+        for direction in [LayoutDirection.leftToRight, .rightToLeft, .leftToRight] {
+            host.rootView = settings(direction)
+            for _ in 0 ..< 50 {
+                host.view.layoutSubtreeIfNeeded()
+                if let current = split(in: host.view), current !== previous { break }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            let current = try XCTUnwrap(split(in: host.view))
+            XCTAssertFalse(current === previous)
+            previous = current
+        }
+    }
+
     func testDeepSearchResultsScrollIntoView() async throws {
         let controller = PreferencesWindowController()
         let host = NSHostingController(rootView: PreferencesView(controller: controller))

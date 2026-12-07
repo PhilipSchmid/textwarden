@@ -24,9 +24,9 @@ enum MilestoneType: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .activeDays: "Active Days"
-        case .appliedFixes: "Fixes Applied"
-        case .styleSuggestions: "Style Improvements"
+        case .activeDays: DisplayLanguage.formatted("Active Days")
+        case .appliedFixes: DisplayLanguage.formatted("Fixes Applied")
+        case .styleSuggestions: DisplayLanguage.formatted("Style Improvements")
         }
     }
 
@@ -67,23 +67,23 @@ struct Milestone: Codable, Hashable, Identifiable {
         switch type {
         case .activeDays:
             switch threshold {
-            case 30: "A full month of polished prose!"
-            case 90: "Three months of writing excellence!"
-            case 365: "A whole year of flawless writing!"
-            default: "\(threshold) days of great writing!"
+            case 30: DisplayLanguage.formatted("A full month of polished prose!")
+            case 90: DisplayLanguage.formatted("Three months of writing excellence!")
+            case 365: DisplayLanguage.formatted("A whole year of flawless writing!")
+            default: DisplayLanguage.formatted("\(threshold) days of great writing!")
             }
         case .appliedFixes:
             switch threshold {
-            case 100: "100 errors fixed!"
-            case 500: "500 corrections made!"
-            case 1000: "1,000 improvements applied!"
-            default: "\(threshold) fixes applied!"
+            case 100: DisplayLanguage.formatted("100 errors fixed!")
+            case 500: DisplayLanguage.formatted("500 corrections made!")
+            case 1000: DisplayLanguage.formatted("1,000 improvements applied!")
+            default: DisplayLanguage.formatted("\(threshold) fixes applied!")
             }
         case .styleSuggestions:
             switch threshold {
-            case 50: "50 clearer sentences!"
-            case 200: "200 polished phrases!"
-            default: "\(threshold) style enhancements!"
+            case 50: DisplayLanguage.formatted("50 clearer sentences!")
+            case 200: DisplayLanguage.formatted("200 polished phrases!")
+            default: DisplayLanguage.formatted("\(threshold) style enhancements!")
             }
         }
     }
@@ -91,10 +91,10 @@ struct Milestone: Codable, Hashable, Identifiable {
     /// Headline for the celebration card
     var headline: String {
         switch threshold {
-        case 1 ... 25: "Great Start!"
-        case 26 ... 100: "Impressive Progress!"
-        case 101 ... 500: "Amazing Achievement!"
-        default: "Legendary Milestone!"
+        case 1 ... 25: DisplayLanguage.formatted("Great Start!")
+        case 26 ... 100: DisplayLanguage.formatted("Impressive Progress!")
+        case 101 ... 500: DisplayLanguage.formatted("Amazing Achievement!")
+        default: DisplayLanguage.formatted("Legendary Milestone!")
         }
     }
 }

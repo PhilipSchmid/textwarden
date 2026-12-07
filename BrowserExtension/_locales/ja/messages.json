@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "現行の編集者を現地でチェックする Mac TextWarden アプリで、ツールバーメニューを使用して現行のページをチェックします。"
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "$1 文法の提案"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "文法の提案：$1"
+  },
+  "ui_1_hour": {
+    "message": "1時間"
+  },
+  "ui_1_style_suggestion": {
+    "message": "$1 スタイルの提案"
+  },
+  "ui_1_style_suggestions": {
+    "message": "文体の提案：$1"
+  },
+  "ui_1_suggestion": {
+    "message": "$1の提案"
+  },
+  "ui_1_suggestions": {
+    "message": "提案：$1"
+  },
+  "ui_24_hours": {
+    "message": "24時間"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "より多くのテキストを追加して、読みやすさを計算します。"
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "$1のすべてのページ"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "このウェブサイトのすべてのページ"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence は macOS 26 またはそれ以降を必要とします。"
+  },
+  "ui_check_this_page": {
+    "message": "このページの文章をチェック"
+  },
+  "ui_checking_enabled": {
+    "message": "チェックはオンです"
+  },
+  "ui_checking_is_paused": {
+    "message": "確認が一時停止されています"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "このページでは確認が一時停止されています。"
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "このウェブサイトのチェックは一時停止されています。"
+  },
+  "ui_checking_locally": {
+    "message": "このデバイスでチェック中…"
+  },
+  "ui_checking_page_availability": {
+    "message": "利用可能かどうかを確認中…"
+  },
+  "ui_checking_style_clarity": {
+    "message": "スタイル・明瞭性をチェック中…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "サポートされているテキストフィールドをクリックしてください"
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "サポートされているテキストフィールドをまずクリックしてください。"
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "開いているダイアログを閉じ、この提案を再試行してください。"
+  },
+  "ui_connected_to_mac_app": {
+    "message": "Macアプリに接続済み"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Macアプリに接続中…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "TextWarden に接続する"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "この Mac で TextWarden アプリに接続すると、"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "リポジションにドライブ · 右クリックして TextWarden オプション"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "TextWarden 設定で読みやすさを可能にします。"
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "スタイルチェックを TextWarden 設定で有効にします。"
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "拡張機能 $1 · Macアプリ $2（バージョン $3）。同じリリースから両方をインストールします。"
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "すべてのアプリで文法チェックが一時停止されています。"
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "文法チェックは$1文字以上で休憩します。"
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Macアプリは利用できません"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "このウェブサイトのルールを管理しています…"
+  },
+  "ui_more": {
+    "message": "もっと"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "文法上の問題は見つかりませんでした"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "文法の修正候補はありません"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "リライトの提案はありません。"
+  },
+  "ui_no_style_suggestions": {
+    "message": "スタイルの提案はありません"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "まだ提案が利用できません。"
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "ブラウザのツールバーから TextWarden を開きます。"
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "オープン TextWarden & 再接続"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "TextWarden の設定を開く…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "TextWarden を開きます。ブラウザの接続が準備されると、拡張機能が再接続されます。"
+  },
+  "ui_open_to_check_this_page": {
+    "message": "開いてこのページの文章をチェック"
+  },
+  "ui_page_controls": {
+    "message": "ページの設定"
+  },
+  "ui_pause_this_website": {
+    "message": "このサイトのチェックを一時停止"
+  },
+  "ui_pause_website_checking": {
+    "message": "サイトのチェックを一時停止"
+  },
+  "ui_paused": {
+    "message": "一時停止"
+  },
+  "ui_paused_everywhere": {
+    "message": "すべてで一時停止"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "このブラウザで一時停止"
+  },
+  "ui_paused_on_this_page": {
+    "message": "このページで一時停止中"
+  },
+  "ui_paused_on_this_website": {
+    "message": "このウェブサイトで一時停止"
+  },
+  "ui_paused_until_1": {
+    "message": "$1まで待機中"
+  },
+  "ui_paused_until_resumed": {
+    "message": "一時停止（再開まで）"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "TextWarden に再接続する"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "このページを再ロードして、ブラウザのツールバーからTextWardenを開きます。"
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "このページを再ロードして、TextWarden を再接続します。"
+  },
+  "ui_resume_in_1": {
+    "message": "$1で再開"
+  },
+  "ui_resume_in_browser": {
+    "message": "ブラウザで再開"
+  },
+  "ui_resume_website": {
+    "message": "ウェブサイトの再開"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "このエディタに戻って再試してください。変更はありませんでした。"
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "ブラウザに戻ってこの提案を開くください。"
+  },
+  "ui_rewrite_cancelled": {
+    "message": "リライトを中止しました。"
+  },
+  "ui_rewriting_locally": {
+    "message": "ローカルでリライト中…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Apple Intelligence より短い通路を選択します。"
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "サポートされているエディタでテキストを選択してください。"
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "変更したいテキストを選択してください。"
+  },
+  "ui_show_underlines": {
+    "message": "下線を表示"
+  },
+  "ui_style_clarity": {
+    "message": "文体と明瞭さ"
+  },
+  "ui_suggestions": {
+    "message": "候補"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "TextWardenのブラウザ設定"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden 返信されていません。"
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden 無接続. 再接続するには別の編集者またはタップをクリックします。"
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden 無接続. このページを再ロードして再接続します。"
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden は返信されていません. アプリを開くか、再接続を選択します。"
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden は返信されていません. アプリを開いて再接続します。"
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden は返信されません. 書き込みツールは利用できません. アプリを開いて再度試してみてください。"
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "TextWardenはこのページで休憩しています。"
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWardenは$1で休憩しています。"
+  },
+  "ui_textwarden_page_options": {
+    "message": "TextWarden ページのオプション"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden 更新されました. このページを再起動するために再起動します。"
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "TextWarden 書き込みツール"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "拡張機能が接続できませんでした。通常のウェブページを開いてからこのメニューを再開してください。"
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "拡張機能が更新されました。このメニューを閉じて再開してください。"
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "テキストが変更されました。更新された提案を待つことになります。"
+  },
+  "ui_this_browser": {
+    "message": "このブラウザ"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "このエディタは修正を安全に適用できませんでした。"
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "この拡張子は、先住民のホストを使用することはできません. TextWarden で提供された拡張子をインストールします。"
+  },
+  "ui_this_page": {
+    "message": "このページ"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "このページでは TextWarden を使用できません。通常のウェブページを開いて書き込みツールを使用してください。"
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "一括で表示できる提案が多すぎます。短いセクションを選択してください。"
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "このページでは利用できません"
+  },
+  "ui_until_resumed": {
+    "message": "再開するまで"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "スタイルと明瞭性のために短い文章を使用"
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "選択した文法チェックエンジンを使用します"
+  },
+  "ui_website_paused": {
+    "message": "サイトは一時停止中"
+  },
+  "ui_website_settings": {
+    "message": "ウェブサイトの設定"
+  }
+}

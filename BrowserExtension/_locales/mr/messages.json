@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "TextWarden Mac ॲपसह सध्याच्या एडिटरची स्थानिक पातळीवर तपासणी करा. सध्याचे पेज तपासण्यासाठी टूलबार मेनू वापरा."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "$1 व्याकरण सूचना"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "$1 व्याकरण सूचना"
+  },
+  "ui_1_hour": {
+    "message": "१ तास"
+  },
+  "ui_1_style_suggestion": {
+    "message": "$1 शैली सुचवण"
+  },
+  "ui_1_style_suggestions": {
+    "message": "$1 शैली सुचवा"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 सूचना"
+  },
+  "ui_1_suggestions": {
+    "message": "$1 सूचना"
+  },
+  "ui_24_hours": {
+    "message": "२४ तास"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "वाचनीयता (readability) मोजण्यासाठी अधिक मजकूर जोडा."
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "$1 वरील सर्व पाने"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "या वेबसाइटवरील सर्व पेजेस"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence साठी macOS 26 किंवा त्यापुढील आवृत्ती आवश्यक आहे."
+  },
+  "ui_check_this_page": {
+    "message": "हे पृष्ठ तपासा"
+  },
+  "ui_checking_enabled": {
+    "message": "तपासणी सुरू आहे"
+  },
+  "ui_checking_is_paused": {
+    "message": "तपासणी थांबवली आहे"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "या पृष्ठासाठी तपासणी थांबवली आहे."
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "या वेबसाइटसाठी तपासणी थांबवली आहे."
+  },
+  "ui_checking_locally": {
+    "message": "स्थानिक पातळीवर तपासले जात आहे…"
+  },
+  "ui_checking_page_availability": {
+    "message": "पेजची उपलब्धता तपासत आहे…"
+  },
+  "ui_checking_style_clarity": {
+    "message": "शैली आणि स्पष्टता तपासत आहे…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "समर्थित टेक्स्ट फील्डवर क्लिक करा."
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "प्रथम सपोर्टेड टेक्स्ट फील्डवर क्लिक करा."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "उघडलेले संवाद (dialog) बंद करा, त्यानंतर ही सूचना पुन्हा वापरून पहा."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "Mac अ‍ॅपशी जोडलेले आहे"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Mac ॲपशी कनेक्ट होत आहे…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "TextWarden शी कनेक्ट होत आहे…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "या Mac वरील TextWarden ॲपशी कनेक्ट होत आहे…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "जागा बदलण्यासाठी ड्रॅग करा · TextWarden पर्यायांसाठी राईट-क्लिक करा"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "TextWarden सेटिंग्जमध्ये Readability सक्षम करा."
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "TextWarden सेटिंग्जमध्ये Style checking सक्षम करा."
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "Extension $1 · Mac app $2 (build $3). दोन्ही एकाच रिलीजमधून इंस्टॉल करा."
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "सर्व ॲप्लिकेशन्ससाठी व्याकरण तपासणी (Grammar checking) थांबवली आहे."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "व्याकरण तपासणी $1 पेक्षा जास्त अक्षरांच्या बाबतीत थांबते. पुन्हा सुरू करण्यासाठी मजकूर लहान करा."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Mac ॲप उपलब्ध नाही"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "या वेबसाइटला थांबवणारा नियम व्यवस्थापित करा…"
+  },
+  "ui_more": {
+    "message": "अधिक"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "व्याकरणाच्या कोणत्याही समस्या आढळल्या नाहीत"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "व्याकरणाचे कोणतेही सुचवलेले बदल नाहीत"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "पुनर्लेखनासाठी कोणतेही पर्याय सुचवले नाहीत."
+  },
+  "ui_no_style_suggestions": {
+    "message": "शैलीसाठी कोणतेही सजेशन्स नाहीत"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "अद्याप कोणतेही सजेशन्स उपलब्ध नाहीत."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "तुमच्या ब्राउझरच्या टूलबारमधून TextWarden उघडा."
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "TextWarden उघडा आणि पुन्हा कनेक्ट करा"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "TextWarden सेटिंग्ज उघडा…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "TextWarden उघडा. ब्राउझर कनेक्शन तयार झाल्यावर एक्स्टेंशन पुन्हा कनेक्ट होईल."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "ही صفحه तपासण्यासाठी उघडा"
+  },
+  "ui_page_controls": {
+    "message": "पेज कंट्रोल्स"
+  },
+  "ui_pause_this_website": {
+    "message": "या वेबसाइटवर तपासणी थांबवा"
+  },
+  "ui_pause_website_checking": {
+    "message": "वेबसाइट तपासणे थांबवा"
+  },
+  "ui_paused": {
+    "message": "विराम"
+  },
+  "ui_paused_everywhere": {
+    "message": "सर्वत्र थांबवले"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "या ब्राउझरमध्ये थांबवले आहे"
+  },
+  "ui_paused_on_this_page": {
+    "message": "या पेजवर थांबवले आहे"
+  },
+  "ui_paused_on_this_website": {
+    "message": "या वेबसाइटवर थांबवले आहे"
+  },
+  "ui_paused_until_1": {
+    "message": "$1 पर्यंत थांबवले आहे"
+  },
+  "ui_paused_until_resumed": {
+    "message": "पुन्हा सुरू करेपर्यंत थांबवले आहे"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "TextWarden शी पुन्हा कनेक्ट होत आहे…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "ही पेज पुन्हा लोड करा, त्यानंतर तुमच्या ब्राउझरच्या टूलबारमधून TextWarden उघडा."
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "TextWarden पुन्हा कनेक्ट करण्यासाठी ही पेज रीलोड करा."
+  },
+  "ui_resume_in_1": {
+    "message": "$1 मध्ये पुन्हा सुरू करा"
+  },
+  "ui_resume_in_browser": {
+    "message": "ब्राउझरमध्ये पुन्हा सुरू करा"
+  },
+  "ui_resume_website": {
+    "message": "वेबसाइटवर पुन्हा जा"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "या एडिटरवर परत या आणि पुन्हा प्रयत्न करा. काहीही बदलले नाही."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "ही सूचना उघडण्यासाठी तुमच्या ब्राउझरवर परत जा."
+  },
+  "ui_rewrite_cancelled": {
+    "message": "पुनर्लेखन रद्द केले."
+  },
+  "ui_rewriting_locally": {
+    "message": "स्थानिक पातळीवर पुनर्लेखन सुरू आहे…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Apple Intelligence साठी लहान उतारा निवडा."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "सपोर्टेड एडिटरमध्ये मजकूर निवडा."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "पुन्हा लिहिण्यासाठी मजकूर निवडा."
+  },
+  "ui_show_underlines": {
+    "message": "शब्दांखालील रेषा दाखवा"
+  },
+  "ui_style_clarity": {
+    "message": "स्टाईल आणि स्पष्टता"
+  },
+  "ui_suggestions": {
+    "message": "सूचना"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "TextWarden च्या ब्राउझर सेटिंग्ज"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden कडून प्रतिसाद मिळाला नाही."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden डिस्कनेक्ट झाले आहे. पुन्हा कनेक्ट करण्यासाठी दुसरा एडिटर निवडा किंवा टाईप करा."
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden डिस्कनेक्ट झाले आहे. पुन्हा कनेक्ट करण्यासाठी ही पेज रीलोड करा."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden प्रतिसाद देत नाहीये. ॲप उघडा किंवा Reconnect निवडा."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden प्रतिसाद देत नाहीये. पुन्हा कनेक्ट करण्यासाठी ॲप उघडा."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden प्रतिसाद देत नाहीये. रायटिंग टूल्स उपलब्ध नाहीत. ॲप उघडा आणि पुन्हा प्रयत्न करा."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "या पेजसाठी TextWarden थांबवले आहे."
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden $1 मध्ये थांबवला आहे."
+  },
+  "ui_textwarden_page_options": {
+    "message": "TextWarden पेज पर्याय"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden अपडेट झाले आहे. पुन्हा कनेक्ट करण्यासाठी ही पेज रीलोड करा."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "TextWarden रायटिंग टूल्स"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "एक्स्टेंशन कनेक्ट होऊ शकले नाही. कृपया एखादे सामान्य वेब पेज उघडा आणि हे मेनू पुन्हा उघडा."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "एक्स्टेंशन अपडेट झाले आहे. हे मेनू बंद करा आणि पुन्हा उघडा."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "मजकूर बदलला आहे. अपडेटेड सूचनांसाठी प्रतीक्षा करा."
+  },
+  "ui_this_browser": {
+    "message": "हा ब्राउझर"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "हे एडिटर सुरक्षितपणे सुधारणा लागू करू शकले नाही."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "हे एक्स्टेंशन नेटिव्ह होस्ट वापरू शकत नाही. TextWarden सोबत पुरवलेले एक्स्टेंशन इंस्टॉल करा."
+  },
+  "ui_this_page": {
+    "message": "ही पाने"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "हे पेज TextWarden ला परवानगी देत नाही. रायटिंग टूल्स वापरण्यासाठी कृपया एखादे सामान्य वेब पेज उघडा."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "एकाच वेळी दाखवण्यासाठी खूप जास्त सूचना आहेत. कृपया लहान विभाग तपासा."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "या पेजवर उपलब्ध नाही"
+  },
+  "ui_until_resumed": {
+    "message": "पुन्हा सुरू करेपर्यंत"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "Style & Clarity साठी लहान उतारा वापरा."
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "तुम्ही निवडलेले व्याकरण इंजिन वापरले जाते"
+  },
+  "ui_website_paused": {
+    "message": "या वेबसाइटवर तपासणी थांबवली आहे"
+  },
+  "ui_website_settings": {
+    "message": "वेबसाइट सेटिंग्ज"
+  }
+}

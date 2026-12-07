@@ -81,6 +81,7 @@ logs: ## Watch app logs
 ##@ Testing
 
 test: test-rust test-swift test-e2e-tools test-browser ## Run the default local tests
+	@python3 -B Scripts/check-localizations.py
 
 test-browser: ## Run browser extension checks (requires Node.js)
 	@node --check BrowserExtension/content.js
@@ -200,6 +201,7 @@ ci-check: ## Run CI checks locally (use before pushing)
 	@echo ""
 	@echo "$(YELLOW)[4/7] Running SwiftLint...$(NC)"
 	@swiftlint lint --quiet Sources Tests
+	@python3 -B Scripts/check-localizations.py
 	@python3 -B Scripts/test_cpu_check.py
 	@echo "$(GREEN)✅ OK$(NC)"
 	@echo ""
@@ -334,7 +336,12 @@ help-book: ## Build Help Book from markdown documentation
 	@mkdir -p $(HELP_DIR)/docs/screenshots
 	@cp docs/screenshots/settings-general.webp docs/screenshots/settings-general-dark.webp \
 		docs/screenshots/settings-languagetool.webp docs/screenshots/settings-languagetool-dark.webp $(HELP_DIR)/docs/screenshots/
+	@python3 Scripts/localize-help.py
 	@echo "  Building help index..."
 	@hiutil -Caf $(HELP_DIR)/../TextWarden.helpindex $(HELP_DIR) 2>/dev/null || \
 		echo "$(YELLOW)⚠ hiutil not available, skipping index$(NC)"
+	@command -v hiutil >/dev/null 2>&1 || exit 0; for guide in Resources/HelpTranslations/*.json; do \
+		[ -f "$$guide" ] || continue; locale=$$(basename "$$guide" .json); \
+		folder="$(HELP_DIR)/../$$locale.lproj"; hiutil -Caf "$$folder/TextWarden.helpindex" "$$folder" || exit 1; \
+	done
 	@echo "$(GREEN)✅ Help Book built$(NC)"

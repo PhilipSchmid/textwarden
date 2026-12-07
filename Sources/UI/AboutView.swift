@@ -21,6 +21,7 @@ private enum AppURLs {
 // MARK: - About View
 
 struct AboutView: View {
+    @Environment(\.locale) private var locale
     /// Access the singleton updater - use ObservedObject for proper updates
     @ObservedObject private var updaterViewModel = UpdaterViewModel.shared
 
@@ -129,7 +130,7 @@ struct AboutView: View {
                                 .font(.caption)
                         }
 
-                        Text(updaterViewModel.statusText)
+                        Text(updaterViewModel.statusText(in: locale))
                             .font(.caption)
                             .foregroundColor({
                                 switch updaterViewModel.checkStatus {

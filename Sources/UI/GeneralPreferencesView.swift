@@ -16,26 +16,32 @@ struct GeneralPreferencesView: View {
 
     var body: some View {
         Form {
+            Section {
+                DisplayLanguagePicker().settingAnchor("Display language")
+            } footer: {
+                Text(DisplayLanguagePicker.proofreadingHint)
+            }
+
             // MARK: Application Settings Group
 
             Section {
                 VStack(alignment: .leading, spacing: 8) {
                     Picker("TextWarden status", selection: $preferences.pauseDuration) {
                         ForEach(PauseDuration.allCases, id: \.self) { duration in
-                            Text(duration.rawValue).tag(duration)
+                            Text(LocalizedStringKey(duration.rawValue)).tag(duration)
                         }
                     }
                     .help("Resume or pause automatic grammar and style suggestions across apps")
 
                     if let until = preferences.pausedUntil, preferences.pauseDuration != .active {
-                        Text("Will resume at \(until.formatted(date: .abbreviated, time: .shortened))")
+                        Text("Will resume at \(until.formatted(Date.FormatStyle(date: .abbreviated, time: .shortened, locale: DisplayLanguage.formattingLocale)))")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
                 }
                 .settingAnchor("TextWarden status")
 
-                LaunchAtLogin.Toggle()
+                LaunchAtLogin.Toggle { Text("Launch at login") }
                     .settingAnchor("Launch at login")
             } header: {
                 Text("Text checking")

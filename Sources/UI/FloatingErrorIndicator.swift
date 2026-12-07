@@ -1715,7 +1715,7 @@ class FloatingErrorIndicator: NSPanel {
         // Preferences
         menu.addItem(NSMenuItem.separator())
         let preferencesItem = NSMenuItem(
-            title: "Preferences",
+            title: DisplayLanguage.formatted("Preferences"),
             action: #selector(openPreferences),
             keyEquivalent: ""
         )
@@ -1738,13 +1738,13 @@ class FloatingErrorIndicator: NSPanel {
         let preferences = UserPreferences.shared
 
         // Header
-        let headerItem = NSMenuItem(title: "Grammar Checking:", action: nil, keyEquivalent: "")
+        let headerItem = NSMenuItem(title: DisplayLanguage.formatted("Grammar Checking:"), action: nil, keyEquivalent: "")
         headerItem.isEnabled = false
         menu.addItem(headerItem)
 
         // Active option
         let activeItem = NSMenuItem(
-            title: "Active",
+            title: DisplayLanguage.formatted("Active"),
             action: #selector(setGlobalPauseActive),
             keyEquivalent: ""
         )
@@ -1754,7 +1754,7 @@ class FloatingErrorIndicator: NSPanel {
 
         // Pause for 1 Hour
         let oneHourItem = NSMenuItem(
-            title: "Paused for 1 Hour",
+            title: DisplayLanguage.formatted("Paused for 1 Hour"),
             action: #selector(setGlobalPauseOneHour),
             keyEquivalent: ""
         )
@@ -1764,7 +1764,7 @@ class FloatingErrorIndicator: NSPanel {
 
         // Pause for 24 Hours
         let twentyFourHoursItem = NSMenuItem(
-            title: "Paused for 24 Hours",
+            title: DisplayLanguage.formatted("Paused for 24 Hours"),
             action: #selector(setGlobalPauseTwentyFourHours),
             keyEquivalent: ""
         )
@@ -1774,7 +1774,7 @@ class FloatingErrorIndicator: NSPanel {
 
         // Pause Indefinitely
         let indefiniteItem = NSMenuItem(
-            title: "Paused Until Resumed",
+            title: DisplayLanguage.formatted("Paused Until Resumed"),
             action: #selector(setGlobalPauseIndefinite),
             keyEquivalent: ""
         )
@@ -1787,9 +1787,10 @@ class FloatingErrorIndicator: NSPanel {
            let until = preferences.pausedUntil
         {
             let formatter = DateFormatter()
+            formatter.locale = DisplayLanguage.formattingLocale
             formatter.timeStyle = .short
             let timeString = formatter.string(from: until)
-            let resumeItem = NSMenuItem(title: "  Will resume at \(timeString)", action: nil, keyEquivalent: "")
+            let resumeItem = NSMenuItem(title: DisplayLanguage.formatted("  Will resume at \(timeString)"), action: nil, keyEquivalent: "")
             resumeItem.isEnabled = false
             menu.addItem(resumeItem)
         }
@@ -1810,7 +1811,7 @@ class FloatingErrorIndicator: NSPanel {
 
         // Active for this app
         let activeItem = NSMenuItem(
-            title: "Active",
+            title: DisplayLanguage.formatted("Active"),
             action: #selector(setAppPauseActive(_:)),
             keyEquivalent: ""
         )
@@ -1821,7 +1822,7 @@ class FloatingErrorIndicator: NSPanel {
 
         // Pause for 1 Hour for this app
         let oneHourItem = NSMenuItem(
-            title: "Paused for 1 Hour",
+            title: DisplayLanguage.formatted("Paused for 1 Hour"),
             action: #selector(setAppPauseOneHour(_:)),
             keyEquivalent: ""
         )
@@ -1832,7 +1833,7 @@ class FloatingErrorIndicator: NSPanel {
 
         // Pause for 24 Hours for this app
         let twentyFourHoursItem = NSMenuItem(
-            title: "Paused for 24 Hours",
+            title: DisplayLanguage.formatted("Paused for 24 Hours"),
             action: #selector(setAppPauseTwentyFourHours(_:)),
             keyEquivalent: ""
         )
@@ -1843,7 +1844,7 @@ class FloatingErrorIndicator: NSPanel {
 
         // Pause Indefinitely for this app
         let indefiniteItem = NSMenuItem(
-            title: "Paused Until Resumed",
+            title: DisplayLanguage.formatted("Paused Until Resumed"),
             action: #selector(setAppPauseIndefinite(_:)),
             keyEquivalent: ""
         )
@@ -1857,9 +1858,10 @@ class FloatingErrorIndicator: NSPanel {
            let until = preferences.getPausedUntil(for: bundleID)
         {
             let formatter = DateFormatter()
+            formatter.locale = DisplayLanguage.formattingLocale
             formatter.timeStyle = .short
             let timeString = formatter.string(from: until)
-            let resumeItem = NSMenuItem(title: "  Will resume at \(timeString)", action: nil, keyEquivalent: "")
+            let resumeItem = NSMenuItem(title: DisplayLanguage.formatted("  Will resume at \(timeString)"), action: nil, keyEquivalent: "")
             resumeItem.isEnabled = false
             menu.addItem(resumeItem)
         }
@@ -2506,24 +2508,24 @@ private class IndicatorView: NSView {
         case let .grammarUnavailable(reason): reason.displayMessage
         case let .count(count):
             if count == 0 {
-                "TextWarden indicator: No grammar errors"
+                DisplayLanguage.formatted("TextWarden indicator: No grammar errors")
             } else if count == 1 {
-                "TextWarden indicator: 1 grammar error"
+                DisplayLanguage.formatted("TextWarden indicator: 1 grammar error")
             } else {
-                "TextWarden indicator: \(count) grammar errors"
+                DisplayLanguage.formatted("TextWarden indicator. Grammar errors: \(count)")
             }
         case .sparkle:
-            "TextWarden indicator: Style check available"
+            DisplayLanguage.formatted("TextWarden indicator: Style check available")
         case let .sparkleWithCount(count):
             if count == 1 {
-                "TextWarden indicator: 1 style suggestion"
+                DisplayLanguage.formatted("TextWarden indicator: 1 style suggestion")
             } else {
-                "TextWarden indicator: \(count) style suggestions"
+                DisplayLanguage.formatted("TextWarden indicator. Style suggestions: \(count)")
             }
         case .spinning:
-            "TextWarden indicator: Checking..."
+            DisplayLanguage.formatted("TextWarden indicator: Checking...")
         case .styleCheckComplete:
-            "TextWarden indicator: Style check complete, no issues"
+            DisplayLanguage.formatted("TextWarden indicator: Style check complete, no issues")
         }
     }
 
@@ -2531,18 +2533,18 @@ private class IndicatorView: NSView {
         switch displayMode {
         case let .grammarUnavailable(reason): reason.menuMessage
         case let .count(count):
-            "\(count) errors"
+            DisplayLanguage.formatted("Grammar errors: \(count)")
         case let .sparkleWithCount(count):
-            "\(count) suggestions"
+            DisplayLanguage.formatted("Style suggestions: \(count)")
         case .spinning:
-            "Loading"
+            DisplayLanguage.formatted("Loading")
         case .sparkle, .styleCheckComplete:
-            "Ready"
+            DisplayLanguage.formatted("Ready")
         }
     }
 
     override func accessibilityHelp() -> String? {
-        "Click to show suggestions, or drag to reposition"
+        DisplayLanguage.formatted("Click to show suggestions, or drag to reposition")
     }
 
     override func accessibilityPerformPress() -> Bool {
@@ -3282,48 +3284,49 @@ private class CapsuleIndicatorView: NSView {
             switch section.displayState {
             case let .grammarCount(count):
                 if count == 0 {
-                    parts.append("No grammar errors")
+                    parts.append(DisplayLanguage.formatted("No grammar errors"))
                 } else if count == 1 {
-                    parts.append("1 grammar error")
+                    parts.append(DisplayLanguage.formatted("1 grammar error"))
                 } else {
-                    parts.append("\(count) grammar errors")
+                    parts.append(DisplayLanguage.formatted("Grammar errors: \(count)"))
                 }
             case let .grammarUnavailable(reason):
                 parts.append(reason.displayMessage)
             case .grammarSuccess:
-                parts.append("No grammar errors")
+                parts.append(DisplayLanguage.formatted("No grammar errors"))
             case .styleClarityIdle:
-                parts.append("Style check available")
+                parts.append(DisplayLanguage.formatted("Style check available"))
             case .styleClarityLoading:
-                parts.append("Checking style")
+                parts.append(DisplayLanguage.formatted("Checking style"))
             case let .styleClarityCount(count, readabilityScore):
                 if count == 1 {
-                    parts.append("1 style suggestion")
+                    parts.append(DisplayLanguage.formatted("1 style suggestion"))
                 } else {
-                    parts.append("\(count) style suggestions")
+                    parts.append(DisplayLanguage.formatted("Style suggestions: \(count)"))
                 }
                 if let score = readabilityScore {
-                    parts.append("Readability score: \(score)")
+                    parts.append(DisplayLanguage.formatted("Readability score: \(score)"))
                 }
             case .styleClaritySuccess:
-                parts.append("No style issues")
+                parts.append(DisplayLanguage.formatted("No style issues"))
             case .textGenIdle:
-                parts.append("AI compose available")
+                parts.append(DisplayLanguage.formatted("AI compose available"))
             case .textGenActive:
-                parts.append("Generating text")
+                parts.append(DisplayLanguage.formatted("Generating text"))
             case .hidden:
                 break
             }
         }
 
         if parts.isEmpty {
-            return "TextWarden indicator"
+            return DisplayLanguage.text("TextWarden indicator")
         }
-        return "TextWarden indicator: " + parts.joined(separator: ", ")
+        let summary = parts.formatted(.list(type: .and).locale(Locale(identifier: DisplayLanguage.current)))
+        return DisplayLanguage.formatted("TextWarden indicator: \(summary)")
     }
 
     override func accessibilityHelp() -> String? {
-        "Click sections to show suggestions, or drag to reposition"
+        DisplayLanguage.text("Click sections to show suggestions, or drag to reposition")
     }
 
     override func accessibilityChildren() -> [Any]? {
@@ -3338,27 +3341,27 @@ private class CapsuleIndicatorView: NSView {
 
             switch section.displayState {
             case let .grammarCount(count):
-                element.setAccessibilityLabel("Grammar section: \(count) error\(count == 1 ? "" : "s")")
+                element.setAccessibilityLabel(DisplayLanguage.formatted("Grammar errors: \(count)"))
             case let .grammarUnavailable(reason):
                 element.setAccessibilityLabel(reason.displayMessage)
             case .grammarSuccess:
-                element.setAccessibilityLabel("Grammar section: No errors")
+                element.setAccessibilityLabel(DisplayLanguage.formatted("Grammar section: No errors"))
             case .styleClarityIdle:
-                element.setAccessibilityLabel("Style section: Click to check")
+                element.setAccessibilityLabel(DisplayLanguage.formatted("Style section: Click to check"))
             case .styleClarityLoading:
-                element.setAccessibilityLabel("Style section: Checking...")
+                element.setAccessibilityLabel(DisplayLanguage.formatted("Style section: Checking..."))
             case let .styleClarityCount(count, readabilityScore):
-                var label = "Style section: \(count) suggestion\(count == 1 ? "" : "s")"
+                var label = DisplayLanguage.formatted("Style suggestions: \(count)")
                 if let score = readabilityScore {
-                    label += ", Readability: \(score)"
+                    label += DisplayLanguage.formatted(", Readability: \(score)")
                 }
                 element.setAccessibilityLabel(label)
             case .styleClaritySuccess:
-                element.setAccessibilityLabel("Style section: No issues")
+                element.setAccessibilityLabel(DisplayLanguage.formatted("Style section: No issues"))
             case .textGenIdle:
-                element.setAccessibilityLabel("AI compose section: Click to write")
+                element.setAccessibilityLabel(DisplayLanguage.formatted("AI compose section: Click to write"))
             case .textGenActive:
-                element.setAccessibilityLabel("AI compose section: Generating...")
+                element.setAccessibilityLabel(DisplayLanguage.formatted("AI compose section: Generating..."))
             case .hidden:
                 continue
             }
