@@ -24,15 +24,15 @@ enum StyleEngineStatus: Equatable {
     var userMessage: String {
         switch self {
         case .available:
-            "Ready"
+            DisplayLanguage.formatted("Ready")
         case .appleIntelligenceNotEnabled:
-            "Enable Apple Intelligence in System Settings → Apple Intelligence & Siri"
+            DisplayLanguage.formatted("Enable Apple Intelligence in System Settings → Apple Intelligence & Siri")
         case .deviceNotEligible:
-            "Style suggestions require a Mac with Apple Silicon"
+            DisplayLanguage.formatted("Style suggestions require a Mac with Apple Silicon")
         case .modelNotReady:
-            "Apple Intelligence is preparing the language model. TextWarden will check automatically."
+            DisplayLanguage.formatted("Apple Intelligence is preparing the language model. TextWarden will check automatically.")
         case let .unknown(reason):
-            "Style suggestions unavailable: \(reason)"
+            DisplayLanguage.formatted("Style suggestions unavailable: \(reason)")
         }
     }
 
@@ -689,17 +689,17 @@ enum FoundationModelsError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case let .notAvailable(status):
-            "Foundation Models not available: \(status.userMessage)"
+            DisplayLanguage.formatted("Foundation Models not available: \(status.userMessage)")
         case let .generationFailed(message):
-            "Generation failed: \(message)"
+            DisplayLanguage.formatted("Generation failed: \(message)")
         case let .analysisError(message):
-            "Analysis error: \(message)"
+            DisplayLanguage.formatted("Analysis error: \(message)")
         case .selectionTooLong:
-            "Select a shorter passage. The selection was not shortened or changed."
+            DisplayLanguage.formatted("Select a shorter passage. The selection was not shortened or changed.")
         case .uncertainRewriteLanguage:
-            "Language unclear · select more text"
+            DisplayLanguage.formatted("Language unclear · select more text")
         case .rewriteLanguageChanged:
-            "Language changed · text unchanged"
+            DisplayLanguage.formatted("Language changed · text unchanged")
         }
     }
 }
@@ -791,21 +791,21 @@ extension FoundationModelsError {
 
     /// Shared by all AI features; framework descriptions can include private prompts or outputs.
     static func safeMessage(for error: Error) -> String {
-        if error is CancellationError { return "Request cancelled" }
+        if error is CancellationError { return DisplayLanguage.formatted("Request cancelled") }
         if let error = error as? FoundationModelsError { return error.localizedDescription }
         #if canImport(FoundationModels)
             if #available(macOS 26.0, *), let error = error as? LanguageModelSession.GenerationError {
                 switch error {
-                case .guardrailViolation, .refusal: return "Apple Intelligence could not process this request."
-                case .exceededContextWindowSize: return "The model ran out of space while processing the text or generating its response. Try again, or use a shorter passage or instruction."
-                case .unsupportedLanguageOrLocale: return "Apple Intelligence does not support this language."
-                case .assetsUnavailable: return "Apple Intelligence is unavailable. Please try again later."
-                case .rateLimited, .concurrentRequests: return "Apple Intelligence is busy. Please try again."
+                case .guardrailViolation, .refusal: return DisplayLanguage.formatted("Apple Intelligence could not process this request.")
+                case .exceededContextWindowSize: return DisplayLanguage.formatted("The model ran out of space while processing the text or generating its response. Try again, or use a shorter passage or instruction.")
+                case .unsupportedLanguageOrLocale: return DisplayLanguage.formatted("Apple Intelligence does not support this language.")
+                case .assetsUnavailable: return DisplayLanguage.formatted("Apple Intelligence is unavailable. Please try again later.")
+                case .rateLimited, .concurrentRequests: return DisplayLanguage.formatted("Apple Intelligence is busy. Please try again.")
                 default: break
                 }
             }
         #endif
-        return "Apple Intelligence could not complete this request. Please try again."
+        return DisplayLanguage.formatted("Apple Intelligence could not complete this request. Please try again.")
     }
 }
 

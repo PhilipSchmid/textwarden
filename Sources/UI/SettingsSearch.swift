@@ -17,14 +17,19 @@ struct SettingsSearchItem: Identifiable, Hashable {
         prerequisite ?? anchor
     }
 
+    var displayTitle: String {
+        // User dictionary entries, websites and application names are literal search results.
+        anchor == title ? DisplayLanguage.text(title) : title
+    }
+
     var searchDetail: String {
-        guard let prerequisite else { return section }
+        guard let prerequisite else { return DisplayLanguage.text(section) }
         let hint: String = switch prerequisite {
         case "Grammar engine": section == "LanguageTool" || title == "Writing language" ? "Requires LanguageTool" : "Requires Harper"
         case "Writing language": "Choose English or Automatic"
-        default: "Requires \(prerequisite)"
+        default: DisplayLanguage.formatted("Requires \(DisplayLanguage.text(prerequisite))")
         }
-        return "\(section) · \(hint)"
+        return "\(DisplayLanguage.text(section)) · \(DisplayLanguage.text(hint))"
     }
 
     init(
@@ -43,19 +48,19 @@ struct SettingsSearchItem: Identifiable, Hashable {
         self.prerequisite = prerequisite
     }
 
-    static func matches(_ items: [Self], query: String) -> [Self] {
+    static func matches(_ items: [Self], query: String, locale: Locale = .current) -> [Self] {
         let terms = query.split(whereSeparator: \.isWhitespace).map(String.init)
         guard !terms.isEmpty else { return [] }
         func contains(_ text: String, _ term: String) -> Bool {
-            text.range(of: term, options: [.caseInsensitive, .diacriticInsensitive]) != nil
+            text.range(of: term, options: [.caseInsensitive, .diacriticInsensitive], locale: locale) != nil
         }
         return items.compactMap { item -> (Self, Int)? in
             if item.anchor.hasPrefix("app-underlines:") {
                 guard terms.contains(where: { contains(item.keywords, $0) }) else { return nil }
             }
-            let context = [item.title, item.section, item.page.label.title, item.keywords].joined(separator: " ")
+            let context = [item.title, item.displayTitle, item.section, DisplayLanguage.text(item.section), item.page.label.title, DisplayLanguage.text(item.page.label.title), item.keywords, DisplayLanguage.text(item.keywords)].joined(separator: " ")
             guard terms.allSatisfy({ contains(context, $0) }) else { return nil }
-            let score = terms.filter { contains(item.title, $0) }.count
+            let score = terms.filter { contains(item.displayTitle, $0) || contains(item.title, $0) }.count
             return (item, score)
         }
         .sorted {
@@ -74,6 +79,7 @@ struct SettingsSearchItem: Identifiable, Hashable {
         let readabilityRequired = preferences.readabilityEnabled ? nil : "Enable Readability Analysis"
         let styleRequired = preferences.enableStyleChecking ? nil : "Enable AI Style Suggestions"
         var items: [Self] = [
+            .init(.general, "General", "Display language", "language interface translation macOS"),
             .init(.general, "Text checking", "TextWarden status", "global pause resume grammar checking spelling style suggestions " + PauseDuration.allCases.map(\.rawValue).joined(separator: " ")),
             .init(.general, "Text checking", "Launch at login", "startup automatically"),
             .init(.general, "Permissions", "Accessibility", "permission granted request open accessibility settings system privacy security"),
@@ -197,7 +203,7 @@ struct SettingsSearchItem: Identifiable, Hashable {
             items.append(Self(.grammar, "Grammar Categories", title, category, prerequisite: available ? nil : "Grammar engine"))
         }
         for index in KeyboardShortcuts.Name.quickApplyShortcuts.indices {
-            items.append(Self(.shortcuts, "Quick Apply", "Apply Suggestion \(index + 1)", "hotkey keyboard binding"))
+            items.append(Self(.shortcuts, "Quick Apply", DisplayLanguage.formatted("Apply Suggestion \(index + 1)"), "hotkey keyboard binding", anchor: "Apply Suggestion \(index + 1)"))
         }
         items += preferences.disabledWebsites.map { Self(.websites, "Website Rules", $0, "pause domain URL", anchor: "site:\($0)") }
         items += words.map { Self(.dictionary, "Custom Dictionary", $0, "word vocabulary", anchor: "word:\($0)") }
@@ -213,7 +219,7 @@ struct SettingsSearchItem: Identifiable, Hashable {
             let name = FileManager.default.displayName(atPath: url.path)
             items.append(Self(.applications, "Applications", name, "\(id) pause exclude", anchor: "app:\(id)"))
             if AppRegistry.shared.policy(for: id) == .supported {
-                items.append(Self(.applications, "Per-app Underlines", "Show underlines in \(name)", "\(name) \(id)", anchor: "app-underlines:\(id)"))
+                items.append(Self(.applications, "Per-app Underlines", DisplayLanguage.formatted("Show underlines in \(name)"), "\(name) \(id)", anchor: "app-underlines:\(id)"))
             }
             if id == "com.vivaldi.Vivaldi" {
                 items.append(Self(.browser, "Browser Extensions", "Vivaldi", "install extension setup connection reconnect"))

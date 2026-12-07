@@ -8,10 +8,31 @@ import shutil
 import zipfile
 from pathlib import Path
 
-FILES = ('manifest.json', 'background.js', 'content.js', 'popup.html', 'popup.css', 'popup.js', 'icon.png',
+RUNTIME_FILES = ('manifest.json', 'background.js', 'content.js', 'popup.html', 'popup.css', 'popup.js', 'localization.js', 'icon.png',
          'toolbar.png', 'toolbar-16.png', 'toolbar-dark.png', 'toolbar-dark-16.png',
          'toolbar-paused.png', 'toolbar-paused-16.png', 'toolbar-paused-dark.png', 'toolbar-paused-dark-16.png')
 ROOT = Path(__file__).resolve().parent.parent
+EXTENSION = ROOT / 'BrowserExtension'
+
+LOCALE_FILES = tuple(sorted(str(path.relative_to(EXTENSION)) for path in (EXTENSION / '_locales').glob('*/messages.json')))
+FILES = (*RUNTIME_FILES, *LOCALE_FILES, 'localization-data.js')
+
+
+def write_locale_data(destination):
+    english = json.loads((destination / '_locales/en/messages.json').read_text())
+    translations = {}
+    # Some app languages have no corresponding Web Store manifest locale.
+    catalogs = [destination / path for path in LOCALE_FILES]
+    for file in [*catalogs, *sorted((EXTENSION / 'app-locales').glob('*/messages.json'))]:
+        locale = file.parent.name.replace('_', '-')
+        if locale == 'zh-CN':
+            locale = 'zh-Hans'
+        messages = json.loads(file.read_text())
+        if messages.keys() != english.keys():
+            raise ValueError(f'Incomplete browser localization: {locale}')
+        translations[locale] = {source['message']: messages[key]['message'] for key, source in english.items()}
+    (destination / 'localization-data.js').write_text(
+        'globalThis.textWardenMessages = ' + json.dumps(translations, ensure_ascii=False) + ';\n')
 
 
 def version(plist):
@@ -29,17 +50,19 @@ def version(plist):
 def prepare(plist, destination, browser='shared'):
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
-    for file in FILES:
+    for file in (*RUNTIME_FILES, *LOCALE_FILES):
+        (destination / file).parent.mkdir(parents=True, exist_ok=True)
         source = ROOT / 'BrowserExtension' / file
         if source.resolve() != (destination / file).resolve():
             shutil.copyfile(source, destination / file)
+    write_locale_data(destination)
     manifest = destination / 'manifest.json'
     data = json.loads(manifest.read_text())
     data['version'], data['version_name'] = version(plist)
     if browser == 'firefox':
         for key in ('key', 'minimum_chrome_version', 'version_name'):
             data.pop(key, None)
-        data['background'] = {'scripts': ['background.js']}
+        data['background'] = {'scripts': ['localization-data.js', 'localization.js', 'background.js']}
     elif browser == 'chromium':
         data.pop('browser_specific_settings', None)
         data['background'] = {'service_worker': 'background.js'}
@@ -56,7 +79,7 @@ def prepare_safari(plist, destination, info_path):
     data.pop('minimum_chrome_version', None)
     data.pop('browser_specific_settings', None)
     data['action']['default_icon'] = {'16': 'toolbar-dark-16.png', '32': 'toolbar-dark.png'}
-    data['background'] = {'scripts': ['background.js'], 'persistent': False}
+    data['background'] = {'scripts': ['localization-data.js', 'localization.js', 'background.js'], 'persistent': False}
     manifest.write_text(json.dumps(data, indent=2) + '\n')
     app = plistlib.loads(Path(plist).read_bytes())
     info = {
@@ -113,7 +136,7 @@ def verify(archive, expected_version, expected_numeric, browser='chromium', sign
         if data.get('version') != expected_numeric or (browser == 'chromium' and data.get('version_name') != expected_version):
             raise ValueError('Extension package does not match the release tag')
         if browser == 'firefox':
-            if data.get('browser_specific_settings', {}).get('gecko', {}).get('id') != 'browser@textwarden.io' or data.get('background') != {'scripts': ['background.js']}:
+            if data.get('browser_specific_settings', {}).get('gecko', {}).get('id') != 'browser@textwarden.io' or data.get('background') != {'scripts': ['localization-data.js', 'localization.js', 'background.js']}:
                 raise ValueError('Invalid Firefox package')
         elif browser == 'chromium':
             if data.get('background') != {'service_worker': 'background.js'} or not data.get('key'):

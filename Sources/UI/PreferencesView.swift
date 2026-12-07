@@ -71,7 +71,7 @@ private struct FilteringPreferencesContent: View {
     @ViewBuilder
     private func categoryToggle(_ title: String, category: String, help: String) -> some View {
         if availableCategories.contains(category) {
-            Toggle(title, isOn: categoryBinding(category)).help(help)
+            Toggle(LocalizedStringKey(title), isOn: categoryBinding(category)).help(Text(LocalizedStringKey(help)))
                 .settingAnchor(title)
         }
     }

@@ -4,6 +4,8 @@ struct PreferencesView: View {
     @ObservedObject var controller = PreferencesWindowController.shared
     @ObservedObject private var preferences = UserPreferences.shared
     @ObservedObject private var vocabulary = CustomVocabulary.shared
+    @Environment(\.locale) private var locale
+    @Environment(\.layoutDirection) private var layoutDirection
     @State private var installedApps: [SettingsSearchItem] = []
     @State private var highlighted: String?
 
@@ -14,7 +16,7 @@ struct PreferencesView: View {
     private var resultGroups: [(page: SettingsTab, items: [SettingsSearchItem])] {
         guard searching else { return [] }
         let entries = SettingsSearchItem.catalog(preferences: preferences, words: vocabulary.dictionaryWords(including: preferences))
-        let matches = SettingsSearchItem.matches(entries + installedApps, query: controller.query)
+        let matches = SettingsSearchItem.matches(entries + installedApps, query: controller.query, locale: locale)
         let grouped = Dictionary(grouping: matches, by: \.page)
         var seen = Set<SettingsTab>()
         return matches.compactMap { item in
@@ -67,14 +69,14 @@ struct PreferencesView: View {
                         let group = SettingsTab.groups[index]
                         Section {
                             ForEach(group.pages, id: \.self) { page in
-                                Label(page.label.title, systemImage: page.label.symbol)
+                                Label(LocalizedStringKey(page.label.title), systemImage: page.label.symbol)
                                     .fontWeight(controller.selectedTab == page && !searching ? .semibold : .regular)
                                     .listRowSeparator(.hidden)
                                     .tag(page)
                                     .accessibilityIdentifier("settings.page.\(page.rawValue)")
                             }
                         } header: {
-                            if let title = group.title { Text(title) }
+                            if let title = group.title { Text(LocalizedStringKey(title)) }
                         }
                     }
                 }
@@ -103,12 +105,12 @@ struct PreferencesView: View {
                         ScrollViewReader { proxy in
                             List {
                                 ForEach(groups, id: \.page) { group in
-                                    Section(group.page.label.title) {
+                                    Section(LocalizedStringKey(group.page.label.title)) {
                                         ForEach(group.items) { item in
                                             Button { controller.open(item) } label: {
                                                 HStack {
                                                     VStack(alignment: .leading, spacing: 3) {
-                                                        Text(item.title)
+                                                        Text(verbatim: item.displayTitle)
                                                         Text(item.searchDetail)
                                                             .font(.caption).foregroundStyle(.secondary)
                                                     }
@@ -133,7 +135,7 @@ struct PreferencesView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .clipped()
-            .navigationTitle(controller.windowTitle)
+            .navigationTitle(Text(verbatim: DisplayLanguage.text(controller.isSearching ? "Search Results" : controller.selectedTab.label.title, in: locale.identifier)))
             .toolbarBackground(.visible, for: .windowToolbar)
             .toolbar {
                 ToolbarItemGroup(placement: .navigation) {
@@ -153,6 +155,8 @@ struct PreferencesView: View {
             }
         }
         .navigationSplitViewStyle(.balanced)
+        // AppKit's split view caches its column geometry. Recreate it when its leading edge changes.
+        .id(layoutDirection)
         .frame(minWidth: 790, minHeight: 500)
         .background(Color(nsColor: .windowBackgroundColor))
         .background {

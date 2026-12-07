@@ -36,6 +36,16 @@ class SketchPadWindowController: NSObject, NSWindowDelegate, NSToolbarDelegate {
 
     override private init() {
         super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(refreshWindowLanguage), name: DisplayLanguage.didChange, object: nil)
+    }
+
+    @objc private func refreshWindowLanguage() {
+        guard let window, let toolbar = window.toolbar else { return }
+        window.title = DisplayLanguage.formatted("TextWarden - Sketch Pad")
+        for (index, item) in toolbar.items.enumerated() {
+            toolbar.removeItem(at: index)
+            toolbar.insertItem(withItemIdentifier: item.itemIdentifier, at: index)
+        }
     }
 
     /// Toggle the Sketch Pad window visibility
@@ -71,10 +81,10 @@ class SketchPadWindowController: NSObject, NSWindowDelegate, NSToolbarDelegate {
         Logger.debug("Creating new Sketch Pad window", category: Logger.ui)
 
         let sketchPadView = SketchPadView()
-        let hostingController = NSHostingController(rootView: sketchPadView)
+        let hostingController = NSHostingController(rootView: LocalizedRoot(content: sketchPadView))
 
         let window = NSWindow(contentViewController: hostingController)
-        window.title = "TextWarden - Sketch Pad"
+        window.title = DisplayLanguage.formatted("TextWarden - Sketch Pad")
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.isReleasedWhenClosed = false // Keep window alive when closed
         window.setContentSize(NSSize(width: 1200, height: 800))
@@ -168,10 +178,10 @@ class SketchPadWindowController: NSObject, NSWindowDelegate, NSToolbarDelegate {
         switch itemIdentifier {
         case sidebarToggleIdentifier:
             let item = NSToolbarItem(itemIdentifier: itemIdentifier)
-            item.label = "Sidebar"
-            item.paletteLabel = "Toggle Sidebar"
-            item.toolTip = "Show or hide the sidebar"
-            item.image = NSImage(systemSymbolName: "sidebar.left", accessibilityDescription: "Toggle Sidebar")
+            item.label = DisplayLanguage.formatted("Sidebar")
+            item.paletteLabel = DisplayLanguage.formatted("Toggle Sidebar")
+            item.toolTip = DisplayLanguage.formatted("Show or hide the sidebar")
+            item.image = NSImage(systemSymbolName: "sidebar.left", accessibilityDescription: DisplayLanguage.formatted("Toggle Sidebar"))
             item.target = self
             item.action = #selector(toggleSidebar)
             item.isBordered = true
@@ -179,8 +189,8 @@ class SketchPadWindowController: NSObject, NSWindowDelegate, NSToolbarDelegate {
 
         case titleIdentifier:
             let item = NSToolbarItem(itemIdentifier: itemIdentifier)
-            item.label = "Title"
-            item.paletteLabel = "Title"
+            item.label = DisplayLanguage.formatted("Title")
+            item.paletteLabel = DisplayLanguage.formatted("Title")
 
             // Create a simple text label for the title
             let titleLabel = NSTextField(labelWithString: "Sketch Pad")
@@ -192,10 +202,10 @@ class SketchPadWindowController: NSObject, NSWindowDelegate, NSToolbarDelegate {
 
         case copyItemIdentifier:
             let item = NSToolbarItem(itemIdentifier: itemIdentifier)
-            item.label = "Copy"
-            item.paletteLabel = "Copy"
-            item.toolTip = "Copy document to clipboard"
-            item.image = NSImage(systemSymbolName: "doc.on.doc", accessibilityDescription: "Copy")
+            item.label = DisplayLanguage.formatted("Copy")
+            item.paletteLabel = DisplayLanguage.formatted("Copy")
+            item.toolTip = DisplayLanguage.formatted("Copy document to clipboard")
+            item.image = NSImage(systemSymbolName: "doc.on.doc", accessibilityDescription: DisplayLanguage.formatted("Copy"))
             item.target = self
             item.action = #selector(copyDocument)
             item.isBordered = true
@@ -204,10 +214,10 @@ class SketchPadWindowController: NSObject, NSWindowDelegate, NSToolbarDelegate {
 
         case exportItemIdentifier:
             let item = NSToolbarItem(itemIdentifier: itemIdentifier)
-            item.label = "Export"
-            item.paletteLabel = "Export"
-            item.toolTip = "Export as Markdown"
-            item.image = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: "Export")
+            item.label = DisplayLanguage.formatted("Export")
+            item.paletteLabel = DisplayLanguage.formatted("Export")
+            item.toolTip = DisplayLanguage.formatted("Export as Markdown")
+            item.image = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: DisplayLanguage.formatted("Export"))
             item.target = self
             item.action = #selector(exportDocument)
             item.isBordered = true
@@ -235,7 +245,7 @@ class SketchPadWindowController: NSObject, NSWindowDelegate, NSToolbarDelegate {
         // Show visual feedback - briefly change icon to checkmark
         if let item = copyToolbarItem {
             let originalImage = item.image
-            item.image = NSImage(systemSymbolName: "checkmark", accessibilityDescription: "Copied")
+            item.image = NSImage(systemSymbolName: "checkmark", accessibilityDescription: DisplayLanguage.formatted("Copied"))
 
             // Revert to original icon after a short delay
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak item] in
@@ -253,7 +263,7 @@ class SketchPadWindowController: NSObject, NSWindowDelegate, NSToolbarDelegate {
         let savePanel = NSSavePanel()
         savePanel.allowedContentTypes = [.plainText]
         savePanel.nameFieldStringValue = "\(viewModel.documentTitle).md"
-        savePanel.title = "Export as Markdown"
+        savePanel.title = DisplayLanguage.formatted("Export as Markdown")
 
         savePanel.begin { response in
             guard response == .OK, let url = savePanel.url else { return }

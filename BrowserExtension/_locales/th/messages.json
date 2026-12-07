@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "ตรวจสอบตัวกรองปัจจุบันด้วยแอป TextWarden สำหรับ Mac ใช้เมนูแถบเครื่องมือเพื่อตรวจสอบหน้าปัจจุบัน"
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "$1 ข้อเสนอแนะด้านไวยากรณ์"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "คำแนะนำด้านไวยากรณ์: $1"
+  },
+  "ui_1_hour": {
+    "message": "1 ชั่วโมง"
+  },
+  "ui_1_style_suggestion": {
+    "message": "คำแนะนำรูปแบบ $1"
+  },
+  "ui_1_style_suggestions": {
+    "message": "คำแนะนำด้านสำนวน: $1"
+  },
+  "ui_1_suggestion": {
+    "message": "คำแนะนำ $1"
+  },
+  "ui_1_suggestions": {
+    "message": "คำแนะนำ: $1"
+  },
+  "ui_24_hours": {
+    "message": "24 ชั่วโมง"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "เพิ่มเนื้อหาเพื่อคำนวณความอ่านง่าย"
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "ทุกหน้าใน $1"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "ทุกหน้าเว็บไซต์นี้"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence ต้องการ macOS 26 หรือใหม่กว่า"
+  },
+  "ui_check_this_page": {
+    "message": "ตรวจข้อความในหน้านี้"
+  },
+  "ui_checking_enabled": {
+    "message": "เปิดใช้การตรวจแล้ว"
+  },
+  "ui_checking_is_paused": {
+    "message": "การตรวจสอบถูกระงับ"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "การตรวจสอบถูกระงับสำหรับหน้าเว็บนี้"
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "การตรวจสอบถูกระงับสำหรับเว็บไซต์นี้"
+  },
+  "ui_checking_locally": {
+    "message": "กำลังตรวจบนอุปกรณ์นี้…"
+  },
+  "ui_checking_page_availability": {
+    "message": "ตรวจสอบความพร้อมของหน้า..."
+  },
+  "ui_checking_style_clarity": {
+    "message": "ตรวจสอบสไตล์และความชัดเจน…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "คลิกที่ฟิลด์ข้อความที่รองรับ"
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "คลิกช่องข้อความที่รองรับก่อน"
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "ปิดช่องโต้ตอบที่เปิดอยู่ แล้วลองคำแนะนำนี้อีกครั้ง"
+  },
+  "ui_connected_to_mac_app": {
+    "message": "เชื่อมต่อกับแอป Mac แล้ว"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "เชื่อมต่อกับแอป Mac…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "เชื่อมต่อกับ TextWarden…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "เชื่อมต่อกับแอป TextWarden บน Mac นี้…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "ลากเพื่อจัดตำแหน่งใหม่ · คลิกขวาเพื่อเปิดตัวเลือกของ TextWarden"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "เปิดใช้งานความอ่านง่ายในการตั้งค่า TextWarden"
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "เปิดใช้งานการตรวจสอบรูปแบบในการตั้งค่า TextWarden"
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "ตัวย่อ $1 · แอปพลิเคชันสำหรับ Mac $2 (เวอร์ชัน $3) ติดตั้งทั้งสองตัวจากเวอร์ชันเดียวกัน"
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "การตรวจสอบไวยากรณ์ถูกหยุดสำหรับทุกแอปพลิเคชัน"
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "การตรวจสอบไวยากรณ์ถูกหยุดเมื่อเกิน $1 ตัวอักษร ย่อข้อความเพื่อต่อต่อ"
+  },
+  "ui_mac_app_unavailable": {
+    "message": "แอป Mac ไม่สามารถใช้งานได้"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "จัดการกฎที่หยุดเว็บไซต์นี้…"
+  },
+  "ui_more": {
+    "message": "เพิ่มเติม"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "ไม่พบข้อผิดพลาดทางไวยากรณ์"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "ไม่มีข้อเสนอแนะด้านไวยากรณ์"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "ไม่มีการเสนอแนะการแก้ไข"
+  },
+  "ui_no_style_suggestions": {
+    "message": "ไม่มีคำแนะนำด้านรูปแบบ"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "ยังไม่มีคำแนะนำใดๆ"
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "เปิด TextWarden จากแถบเครื่องมือเบราว์เซอร์"
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "เปิด TextWarden & 重新連接"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "เปิดการตั้งค่า TextWarden…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "เปิด TextWarden ตัวย่อจะเชื่อมต่ออีกครั้งเมื่อมีการเชื่อมต่อเบราว์เซอร์เรียบร้อย"
+  },
+  "ui_open_to_check_this_page": {
+    "message": "เปิดเพื่อตรวจข้อความในหน้านี้"
+  },
+  "ui_page_controls": {
+    "message": "ตัวเลือกของหน้า"
+  },
+  "ui_pause_this_website": {
+    "message": "หยุดตรวจเว็บไซต์นี้ชั่วคราว"
+  },
+  "ui_pause_website_checking": {
+    "message": "หยุดตรวจเว็บไซต์ชั่วคราว"
+  },
+  "ui_paused": {
+    "message": "หยุดชั่วคราว"
+  },
+  "ui_paused_everywhere": {
+    "message": "หยุดทุกที่"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "หยุดทำงานในเบราว์เซอร์นี้"
+  },
+  "ui_paused_on_this_page": {
+    "message": "หยุดชั่วคราวบนหน้าเว็บนี้"
+  },
+  "ui_paused_on_this_website": {
+    "message": "หยุดทำงานบนเว็บไซต์นี้"
+  },
+  "ui_paused_until_1": {
+    "message": "หยุดชั่วคราวจนถึง $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "หยุดชั่วคราว จนกว่าจะเริ่มใหม่"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "กำลัง 重新連接กับ TextWarden..."
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "โหลดหน้าเว็บนี้ใหม่ แล้วเปิด TextWarden จากแถบเครื่องมือของเบราว์เซอร์"
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "รีเฟรชหน้าเพจเพื่อเชื่อมต่อกับ TextWarden"
+  },
+  "ui_resume_in_1": {
+    "message": "เริ่มจาก $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "เริ่มในเบราว์เซอร์"
+  },
+  "ui_resume_website": {
+    "message": "เริ่มเว็บไซต์อีกครั้ง"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "กลับมาใช้ตัวกรองนี้และลองอีกครั้ง ไม่มีการเปลี่ยนแปลงใดๆ"
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "กลับไปยังเบราว์เซอร์เพื่อเปิดคำแนะนำนี้"
+  },
+  "ui_rewrite_cancelled": {
+    "message": "การแก้ไขยกเลิก"
+  },
+  "ui_rewriting_locally": {
+    "message": "กำลังแก้ไขท้องถิ่น…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "เลือกช่วงข้อความที่สั้นกว่าสำหรับ Apple Intelligence"
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "เลือกข้อความในโปรแกรมที่รองรับ"
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "เลือกข้อความเพื่อแก้ไข"
+  },
+  "ui_show_underlines": {
+    "message": "แสดงเส้นใต้"
+  },
+  "ui_style_clarity": {
+    "message": "สำนวนและความชัดเจน"
+  },
+  "ui_suggestions": {
+    "message": "คำแนะนำ"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "การตั้งค่าเบราว์เซอร์ใน TextWarden"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden ไม่ตอบสนอง"
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden ถูกตัดการเชื่อมต่อ คลิกที่ตัวกรองอื่นหรือพิมพ์เพื่อเชื่อมต่ออีกครั้ง"
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden ถูกตัดการเชื่อมต่อ โปรดโหลดหน้าเว็บนี้ใหม่เพื่อเชื่อมต่ออีกครั้ง"
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden ไม่ตอบสนอง โปรดเปิดแอป หรือเลือก \"เชื่อมต่อใหม่\""
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden ไม่ตอบสนอง โปรดเปิดแอปเพื่อเชื่อมต่ออีกครั้ง"
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden ไม่ตอบสนอง การใช้งานเครื่องมือเขียนไม่สามารถใช้งานได้ เปิดแอปแล้วลองอีกครั้ง"
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "TextWarden ถูกระงับสำหรับหน้าเว็บนี้"
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden ถูกระงับใน $1"
+  },
+  "ui_textwarden_page_options": {
+    "message": "ตัวเลือกหน้า TextWarden"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden ได้รับการอัปเดต โปรดโหลดหน้าเว็บนี้ใหม่เพื่อเชื่อมต่ออีกครั้ง"
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "เครื่องมือการเขียน TextWarden"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "ไม่สามารถเชื่อมต่อได้ ปิดและเปิดเมนูนี้อีกครั้งบนหน้าเว็บทั่วไป"
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "การขยายตัวของปลั๊กอินได้รับการอัปเดต ปิดและเปิดเมนูนี้ใหม่"
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "ข้อความเปลี่ยนแปลง รอคำแนะนำที่อัปเดต"
+  },
+  "ui_this_browser": {
+    "message": "เบราว์เซอร์นี้"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "ผู้จัดการไม่สามารถประยุกต์การแก้ไขได้อย่างปลอดภัย"
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "ตัวย่อนี้ไม่สามารถใช้โฮสต์แบบต้นฉบับได้ ต้องติดตั้งตัวย่อที่มาพร้อมกับ TextWarden"
+  },
+  "ui_this_page": {
+    "message": "หน้าปัจจุบัน"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "หน้าเว็บนี้ไม่รองรับ TextWarden โปรดเปิดหน้าเว็บทั่วไปเพื่อใช้เครื่องมือการเขียน"
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "มีคำแนะนำมากเกินไปที่จะแสดงพร้อมกัน โปรดตรวจสอบช่วงสั้น ๆ"
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "ไม่สามารถใช้งานได้บนหน้าปัจจุบัน"
+  },
+  "ui_until_resumed": {
+    "message": "จนกว่าจะเปิดใช้อีกครั้ง"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "ใช้บทสัมภาษณ์ที่สั้นกว่าสำหรับ Style & Clarity"
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "ใช้เครื่องมือตรวจไวยากรณ์ที่คุณเลือก"
+  },
+  "ui_website_paused": {
+    "message": "เว็บไซต์หยุดทำงาน"
+  },
+  "ui_website_settings": {
+    "message": "การตั้งค่าเว็บไซต์"
+  }
+}

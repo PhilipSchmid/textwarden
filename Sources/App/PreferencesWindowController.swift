@@ -90,7 +90,7 @@ final class PreferencesWindowController: ObservableObject {
     }
 
     var windowTitle: String {
-        isSearching ? "Search Results" : selectedTab.label.title
+        DisplayLanguage.text(isSearching ? "Search Results" : selectedTab.label.title)
     }
 
     var canGoBack: Bool {

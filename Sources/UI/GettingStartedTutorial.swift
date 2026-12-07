@@ -7,6 +7,8 @@
 
 import SwiftUI
 
+private let tutorialMisspelling = "recieve"
+
 // MARK: - Tutorial Step
 
 enum TutorialStep: Int, CaseIterable {
@@ -16,7 +18,7 @@ enum TutorialStep: Int, CaseIterable {
     case rightClickIndicator // Step 4: Right-click for menu
     case complete
 
-    var instruction: String {
+    var instruction: LocalizedStringKey {
         switch self {
         case .clickUnderline:
             "Click the underlined word to see a grammar suggestion"
@@ -31,7 +33,7 @@ enum TutorialStep: Int, CaseIterable {
         }
     }
 
-    var hint: String {
+    var hint: LocalizedStringKey {
         switch self {
         case .clickUnderline:
             "The TextWarden control stays nearby to support you while you write, with quick access to corrections, style suggestions, and AI Compose. Red underlines mark writing issues; click one to review a correction."
@@ -79,7 +81,7 @@ struct GettingStartedTutorialView: View {
         } else if grammarFixed {
             "I wanted to receive your feedback."
         } else {
-            "I wanted to recieve your feedback."
+            "I wanted to \(tutorialMisspelling) your feedback."
         }
     }
 
@@ -117,11 +119,11 @@ struct GettingStartedTutorialView: View {
         if !grammarFixed {
             // Show text with underlined "recieve"
             HStack(spacing: 0) {
-                Text("I wanted to ")
+                Text(verbatim: "I wanted to ")
                     .foregroundColor(.primary)
 
                 Button(action: handleUnderlineClick) {
-                    Text("recieve")
+                    Text(verbatim: tutorialMisspelling)
                         .foregroundColor(.primary)
                         .overlay(alignment: .bottom) {
                             Rectangle()
@@ -147,7 +149,7 @@ struct GettingStartedTutorialView: View {
                     }
                 }
 
-                Text(" your feedback.")
+                Text(verbatim: " your feedback.")
                     .foregroundColor(.primary)
             }
         } else {
@@ -707,7 +709,7 @@ private struct TutorialSuggestionPopover: View {
         VStack(alignment: .leading, spacing: 0) {
             WritingAssistantHeader(title: "Spelling", accentColor: colors.error, colors: colors, textSize: 12,
                                    symbol: "text.badge.checkmark", closeAccessibilityLabel: "Close spelling suggestion", onClose: onClose)
-            Text("Replace “recieve”")
+            Text("Replace “\(tutorialMisspelling)”")
                 .font(.system(size: 13, weight: .semibold))
                 .padding(.horizontal, 14)
                 .padding(.bottom, 7)
@@ -859,7 +861,7 @@ private struct TutorialContextMenu: View {
 }
 
 private struct TutorialMenuItem: View {
-    let text: String
+    let text: LocalizedStringKey
     let isChecked: Bool
     var hasShortcut: String?
     let isHovered: Bool
@@ -905,7 +907,7 @@ private struct TutorialMenuItem: View {
 private let tutorialCalloutTargetGap: CGFloat = 8
 
 private struct TutorialCallout: View {
-    let text: String
+    let text: LocalizedStringKey
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -929,7 +931,7 @@ private struct TutorialCallout: View {
 }
 
 private struct TutorialRightCallout: View {
-    let text: String
+    let text: LocalizedStringKey
 
     var body: some View {
         HStack(spacing: 4) {

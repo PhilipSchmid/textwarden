@@ -31,13 +31,13 @@ struct AppearanceSettingsView: View {
                                 }
                                 HStack(spacing: 4) {
                                     if selected { Image(systemName: "checkmark").foregroundStyle(.tint) }
-                                    Text(theme)
+                                    Text(LocalizedStringKey(theme))
                                 }
                             }
                             .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(theme)
+                        .accessibilityLabel(Text(LocalizedStringKey(theme)))
                         .accessibilityAddTraits(selected ? .isSelected : [])
                     }
                 }
@@ -47,7 +47,7 @@ struct AppearanceSettingsView: View {
 
             Section {
                 Picker("Overlay theme", selection: $preferences.overlayTheme) {
-                    ForEach(UserPreferences.themeOptions, id: \.self) { theme in Text(theme).tag(theme) }
+                    ForEach(UserPreferences.themeOptions, id: \.self) { theme in Text(LocalizedStringKey(theme)).tag(theme) }
                 }
                 .settingAnchor("Overlay theme")
             } footer: {
@@ -90,7 +90,7 @@ struct AppearanceSettingsView: View {
             Section {
                 Picker("Position:", selection: $preferences.suggestionPosition) {
                     ForEach(UserPreferences.suggestionPositions, id: \.self) { position in
-                        Text(position).tag(position)
+                        Text(LocalizedStringKey(position)).tag(position)
                     }
                 }
                 .help("Choose where suggestion popovers appear relative to text")
@@ -121,7 +121,7 @@ struct AppearanceSettingsView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Picker("Default position:", selection: $preferences.indicatorPosition) {
                         ForEach(UserPreferences.indicatorPositions, id: \.self) { position in
-                            Text(position).tag(position)
+                            Text(LocalizedStringKey(position)).tag(position)
                         }
                     }
                     .help("Choose the default position for new applications. Drag the indicator to customize per-app positions.")

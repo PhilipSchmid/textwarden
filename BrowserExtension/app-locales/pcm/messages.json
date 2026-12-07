@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "Check di current editor locally with di TextWarden Mac app. Use di toolbar menu to check di current page."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "$1 grammar suggestion"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "$1 grammar suggestions"
+  },
+  "ui_1_hour": {
+    "message": "1 hour"
+  },
+  "ui_1_style_suggestion": {
+    "message": "$1 style suggestion"
+  },
+  "ui_1_style_suggestions": {
+    "message": "$1 style suggestions"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 suggestion"
+  },
+  "ui_1_suggestions": {
+    "message": "$1 suggestions"
+  },
+  "ui_24_hours": {
+    "message": "24 hours"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "Add more text so we fit calculate how e easy to read."
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "All pages for $1"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "All pages for dis website"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence need macOS 26 or anything wey pass am."
+  },
+  "ui_check_this_page": {
+    "message": "Check dis page"
+  },
+  "ui_checking_enabled": {
+    "message": "E dey check"
+  },
+  "ui_checking_is_paused": {
+    "message": "Checking don pause"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "Checking don pause for dis page."
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "Checking don pause for dis website."
+  },
+  "ui_checking_locally": {
+    "message": "We dey check am locally…"
+  },
+  "ui_checking_page_availability": {
+    "message": "Checking if di page dey available…"
+  },
+  "ui_checking_style_clarity": {
+    "message": "E dey check Style & Clarity…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "Click one text field wey e support."
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "First click one text field wey e fit use."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "Close di open dialog, then try dis suggestion again."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "E don connect to di Mac app"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Connecting to Mac app…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "E dey connect to TextWarden…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "Connecting to di TextWarden app for dis Mac…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "Drag am to reposition · Right-click for TextWarden options"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "Enable Readability inside TextWarden settings."
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "Turn on Style checking for TextWarden settings."
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "Extension $1 · Mac app $2 (build $3). Install both from di same release."
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "Grammar checking don pause for all applications."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "Grammar checking don pause because di text pass $1 characters. Make you shorten di text to continue."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Dis Mac app no dey available"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "Manage di rule wey dey pause dis website…"
+  },
+  "ui_more": {
+    "message": "More"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "No grammar issues wey we find"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "No grammar suggestions"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "No rewrite suggestion dey."
+  },
+  "ui_no_style_suggestions": {
+    "message": "No style suggestions"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "No suggestions dey available yet."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Open TextWarden from your browser toolbar."
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "Open TextWarden and reconnect am"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "Open TextWarden settings…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "Open TextWarden. Di extension go reconnect when di browser connection ready."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "Open to check dis page"
+  },
+  "ui_page_controls": {
+    "message": "Page controls"
+  },
+  "ui_pause_this_website": {
+    "message": "Pause checking for dis website"
+  },
+  "ui_pause_website_checking": {
+    "message": "Pause di website checking"
+  },
+  "ui_paused": {
+    "message": "E dey on pause"
+  },
+  "ui_paused_everywhere": {
+    "message": "E pause everywhere"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "E don pause for dis browser"
+  },
+  "ui_paused_on_this_page": {
+    "message": "E pause for dis page"
+  },
+  "ui_paused_on_this_website": {
+    "message": "E don pause for dis website"
+  },
+  "ui_paused_until_1": {
+    "message": "Paused until $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "E pause till you resume am"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "E dey reconnect to TextWarden…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Reload dis page, then open TextWarden from your browser toolbar."
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "Reload dis page make e fit connect to TextWarden again."
+  },
+  "ui_resume_in_1": {
+    "message": "Resume in $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "Resume for browser"
+  },
+  "ui_resume_website": {
+    "message": "Go back to website"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "Return to dis editor and try again. Nothing change."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "Go back to your browser to open dis suggestion."
+  },
+  "ui_rewrite_cancelled": {
+    "message": "You cancel di rewrite."
+  },
+  "ui_rewriting_locally": {
+    "message": "E dey rewrite for your computer…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Select one short passage for Apple Intelligence."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "Select text for editor wey e dey support."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "Select di text wey you wan rewrite."
+  },
+  "ui_show_underlines": {
+    "message": "Show line under di words"
+  },
+  "ui_style_clarity": {
+    "message": "Style & Clarity"
+  },
+  "ui_suggestions": {
+    "message": "Suggestions"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "TextWarden browser settings"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden no gree respond."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden don disconnect. Click another editor or type something to reconnect."
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden don disconnect. Reload dis page to reconnect."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden no dey respond. Open di app or choose Reconnect."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden no dey respond. Open di app to reconnect."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden no dey respond. Writing tools no dey available. Open di app and try again."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "TextWarden don pause for dis page."
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden don pause for $1."
+  },
+  "ui_textwarden_page_options": {
+    "message": "TextWarden page options"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden don update. Reload dis page to reconnect."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "TextWarden writing tools"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "Di extension no fit connect. Close am and reopen dis menu for one regular web page."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "Di extension don update. Close am and reopen dis menu."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "Di text don change. Wait make updated suggestions come."
+  },
+  "ui_this_browser": {
+    "message": "dis browser"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "Dis editor no fit apply di correction safely."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "Dis extension no fit use di native host. Install di extension wey come with TextWarden."
+  },
+  "ui_this_page": {
+    "message": "Dis page"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "Dis page no allow TextWarden. Open one regular web page to use writing tools."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "Too many suggestions to show at once. Check a shorter section."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "E no dey available for dis page"
+  },
+  "ui_until_resumed": {
+    "message": "Till you start am again"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "Use short passage for Style & Clarity."
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "E dey use di grammar engine wey you choose"
+  },
+  "ui_website_paused": {
+    "message": "Checking don pause for dis website"
+  },
+  "ui_website_settings": {
+    "message": "Website settings"
+  }
+}

@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "Bincika edita na yanzu a kwamfutarka ta hanyar amfani da manhajar TextWarden na Mac. Yi amfani da menu na toolbar don bincika shafin da kake ciki."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "$1 shawarar nahawu"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "$1 shawarwarin nahawu"
+  },
+  "ui_1_hour": {
+    "message": "awa 1"
+  },
+  "ui_1_style_suggestion": {
+    "message": "$1 shawarar salon rubutu"
+  },
+  "ui_1_style_suggestions": {
+    "message": "$1 shawarwari kan salon rubutu"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 shawarar"
+  },
+  "ui_1_suggestions": {
+    "message": "$1 shawarwari"
+  },
+  "ui_24_hours": {
+    "message": "sa'o'i 24"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "Ƙara ƙarin rubutu don lissafa readability."
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "Dukkan shafuka a $1"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "Dukkan shafukan a wannan shafin yanar gizo"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence na buƙatar macOS 26 ko fiye da haka."
+  },
+  "ui_check_this_page": {
+    "message": "Duba wannan shafi"
+  },
+  "ui_checking_enabled": {
+    "message": "Ana bincika"
+  },
+  "ui_checking_is_paused": {
+    "message": "Bincike ya tsaya"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "An dakatar da bincike a wannan shafin."
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "An dakatar da duba don wannan shafin yanar gizo."
+  },
+  "ui_checking_locally": {
+    "message": "Ana bincika a nan…"
+  },
+  "ui_checking_page_availability": {
+    "message": "Ana duba ko shafin yana nan…"
+  },
+  "ui_checking_style_clarity": {
+    "message": "Ana binciko Salon rubutu da Fasaha…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "Danna wurin rubutu (text field) da ake amfani da shi."
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "Da farko danna wani fage na rubutu da aka amince da shi."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "Rufe tattaunawar da ke buɗe, sannan sake gwada wannan shawarar."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "An haɗa da manhajar Mac"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Ana haɗa da manhajar Mac…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "Ana haɗa da TextWarden…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "Ana haɗa da manhajar TextWarden a wannan Mac ɗin…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "Jawo don canza wurin · Danna dama (right-click) don zaɓukan TextWarden"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "Kunna Readability a cikin saitunan TextWarden."
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "Kunna Style checking a cikin saitunan TextWarden."
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "Extension $1 · Mac app $2 (build $3). Shigar da duka daga mataki ɗaya."
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "An dakatar da binciken nahawu ga dukkan manhajoji."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "Binciken nahawu ya tsaya saboda an wuce haruffa $1. Rage tsawon rubutun domin ci gaba."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Ba a samu manhajar Mac ba"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "Sarrafa dokar da ke dakatar da wannan shafin yanar gizo…"
+  },
+  "ui_more": {
+    "message": "Ƙarin"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "Ba a sami matsalar nahawu ba"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "Babu shawarwarin nahawu"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "Babu shawarar sake rubutu."
+  },
+  "ui_no_style_suggestions": {
+    "message": "Babu shawarwarin salon rubutu"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "Har yanzu babu wata shawara da ake samu."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Buɗe TextWarden daga taswirar (toolbar) na bincikenka (browser)."
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "Bude TextWarden sannan a sake haɗawa"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "Buɗe saitunan TextWarden…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "Buɗe TextWarden. Extension ɗin za ta sake haɗuwa idan haɗin browser ya shirya."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "Buɗe don bincika wannan shafin"
+  },
+  "ui_page_controls": {
+    "message": "Iyakokin shafi"
+  },
+  "ui_pause_this_website": {
+    "message": "Dakatar da dubawa a wannan gidan yanar gizo"
+  },
+  "ui_pause_website_checking": {
+    "message": "Dakatar da binciken shafin yanar gizo"
+  },
+  "ui_paused": {
+    "message": "An dakata"
+  },
+  "ui_paused_everywhere": {
+    "message": "An dakata a ko'ina"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "An dakatar a wannan browser ɗin"
+  },
+  "ui_paused_on_this_page": {
+    "message": "An tsaya a wannan shafin"
+  },
+  "ui_paused_on_this_website": {
+    "message": "An dakatar a wannan shafin yanar gizo"
+  },
+  "ui_paused_until_1": {
+    "message": "An dakatar har zuwa $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "An dakatar har sai an sake farawa"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "Ana sake haɗawa da TextWarden…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Sake loda wannan shafin, sannan buɗe TextWarden daga toolbar ɗin browser ɗinka."
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "Sake loda wannan shafin don sake haɗawa da TextWarden."
+  },
+  "ui_resume_in_1": {
+    "message": "Ci gaba a $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "Ci gaba a browser"
+  },
+  "ui_resume_website": {
+    "message": "Ci gaba da shafin yanar gizo"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "Dawo ga wannan edita kuma sake gwadawa. Ba a canza komai."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "Komawa zuwa browser dinka don buɗe wannan shawarar."
+  },
+  "ui_rewrite_cancelled": {
+    "message": "An soke sake rubutu."
+  },
+  "ui_rewriting_locally": {
+    "message": "Ana sake rubutu a nan…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Zaɓi gajeriyar rubutu don Apple Intelligence."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "Zaɓi rubutu a cikin manhajar da ke tallafawa."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "Zabi rubutu don sake rubutawa."
+  },
+  "ui_show_underlines": {
+    "message": "Nuna layukan da ke ƙarƙashin kalmomi"
+  },
+  "ui_style_clarity": {
+    "message": "Salon Rubutu & Fasaha"
+  },
+  "ui_suggestions": {
+    "message": "Shawarwari"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "Saitunan burauzar TextWarden"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden bai ba da amsa ba."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden ya yankewa. Click wani editor ko rubuta wani abu don sake haɗawa."
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden ya fita. Sake loda wannan shafin don sake haɗawa."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden ba ya amsawa. Buɗe manhajar ko zaɓi Reconnect."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden ba ta amsa ba. Buɗe manhajar don sake haɗawa."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden bai amsa ba. Kayan rubutu ba su samu damar aiki ba. Buɗe manhajar sannan ka sake gwadawa."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "An dakatar da TextWarden don wannan shafin."
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "An dakatar da TextWarden a $1."
+  },
+  "ui_textwarden_page_options": {
+    "message": "Zaɓuɓɓukan shafin TextWarden"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "An sabunta TextWarden. Sake loda wannan shafin don sake haɗawa."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "Kayan aikin rubutun TextWarden"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "Ba a samu haɗin kan extension ɗin ba. Rufe sannan ka sake buɗe wannan menu ɗin a shafin yanar gizo na yau da kullum."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "An sabunta extension ɗin. Rufe sannan sake buɗe wannan menu ɗin."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "Rubutun ya canza. Jira domin samun sabbin shawarwari."
+  },
+  "ui_this_browser": {
+    "message": "nanata browser ɗin"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "Wannan edita ba ta iya aiwatar da gyaran cikin aminci ba."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "Wannan extension ɗin ba zai iya amfani da asalin host ɗin ba. Saka extension ɗin da aka samar tare da TextWarden."
+  },
+  "ui_this_page": {
+    "message": "Wannan shafin"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "Wannan shafin ba ya yarda da TextWarden. Buɗe shafin yanar gizo na yau da kullum don amfani da kayan aikin rubutu."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "Shawarwari sun yi yawa don su fito lokaci ɗaya. Duba wani ɗan gajeren sashe."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "Ba ya aiki a wannan shafin"
+  },
+  "ui_until_resumed": {
+    "message": "Har sai an ci gaba"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "Yi amfani da gajeren sashe don Style & Clarity."
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "Ana amfani da injin nahawun da ka zaɓa"
+  },
+  "ui_website_paused": {
+    "message": "An dakatar da dubawa a wannan gidan yanar gizo"
+  },
+  "ui_website_settings": {
+    "message": "Saitunan shafin yanar gizo"
+  }
+}

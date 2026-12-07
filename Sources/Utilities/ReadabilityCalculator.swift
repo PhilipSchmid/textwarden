@@ -693,28 +693,28 @@ extension ReadabilityResult {
             return [] // Good readability, no tips needed
         case 60 ..< 70:
             return [
-                "Consider breaking longer sentences into shorter ones",
-                "Replace some complex words with simpler alternatives",
+                DisplayLanguage.formatted("Consider breaking longer sentences into shorter ones"),
+                DisplayLanguage.formatted("Replace some complex words with simpler alternatives"),
             ]
         case 50 ..< 60:
             return [
-                "Use shorter sentences (aim for 15-20 words)",
-                "Replace multi-syllable words where possible",
-                "Break up long paragraphs",
+                DisplayLanguage.formatted("Use shorter sentences (aim for 15-20 words)"),
+                DisplayLanguage.formatted("Replace multi-syllable words where possible"),
+                DisplayLanguage.formatted("Break up long paragraphs"),
             ]
         case 30 ..< 50:
             return [
-                "Significantly shorten your sentences",
-                "Use simpler, everyday vocabulary",
-                "Consider your audience's reading level",
-                "Remove unnecessary jargon",
+                DisplayLanguage.formatted("Significantly shorten your sentences"),
+                DisplayLanguage.formatted("Use simpler, everyday vocabulary"),
+                DisplayLanguage.formatted("Consider your audience's reading level"),
+                DisplayLanguage.formatted("Remove unnecessary jargon"),
             ]
         default:
             return [
-                "Rewrite using much simpler language",
-                "Keep sentences under 15 words",
-                "Use common, one or two-syllable words",
-                "Consider breaking into multiple shorter pieces",
+                DisplayLanguage.formatted("Rewrite using much simpler language"),
+                DisplayLanguage.formatted("Keep sentences under 15 words"),
+                DisplayLanguage.formatted("Use common, one or two-syllable words"),
+                DisplayLanguage.formatted("Consider breaking into multiple shorter pieces"),
             ]
         }
     }
@@ -723,19 +723,19 @@ extension ReadabilityResult {
     var interpretation: String {
         switch score {
         case 90...:
-            "Very easy to read. Clear and simple language."
+            DisplayLanguage.formatted("Very easy to read. Clear and simple language.")
         case 80 ..< 90:
-            "Easy to read. Conversational and accessible."
+            DisplayLanguage.formatted("Easy to read. Conversational and accessible.")
         case 70 ..< 80:
-            "Fairly easy to read. Good for most audiences."
+            DisplayLanguage.formatted("Fairly easy to read. Good for most audiences.")
         case 60 ..< 70:
-            "Standard readability. Clear but slightly complex."
+            DisplayLanguage.formatted("Standard readability. Clear but slightly complex.")
         case 50 ..< 60:
-            "Fairly difficult to read. Consider simplifying."
+            DisplayLanguage.formatted("Fairly difficult to read. Consider simplifying.")
         case 30 ..< 50:
-            "Difficult to read. Try shorter sentences and simpler words."
+            DisplayLanguage.formatted("Difficult to read. Try shorter sentences and simpler words.")
         default:
-            "Very difficult to read. Needs significant simplification."
+            DisplayLanguage.formatted("Very difficult to read. Needs significant simplification.")
         }
     }
 }

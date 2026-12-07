@@ -15,6 +15,7 @@ function harness({ beforeinput = () => true, throws = false } = {}) {
   }
   const field = new Textarea();
   const context = vm.createContext({
+    t: (key, ...args) => key.replace(/\$(\d+)/g, (_, index) => args[index - 1]),
     field, session: "editor", revision: 2, checkedText: original, policySession: "policy", editorLimit: 100000,
     location: { origin: "https://example.com", pathname: "/editor" }, policyURL: "https://example.com/editor",
     eligible: element => element.sensitive ? null : element,
@@ -30,7 +31,8 @@ function harness({ beforeinput = () => true, throws = false } = {}) {
     send: (kind, message) => sent.push({ kind, ...message }), changed() {}, updateUI() {}, scheduleRender() {},
     status: {}, menu: { hidden: true }, editFailure: null,
   });
-  vm.runInContext(source.slice(source.indexOf("  function receive("), source.indexOf('  document.addEventListener("focusin"')), context);
+  vm.runInContext(source.slice(source.indexOf("  const limitMessage ="), source.indexOf("  let presentation =")), context);
+  vm.runInContext(source.slice(source.indexOf("  function applyDisplayLanguage("), source.indexOf('  document.addEventListener("focusin"')), context);
   const message = { version: 1, kind: "replace", session: "editor", revision: 2, text: original,
     start: original.indexOf("has"), end: original.indexOf("has") + 3, replacement: "have" };
   return { field, context, sent, commands, apply: overrides => context.receive({ ...message, ...overrides }) };
@@ -88,4 +90,23 @@ test("a grammar engine failure keeps the page enabled and clears when the server
   h.apply({ kind: "result", errors: [], checkingEnabled: true });
   assert.equal(h.context.grammarFailure, null);
   assert.equal(h.context.status.textContent, "No grammar issues found");
+});
+
+test("changing the app language refreshes the current status without touching the editor", () => {
+  const h = harness();
+  const label = "No grammar issues found";
+  const german = require("../_locales/de/messages.json").ui_no_grammar_issues_found.message;
+  const locale = { language: "en", direction: "ltr", select(code) { this.language = code; } };
+  const control = () => ({ setAttribute() {} });
+  Object.assign(h.context, {
+    locale, host: {}, menu: control(), toolbar: control(), suggestions: {},
+    t: key => key === label && locale.language === "de" ? german : key,
+  });
+  h.apply({ kind: "result", errors: [], checkingEnabled: true });
+  assert.equal(h.context.status.textContent, label);
+  const original = h.field.value;
+  h.apply({ kind: "status", action: "displayLanguageChanged", displayLanguage: "de" });
+  assert.equal(h.context.status.textContent, german);
+  assert.equal(h.field.value, original);
+  assert.deepEqual(h.sent, []);
 });

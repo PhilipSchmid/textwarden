@@ -49,7 +49,7 @@ class TooltipPanel {
         hideTimer = nil
 
         let tooltipView = TooltipContentView(text: text)
-        let hostingView = NSHostingView(rootView: tooltipView)
+        let hostingView = NSHostingView(rootView: LocalizedRoot(content: tooltipView))
         hostingView.frame = NSRect(x: 0, y: 0, width: 200, height: 40)
 
         panel.contentView = hostingView

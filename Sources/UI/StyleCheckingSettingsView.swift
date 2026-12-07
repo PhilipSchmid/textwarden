@@ -44,7 +44,7 @@ struct StyleCheckingSettingsView: View {
                                 Button {
                                     preferences.selectedTargetAudience = audience
                                 } label: {
-                                    Text(audience)
+                                    Text(LocalizedStringKey(audience))
                                         .font(.system(size: 12, weight: preferences.selectedTargetAudience == audience ? .semibold : .regular))
                                         .foregroundColor(preferences.selectedTargetAudience == audience ? .white : .primary)
                                         .frame(maxWidth: .infinity)
@@ -187,7 +187,7 @@ struct StyleCheckingSettingsView: View {
                                 Button {
                                     preferences.selectedWritingStyle = style
                                 } label: {
-                                    Text(style)
+                                    Text(LocalizedStringKey(style))
                                         .font(.system(size: 12, weight: preferences.selectedWritingStyle == style ? .semibold : .regular))
                                         .foregroundColor(preferences.selectedWritingStyle == style ? .white : .primary)
                                         .frame(maxWidth: .infinity)
@@ -223,7 +223,7 @@ struct StyleCheckingSettingsView: View {
                                     preferences.styleTemperaturePreset = preset.rawValue
                                 } label: {
                                     HStack(spacing: 4) {
-                                        Text(preset.label)
+                                        Text(LocalizedStringKey(preset.label))
                                         Image(systemName: preset.symbolName)
                                             .font(.system(size: 10))
                                             .accessibilityHidden(true)
@@ -239,7 +239,7 @@ struct StyleCheckingSettingsView: View {
                                     )
                                 }
                                 .buttonStyle(.plain)
-                                .help(preset.description)
+                                .help(Text(LocalizedStringKey(preset.description)))
                                 .accessibilityAddTraits(selectedTemperaturePreset == preset ? .isSelected : [])
                             }
                         }
@@ -250,7 +250,7 @@ struct StyleCheckingSettingsView: View {
                                 .stroke(Color(.separatorColor), lineWidth: 0.5)
                         )
 
-                        Text(selectedTemperaturePreset.description)
+                        Text(LocalizedStringKey(selectedTemperaturePreset.description))
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -267,17 +267,17 @@ struct StyleCheckingSettingsView: View {
     private func audienceDescription(for audience: String) -> String {
         switch audience {
         case "Accessible":
-            "Text should be easy for everyone to understand. Flags sentences that may be too complex for casual readers."
+            DisplayLanguage.formatted("Text should be easy for everyone to understand. Flags sentences that may be too complex for casual readers.")
         case "General":
-            "Text should be clear for the average adult reader. Good balance for most writing."
+            DisplayLanguage.formatted("Text should be clear for the average adult reader. Good balance for most writing.")
         case "Professional":
-            "Text can be moderately complex. Suitable for business and professional contexts."
+            DisplayLanguage.formatted("Text can be moderately complex. Suitable for business and professional contexts.")
         case "Technical":
-            "Text can use specialized language. Appropriate for technical documentation and formal writing."
+            DisplayLanguage.formatted("Text can use specialized language. Appropriate for technical documentation and formal writing.")
         case "Academic":
-            "Text can be highly complex. Suitable for academic papers and graduate-level content."
+            DisplayLanguage.formatted("Text can be highly complex. Suitable for academic papers and graduate-level content.")
         default:
-            "Text should be clear for the average adult reader."
+            DisplayLanguage.formatted("Text should be clear for the average adult reader.")
         }
     }
 
@@ -286,17 +286,17 @@ struct StyleCheckingSettingsView: View {
     private func styleDescription(for style: String) -> String {
         switch style {
         case "Default":
-            "Balanced style improvements that work for most situations. Suggests clarity and readability enhancements without changing your tone."
+            DisplayLanguage.formatted("Balanced style improvements that work for most situations. Suggests clarity and readability enhancements without changing your tone.")
         case "Concise":
-            "Brief and to the point. Removes filler words, redundant phrases, and unnecessary verbosity."
+            DisplayLanguage.formatted("Brief and to the point. Removes filler words, redundant phrases, and unnecessary verbosity.")
         case "Formal":
-            "Professional tone with complete sentences. Ideal for business emails, reports, and official documents."
+            DisplayLanguage.formatted("Professional tone with complete sentences. Ideal for business emails, reports, and official documents.")
         case "Casual":
-            "Friendly and conversational. Great for personal messages, social media, and informal communication."
+            DisplayLanguage.formatted("Friendly and conversational. Great for personal messages, social media, and informal communication.")
         case "Business":
-            "Clear, action-oriented communication. Perfect for professional correspondence and presentations."
+            DisplayLanguage.formatted("Clear, action-oriented communication. Perfect for professional correspondence and presentations.")
         default:
-            "Balanced style improvements that work for most situations."
+            DisplayLanguage.formatted("Balanced style improvements that work for most situations.")
         }
     }
 

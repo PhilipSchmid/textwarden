@@ -171,7 +171,7 @@ struct GrammarEngineSettingsView: View {
             if let message = connection.message(for: configuration), let date = connection.lastChecked(for: configuration) {
                 let failed = connection.failure(for: configuration) != nil
                 Label {
-                    Text("\(message) (\(date.formatted(date: .numeric, time: .shortened)))")
+                    Text("\(message) (\(date.formatted(Date.FormatStyle(date: .numeric, time: .shortened, locale: DisplayLanguage.formattingLocale))))")
                         .foregroundStyle(failed ? Color.red : .primary)
                 } icon: {
                     Image(systemName: failed ? "xmark.circle.fill" : "checkmark.circle.fill")
@@ -308,11 +308,13 @@ struct GrammarLanguageSettingsView: View {
     @ObservedObject var preferences: UserPreferences
     @EnvironmentObject private var navigation: PreferencesWindowController
 
+    @Environment(\.locale) private var locale
+
     private var ignoredLanguagesSummary: String {
         let names = UserPreferences.availableLanguages
             .filter { preferences.excludedLanguages.contains($0.code) }
-            .map(\.englishName)
-        return names.isEmpty ? "None selected" : names.formatted(.list(type: .and))
+            .map(\.pickerLabel)
+        return names.isEmpty ? DisplayLanguage.formatted("None selected") : names.formatted(.list(type: .and).locale(locale))
     }
 
     private var writingLanguage: String {
@@ -330,7 +332,7 @@ struct GrammarLanguageSettingsView: View {
             if preferences.selectedGrammarEngine == .harper || [LanguageToolConfiguration.defaultLanguage, "en"].contains(writingLanguage) {
                 VStack(alignment: .leading, spacing: 4) {
                     Picker("English dialect", selection: $preferences.selectedDialect) {
-                        ForEach(UserPreferences.availableDialects, id: \.self) { Text($0).tag($0) }
+                        ForEach(UserPreferences.availableDialects, id: \.self) { Text(DisplayLanguage.text($0)).tag($0) }
                     }
                     .settingAnchor("English dialect")
                     Text("Sets English spelling and usage, such as “color” in American English or “colour” in British English.")
@@ -384,7 +386,7 @@ private struct WritingLanguagePicker: View {
                     Text("Automatic").tag(LanguageToolConfiguration.defaultLanguage)
                     let options = languages ?? []
                     if selectedCode != LanguageToolConfiguration.defaultLanguage, !options.contains(where: { $0.longCode == selectedCode }) {
-                        Text(Locale.current.localizedString(forIdentifier: selectedCode) ?? selectedCode).tag(selectedCode)
+                        Text(verbatim: SupportedLanguage(localeIdentifier: selectedCode).pickerLabel).tag(selectedCode)
                     }
                     if !options.isEmpty {
                         Divider()

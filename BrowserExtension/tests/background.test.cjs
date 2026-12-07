@@ -8,7 +8,7 @@ function event() {
   return { addListener(fn) { listeners.push(fn); }, async emit(...args) { for (const fn of listeners) await fn(...args); } };
 }
 
-function harness() {
+function harness(translations = {}) {
   const sent = [], delivered = [], timers = [], icons = [], titles = []; let connections = 0;
   let native;
   const nativePort = () => ({ onMessage: event(), onDisconnect: event(), postMessage(message) { sent.push(message); }, disconnect() {} });
@@ -19,7 +19,7 @@ function harness() {
     tabs: { onRemoved: event(), onUpdated: event(), async get(id) { return { id, active: true, windowId: 1, url: "https://example.com/editor?private-query" }; } },
     windows: { async get() { return { focused: true }; } },
   };
-  vm.runInNewContext(readFileSync(require.resolve("../background.js"), "utf8"), { chrome, URL, crypto: { randomUUID: () => "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }, setTimeout(fn) { timers.push(fn); return fn; }, clearTimeout(fn) { const index = timers.indexOf(fn); if (index !== -1) timers.splice(index, 1); } });
+  vm.runInNewContext(["../localization.js", "../background.js"].map(file => readFileSync(require.resolve(file), "utf8")).join("\n"), { textWardenMessages: translations, chrome, URL, crypto: { randomUUID: () => "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }, setTimeout(fn) { timers.push(fn); return fn; }, clearTimeout(fn) { const index = timers.indexOf(fn); if (index !== -1) timers.splice(index, 1); } });
   function port(tabID, url = "https://example.com/editor?private-query", incognito = false) {
     return { name: "textwarden-editor", sender: { id: "test-extension", frameId: 0, tab: { id: tabID, incognito }, url }, onMessage: event(), onDisconnect: event(), disconnected: false,
       postMessage(message) { delivered.push({ tabID, message }); }, disconnect() { this.disconnected = true; } };
@@ -153,7 +153,7 @@ test("page activation finishes in the worker after the popup has closed", async 
   await new Promise(setImmediate);
   assert.equal(actions.length, 1);
   assert.equal(actions[0].target.tabId, 4);
-  assert.equal(actions[0].files[0], "content.js");
+  assert.deepEqual(Array.from(actions[0].files), ["localization-data.js", "localization.js", "content.js"]);
 });
 
 
@@ -290,6 +290,22 @@ test("editor health reveals only whether the sender owns its current session", a
   assert.equal(replies.at(-1).known, false);
   await h.chrome.runtime.onMessage.emit(message, h.port(1, "https://example.com", true).sender, response => replies.push(response));
   assert.equal(replies.length, 2, "private tabs must not query session state");
+});
+
+test("changing display language while a tab is loading its pause state preserves both updates", async () => {
+  const h = harness({ en: {}, de: { "Paused on this page": "Auf dieser Seite pausiert" } });
+  const editor = h.port(1), session = "12345678-1234-4234-8234-123456789012";
+  await h.chrome.runtime.onConnect.emit(editor);
+  await editor.onMessage.emit({ version: 1, kind: "pageStatus", session });
+  await h.ready();
+  let resolveTab;
+  h.chrome.tabs.get = () => new Promise(resolve => { resolveTab = resolve; });
+  await h.native.onMessage.emit({ version: 1, kind: "configuration", session, pageURL: "https://example.com/editor", pageEnabled: false, displayLanguage: "en" });
+  await h.native.onMessage.emit({ version: 1, kind: "status", action: "displayLanguageChanged", displayLanguage: "de" });
+  assert.equal(h.delivered.at(-1).message.displayLanguage, "de");
+  resolveTab({ id: 1, active: true, url: "https://example.com/editor" });
+  await new Promise(setImmediate);
+  assert.equal(h.titles.at(-1).title, "TextWarden (Auf dieser Seite pausiert)");
 });
 
 test("toolbar pause feedback follows confirmed page, site, browser and global policy per tab", async () => {

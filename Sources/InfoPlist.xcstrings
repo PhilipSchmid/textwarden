@@ -1,0 +1,352 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSAppleIntelligenceUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden nutzt Apple Intelligence, um stilistische Verbesserungen für deinen Text vorzuschlagen. Die gesamte Verarbeitung erfolgt auf deinem Gerät."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden utilise Apple Intelligence pour vous proposer des améliorations de style. Tout le traitement s’effectue sur votre appareil."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden utiliza Apple Intelligence para sugerir mejoras de estilo en tus textos. Todo el procesamiento se realiza en tu dispositivo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O TextWarden usa a Apple Intelligence para sugerir melhorias de estilo na sua escrita. Todo o processamento acontece no seu dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWardenはApple Intelligenceを使って文章の表現を改善する提案を行います。すべての処理はお使いのデバイス上で行われます。"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden usa Apple Intelligence per suggerire miglioramenti allo stile dei tuoi testi. L’elaborazione avviene interamente sul tuo dispositivo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden 使用 Apple Intelligence 为你的文字提供文风改进建议。所有处理均在你的设备上进行。"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumagamit ang TextWarden ng Apple Intelligence para magmungkahi ng mga pagbabago sa estilo ng iyong pagsulat. Sa iyong device ginagawa ang lahat ng pagproseso."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden menggunakan Apple Intelligence untuk mencadangkan penambahbaikan pada gaya penulisan anda. Semua pemprosesan dilakukan pada peranti anda."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden использует Apple Intelligence, чтобы предлагать стилистические улучшения текста. Вся обработка выполняется на вашем устройстве."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden використовує Apple Intelligence, щоб пропонувати стилістичні поліпшення тексту. Уся обробка відбувається на вашому пристрої."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden gebruikt Apple Intelligence om stijlverbeteringen voor je tekst voor te stellen. Alle verwerking vindt plaats op je apparaat."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden از Apple Intelligence برای پیشنهاد بهبودهایی در سبک نوشتار شما استفاده می‌کند. همهٔ پردازش‌ها روی دستگاه شما انجام می‌شود."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden ใช้ Apple Intelligence เพื่อแนะนำวิธีปรับปรุงสำนวนการเขียนของคุณ การประมวลผลทั้งหมดเกิดขึ้นบนอุปกรณ์ของคุณ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم TextWarden ميزة Apple Intelligence لاقتراح تحسينات على أسلوب كتابتك. تتم المعالجة بالكامل على جهازك."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden uses Apple Intelligence to suggest style improvements for your writing. All processing happens on your device."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden आपके लेखन के लिए स्टाइल सुधार के सुझाव देने के लिए Apple Intelligence का उपयोग करता है। सभी प्रोसेसिंग आपके डिवाइस पर होती है।"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden আপনার লেখার স্টাইল উন্নত করার পরামর্শ দিতে Apple Intelligence ব্যবহার করে। সমস্ত প্রসেসিং আপনার ডিভাইসেই সম্পন্ন হয়।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden menggunakan Apple Intelligence untuk menyarankan peningkatan gaya penulisan Anda. Semua pemrosesan terjadi di perangkat Anda."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden آپ کی تحریر کے لیے اسٹائل میں بہتری کی تجاویز دینے کے لیے Apple Intelligence کا استعمال کرتا ہے۔ تمام پروسیسنگ آپ کے ڈیوائس پر ہوتی ہے۔"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden dey use Apple Intelligence to suggest better style for your writing. All processing dey happen for your device."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden بيستخدم Apple Intelligence عشان يقترح تحسينات لأسلوب كتابتك. كل المعالجة بتتم على جهازك."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden तुमच्या लेखनासाठी शैली सुधारण्यासाठी Apple Intelligence चा वापर करते. सर्व प्रक्रिया तुमच्या डिव्हाइसवरच होतात."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden sử dụng Apple Intelligence để đề xuất các cải tiến về phong cách cho bài viết của bạn. Mọi quá trình xử lý đều diễn ra trên thiết bị của bạn."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden మీ వ్రాతలో శైలి మెరుగుదలలను సూచించడానికి Apple Intelligenceని ఉపయోగిస్తుంది. మొత్తం ప్రాసెసింగ్ మీ పరికరంలోనే జరుగుతుంది."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden hutumia Apple Intelligence kupendekeza maboresho ya mtindo kwa maandishi yako. Uchakataji wote hutokea kwenye kifaa chako."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden yana amfani da Apple Intelligence don ba da shawarar inganta salon rubutunka. Dukkan aikin yana faruwa ne a cikin na'urarka."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden utiliza Apple Intelligence para sugerir melhorias de estilo para a sua escrita. Todo o processamento ocorre no seu dispositivo."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden verbindet sich mit dem LanguageTool-Server, den du in den Grammatikeinstellungen ausgewählt hast, um deinen Text zu prüfen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour vérifier votre texte, TextWarden se connecte au serveur LanguageTool que vous avez choisi dans les réglages de grammaire."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para revisar tu texto, TextWarden se conecta al servidor LanguageTool que elegiste en los ajustes de gramática."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para revisar seu texto, o TextWarden se conecta ao servidor LanguageTool que você escolheu nos ajustes de gramática."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWardenは文章を校正するために、「文法」設定で選択したLanguageToolサーバに接続します。"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per controllare il tuo testo, TextWarden si collega al server LanguageTool che hai scelto nelle impostazioni di grammatica."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden 会连接到你在“语法”设置中选择的 LanguageTool 服务器，以检查你的文字。"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para suriin ang iyong teksto, kumokonekta ang TextWarden sa server ng LanguageTool na pinili mo sa mga setting ng gramatika."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Untuk menyemak tulisan anda, TextWarden menyambung kepada pelayan LanguageTool yang anda pilih dalam tetapan tatabahasa."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для проверки текста TextWarden подключается к серверу LanguageTool, выбранному в настройках грамматики."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для перевірки тексту TextWarden підключається до сервера LanguageTool, вибраного в налаштуваннях граматики."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden maakt verbinding met de LanguageTool-server die je in de grammatica-instellingen hebt gekozen om je tekst te controleren."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden برای بررسی نوشته‌تان به سرور LanguageTool متصل می‌شود که در تنظیمات دستور زبان انتخاب کرده‌اید."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden เชื่อมต่อกับเซิร์ฟเวอร์ LanguageTool ที่คุณเลือกในการตั้งค่าไวยากรณ์เพื่อตรวจงานเขียนของคุณ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتصل TextWarden بخادم LanguageTool الذي اخترته في إعدادات القواعد لتدقيق نصك."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden connects to the LanguageTool server you chose in Grammar settings to check your writing."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden आपके लेखन की जाँच करने के लिए Grammar सेटिंग्स में आपके द्वारा चुने गए LanguageTool सर्वर से जुड़ता है।"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার লেখা পরীক্ষা করার জন্য TextWarden আপনার পছন্দ করা LanguageTool সার্ভারের সাথে সংযোগ স্থাপন করে।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden terhubung ke server LanguageTool yang Anda pilih di pengaturan Tata bahasa untuk memeriksa tulisan Anda."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden آپ کی تحریر کو چیک کرنے کے لیے Grammar ترتیبات میں منتخب کردہ LanguageTool سرور سے جڑتا ہے۔"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden dey connect to di LanguageTool server wey you pick for Grammar settings to check your writing."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden بيتوصل بسيرفر LanguageTool اللي اخترته في إعدادات Grammar عشان يفحص كتابتك."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमचे लेखन तपासण्यासाठी TextWarden तुम्ही व्याकरण (Grammar) सेटिंग्जमध्ये निवडलेल्या LanguageTool सर्व्हरशी कनेक्ट होते."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden kết nối với máy chủ LanguageTool bạn đã chọn trong Cài đặt ngữ pháp để kiểm tra văn bản của bạn."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీ రచనను తనిఖీ చేయడానికి TextWarden, మీరు వ్యాకరణ సెట్టింగ్‌లలో ఎంచుకున్న LanguageTool సర్వర్‌కు కనెక్ట్ అవుతుంది."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden huunganishwa na seva ya LanguageTool uliyochagua katika mipangilio ya Sarufi ili kukagua maandishi yako."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden yana haɗuwa da server ɗin LanguageTool da ka zaɓa a Saitunan Nahawu don bincika rubutunka."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O TextWarden liga-se ao servidor LanguageTool que escolheu nas definições de Gramática para verificar a sua escrita."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

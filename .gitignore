@@ -77,3 +77,9 @@ Resources/TextWarden.help/Contents/Resources/en.lproj/configuration.html
 Resources/TextWarden.help/Contents/Resources/en.lproj/troubleshooting.html
 Resources/TextWarden.help/Contents/Resources/en.lproj/docs/screenshots/
 Resources/TextWarden.help/Contents/Resources/TextWarden.helpindex
+
+# Generated from the extension’s bundled translations.
+BrowserExtension/localization-data.js
+
+Resources/TextWarden.help/Contents/Resources/*.lproj/
+!Resources/TextWarden.help/Contents/Resources/en.lproj/

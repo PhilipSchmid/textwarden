@@ -37,6 +37,13 @@ class PackageTests(unittest.TestCase):
             destination = app / 'Contents/Resources/BrowserExtension'
             shared = root / 'shared-source'
             extension.prepare(plist, shared)
+            subprocess.run(['node', '--check', str(shared / 'localization-data.js')], check=True)
+            catalogs = json.loads((shared / 'localization-data.js').read_text().removeprefix('globalThis.textWardenMessages = ').removesuffix(';\n'))
+            for code in ('arz', 'ha', 'pcm', 'ur'):
+                self.assertTrue(catalogs[code]['Check this page'])
+                self.assertFalse((shared / '_locales' / code).exists())
+            for code in ('pt-BR', 'pt-PT'):
+                self.assertIn(code, catalogs)
             source_manifest = json.loads((shared / 'manifest.json').read_text())
             self.assertEqual(source_manifest['version'], '0.6.0.40')
             self.assertIn('browser_specific_settings', source_manifest)
@@ -50,7 +57,7 @@ class PackageTests(unittest.TestCase):
             firefox_destination = destination.with_name('BrowserExtension-Firefox')
             extension.prepare(plist, firefox_destination, 'firefox')
             firefox = json.loads((firefox_destination / 'manifest.json').read_text())
-            self.assertEqual(firefox['background'], {'scripts': ['background.js']})
+            self.assertEqual(firefox['background'], {'scripts': ['localization-data.js', 'localization.js', 'background.js']})
             self.assertNotIn('key', firefox)
             self.assertEqual(firefox['browser_specific_settings']['gecko']['id'], 'browser@textwarden.io')
             self.assertEqual(firefox['browser_specific_settings']['gecko_android']['strict_min_version'], '142.0')
@@ -79,7 +86,7 @@ class PackageTests(unittest.TestCase):
                 manifest = json.loads(zipped.read('manifest.json'))
                 for key in ('key', 'minimum_chrome_version', 'version_name'):
                     self.assertNotIn(key, manifest)
-                self.assertEqual(manifest['background'], {'scripts': ['background.js']})
+                self.assertEqual(manifest['background'], {'scripts': ['localization-data.js', 'localization.js', 'background.js']})
             with self.assertRaises(ValueError): extension.verify(archive, '0.6.0', '0.6.0.40', 'firefox', signed=True)
             signed = root / 'extension.xpi'
             with zipfile.ZipFile(archive) as source, zipfile.ZipFile(signed, 'w') as target:
@@ -149,7 +156,7 @@ class PackageTests(unittest.TestCase):
             extension.prepare_safari(plist, root / 'resources', root / 'SafariInfo.plist')
             manifest = json.loads((root / 'resources/manifest.json').read_text())
             info = plistlib.loads((root / 'SafariInfo.plist').read_bytes())
-            self.assertEqual(set(p.name for p in (root / 'resources').iterdir()), set(extension.FILES))
+            self.assertEqual({p.relative_to(root / 'resources').as_posix() for p in (root / 'resources').rglob('*') if p.is_file()}, set(extension.FILES))
             self.assertEqual(manifest['version'], '0.6.0.40')
             self.assertEqual(info['CFBundleShortVersionString'], '0.6.0')
             self.assertEqual(info['CFBundleVersion'], '40')
@@ -160,7 +167,7 @@ class PackageTests(unittest.TestCase):
             self.assertEqual(manifest['permissions'], ['activeTab', 'scripting', 'nativeMessaging'])
             self.assertNotIn('key', manifest)
             self.assertNotIn('browser_specific_settings', manifest)
-            self.assertEqual(manifest['background'], {'scripts': ['background.js'], 'persistent': False})
+            self.assertEqual(manifest['background'], {'scripts': ['localization-data.js', 'localization.js', 'background.js'], 'persistent': False})
             self.assertNotIn('theme_icons', manifest['action'])
             self.assertEqual(manifest['action']['default_icon'], {'16': 'toolbar-dark-16.png', '32': 'toolbar-dark.png'})
 

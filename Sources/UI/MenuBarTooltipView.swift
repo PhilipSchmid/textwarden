@@ -95,7 +95,7 @@ private struct Triangle: Shape {
 @MainActor
 class MenuBarTooltipWindowController {
     private var window: NSWindow?
-    private var hostingController: NSHostingController<MenuBarTooltipView>?
+    private var hostingController: NSHostingController<LocalizedRoot<MenuBarTooltipView>>?
     private var clickMonitor: Any?
 
     /// Show the tooltip below the menu bar button
@@ -116,7 +116,7 @@ class MenuBarTooltipWindowController {
             }
         )
 
-        hostingController = NSHostingController(rootView: tooltipView)
+        hostingController = NSHostingController(rootView: LocalizedRoot(content: tooltipView))
 
         // Create the window
         let window = NSWindow(contentViewController: hostingController!)

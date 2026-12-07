@@ -1,3 +1,4 @@
+if (typeof importScripts === "function") importScripts("localization-data.js", "localization.js");
 const extensionAPI = globalThis.browser ?? chrome;
 const sessions = new Map(), clients = new Set();
 const toolbarStates = new Map();
@@ -11,6 +12,18 @@ function address(value) {
   if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) throw new Error();
   return { origin: url.origin, pageURL: url.origin + url.pathname };
 }
+function setToolbarTitle(tabId, state) {
+  const title = `TextWarden (${globalThis.textWardenLocale.text(state)})`;
+  extensionAPI.action.setTitle({ tabId, title }).catch(() => {});
+}
+function setToolbarLanguage(language) {
+  const locale = globalThis.textWardenLocale;
+  if (!language || language === locale.language) return;
+  locale.select(language);
+  for (const [tabId, { state }] of toolbarStates) {
+    if (state) setToolbarTitle(tabId, state);
+  }
+}
 function setToolbar(tabId, state = "Open to check this page") {
   if (toolbarStates.get(tabId)?.state === state) return;
   toolbarStates.set(tabId, { state });
@@ -18,7 +31,7 @@ function setToolbar(tabId, state = "Open to check this page") {
   const template = extensionAPI.runtime.getURL("").startsWith("safari-web-extension:") ? "-dark" : "";
   const icon = `toolbar${paused ? "-paused" : ""}${template}`;
   extensionAPI.action.setIcon({ tabId, path: { 16: `${icon}-16.png`, 32: `${icon}.png` } }).catch(() => {});
-  extensionAPI.action.setTitle({ tabId, title: `TextWarden (${state})` }).catch(() => {});
+  setToolbarTitle(tabId, state);
 }
 async function updateToolbar(entry, message) {
   const previous = { ...toolbarStates.get(entry.tabID) }, connection = native;
@@ -34,7 +47,7 @@ async function syncPage(tabID) {
   const tab = await extensionAPI.tabs.get(tabID);
   if (!tab.active || tab.incognito) return;
   address(tab.url);
-  await extensionAPI.scripting.executeScript({ target: { tabId: tabID }, files: ["content.js"] });
+  await extensionAPI.scripting.executeScript({ target: { tabId: tabID }, files: ["localization-data.js", "localization.js", "content.js"] });
 }
 function notifyConnection(status, detail) {
   for (const port of clients) {
@@ -108,9 +121,10 @@ function connectNative(launch = false) {
     }, 8000);
     connection.postMessage({ version: 1, kind: "configuration", session: handshake, action: launch ? "connect" : "status" });
   }
-  notifyConnection("connecting", "Connecting to TextWarden\u2026");
+  notifyConnection("connecting", "Connecting to TextWarden…");
   connection.onMessage.addListener(async (message) => {
     if (native !== connection) return;
+    if (message.kind === "configuration") setToolbarLanguage(message.displayLanguage);
     if (message.version === 1 && message.session === handshake && message.kind === "configuration") {
       editorLimit = Number.isSafeInteger(message.editorLimit) && message.editorLimit > 0 ? message.editorLimit : 20000;
       clearTimeout(healthTimer);
@@ -119,6 +133,13 @@ function connectNative(launch = false) {
       if (recovering) { notifyConnection("connected"); refreshSessions(connection); }
       // Health checks contain no editor text and never rerun analysis or replay edits.
       healthTimer = setTimeout(() => probe(), 5000);
+      return;
+    }
+    if (message.kind === "status" && message.action === "displayLanguageChanged" && message.displayLanguage) {
+      for (const port of clients) {
+        try { port.postMessage(message); } catch {}
+      }
+      setToolbarLanguage(message.displayLanguage);
       return;
     }
     if (message.kind === "status" && message.action === "policyChanged") { refreshSessions(connection); return; }
@@ -253,7 +274,7 @@ extensionAPI.runtime.onMessage.addListener((message, sender, respond) => {
   if (message.action === "menu" && page) {
     extensionAPI.tabs.get(sender.tab.id).then((tab) => {
       if (tab.active) return extensionAPI.action.openPopup({ windowId: tab.windowId });
-    }).then(() => respond({ ok: true })).catch(() => respond({ error: "Open TextWarden from your browser\u2019s toolbar." }));
+    }).then(() => respond({ ok: true })).catch(() => respond({ error: "Open TextWarden from your browser’s toolbar." }));
     return true;
   }
 });

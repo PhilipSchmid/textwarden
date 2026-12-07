@@ -494,7 +494,7 @@ class SuggestionPopover: NSObject, ObservableObject {
         let contentView = UnifiedPopoverContentView(popover: self)
 
         // Use FirstMouseHostingView to ensure buttons work immediately in non-activating panel
-        let hostingView = FirstMouseHostingView(rootView: contentView)
+        let hostingView = FirstMouseHostingView(rootView: LocalizedRoot(content: contentView))
         // Force initial layout
         hostingView.needsLayout = true
         hostingView.layoutSubtreeIfNeeded()
@@ -773,7 +773,7 @@ class SuggestionPopover: NSObject, ObservableObject {
 
         // Create fresh content view with FirstMouseHostingView for immediate button responsiveness
         let contentView = UnifiedPopoverContentView(popover: self)
-        let hostingView = FirstMouseHostingView(rootView: contentView)
+        let hostingView = FirstMouseHostingView(rootView: LocalizedRoot(content: contentView))
 
         // KEY INSIGHT: Don't set frames manually. Let SwiftUI size itself naturally.
         // 1. Create hosting view with a large temporary frame so SwiftUI isn't constrained
@@ -828,7 +828,7 @@ class SuggestionPopover: NSObject, ObservableObject {
     /// - Parameters:
     ///   - message: The message to display
     ///   - duration: How long to show the message (default 3 seconds)
-    func showStatusMessage(_ message: String, duration: TimeInterval = 3.0) {
+    func showStatusMessage(_ message: String.LocalizationValue, duration: TimeInterval = 3.0) {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
 
@@ -836,7 +836,7 @@ class SuggestionPopover: NSObject, ObservableObject {
             statusMessageTimer?.invalidate()
 
             // Set the message
-            statusMessage = message
+            statusMessage = DisplayLanguage.formatted(message)
             Logger.trace("Popover: Showing status message", category: Logger.ui)
 
             // Rebuild content to resize popover for the new message

@@ -54,7 +54,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
         let initialState: IconState = UserPreferences.shared.isEnabled ? .active : .inactive
         let icon = initialState == .active ? TextWardenIcon.create() : TextWardenIcon.createPaused()
         button.image = icon
-        button.toolTip = initialState == .active ? "TextWarden Grammar Checker" : "TextWarden (Paused)"
+        button.toolTip = initialState == .active ? DisplayLanguage.formatted("TextWarden Grammar Checker") : DisplayLanguage.formatted("TextWarden (Paused)")
 
         // IMPORTANT: Do NOT set statusItem.menu here, as it prevents button.action from firing
         // Instead, we handle the click manually and show the menu programmatically
@@ -176,7 +176,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
         }
 
         setIconState(.inactive)
-        button.toolTip = "TextWarden is paused in \(context.applicationName) — click to choose"
+        button.toolTip = DisplayLanguage.formatted("TextWarden is paused in \(context.applicationName) — click to choose")
         SafeTrialPromptController.shared.present(for: context, relativeTo: button)
     }
 
@@ -184,7 +184,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
         menu = NSMenu()
 
         // Status header
-        let headerItem = NSMenuItem(title: "TextWarden Grammar Checker", action: nil, keyEquivalent: "")
+        let headerItem = NSMenuItem(title: DisplayLanguage.formatted("TextWarden Grammar Checker"), action: nil, keyEquivalent: "")
         headerItem.isEnabled = false
         menu?.addItem(headerItem)
         menu?.addItem(NSMenuItem.separator())
@@ -212,9 +212,10 @@ class MenuBarController: NSObject, NSMenuDelegate {
 
         if let lastSuccess = snapshot.lastSuccessfulCheck {
             let formatter = RelativeDateTimeFormatter()
+            formatter.locale = DisplayLanguage.formattingLocale
             formatter.unitsStyle = .full
             let text = formatter.localizedString(for: lastSuccess, relativeTo: Date())
-            let successItem = NSMenuItem(title: "Last check \(text)", action: nil, keyEquivalent: "")
+            let successItem = NSMenuItem(title: DisplayLanguage.formatted("Last check \(text)"), action: nil, keyEquivalent: "")
             successItem.isEnabled = false
             menu?.addItem(successItem)
         }
@@ -229,35 +230,35 @@ class MenuBarController: NSObject, NSMenuDelegate {
         let item: NSMenuItem
         switch action {
         case .grantPermission:
-            item = NSMenuItem(title: "Grant Accessibility Permission…", action: #selector(openAccessibilitySettings), keyEquivalent: "")
+            item = NSMenuItem(title: DisplayLanguage.formatted("Grant Accessibility Permission…"), action: #selector(openAccessibilitySettings), keyEquivalent: "")
         case .resume:
             let title: String = switch snapshot.resumeScope {
             case .application:
-                snapshot.applicationName.map { "Resume in \($0)" } ?? "Resume Here"
+                snapshot.applicationName.map { DisplayLanguage.formatted("Resume in \($0)") } ?? DisplayLanguage.formatted("Resume Here")
             case .global, nil:
-                "Resume TextWarden"
+                DisplayLanguage.formatted("Resume TextWarden")
             }
             item = NSMenuItem(title: title, action: #selector(resumePause(_:)), keyEquivalent: "")
             item.representedObject = snapshot.resumeScope
         case .trySafely:
             let appName = snapshot.applicationName.map { " in \($0)" } ?? ""
-            item = NSMenuItem(title: "Try TextWarden Safely\(appName)", action: #selector(trySafeTrial(_:)), keyEquivalent: "")
+            item = NSMenuItem(title: DisplayLanguage.formatted("Try TextWarden Safely\(appName)"), action: #selector(trySafeTrial(_:)), keyEquivalent: "")
             item.representedObject = snapshot.bundleIdentifier
         case .retry:
-            item = NSMenuItem(title: "Retry Now", action: #selector(retryCurrentCheck), keyEquivalent: "")
+            item = NSMenuItem(title: DisplayLanguage.formatted("Retry Now"), action: #selector(retryCurrentCheck), keyEquivalent: "")
         case .resetIndicatorPosition:
-            item = NSMenuItem(title: "Reset Indicator Position", action: #selector(openPreferences), keyEquivalent: "")
+            item = NSMenuItem(title: DisplayLanguage.formatted("Reset Indicator Position"), action: #selector(openPreferences), keyEquivalent: "")
         case .openSettings where snapshot.grammarFailure != nil:
-            item = NSMenuItem(title: "Open Grammar Settings…", action: #selector(openGrammarPreferences), keyEquivalent: "")
+            item = NSMenuItem(title: DisplayLanguage.formatted("Open Grammar Settings…"), action: #selector(openGrammarPreferences), keyEquivalent: "")
         case .enable, .openSettings, .reportCompatibility, .copyDiagnostics, .keepPaused:
-            item = NSMenuItem(title: "Open Settings…", action: #selector(openPreferences), keyEquivalent: "")
+            item = NSMenuItem(title: DisplayLanguage.formatted("Open Settings…"), action: #selector(openPreferences), keyEquivalent: "")
         }
         item.target = self
         menu?.addItem(item)
 
         if action == .trySafely, let bundleID = snapshot.bundleIdentifier {
             let appName = snapshot.applicationName ?? "This App"
-            let pauseItem = NSMenuItem(title: "Keep \(appName) Paused", action: #selector(keepSafeTrialPaused(_:)), keyEquivalent: "")
+            let pauseItem = NSMenuItem(title: DisplayLanguage.formatted("Keep \(appName) Paused"), action: #selector(keepSafeTrialPaused(_:)), keyEquivalent: "")
             pauseItem.target = self
             pauseItem.representedObject = bundleID
             menu?.addItem(pauseItem)
@@ -267,13 +268,13 @@ class MenuBarController: NSObject, NSMenuDelegate {
     /// Add global pause menu items
     private func addGlobalPauseMenuItems() {
         // Global checking status
-        let statusLabel = NSMenuItem(title: "TextWarden Status:", action: nil, keyEquivalent: "")
+        let statusLabel = NSMenuItem(title: DisplayLanguage.formatted("TextWarden Status:"), action: nil, keyEquivalent: "")
         statusLabel.isEnabled = false
         menu?.addItem(statusLabel)
 
         // Active option
         let activeItem = NSMenuItem(
-            title: "  Active",
+            title: DisplayLanguage.formatted("  Active"),
             action: #selector(setPauseActive),
             keyEquivalent: ""
         )
@@ -283,7 +284,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
 
         // Pause for 1 Hour option
         let oneHourItem = NSMenuItem(
-            title: "  Paused for 1 Hour",
+            title: DisplayLanguage.formatted("  Paused for 1 Hour"),
             action: #selector(setPauseOneHour),
             keyEquivalent: ""
         )
@@ -293,7 +294,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
 
         // Pause for 24 Hours option
         let twentyFourHoursItem = NSMenuItem(
-            title: "  Paused for 24 Hours",
+            title: DisplayLanguage.formatted("  Paused for 24 Hours"),
             action: #selector(setPauseTwentyFourHours),
             keyEquivalent: ""
         )
@@ -303,7 +304,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
 
         // Pause Indefinitely option
         let indefiniteItem = NSMenuItem(
-            title: "  Paused Until Resumed",
+            title: DisplayLanguage.formatted("  Paused Until Resumed"),
             action: #selector(setPauseIndefinite),
             keyEquivalent: ""
         )
@@ -315,9 +316,10 @@ class MenuBarController: NSObject, NSMenuDelegate {
            let until = UserPreferences.shared.pausedUntil
         {
             let formatter = DateFormatter()
+            formatter.locale = DisplayLanguage.formattingLocale
             formatter.timeStyle = .short
             let timeString = formatter.string(from: until)
-            let resumeItem = NSMenuItem(title: "    Will resume at \(timeString)", action: nil, keyEquivalent: "")
+            let resumeItem = NSMenuItem(title: DisplayLanguage.formatted("    Will resume at \(timeString)"), action: nil, keyEquivalent: "")
             resumeItem.isEnabled = false
             menu?.addItem(resumeItem)
         }
@@ -349,7 +351,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
     private func addUtilityMenuItems() {
         // Sketch Pad
         let sketchPadItem = NSMenuItem(
-            title: "Open Sketch Pad",
+            title: DisplayLanguage.formatted("Open Sketch Pad"),
             action: #selector(openSketchPad),
             keyEquivalent: "n"
         )
@@ -361,7 +363,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
 
         // Preferences
         let preferencesItem = NSMenuItem(
-            title: "Preferences",
+            title: DisplayLanguage.formatted("Preferences"),
             action: #selector(openPreferences),
             keyEquivalent: ","
         )
@@ -372,7 +374,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
 
         // Quit
         let quitItem = NSMenuItem(
-            title: "Quit TextWarden",
+            title: DisplayLanguage.formatted("Quit TextWarden"),
             action: #selector(quitApp),
             keyEquivalent: "q"
         )
@@ -417,7 +419,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
 
         // Active option
         let activeItem = NSMenuItem(
-            title: "  Active",
+            title: DisplayLanguage.formatted("  Active"),
             action: #selector(setAppPauseActive),
             keyEquivalent: ""
         )
@@ -428,7 +430,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
 
         // Pause for 1 Hour option
         let oneHourItem = NSMenuItem(
-            title: "  Paused for 1 Hour",
+            title: DisplayLanguage.formatted("  Paused for 1 Hour"),
             action: #selector(setAppPauseOneHour),
             keyEquivalent: ""
         )
@@ -439,7 +441,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
 
         // Pause for 24 Hours option
         let twentyFourHoursItem = NSMenuItem(
-            title: "  Paused for 24 Hours",
+            title: DisplayLanguage.formatted("  Paused for 24 Hours"),
             action: #selector(setAppPauseTwentyFourHours),
             keyEquivalent: ""
         )
@@ -450,7 +452,7 @@ class MenuBarController: NSObject, NSMenuDelegate {
 
         // Pause Indefinitely option
         let indefiniteItem = NSMenuItem(
-            title: "  Paused Until Resumed",
+            title: DisplayLanguage.formatted("  Paused Until Resumed"),
             action: #selector(setAppPauseIndefinite),
             keyEquivalent: ""
         )
@@ -463,9 +465,10 @@ class MenuBarController: NSObject, NSMenuDelegate {
            let until = UserPreferences.shared.getPausedUntil(for: bundleID)
         {
             let formatter = DateFormatter()
+            formatter.locale = DisplayLanguage.formattingLocale
             formatter.timeStyle = .short
             let timeString = formatter.string(from: until)
-            let resumeItem = NSMenuItem(title: "    Will resume at \(timeString)", action: nil, keyEquivalent: "")
+            let resumeItem = NSMenuItem(title: DisplayLanguage.formatted("    Will resume at \(timeString)"), action: nil, keyEquivalent: "")
             resumeItem.isEnabled = false
             menu?.addItem(resumeItem)
         }
@@ -608,13 +611,13 @@ class MenuBarController: NSObject, NSMenuDelegate {
 
         switch state {
         case .active:
-            button.toolTip = "TextWarden Grammar Checker"
+            button.toolTip = DisplayLanguage.formatted("TextWarden Grammar Checker")
         case .inactive:
-            button.toolTip = "TextWarden (Paused)"
+            button.toolTip = DisplayLanguage.formatted("TextWarden (Paused)")
         case .error:
-            button.toolTip = "TextWarden (Error)"
+            button.toolTip = DisplayLanguage.formatted("TextWarden (Error)")
         case .restarting:
-            button.toolTip = "TextWarden (Restarting...)"
+            button.toolTip = DisplayLanguage.formatted("TextWarden (Restarting...)")
         }
     }
 

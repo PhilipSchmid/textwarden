@@ -51,6 +51,12 @@ open TextWarden.xcodeproj
 
 Harper is pinned to a [small security patch on top of 3.3.0](https://github.com/PhilipSchmid/harper/commit/def87ae5175e6887ec370ea547c5ea9e7a1c7881). It upgrades `zip` to a patched 9.x version, validates archive header consistency, and uses the same Burn inference components directly to remove unused vulnerable backends. Grammar rules and model data are unchanged. Return to an official Harper release once it includes these fixes and no longer resolves `zip` below 9.0.5; rerun the grammar tests, archive security regression, and CPU gate before changing the pin.
 
+## Translating the interface
+
+Edit the Mac app’s labels in `Sources/Localizable.xcstrings`. Keep persisted setting values, shortcut identifiers, user writing, and engine suggestions in their original form. Use plural variations for labels that include a count. AppKit controls look up their labels through `DisplayLanguage`, and standalone SwiftUI panels use `LocalizedRoot`.
+
+The browser extension packages Web Store locales from `BrowserExtension/_locales`. Languages offered only through the app use the same message format in `BrowserExtension/app-locales`. Both feed the popup and suggestion controls. The bundled Help guides share the English markup and use `Resources/HelpTranslations/*.json` for their text. Keep format arguments, links, and example commands intact. Run `make help-book` to preview the guides and `python3 Scripts/check-localizations.py` to check coverage across all three surfaces.
+
 ## Repository Layout
 
 ```text

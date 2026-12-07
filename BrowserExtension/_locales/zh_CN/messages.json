@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "使用 TextWarden Mac 应用程序在本地检查当前编辑器。通过工具栏菜单检查当前页面。"
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "语法建议：$1"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "语法建议：$1"
+  },
+  "ui_1_hour": {
+    "message": "1小时"
+  },
+  "ui_1_style_suggestion": {
+    "message": "$1 风格建议"
+  },
+  "ui_1_style_suggestions": {
+    "message": "文体建议：$1"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 提议"
+  },
+  "ui_1_suggestions": {
+    "message": "建议：$1"
+  },
+  "ui_24_hours": {
+    "message": "24 小时"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "添加更多文字以计算可读性"
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "$1 页面上的所有页面"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "该网站所有页面"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence 需要 macOS 26 或更高版本。"
+  },
+  "ui_check_this_page": {
+    "message": "检查此页的文本"
+  },
+  "ui_checking_enabled": {
+    "message": "检查已启用"
+  },
+  "ui_checking_is_paused": {
+    "message": "检查已暂停"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "本页的检查已暂停。"
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "该网站的检查已暂停。"
+  },
+  "ui_checking_locally": {
+    "message": "正在此设备上检查…"
+  },
+  "ui_checking_page_availability": {
+    "message": "检查页面可用性中..."
+  },
+  "ui_checking_style_clarity": {
+    "message": "正在检查风格与清晰度……"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "点击支持的文本字段。"
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "先点击支持的文本字段。"
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "关闭打开的对话框，然后重新尝试此建议。"
+  },
+  "ui_connected_to_mac_app": {
+    "message": "已连接到 Mac 应用"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "正在连接 Mac 应用…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "连接中…TextWarden"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "正在连接本 Mac 上的 TextWarden 应用…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "拖动可重新定位 · 右键可打开 TextWarden 选项"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "在 TextWarden 设置中启用可读性"
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "在 TextWarden 设置中启用风格检查"
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "扩展程序 $1 · Mac 应用 $2（版本 $3）。请从同一版本中安装两者。"
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "所有应用程序的语法检查已暂停。"
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "文法检查停止超过$1个字符 缩短文本重新编写。"
+  },
+  "ui_mac_app_unavailable": {
+    "message": "macOS应用不可用"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "管理暂停该网站的规则…"
+  },
+  "ui_more": {
+    "message": "更多"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "未发现语法错误"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "没有语法建议"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "未建议重写。"
+  },
+  "ui_no_style_suggestions": {
+    "message": "无风格建议"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "目前尚无建议。"
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "从浏览器工具栏打开 TextWarden"
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "打开 TextWarden 并重新连接"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "打开 TextWarden 设置…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "打开 TextWarden。当浏览器连接就绪时，扩展程序将自动重新连接。"
+  },
+  "ui_open_to_check_this_page": {
+    "message": "打开以检查此页的文本"
+  },
+  "ui_page_controls": {
+    "message": "页面选项"
+  },
+  "ui_pause_this_website": {
+    "message": "暂停检查此网站"
+  },
+  "ui_pause_website_checking": {
+    "message": "暂停网站检查"
+  },
+  "ui_paused": {
+    "message": "暂停"
+  },
+  "ui_paused_everywhere": {
+    "message": "已全局暂停"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "此浏览器已暂停"
+  },
+  "ui_paused_on_this_page": {
+    "message": "本页已暂停"
+  },
+  "ui_paused_on_this_website": {
+    "message": "该网站已暂停"
+  },
+  "ui_paused_until_1": {
+    "message": "暂停，直到花费 $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "暂停直至恢复"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "正在重新连接 TextWarden…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "重新加载此页面，然后从浏览器工具栏打开 TextWarden。"
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "重新加载此页面以重新连接 TextWarden。"
+  },
+  "ui_resume_in_1": {
+    "message": "继续使用 $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "在浏览器中继续"
+  },
+  "ui_resume_website": {
+    "message": "继续浏览网站"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "返回此编辑器重新尝试。内容未发生改变。"
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "返回浏览器以打开此建议。"
+  },
+  "ui_rewrite_cancelled": {
+    "message": "改写已取消。"
+  },
+  "ui_rewriting_locally": {
+    "message": "本地重写中…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "为 Apple Intelligence 选择较短的段落。"
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "在支持的编辑器中选择文本。"
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "选中文本以重写。"
+  },
+  "ui_show_underlines": {
+    "message": "显示下划线"
+  },
+  "ui_style_clarity": {
+    "message": "文风与清晰度"
+  },
+  "ui_suggestions": {
+    "message": "建议"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "TextWarden 浏览器设置"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden 无响应。"
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden 已断开连接。点击其他编辑器或输入文字以重新连接。"
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden 已断开连接。请刷新页面以重新连接。"
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden 不回复 打开应用程序或选择重新连接。"
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden 无响应。请打开应用以重新连接。"
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden 响应超时。写作工具不可用。请打开应用程序并重试。"
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "该页面的 TextWarden 已暂停。"
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden 在 $1 中已暂停。"
+  },
+  "ui_textwarden_page_options": {
+    "message": "TextWarden 页面选项"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden 已更新。请重新加载此页面以重新连接。"
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "TextWarden 写作工具"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "扩展程序无法连接。请在普通网页上关闭并重新打开此菜单。"
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "扩展程序已更新。请关闭并重新打开此菜单。"
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "文本已更改。请等待更新的建议。"
+  },
+  "ui_this_browser": {
+    "message": "此浏览器"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "该编辑器无法安全应用更正。"
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "该扩展无法使用原生宿主。请安装随 TextWarden 附带的扩展。"
+  },
+  "ui_this_page": {
+    "message": "本页"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "该页面不支持 TextWarden。请打开一个普通网页以使用写作工具。"
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "一次性显示的建议过多。请检查更短的段落。"
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "本页面不可用"
+  },
+  "ui_until_resumed": {
+    "message": "直到恢复检查"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "使用更短的段落进行风格与清晰度优化"
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "使用你选择的语法检查引擎"
+  },
+  "ui_website_paused": {
+    "message": "网站已暂停"
+  },
+  "ui_website_settings": {
+    "message": "网站设置"
+  }
+}

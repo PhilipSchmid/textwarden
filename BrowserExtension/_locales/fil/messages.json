@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "I-check ang kasalukuyang editor lokal gamit ang TextWarden Mac app. Gamitin ang menu ng toolbar para i-check ang kasalukuyang pahina."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "$1 mungkahing gramatika"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "Mga mungkahi sa gramatika: $1"
+  },
+  "ui_1_hour": {
+    "message": "1 oras"
+  },
+  "ui_1_style_suggestion": {
+    "message": "$1 estilo ng mungkahi"
+  },
+  "ui_1_style_suggestions": {
+    "message": "Mga mungkahi sa estilo: $1"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 mungkahi"
+  },
+  "ui_1_suggestions": {
+    "message": "Mga mungkahi: $1"
+  },
+  "ui_24_hours": {
+    "message": "24 oras"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "Magdagdag ng karagdagang teksto upang kalkulahin ang readability."
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "Lahat ng pahina sa $1"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "Lahat ng pahina sa website na ito"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Kailangan ng Apple Intelligence ang macOS 26 o higit pa"
+  },
+  "ui_check_this_page": {
+    "message": "Suriin ang teksto sa pahinang ito"
+  },
+  "ui_checking_enabled": {
+    "message": "Naka-on ang pagsusuri"
+  },
+  "ui_checking_is_paused": {
+    "message": "Napapahinto ang pag-check"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "Napigilan ang pag-check para sa pahina na ito"
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "Napigilan ang pag-check para sa website na ito"
+  },
+  "ui_checking_locally": {
+    "message": "Sinusuri ang teksto sa device na ito…"
+  },
+  "ui_checking_page_availability": {
+    "message": "Nagche-check ng availability ng pahina…"
+  },
+  "ui_checking_style_clarity": {
+    "message": "Pagsusuri ng Estilo at Klinika…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "Pindutin ang isang suportadong field ng teksto"
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "Klick muna ang suportadong field ng teksto."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "I-buksan ang dialog na naka-ope, pagkatapos i-try ulit ang sugeston."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "Nakakonekta sa Mac app"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Nagkokonekta sa Mac app…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "Konektado sa TextWarden…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "Nagkokonekta sa TextWarden app sa Mac na ito…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "Pahawa para muling posisyon · Right-click para sa mga pagpipilian ng TextWarden"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "I-enable ang Readability sa mga setting ng TextWarden"
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "I-enable ang Style checking sa mga setting ng TextWarden."
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "Extension $1 · Mac app $2 (build $3). I-install ang dalawa mula sa parehong pagpapalit."
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "Nagpapabilang ang pagtatasa ng gramatika para sa lahat ng aplikasyon."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "Grammar checking pauses sa loob ng $1 mga karagdagang. mag-short ang teksto upang i-resume."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Hindi magamit ang Mac app"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "Pamahalaan ang patakaran na nagpapatigil sa website…"
+  },
+  "ui_more": {
+    "message": "Higit Pa"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "Walang nakitang mali sa gramatika"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "Walang mungkahi sa gramatika"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "Walang mungkahing pagbabago."
+  },
+  "ui_no_style_suggestions": {
+    "message": "Walang estilo na mungkahi"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "Walang mungkahi pa ngayon."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Buksan ang TextWarden mula sa toolbar ng iyong browser."
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "Buksan ang TextWarden & i-reconnect"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "Buksan ang mga setting ng TextWarden…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "Buksan ang TextWarden. Ang extension ay magsisimulang umuunlad nang umabot ang koneksyon ng browser."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "Buksan para suriin ang pahinang ito"
+  },
+  "ui_page_controls": {
+    "message": "Mga opsyon sa pahina"
+  },
+  "ui_pause_this_website": {
+    "message": "I-pause ang pagsusuri sa website na ito"
+  },
+  "ui_pause_website_checking": {
+    "message": "I-pause ang pagsusuri sa website"
+  },
+  "ui_paused": {
+    "message": "I-paused"
+  },
+  "ui_paused_everywhere": {
+    "message": "Naka-pause sa lahat ng lugar"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "Napigilan sa browser na ito"
+  },
+  "ui_paused_on_this_page": {
+    "message": "Pahinga sa kasalukuyang pahina"
+  },
+  "ui_paused_on_this_website": {
+    "message": "Napigilan sa website na ito"
+  },
+  "ui_paused_until_1": {
+    "message": "Napigilan hanggang $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "Napigilan hanggang i-resume"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "Nagre-reconnect sa TextWarden…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "I-refresh ang pahina, pagkatapos i-ope ang TextWarden mula sa toolbar ng browser"
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "I-reload ang pahina para makonekta muli sa TextWarden."
+  },
+  "ui_resume_in_1": {
+    "message": "I-resume sa $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "Magpatuloy sa browser"
+  },
+  "ui_resume_website": {
+    "message": "Magpatuloy sa website"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "Bumalik sa editor at pumili ulit. Walang bagay na nagbago."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "Balik sa iyong browser upang buksan ang mungkahi"
+  },
+  "ui_rewrite_cancelled": {
+    "message": "Nag-cancel ang Balik-isulat"
+  },
+  "ui_rewriting_locally": {
+    "message": "Nagre-rewrite sa Lokal…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Piliin ang mas maliit na parte ng teksto para sa Apple Intelligence."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "Piliin ang teksto sa editor na suportado."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "Piliin ang Teksto para Ibalik"
+  },
+  "ui_show_underlines": {
+    "message": "Ipakita ang mga salungguhit"
+  },
+  "ui_style_clarity": {
+    "message": "Estilo at linaw"
+  },
+  "ui_suggestions": {
+    "message": "Mga mungkahi"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "Mga setting ng browser sa TextWarden"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "Hindi tumugon ang TextWarden."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "Nag-umabot ang TextWarden. I-click ang iba pang editor o isulat upang umuunlad"
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "Nakaluto ang TextWarden. I-refresh ang pahina upang umuunlad."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "Hindi nag-respon ang TextWarden. I-buksan ang app o piliin ang Reconnect."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "Hindi nagpapabilang ang TextWarden. I-bumili ng app upang umuunlad."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "Hindi nagpapabilis ang TextWarden. Walang pag-access sa mga tool para sa pagpapahayag. I-buksan ang aplikasyon at subukan muli."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "Napigilan ang TextWarden para sa pahina na ito"
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "Napahinto ang TextWarden sa $1."
+  },
+  "ui_textwarden_page_options": {
+    "message": "Mga Opsyon ng Pahina ng TextWarden"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "Nag-update ang TextWarden. I-reload ang pahina para umabot ulit."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "Mga Kasangkapan sa Pagsulat ng TextWarden"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "Hindi maconnect ang extension. I-close at i-reopen ang menu sa isang regular na web page."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "Nag-update ang extension. I-close at i-reopen ang menu."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "Nagbago ang teksto. Hintayin ang mga bagong mungkahi"
+  },
+  "ui_this_browser": {
+    "message": "ang browser na ito"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "Hindi maaring gawin ng editor ang pagbabayad nang maayos."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "Hindi ma-access ng extension ang native host. I-install ang extension na nasa TextWarden."
+  },
+  "ui_this_page": {
+    "message": "Pahina na Ito"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "Ang web page ay hindi nagtataguyod ng TextWarden. Buksan ang isang regular na web page upang ma-iskedyul ang mga tool ng pagtatakbo."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "Masyadong maraming mungkahi para ipakita nang sabay-sabay. Suriin ang mas maikling bahagi."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "Hindi magagamit dito"
+  },
+  "ui_until_resumed": {
+    "message": "Hanggang sa ipagpatuloy"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "Gamitin ang mas maikling bahagi para sa Style & Clarity"
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "Ginagamit ang napili mong tagasuri ng gramatika"
+  },
+  "ui_website_paused": {
+    "message": "Napigilan ang Website"
+  },
+  "ui_website_settings": {
+    "message": "Mga setting ng website"
+  }
+}

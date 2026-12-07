@@ -41,7 +41,7 @@ struct DiagnosticsView: View {
 
                             Spacer()
 
-                            Text(snapshot.state.displayName)
+                            Text(LocalizedStringKey(snapshot.state.displayName))
                                 .font(.caption.weight(.semibold))
                                 .foregroundColor(statusColor(for: snapshot.state))
                                 .padding(.horizontal, 8)
@@ -58,7 +58,7 @@ struct DiagnosticsView: View {
 
                         if let lastCheck = snapshot.lastSuccessfulCheck {
                             Label(
-                                "Last checked \(lastCheck.formatted(date: .omitted, time: .shortened))",
+                                "Last checked \(lastCheck.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: DisplayLanguage.formattingLocale)))",
                                 systemImage: "clock"
                             )
                             .font(.caption)
@@ -66,7 +66,7 @@ struct DiagnosticsView: View {
                         }
 
                         if snapshot.capabilities.rawValue != 0 {
-                            Text("Capabilities: \(snapshot.capabilities.supportLabel)")
+                            Text("Capabilities: \(DisplayLanguage.text(snapshot.capabilities.supportLabel))")
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -456,9 +456,9 @@ struct DiagnosticsView: View {
         }
         .alert(item: $pendingResetAction) { action in
             Alert(
-                title: Text(action.title),
-                message: Text(action.message),
-                primaryButton: .destructive(Text(action.confirmationTitle)) {
+                title: Text(LocalizedStringKey(action.title)),
+                message: Text(LocalizedStringKey(action.message)),
+                primaryButton: .destructive(Text(LocalizedStringKey(action.confirmationTitle))) {
                     performReset(action)
                 },
                 secondaryButton: .cancel()
@@ -541,8 +541,8 @@ struct DiagnosticsView: View {
 
         // Show save panel first
         let savePanel = NSSavePanel()
-        savePanel.title = "Export Diagnostics"
-        savePanel.message = "Choose a location to save the diagnostic package"
+        savePanel.title = DisplayLanguage.formatted("Export Diagnostics")
+        savePanel.message = DisplayLanguage.formatted("Choose a location to save the diagnostic package")
         savePanel.nameFieldStringValue = "TextWarden-Diagnostics-\(formatDateForFilename()).zip"
         savePanel.allowedContentTypes = [.zip]
         savePanel.canCreateDirectories = true
@@ -639,31 +639,31 @@ private enum ResetAction: Identifiable {
 
     var title: String {
         switch self {
-        case .allSettings: "Reset All Settings?"
-        case .customDictionary: "Clear Custom Dictionary?"
-        case .ignoredRules: "Clear Ignored Rules?"
-        case .ignoredErrorTexts: "Clear Ignored Error Texts?"
-        case .milestones: "Reset Milestones?"
+        case .allSettings: DisplayLanguage.formatted("Reset All Settings?")
+        case .customDictionary: DisplayLanguage.formatted("Clear Custom Dictionary?")
+        case .ignoredRules: DisplayLanguage.formatted("Clear Ignored Rules?")
+        case .ignoredErrorTexts: DisplayLanguage.formatted("Clear Ignored Error Texts?")
+        case .milestones: DisplayLanguage.formatted("Reset Milestones?")
         }
     }
 
     var message: String {
         switch self {
-        case .allSettings: "This restores TextWarden's settings and restarts the app."
-        case .customDictionary: "This removes every word in your custom dictionary."
-        case .ignoredRules: "This re-enables every rule you previously ignored."
-        case .ignoredErrorTexts: "This removes every text pattern ignored everywhere."
-        case .milestones: "This restores milestone prompts you have already dismissed."
+        case .allSettings: DisplayLanguage.formatted("This restores TextWarden's settings and restarts the app.")
+        case .customDictionary: DisplayLanguage.formatted("This removes every word in your custom dictionary.")
+        case .ignoredRules: DisplayLanguage.formatted("This re-enables every rule you previously ignored.")
+        case .ignoredErrorTexts: DisplayLanguage.formatted("This removes every text pattern ignored everywhere.")
+        case .milestones: DisplayLanguage.formatted("This restores milestone prompts you have already dismissed.")
         }
     }
 
     var confirmationTitle: String {
         switch self {
-        case .allSettings: "Reset Settings"
-        case .customDictionary: "Clear Dictionary"
-        case .ignoredRules: "Clear Rules"
-        case .ignoredErrorTexts: "Clear Ignored Texts"
-        case .milestones: "Reset Milestones"
+        case .allSettings: DisplayLanguage.formatted("Reset Settings")
+        case .customDictionary: DisplayLanguage.formatted("Clear Dictionary")
+        case .ignoredRules: DisplayLanguage.formatted("Clear Rules")
+        case .ignoredErrorTexts: DisplayLanguage.formatted("Clear Ignored Texts")
+        case .milestones: DisplayLanguage.formatted("Reset Milestones")
         }
     }
 }
@@ -697,7 +697,7 @@ struct LoggingConfigurationView: View {
 
                     Picker("Log Level", selection: $selectedLogLevel) {
                         ForEach(LogLevel.allCases, id: \.self) { level in
-                            Text(level.rawValue).tag(level)
+                            Text(LocalizedStringKey(level.rawValue)).tag(level)
                         }
                     }
                     .pickerStyle(.menu)
@@ -834,8 +834,8 @@ struct LoggingConfigurationView: View {
 
     private func chooseLogFilePath() {
         let savePanel = NSSavePanel()
-        savePanel.title = "Choose Log File Location"
-        savePanel.message = "Select where to save log files"
+        savePanel.title = DisplayLanguage.formatted("Choose Log File Location")
+        savePanel.message = DisplayLanguage.formatted("Select where to save log files")
         savePanel.nameFieldStringValue = "textwarden.log"
         savePanel.canCreateDirectories = true
         savePanel.showsTagField = false

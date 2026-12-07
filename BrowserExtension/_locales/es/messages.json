@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "Verifica el editor actual con la aplicación TextWarden para Mac. Usa el menú de la barra de herramientas para revisar la página actual."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "Sugerencia gramatical: $1"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "Sugerencias gramaticales: $1"
+  },
+  "ui_1_hour": {
+    "message": "1 hora"
+  },
+  "ui_1_style_suggestion": {
+    "message": "Sugerencia de estilo: $1"
+  },
+  "ui_1_style_suggestions": {
+    "message": "Sugerencias de estilo: $1"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 sugerencia"
+  },
+  "ui_1_suggestions": {
+    "message": "Sugerencias: $1"
+  },
+  "ui_24_hours": {
+    "message": "24 horas"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "Agrega más texto para calcular la legibilidad"
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "Todas las páginas en $1"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "Todas las páginas de este sitio web"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence requiere macOS 26 o posterior."
+  },
+  "ui_check_this_page": {
+    "message": "Revisar esta página"
+  },
+  "ui_checking_enabled": {
+    "message": "Revisión activada"
+  },
+  "ui_checking_is_paused": {
+    "message": "La verificación se ha pausado"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "La verificación se ha pausado para esta página."
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "La revisión se ha pausado para este sitio web."
+  },
+  "ui_checking_locally": {
+    "message": "Revisando el texto en este dispositivo…"
+  },
+  "ui_checking_page_availability": {
+    "message": "Verificando disponibilidad de la página..."
+  },
+  "ui_checking_style_clarity": {
+    "message": "Verificando estilo y claridad…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "haz clic en un campo de texto compatible."
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "Haz clic en un campo de texto compatible primero."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "Cierra el diálogo abierto, luego inténtalo de nuevo."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "Conectado a la app de Mac"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Conectándose a la aplicación de Mac…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "Conectándose a TextWarden…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "Conectándose con la aplicación TextWarden en este Mac…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "Arrastre para repositionar · haga clic derecho para opciones de TextWarden"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "Habilita la legibilidad en los ajustes de TextWarden."
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "Activa la revisión de estilo en los ajustes de TextWarden."
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "Extensión $1 · Aplicación para Mac $2 (versión $3). Instala ambas desde la misma versión."
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "El control de gramática está suspendido para todas las aplicaciones."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "La verificación de gramática se pausa por encima de $1 caracteres. abre el texto para resumir."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Aplicación para Mac no disponible"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "Gestiona la regla que pausa este sitio web…"
+  },
+  "ui_more": {
+    "message": "Más"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "No se han encontrado errores gramaticales"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "No hay sugerencias gramaticales"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "No se sugirió un reescritura."
+  },
+  "ui_no_style_suggestions": {
+    "message": "Sin sugerencias de estilo"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "Aún no hay sugerencias disponibles."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Abre TextWarden desde la barra de herramientas del navegador."
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "Abrir TextWarden y reconectar"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "Abrir los ajustes de TextWarden…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "Abra TextWarden. La extensión se reconectará cuando la conexión del navegador esté lista."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "Abrir para revisar esta página"
+  },
+  "ui_page_controls": {
+    "message": "Opciones de la página"
+  },
+  "ui_pause_this_website": {
+    "message": "Pausar la revisión en este sitio"
+  },
+  "ui_pause_website_checking": {
+    "message": "Pausar la revisión del sitio"
+  },
+  "ui_paused": {
+    "message": "Pausado"
+  },
+  "ui_paused_everywhere": {
+    "message": "Pausado en todas partes"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "Pausado en este navegador"
+  },
+  "ui_paused_on_this_page": {
+    "message": "Pausado en esta página"
+  },
+  "ui_paused_on_this_website": {
+    "message": "Pausado en este sitio web"
+  },
+  "ui_paused_until_1": {
+    "message": "Pausado hasta $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "Pausado hasta que se reanude"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "Reconectando a TextWarden…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Recargar esta página, luego abrir TextWarden desde la barra de herramientas del navegador."
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "Recarga esta página para reconectar TextWarden."
+  },
+  "ui_resume_in_1": {
+    "message": "Continuar en $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "Reanudar en navegador"
+  },
+  "ui_resume_website": {
+    "message": "Reanudar sitio web"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "Vuelve a este editor y vuelve a intentarlo. Nada fue modificado."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "Vuelve a tu navegador para abrir esta sugerencia."
+  },
+  "ui_rewrite_cancelled": {
+    "message": "Reescritura cancelada."
+  },
+  "ui_rewriting_locally": {
+    "message": "Reescribiendo localmente…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Selecciona un pasaje más corto para Apple Intelligence."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "Selecciona texto en un editor compatible."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "Selecciona texto para reescribir."
+  },
+  "ui_show_underlines": {
+    "message": "Mostrar subrayados"
+  },
+  "ui_style_clarity": {
+    "message": "Estilo y claridad"
+  },
+  "ui_suggestions": {
+    "message": "Sugerencias"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "Ajustes del navegador en TextWarden"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden no respondió."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden desconectado. Haga clic en otro editor o escriba para reconectar."
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden se desconectó. Recargue esta página para reconectar."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden no está respondiendo. Abre la aplicación o elige Reconnect."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden no está respondiendo. Abre la app para reconectar."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden no está respondiendo. Los herramientas de redacción no están disponibles. Abra la aplicación y vuelva a intentarlo."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "TextWarden está pausado para esta página."
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden está pausado en $1."
+  },
+  "ui_textwarden_page_options": {
+    "message": "Opciones de la página TextWarden"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden fue actualizado. Recargue esta página para reconectar."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "Herramientas de escritura de TextWarden"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "La extensión no pudo conectarse. Cierre y vuelva a abrir este menú en una página web normal."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "La extensión fue actualizada. Cierre y abra nuevamente este menú."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "El texto cambió. Espera actualizaciones de sugerencias."
+  },
+  "ui_this_browser": {
+    "message": "este navegador"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "El editor no pudo aplicar la corrección de forma segura."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "Esta extensión no puede utilizar el host nativo. Instale la extensión incluida con TextWarden."
+  },
+  "ui_this_page": {
+    "message": "Esta página"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "Esta página no permite TextWarden. Abra una página web normal para usar las herramientas de redacción."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "Demasiadas sugerencias para mostrarse al mismo tiempo. Selecciona un fragmento más corto."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "No disponible en esta página"
+  },
+  "ui_until_resumed": {
+    "message": "Hasta que se reanude"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "Usa un pasaje más corto para Estilo y Claridad."
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "Se utiliza el motor de corrección seleccionado"
+  },
+  "ui_website_paused": {
+    "message": "Sitio web suspendido"
+  },
+  "ui_website_settings": {
+    "message": "Ajustes del sitio web"
+  }
+}

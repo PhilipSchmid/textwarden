@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "Periksa editor saat ini secara lokal dengan aplikasi Mac TextWarden. Gunakan menu toolbar untuk memeriksa halaman saat ini."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "$1 saran tata bahasa"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "$1 saran tata bahasa"
+  },
+  "ui_1_hour": {
+    "message": "1 jam"
+  },
+  "ui_1_style_suggestion": {
+    "message": "saran gaya $1"
+  },
+  "ui_1_style_suggestions": {
+    "message": "$1 saran gaya"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 saran"
+  },
+  "ui_1_suggestions": {
+    "message": "$1 saran"
+  },
+  "ui_24_hours": {
+    "message": "24 jam"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "Tambahkan lebih banyak teks untuk menghitung keterbacaan."
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "Semua halaman di $1"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "Semua halaman di situs web ini"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence memerlukan macOS 26 atau versi terbaru."
+  },
+  "ui_check_this_page": {
+    "message": "Periksa halaman ini"
+  },
+  "ui_checking_enabled": {
+    "message": "Pemeriksaan diaktifkan"
+  },
+  "ui_checking_is_paused": {
+    "message": "Pemeriksaan dijeda"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "Pemeriksaan dihentikan sementara untuk halaman ini."
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "Pemeriksaan dijeda untuk situs web ini."
+  },
+  "ui_checking_locally": {
+    "message": "Memeriksa secara lokal…"
+  },
+  "ui_checking_page_availability": {
+    "message": "Memeriksa ketersediaan halaman…"
+  },
+  "ui_checking_style_clarity": {
+    "message": "Memeriksa Gaya & Kejelasan…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "Klik bidang teks yang didukung."
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "Klik bidang teks yang didukung terlebih dahulu."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "Tutup dialog yang terbuka, lalu coba saran ini lagi."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "Terhubung ke aplikasi Mac"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Menghubungkan ke aplikasi Mac…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "Menghubungkan ke TextWarden…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "Menghubungkan ke aplikasi TextWarden di Mac ini…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "Seret untuk mengubah posisi · Klik kanan untuk opsi TextWarden"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "Aktifkan Readability di pengaturan TextWarden."
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "Aktifkan pemeriksaan Gaya di pengaturan TextWarden."
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "Ekstensi $1 · Aplikasi Mac $2 (build $3). Instal keduanya dari rilis yang sama."
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "Pemeriksaan tata bahasa dihentikan untuk semua aplikasi."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "Pemeriksaan tata bahasa dijeda jika lebih dari $1 karakter. Persingkat teks untuk melanjutkan."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Aplikasi Mac tidak tersedia"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "Kelola aturan yang menjeda situs web ini…"
+  },
+  "ui_more": {
+    "message": "Lainnya"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "Tidak ada masalah tata bahasa yang ditemukan"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "Tidak ada saran tata bahasa"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "Tidak ada saran penulisan ulang."
+  },
+  "ui_no_style_suggestions": {
+    "message": "Tidak ada saran gaya"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "Belum ada saran yang tersedia."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Buka TextWarden dari toolbar browser Anda."
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "Buka TextWarden & hubungkan kembali"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "Buka pengaturan TextWarden…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "Buka TextWarden. Ekstensi akan terhubung kembali saat koneksi browser siap."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "Buka untuk memeriksa halaman ini"
+  },
+  "ui_page_controls": {
+    "message": "Kontrol halaman"
+  },
+  "ui_pause_this_website": {
+    "message": "Jeda pemeriksaan di situs ini"
+  },
+  "ui_pause_website_checking": {
+    "message": "Jeda pemeriksaan situs web"
+  },
+  "ui_paused": {
+    "message": "Dijeda"
+  },
+  "ui_paused_everywhere": {
+    "message": "Dijeda di mana saja"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "Dijeda di browser ini"
+  },
+  "ui_paused_on_this_page": {
+    "message": "Dijeda pada halaman ini"
+  },
+  "ui_paused_on_this_website": {
+    "message": "Dijeda pada situs web ini"
+  },
+  "ui_paused_until_1": {
+    "message": "Dijeda hingga $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "Dijeda hingga dilanjutkan"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "Menghubungkan kembali ke TextWarden…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Muat ulang halaman ini, lalu buka TextWarden dari bilah alat browser Anda."
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "Muat ulang halaman ini untuk menghubungkan kembali TextWarden."
+  },
+  "ui_resume_in_1": {
+    "message": "Lanjutkan di $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "Lanjutkan di browser"
+  },
+  "ui_resume_website": {
+    "message": "Lanjutkan situs web"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "Kembali ke editor ini dan coba lagi. Tidak ada yang diubah."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "Kembali ke browser Anda untuk membuka saran ini."
+  },
+  "ui_rewrite_cancelled": {
+    "message": "Penulisan ulang dibatalkan."
+  },
+  "ui_rewriting_locally": {
+    "message": "Menulis ulang secara lokal…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Pilih kutipan yang lebih pendek untuk Apple Intelligence."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "Pilih teks di editor yang didukung."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "Pilih teks untuk ditulis ulang."
+  },
+  "ui_show_underlines": {
+    "message": "Tampilkan garis bawah"
+  },
+  "ui_style_clarity": {
+    "message": "Gaya & Kejelasan"
+  },
+  "ui_suggestions": {
+    "message": "Saran"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "Pengaturan peramban TextWarden"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden tidak merespons."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden terputus. Klik editor lain atau ketik sesuatu untuk menyambungkan kembali."
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden terputus. Muat ulang halaman ini untuk menyambungkan kembali."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden tidak merespons. Buka aplikasi atau pilih Hubungkan Kembali."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden tidak merespons. Buka aplikasi untuk menyambungkan kembali."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden tidak merespons. Alat penulisan tidak tersedia. Buka aplikasi dan coba lagi."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "TextWarden dijeda untuk halaman ini."
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden dijeda di $1."
+  },
+  "ui_textwarden_page_options": {
+    "message": "Opsi halaman TextWarden"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden telah diperbarui. Muat ulang halaman ini untuk menyambungkan kembali."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "Alat tulis TextWarden"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "Ekstensi tidak dapat terhubung. Tutup dan buka kembali menu ini pada halaman web biasa."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "Ekstensi telah diperbarui. Tutup dan buka kembali menu ini."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "Teks telah berubah. Tunggu saran terbaru."
+  },
+  "ui_this_browser": {
+    "message": "peramban ini"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "Editor ini tidak dapat menerapkan perbaikan dengan aman."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "Ekstensi ini tidak dapat menggunakan host asli. Instal ekstensi yang disertakan dengan TextWarden."
+  },
+  "ui_this_page": {
+    "message": "Halaman ini"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "Halaman ini tidak mengizinkan TextWarden. Buka halaman web biasa untuk menggunakan alat penulisan."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "Terlalu banyak saran untuk ditampilkan sekaligus. Periksa bagian yang lebih pendek."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "Tidak tersedia di halaman ini"
+  },
+  "ui_until_resumed": {
+    "message": "Hingga dilanjutkan"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "Gunakan kutipan yang lebih pendek untuk Gaya & Kejelasan."
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "Menggunakan mesin tata bahasa yang Anda pilih"
+  },
+  "ui_website_paused": {
+    "message": "Pemeriksaan di situs ini dijeda"
+  },
+  "ui_website_settings": {
+    "message": "Pengaturan situs web"
+  }
+}

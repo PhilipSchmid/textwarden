@@ -18,7 +18,7 @@ struct LeftAlignedTextField: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSTextField {
         let textField = NSTextField()
-        textField.placeholderString = placeholder
+        textField.placeholderString = DisplayLanguage.text(placeholder, in: context.environment.locale.identifier)
         textField.delegate = context.coordinator
         textField.bezelStyle = .roundedBezel
         textField.focusRingType = .exterior
@@ -27,7 +27,8 @@ struct LeftAlignedTextField: NSViewRepresentable {
         return textField
     }
 
-    func updateNSView(_ nsView: NSTextField, context _: Context) {
+    func updateNSView(_ nsView: NSTextField, context: Context) {
+        nsView.placeholderString = DisplayLanguage.text(placeholder, in: context.environment.locale.identifier)
         if nsView.stringValue != text {
             nsView.stringValue = text
         }
@@ -87,8 +88,8 @@ private struct NativeSearchField: NSViewRepresentable {
         let searchField = NSSearchField()
         searchField.controlSize = .large
         searchField.font = .systemFont(ofSize: NSFont.systemFontSize(for: .large))
-        searchField.placeholderString = placeholder
-        searchField.setAccessibilityLabel(placeholder)
+        searchField.placeholderString = DisplayLanguage.text(placeholder, in: context.environment.locale.identifier)
+        searchField.setAccessibilityLabel(DisplayLanguage.text(placeholder, in: context.environment.locale.identifier))
         searchField.delegate = context.coordinator
         searchField.bezelStyle = .roundedBezel
         searchField.focusRingType = .exterior
@@ -100,6 +101,8 @@ private struct NativeSearchField: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: NSSearchField, context: Context) {
+        nsView.placeholderString = DisplayLanguage.text(placeholder, in: context.environment.locale.identifier)
+        nsView.setAccessibilityLabel(DisplayLanguage.text(placeholder, in: context.environment.locale.identifier))
         nsView.isEnabled = context.environment.isEnabled
         context.coordinator.onCommand = onCommand
         if context.coordinator.lastFocusRequest != focusRequest {
@@ -142,7 +145,7 @@ private struct NativeSearchField: NSViewRepresentable {
 // MARK: - Settings Copy Button
 
 struct SettingsCopyButton: View {
-    let title: String
+    let title: LocalizedStringKey
     let value: String
     @State private var copiedAt: Date?
     @State private var failed = false
@@ -165,7 +168,7 @@ struct SettingsCopyButton: View {
         }
         .accessibilityLabel(title)
         .accessibilityValue(failed ? "Copy failed" : copiedAt == nil ? "" : "Copied")
-        .help(failed ? "Copy failed. Click to retry." : title)
+        .help(Text(failed ? "Copy failed. Click to retry." : title))
         .task(id: copiedAt) {
             guard copiedAt != nil else { return }
             do { try await Task.sleep(for: .seconds(2)) } catch { return }

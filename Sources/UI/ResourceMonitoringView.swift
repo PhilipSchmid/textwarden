@@ -48,7 +48,7 @@ struct ResourceMonitoringView: View {
                         Spacer()
                         Picker("", selection: $selectedTimeRange) {
                             ForEach(ResourceTimeRange.allCases, id: \.self) { range in
-                                Text(range.rawValue).tag(range)
+                                Text(LocalizedStringKey(range.rawValue)).tag(range)
                             }
                         }
                         .pickerStyle(.segmented)
@@ -612,7 +612,7 @@ struct ResourceMonitoringView: View {
 
     private func loadBadge(_ label: String, value: Double) -> some View {
         VStack(spacing: 2) {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(.caption2)
                 .foregroundColor(.secondary)
             Text(String(format: "%.1f%%", value))
@@ -637,7 +637,7 @@ struct ResourceMonitoringView: View {
 
     private func percentileRow(_ label: String, value: Double, max: Double, color: Color, isPercent: Bool) -> some View {
         HStack(spacing: 8) {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(.caption)
                 .frame(width: 40, alignment: .leading)
                 .foregroundColor(.secondary)
@@ -680,7 +680,7 @@ private struct LogVolumeRow: View {
 
     var body: some View {
         HStack {
-            Text(label)
+            Text(LocalizedStringKey(label))
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .frame(width: 70, alignment: .leading)

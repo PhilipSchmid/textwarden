@@ -184,6 +184,33 @@
 			knownRegions = (
 				en,
 				Base,
+				arz,
+				bn,
+				ha,
+				hi,
+				id,
+				mr,
+				pcm,
+				pt-PT,
+				sw,
+				te,
+				ur,
+				vi,
+				ar,
+				de,
+				es,
+				fa,
+				fil,
+				fr,
+				it,
+				ja,
+				ms,
+				nl,
+				pt-BR,
+				ru,
+				th,
+				uk,
+				zh-Hans,
 			);
 			mainGroup = E8AC08112EC11FBB008E37E6;
 			minimizedProjectReferenceProxies = 1;
@@ -239,6 +266,36 @@
 				"$(PROJECT_DIR)/BrowserExtension/popup.html",
 				"$(PROJECT_DIR)/BrowserExtension/popup.css",
 				"$(PROJECT_DIR)/BrowserExtension/popup.js",
+				"$(PROJECT_DIR)/BrowserExtension/localization.js",
+				"$(PROJECT_DIR)/BrowserExtension/_locales",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/ar/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/bn/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/hi/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/id/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/mr/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/pt_PT/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/sw/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/te/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/vi/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/app-locales/arz/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/app-locales/ha/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/app-locales/pcm/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/app-locales/ur/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/de/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/en/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/es/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/fa/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/fil/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/fr/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/it/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/ja/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/ms/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/nl/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/pt_BR/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/ru/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/th/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/uk/messages.json",
+				"$(PROJECT_DIR)/BrowserExtension/_locales/zh_CN/messages.json",
 				"$(PROJECT_DIR)/BrowserExtension/icon.png",
 				"$(PROJECT_DIR)/BrowserExtension/toolbar.png",
 				"$(PROJECT_DIR)/BrowserExtension/toolbar-16.png",
@@ -261,6 +318,9 @@
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension/popup.html",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension/popup.css",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension/popup.js",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension/localization.js",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension/_locales",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension/localization-data.js",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension/icon.png",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension/toolbar.png",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension/toolbar-16.png",
@@ -276,6 +336,9 @@
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension-Firefox/popup.html",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension-Firefox/popup.css",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension-Firefox/popup.js",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension-Firefox/localization.js",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension-Firefox/_locales",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension-Firefox/localization-data.js",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension-Firefox/icon.png",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension-Firefox/toolbar.png",
 				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BrowserExtension-Firefox/toolbar-16.png",
@@ -300,6 +363,8 @@
 			);
 			inputPaths = (
 				"$(PROJECT_DIR)/Resources/TextWarden.help",
+				"$(PROJECT_DIR)/Resources/HelpTranslations",
+				"$(PROJECT_DIR)/Scripts/localize-help.py",
 			);
 			name = "Copy Help Book";
 			outputFileListPaths = (
@@ -330,7 +395,7 @@
 			shellPath = /bin/sh;
 			shellScript = "${PROJECT_DIR}/Scripts/build-rust.sh\n";
 		};
-		AABBCCDDEEFF001122330005 = {isa = PBXShellScriptBuildPhase; buildActionMask = 2147483647; files = (); inputPaths = ("$(PROJECT_DIR)/Info.plist", "$(PROJECT_DIR)/Scripts/browser-extension.py", "$(PROJECT_DIR)/BrowserExtension/manifest.json", "$(PROJECT_DIR)/BrowserExtension/background.js", "$(PROJECT_DIR)/BrowserExtension/content.js", "$(PROJECT_DIR)/BrowserExtension/popup.html", "$(PROJECT_DIR)/BrowserExtension/popup.css", "$(PROJECT_DIR)/BrowserExtension/popup.js", "$(PROJECT_DIR)/BrowserExtension/icon.png", "$(PROJECT_DIR)/BrowserExtension/toolbar.png", "$(PROJECT_DIR)/BrowserExtension/toolbar-16.png", "$(PROJECT_DIR)/BrowserExtension/toolbar-dark.png", "$(PROJECT_DIR)/BrowserExtension/toolbar-dark-16.png", "$(PROJECT_DIR)/BrowserExtension/toolbar-paused.png", "$(PROJECT_DIR)/BrowserExtension/toolbar-paused-16.png", "$(PROJECT_DIR)/BrowserExtension/toolbar-paused-dark.png", "$(PROJECT_DIR)/BrowserExtension/toolbar-paused-dark-16.png", ); outputPaths = ("$(DERIVED_FILE_DIR)/SafariInfo.plist", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/manifest.json", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/background.js", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/content.js", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/popup.html", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/popup.css", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/popup.js", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/icon.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar-16.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar-dark.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar-dark-16.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar-paused.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar-paused-16.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar-paused-dark.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar-paused-dark-16.png", ); name = "Prepare Safari Extension"; shellPath = /bin/sh; shellScript = "python3 \"${PROJECT_DIR}/Scripts/browser-extension.py\" prepare-safari \"${PROJECT_DIR}/Info.plist\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\" \"${DERIVED_FILE_DIR}/SafariInfo.plist\"\n"; runOnlyForDeploymentPostprocessing = 0; };
+		AABBCCDDEEFF001122330005 = {isa = PBXShellScriptBuildPhase; buildActionMask = 2147483647; files = (); inputPaths = ("$(PROJECT_DIR)/Info.plist", "$(PROJECT_DIR)/Scripts/browser-extension.py", "$(PROJECT_DIR)/BrowserExtension/manifest.json", "$(PROJECT_DIR)/BrowserExtension/background.js", "$(PROJECT_DIR)/BrowserExtension/content.js", "$(PROJECT_DIR)/BrowserExtension/popup.html", "$(PROJECT_DIR)/BrowserExtension/popup.css", "$(PROJECT_DIR)/BrowserExtension/popup.js", "$(PROJECT_DIR)/BrowserExtension/localization.js", "$(PROJECT_DIR)/BrowserExtension/_locales", "$(PROJECT_DIR)/BrowserExtension/_locales/ar/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/bn/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/hi/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/id/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/mr/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/pt_PT/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/sw/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/te/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/vi/messages.json", "$(PROJECT_DIR)/BrowserExtension/app-locales/arz/messages.json", "$(PROJECT_DIR)/BrowserExtension/app-locales/ha/messages.json", "$(PROJECT_DIR)/BrowserExtension/app-locales/pcm/messages.json", "$(PROJECT_DIR)/BrowserExtension/app-locales/ur/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/de/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/en/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/es/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/fa/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/fil/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/fr/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/it/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/ja/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/ms/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/nl/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/pt_BR/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/ru/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/th/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/uk/messages.json", "$(PROJECT_DIR)/BrowserExtension/_locales/zh_CN/messages.json", "$(PROJECT_DIR)/BrowserExtension/icon.png", "$(PROJECT_DIR)/BrowserExtension/toolbar.png", "$(PROJECT_DIR)/BrowserExtension/toolbar-16.png", "$(PROJECT_DIR)/BrowserExtension/toolbar-dark.png", "$(PROJECT_DIR)/BrowserExtension/toolbar-dark-16.png", "$(PROJECT_DIR)/BrowserExtension/toolbar-paused.png", "$(PROJECT_DIR)/BrowserExtension/toolbar-paused-16.png", "$(PROJECT_DIR)/BrowserExtension/toolbar-paused-dark.png", "$(PROJECT_DIR)/BrowserExtension/toolbar-paused-dark-16.png", ); outputPaths = ("$(DERIVED_FILE_DIR)/SafariInfo.plist", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/manifest.json", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/background.js", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/content.js", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/popup.html", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/popup.css", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/popup.js", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/localization.js", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/_locales", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/localization-data.js", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/icon.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar-16.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar-dark.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar-dark-16.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar-paused.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar-paused-16.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar-paused-dark.png", "$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/toolbar-paused-dark-16.png", ); name = "Prepare Safari Extension"; shellPath = /bin/sh; shellScript = "python3 \"${PROJECT_DIR}/Scripts/browser-extension.py\" prepare-safari \"${PROJECT_DIR}/Info.plist\" \"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}\" \"${DERIVED_FILE_DIR}/SafariInfo.plist\"\n"; runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -572,7 +637,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = unspecified;
@@ -628,7 +693,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx xros xrsimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = unspecified;

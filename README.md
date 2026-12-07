@@ -25,6 +25,7 @@
 ## Why TextWarden?
 
 - **On-device proofreading:** Use built-in Harper for English. For more languages, open **Settings → Grammar** and connect a local LanguageTool server.
+- **Display language:** Choose from 28 interface locales during onboarding or in **Settings → General → Display language**, or follow your Mac’s language. Both European and Brazilian Portuguese are available. [All display languages](CONFIGURATION.md#display-language)
 - **Works in many Mac apps:** Apple Mail, WeChat, and Firefox are a few of the [supported apps](#supported-apps).
 - **Fast feedback:** TextWarden underlines errors when an app provides the location of each word. In apps without word locations, use the [optional floating pill](docs/SCREENSHOTS.md#the-floating-pill) to review suggestions.
 - **Quick Rewrite:** Select a passage, review a rewrite in your preferred style, and apply it in the same app.

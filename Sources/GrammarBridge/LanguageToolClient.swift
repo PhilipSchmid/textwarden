@@ -153,43 +153,43 @@ enum LanguageToolError: Error {
 extension LanguageToolError {
     var userMessage: String {
         switch self {
-        case .invalidEndpoint: "Enter a server address such as http://localhost:8081."
-        case .badStatus(400): "LanguageTool rejected the check. Try Automatic under Writing language."
-        case .badStatus(401), .badStatus(403): "The server denied access. Check its access settings."
-        case .badStatus(404): "The server could not find /v2/check. Verify the server address."
-        case .badStatus(413): "The server rejected the request size. Use a smaller request size in Grammar settings or check a shorter passage."
+        case .invalidEndpoint: DisplayLanguage.formatted("Enter a server address such as http://localhost:8081.")
+        case .badStatus(400): DisplayLanguage.formatted("LanguageTool rejected the check. Try Automatic under Writing language.")
+        case .badStatus(401), .badStatus(403): DisplayLanguage.formatted("The server denied access. Check its access settings.")
+        case .badStatus(404): DisplayLanguage.formatted("The server could not find /v2/check. Verify the server address.")
+        case .badStatus(413): DisplayLanguage.formatted("The server rejected the request size. Use a smaller request size in Grammar settings or check a shorter passage.")
         case let .busy(status, retryAfter):
             if let retryAfter, retryAfter > 0 {
-                "The server requested a wait of \(Duration.seconds(retryAfter).formatted(.units(allowed: [.days, .hours, .minutes, .seconds], maximumUnitCount: 2)))."
+                DisplayLanguage.formatted("The server requested a wait of \(Duration.seconds(retryAfter).formatted(.units(allowed: [.days, .hours, .minutes, .seconds], maximumUnitCount: 2).locale(DisplayLanguage.formattingLocale))).")
             } else {
-                status == 429 ? "LanguageTool is limiting requests." : "LanguageTool is temporarily unavailable."
+                status == 429 ? DisplayLanguage.formatted("LanguageTool is limiting requests.") : DisplayLanguage.formatted("LanguageTool is temporarily unavailable.")
             }
-        case .badStatus(408), .badStatus(500 ... 599): "The LanguageTool server could not complete the request."
-        case let .badStatus(code): "LanguageTool returned HTTP \(code). Check the server configuration."
-        case let .textTooLong(_, limit): "This text exceeds the \(limit.formatted())-character LanguageTool limit in Grammar settings."
+        case .badStatus(408), .badStatus(500 ... 599): DisplayLanguage.formatted("The LanguageTool server could not complete the request.")
+        case let .badStatus(code): DisplayLanguage.formatted("LanguageTool returned HTTP \(code). Check the server configuration.")
+        case let .textTooLong(_, limit): DisplayLanguage.formatted("This text exceeds the \(limit.formatted())-character LanguageTool limit in Grammar settings.")
         case let .transport(error):
             switch (error as? URLError)?.code {
-            case .timedOut: "LanguageTool took too long to respond. It may still be starting."
-            case .cannotFindHost, .dnsLookupFailed: "The server name could not be found. Verify the address and network connection."
+            case .timedOut: DisplayLanguage.formatted("LanguageTool took too long to respond. It may still be starting.")
+            case .cannotFindHost, .dnsLookupFailed: DisplayLanguage.formatted("The server name could not be found. Verify the address and network connection.")
             case .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate,
                  .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid, .clientCertificateRequired, .clientCertificateRejected:
-                "The secure connection failed. Check the server’s certificate."
-            case .appTransportSecurityRequiresSecureConnection: "macOS requires HTTPS for this server address."
-            case .networkConnectionLost: "The connection to LanguageTool was interrupted."
-            case .dataNotAllowed: "macOS has restricted the connection. Check Local Network access in System Settings."
-            case .notConnectedToInternet: "The network is unavailable. Check your connection to the server."
-            default: "LanguageTool is unreachable. Check that the server is running."
+                DisplayLanguage.formatted("The secure connection failed. Check the server’s certificate.")
+            case .appTransportSecurityRequiresSecureConnection: DisplayLanguage.formatted("macOS requires HTTPS for this server address.")
+            case .networkConnectionLost: DisplayLanguage.formatted("The connection to LanguageTool was interrupted.")
+            case .dataNotAllowed: DisplayLanguage.formatted("macOS has restricted the connection. Check Local Network access in System Settings.")
+            case .notConnectedToInternet: DisplayLanguage.formatted("The network is unavailable. Check your connection to the server.")
+            default: DisplayLanguage.formatted("LanguageTool is unreachable. Check that the server is running.")
             }
-        case .decoding: "The server returned an invalid LanguageTool response. Check its address."
-        case .incomplete: "LanguageTool returned an incomplete check. Try a shorter passage or check the server limits."
-        case .redirectRefused: "The server redirected the check. Enter the final server address directly."
-        case .responseTooLarge: "The server response was too large. Try a shorter passage."
-        case .cancelled: "The check was cancelled."
+        case .decoding: DisplayLanguage.formatted("The server returned an invalid LanguageTool response. Check its address.")
+        case .incomplete: DisplayLanguage.formatted("LanguageTool returned an incomplete check. Try a shorter passage or check the server limits.")
+        case .redirectRefused: DisplayLanguage.formatted("The server redirected the check. Enter the final server address directly.")
+        case .responseTooLarge: DisplayLanguage.formatted("The server response was too large. Try a shorter passage.")
+        case .cancelled: DisplayLanguage.formatted("The check was cancelled.")
         }
     }
 
     var checkMessage: String {
-        retriesAutomatically ? userMessage + " Retrying automatically." : userMessage
+        retriesAutomatically ? DisplayLanguage.formatted("\(userMessage) Retrying automatically.") : userMessage
     }
 
     var retriesAutomatically: Bool {
@@ -213,7 +213,7 @@ struct LanguageToolLanguage: Decodable, Sendable {
     let name: String
 
     var displayName: String {
-        Locale.current.localizedString(forIdentifier: longCode) ?? name
+        SupportedLanguage(localeIdentifier: longCode, fallback: name).pickerLabel
     }
 }
 

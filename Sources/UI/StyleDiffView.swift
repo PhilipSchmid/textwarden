@@ -213,7 +213,7 @@ struct BeforeAfterView: View {
         .textSelection(.enabled)
     }
 
-    private func passage(_ heading: String, text: String, color: Color) -> some View {
+    private func passage(_ heading: LocalizedStringKey, text: String, color: Color) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(heading).font(.system(size: textSize * 0.85, weight: .semibold)).foregroundStyle(.secondary)
             Text(text).font(.system(size: textSize)).foregroundStyle(color)

@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "TextWarden Mac యాప్‌తో ప్రస్తుత ఎడిటర్‌ను లోకల్‌గా తనిఖీ చేయండి. ప్రస్తుత పేజీని తనిఖీ చేయడానికి టూల్‌బార్ మెనూని ఉపయోగించండి."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "$1 వ్యాకరణ సూచన"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "$1 వ్యాకరణ సూచనలు"
+  },
+  "ui_1_hour": {
+    "message": "1 గంట"
+  },
+  "ui_1_style_suggestion": {
+    "message": "$1 స్టైల్ సూచన"
+  },
+  "ui_1_style_suggestions": {
+    "message": "$1 స్టైల్ సూచనలు"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 సూచన"
+  },
+  "ui_1_suggestions": {
+    "message": "$1 సూచనలు"
+  },
+  "ui_24_hours": {
+    "message": "24 గంటలు"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "రీడబిలిటీని లెక్కించడానికి మరింత వచనాన్ని జోడించండి."
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "$1లోని అన్ని పేజీలు"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "ఈ వెబ్‌సైట్‌లోని అన్ని పేజీలు"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence కి macOS 26 లేదా అంతకంటే తదుపరి వెర్షన్ అవసరం."
+  },
+  "ui_check_this_page": {
+    "message": "ఈ పేజీని తనిఖీ చేయండి"
+  },
+  "ui_checking_enabled": {
+    "message": "తనిఖీ చేయబడుతోంది"
+  },
+  "ui_checking_is_paused": {
+    "message": "తనిఖీ నిలిపివేయబడింది"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "ఈ పేజీ కోసం చెకింగ్ నిలిపివేయబడింది."
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "ఈ వెబ్‌సైట్ కోసం చెకింగ్ నిలిపివేయబడింది."
+  },
+  "ui_checking_locally": {
+    "message": "స్థానికంగా తనిఖీ చేయబడుతోంది…"
+  },
+  "ui_checking_page_availability": {
+    "message": "పేజీ లభ్యతను తనిఖీ చేస్తున్నాము…"
+  },
+  "ui_checking_style_clarity": {
+    "message": "శైలి & స్పష్టతను తనిఖీ చేస్తున్నాము…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "సపోర్ట్ చేయబడిన టెక్స్ట్ ఫీల్డ్‌పై క్లిక్ చేయండి."
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "ముందుగా సపోర్ట్ చేయబడిన టెక్స్ట్ ఫీల్డ్‌పై క్లిక్ చేయండి."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "ఓపెన్ డైలాగ్‌ను మూసివేసి, ఆపై ఈ సూచనను మళ్లీ ప్రయత్నించండి."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "Mac యాప్‌కు కనెక్ట్ అయింది"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Mac యాప్‌కు కనెక్ట్ అవుతోంది…"
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "TextWarden కి కనెక్ట్ అవుతోంది…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "ఈ Macలోని TextWarden యాప్‌కు కనెక్ట్ అవుతోంది…"
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "స్థానాన్ని మార్చడానికి డ్రాగ్ చేయండి · TextWarden ఆప్షన్ల కోసం రైట్-క్లిక్ చేయండి"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "TextWarden సెట్టింగ్‌లలో Readabilityని ఎనేబుల్ చేయండి."
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "TextWarden సెట్టింగ్‌లలో Style checking ని ఎనేబుల్ చేయండి."
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "ఎక్స్‌టెన్షన్ $1 · Mac యాప్ $2 (బిల్డ్ $3). రెండింటినీ ఒకే రిలీజ్ నుండి ఇన్‌స్టాల్ చేయండి."
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "అన్ని అప్లికేషన్ల కోసం వ్యాకరణ తనిఖీ నిలిపివేయబడింది."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "వ్యాకరణ తనిఖీ $1 క్యారెక్టర్ల కంటే ఎక్కువ ఉన్నప్పుడు ఆగుతుంది. కొనసాగించడానికి వచనాన్ని తగ్గించండి."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Mac యాప్ అందుబాటులో లేదు"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "ఈ వెబ్‌సైట్‌ను నిలిపివేసే రూల్‌ను నిర్వహించండి…"
+  },
+  "ui_more": {
+    "message": "మరింత"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "వ్యాకరణ సమస్యలు ఏవీ కనుగొనబడలేదు"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "వ్యాకరణ సూచనలు ఏవీ లేవు"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "తిరగేసి రాయడానికి (rewrite) సూచనలు ఏవీ లేవు."
+  },
+  "ui_no_style_suggestions": {
+    "message": "స్టైల్ సజెషన్లు లేవు"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "ఇంకా ఎటువంటి సూచనలు అందుబాటులో లేవు."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "మీ బ్రౌజర్ టూల్‌బార్ నుండి TextWardenను తెరవండి."
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "TextWarden తెరిచి మళ్లీ కనెక్ట్ చేయండి"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "TextWarden సెట్టింగ్‌లను తెరవండి…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "TextWardenని తెరవండి. బ్రౌజర్ కనెక్షన్ సిద్ధంగా ఉన్నప్పుడు ఎక్స్‌టెన్షన్ మళ్లీ కనెక్ట్ అవుతుంది."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "ఈ పేజీని తనిఖీ చేయడానికి తెరువు"
+  },
+  "ui_page_controls": {
+    "message": "పేజీ నియంత్రణలు"
+  },
+  "ui_pause_this_website": {
+    "message": "ఈ వెబ్‌సైట్‌లో తనిఖీని పాజ్ చేయండి"
+  },
+  "ui_pause_website_checking": {
+    "message": "వెబ్‌సైట్ చెకింగ్‌ను నిలిపివేయి"
+  },
+  "ui_paused": {
+    "message": "ఆగిపోయింది"
+  },
+  "ui_paused_everywhere": {
+    "message": "అన్ని చోట్లా నిలిపివేయబడింది"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "ఈ బ్రౌజర్‌లో నిలిపివేయబడింది"
+  },
+  "ui_paused_on_this_page": {
+    "message": "ఈ పేజీలో నిలిపివేయబడింది"
+  },
+  "ui_paused_on_this_website": {
+    "message": "ఈ వెబ్‌సైట్‌లో నిలిపివేయబడింది"
+  },
+  "ui_paused_until_1": {
+    "message": "$1 వరకు నిలిపివేయబడింది"
+  },
+  "ui_paused_until_resumed": {
+    "message": "మళ్ళీ ప్రారంభించే వరకు పాజ్ చేయబడింది"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "TextWarden‌కు మళ్లీ కనెక్ట్ అవుతోంది…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "ఈ పేజీని రీలోడ్ చేయండి, ఆపై మీ బ్రౌజర్ టూల్‌బార్ నుండి TextWardenను తెరవండి."
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "TextWardenని తిరిగి అనుసంధానించడానికి ఈ పేజీని రీలోడ్ చేయండి."
+  },
+  "ui_resume_in_1": {
+    "message": "$1లో పునఃప్రారంభించండి"
+  },
+  "ui_resume_in_browser": {
+    "message": "బ్రౌజర్‌లో పునఃప్రారంభించు"
+  },
+  "ui_resume_website": {
+    "message": "వెబ్‌సైట్‌ను పునరుద్ధరించండి"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "తిరిగి ఈ ఎడిటర్‌కు వచ్చి మళ్ళీ ప్రయత్నించండి. ఏదీ మార్చబడలేదు."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "ఈ సూచనను తెరవడానికి మీ బ్రౌజర్‌కు తిరిగి వెళ్లండి."
+  },
+  "ui_rewrite_cancelled": {
+    "message": "తిరగరాయడం రద్దు చేయబడింది."
+  },
+  "ui_rewriting_locally": {
+    "message": "స్థానికంగా తిరిగి రాస్తున్నాము…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Apple Intelligence కోసం చిన్న పేసేజ్‌ను ఎంచుకోండి."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "సపోర్ట్ చేయబడే ఎడిటర్‌లో టెక్స్ట్‌ను ఎంచుకోండి."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "తిరిగి వ్రాయడానికి వచనాన్ని ఎంచుకోండి."
+  },
+  "ui_show_underlines": {
+    "message": "పదాల కింది గీతలను చూపించండి"
+  },
+  "ui_style_clarity": {
+    "message": "స్టైల్ & స్పష్టత"
+  },
+  "ui_suggestions": {
+    "message": "సూచనలు"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "TextWarden బ్రౌజర్ సెట్టింగ్‌లు"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden స్పందించలేదు."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden కనెక్ట్ కాలేదు. తిరిగి కనెక్ట్ కావడానికి మరొక ఎడిటర్‌ను క్లిక్ చేయండి లేదా టైప్ చేయండి."
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden డిస్‌కనెక్ట్ చేయబడింది. తిరిగి కనెక్ట్ చేయడానికి ఈ పేజీని రీలోడ్ చేయండి."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden స్పందించడం లేదు. యాప్‌ను తెరవండి లేదా Reconnect ఎంచుకోండి."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden స్పందించడం లేదు. తిరిగి కనెక్ట్ చేయడానికి యాప్‌ను ఓపెన్ చేయండి."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden స్పందించడం లేదు. రైటింగ్ టూల్స్ అందుబాటులో లేవు. యాప్‌ను ఓపెన్ చేసి మళ్ళీ ప్రయత్నించండి."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "ఈ పేజీ కోసం TextWarden నిలిపివేయబడింది."
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden $1లో నిలిపివేయబడింది."
+  },
+  "ui_textwarden_page_options": {
+    "message": "TextWarden పేజీ ఆప్షన్లు"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden అప్‌డేట్ చేయబడింది. తిరిగి కనెక్ట్ చేయడానికి ఈ పేజీని రీలోడ్ చేయండి."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "TextWarden రైటింగ్ టూల్స్"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "ఎక్స్‌టెన్షన్ కనెక్ట్ కాలేకపోయింది. సాధారణ వెబ్ పేజీలో ఈ మెనూని మూసివేసి మళ్లీ తెరవండి."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "ఎక్స్‌టెన్షన్ అప్‌డేట్ చేయబడింది. ఈ మెనూని మూసివేసి తిరిగి తెరవండి."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "టెక్స్ట్ మారింది. అప్‌డేట్ చేయబడిన సూచనల కోసం వేచి ఉండండి."
+  },
+  "ui_this_browser": {
+    "message": "ఈ బ్రౌజర్"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "ఈ ఎడిటర్ సవరణను సురక్షితంగా వర్తింపజేయలేకపోయింది."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "ఈ ఎక్స్‌టెన్షన్ నేటివ్ హోస్ట్‌ను ఉపయోగించలేదు. TextWarden తో పాటు అందించబడిన ఎక్స్‌టెన్‌ను ఇన్‌స్టాల్ చేయండి."
+  },
+  "ui_this_page": {
+    "message": "ఈ పేజీ"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "ఈ పేజీ TextWardenని అనుమతించదు. రైటింగ్ టూల్స్ ఉపయోగించడానికి సాధారణ వెబ్ పేజీని తెరవండి."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "ఒకేసారి ప్రదర్శించడానికి చాలా ఎక్కువ సజెషన్లు ఉన్నాయి. చిన్న సెక్షన్‌ను తనిఖీ చేయండి."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "ఈ పేజీలో అందుబాటులో లేదు"
+  },
+  "ui_until_resumed": {
+    "message": "తిరిగి ప్రారంభించే వరకు"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "Style & Clarity కోసం చిన్న పేరాను ఉపయోగించండి."
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "మీరు ఎంచుకున్న వ్యాకరణ ఇంజిన్‌ను ఉపయోగిస్తుంది"
+  },
+  "ui_website_paused": {
+    "message": "ఈ వెబ్‌సైట్‌లో తనిఖీ పాజ్ అయింది"
+  },
+  "ui_website_settings": {
+    "message": "వెబ్‌సైట్ సెట్టింగ్‌లు"
+  }
+}

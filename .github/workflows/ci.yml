@@ -218,6 +218,8 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
+      - name: Check display language resources
+        run: python3 -B Scripts/check-localizations.py
       - name: Classify changed files
         id: diff
         shell: bash

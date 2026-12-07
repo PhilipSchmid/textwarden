@@ -6,7 +6,7 @@ import SwiftUI
 final class AccessibilityRecoveryPanel: NSPanel {
     init() {
         super.init(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        title = "Restore Accessibility Access"
+        title = DisplayLanguage.formatted("Restore Accessibility Access")
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
         isReleasedWhenClosed = false
@@ -44,7 +44,7 @@ final class AccessibilityRecoveryPanel: NSPanel {
 
     func showAccessGranted(restored: Bool = false) {
         guard isVisible else { return }
-        title = restored ? "Access restored" : "Access granted"
+        title = restored ? DisplayLanguage.formatted("Access restored") : DisplayLanguage.formatted("Access granted")
         let topLeft = CGPoint(x: frame.minX, y: frame.maxY)
         present(VStack(alignment: .leading, spacing: 10) {
             Label {
@@ -74,7 +74,7 @@ final class AccessibilityRecoveryPanel: NSPanel {
     }
 
     private func present(_ view: some View) {
-        let host = NSHostingView(rootView: view)
+        let host = NSHostingView(rootView: LocalizedRoot(content: view))
         contentView = host
         setContentSize(host.fittingSize)
     }

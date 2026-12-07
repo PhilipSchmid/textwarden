@@ -1,0 +1,305 @@
+{
+  "extensionDescription": {
+    "message": "Sahkan editor saat ini secara langsung dengan aplikasi TextWarden Mac. Gunakan menu bar untuk menyemak halaman saat ini."
+  },
+  "ui_1_grammar_suggestion": {
+    "message": "$1 cadangan tatabahasa"
+  },
+  "ui_1_grammar_suggestions": {
+    "message": "Cadangan tatabahasa: $1"
+  },
+  "ui_1_hour": {
+    "message": "1 jam"
+  },
+  "ui_1_style_suggestion": {
+    "message": "Cadangan gaya $1"
+  },
+  "ui_1_style_suggestions": {
+    "message": "Cadangan gaya: $1"
+  },
+  "ui_1_suggestion": {
+    "message": "$1 cadangan"
+  },
+  "ui_1_suggestions": {
+    "message": "Cadangan: $1"
+  },
+  "ui_24_hours": {
+    "message": "24 jam"
+  },
+  "ui_add_more_text_to_calculate_readability": {
+    "message": "Tambah teks untuk mengira keterbacaan."
+  },
+  "ui_ai_compose": {
+    "message": "AI Compose"
+  },
+  "ui_all_pages_on_1": {
+    "message": "Semua laman di $1"
+  },
+  "ui_all_pages_on_this_website": {
+    "message": "Semua halaman laman web ini"
+  },
+  "ui_apple_intelligence_requires_macos_26_or_later": {
+    "message": "Apple Intelligence memerlukan macOS 26 atau lebih"
+  },
+  "ui_check_this_page": {
+    "message": "Semak teks pada halaman ini"
+  },
+  "ui_checking_enabled": {
+    "message": "Semakan diaktifkan"
+  },
+  "ui_checking_is_paused": {
+    "message": "Pemeriksaan ditangguhkan"
+  },
+  "ui_checking_is_paused_for_this_page": {
+    "message": "Semakan ditangguhkan untuk halaman ini"
+  },
+  "ui_checking_is_paused_for_this_website": {
+    "message": "Pemeriksaan ditangguhkan untuk laman web ini."
+  },
+  "ui_checking_locally": {
+    "message": "Sedang menyemak pada peranti ini…"
+  },
+  "ui_checking_page_availability": {
+    "message": "Menguji ketersediaan halaman…"
+  },
+  "ui_checking_style_clarity": {
+    "message": "Menguji Gaya & Keterbacaan…"
+  },
+  "ui_click_a_supported_text_field": {
+    "message": "Klik bidang teks yang disokong"
+  },
+  "ui_click_a_supported_text_field_first": {
+    "message": "Klik medan teks sokongan terlebih dahulu."
+  },
+  "ui_close_the_open_dialog_then_try_this_suggestion_again": {
+    "message": "Tutup perbincangan yang dibuka, kemudian cuba cadangan ini sekali lagi."
+  },
+  "ui_connected_to_mac_app": {
+    "message": "Disambungkan kepada aplikasi Mac"
+  },
+  "ui_connecting_to_mac_app": {
+    "message": "Menghubung ke aplikasi Mac..."
+  },
+  "ui_connecting_to_textwarden": {
+    "message": "Menghubung ke TextWarden…"
+  },
+  "ui_connecting_to_the_textwarden_app_on_this_mac": {
+    "message": "Sambungan ke aplikasi TextWarden pada Mac ini..."
+  },
+  "ui_drag_to_reposition_right_click_for_textwarden_options": {
+    "message": "Tarik untuk memindahkan · Klik kanan untuk pilihan TextWarden"
+  },
+  "ui_enable_readability_in_textwarden_settings": {
+    "message": "Aktifkan Keterbacaan dalam tetapan TextWarden."
+  },
+  "ui_enable_style_checking_in_textwarden_settings": {
+    "message": "Aktifkan pemeriksaan gaya dalam tetapan TextWarden."
+  },
+  "ui_extension_1_mac_app_2_build_3_install_both_from_the_same_release": {
+    "message": "Pendedah $1 · Aplikasi Mac $2 (bangunan $3). Pasang keduanya daripada rilis yang sama."
+  },
+  "ui_grammar_checking_is_paused_for_all_applications": {
+    "message": "Pemeriksaan tatabahasa telah dihentikan untuk semua aplikasi."
+  },
+  "ui_grammar_checking_pauses_above_1_characters_shorten_the_text_to_resume": {
+    "message": "Pemeriksaan tata bahasa berhenti di atas $1 aksara. singkat teks untuk mengulangi."
+  },
+  "ui_mac_app_unavailable": {
+    "message": "Aplikasi Mac tidak tersedia"
+  },
+  "ui_manage_the_rule_that_pauses_this_website": {
+    "message": "Kelola peraturan yang menghentikan laman web ini…"
+  },
+  "ui_more": {
+    "message": "Lain-lain"
+  },
+  "ui_no_grammar_issues_found": {
+    "message": "Tiada kesalahan tatabahasa ditemukan"
+  },
+  "ui_no_grammar_suggestions": {
+    "message": "Tiada cadangan tatabahasa"
+  },
+  "ui_no_rewrite_suggested": {
+    "message": "Tiada cadangan cadangan dicadangkan."
+  },
+  "ui_no_style_suggestions": {
+    "message": "Tiada cadangan gaya"
+  },
+  "ui_no_suggestions_are_available_yet": {
+    "message": "Tiada cadangan tersedia lagi."
+  },
+  "ui_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Buka TextWarden dari ikon toolbar pelayar anda."
+  },
+  "ui_open_textwarden_reconnect": {
+    "message": "Buka TextWarden & sambung semula"
+  },
+  "ui_open_textwarden_settings": {
+    "message": "Buka tetapan TextWarden…"
+  },
+  "ui_open_textwarden_the_extension_will_reconnect_when_the_browser_connection_is_ready": {
+    "message": "Buka TextWarden. Perluasan akan menyambung semula apabila sambungan browser siap."
+  },
+  "ui_open_to_check_this_page": {
+    "message": "Buka untuk menyemak halaman ini"
+  },
+  "ui_page_controls": {
+    "message": "Pilihan halaman"
+  },
+  "ui_pause_this_website": {
+    "message": "Jeda semakan pada laman web ini"
+  },
+  "ui_pause_website_checking": {
+    "message": "Jeda semakan laman web"
+  },
+  "ui_paused": {
+    "message": "Ditangguhkan"
+  },
+  "ui_paused_everywhere": {
+    "message": "Ditangguhkan di mana-mana"
+  },
+  "ui_paused_in_this_browser": {
+    "message": "Ditangguhkan dalam penyemak imbas ini"
+  },
+  "ui_paused_on_this_page": {
+    "message": "Ditangguhkan pada halaman ini"
+  },
+  "ui_paused_on_this_website": {
+    "message": "Ditangguhkan pada laman web ini"
+  },
+  "ui_paused_until_1": {
+    "message": "Ditangguhkan sehingga $1"
+  },
+  "ui_paused_until_resumed": {
+    "message": "Ditangguhkan sehingga diteruskan"
+  },
+  "ui_reconnecting_to_textwarden": {
+    "message": "Sambung semula ke TextWarden…"
+  },
+  "ui_reload_this_page_then_open_textwarden_from_your_browser_s_toolbar": {
+    "message": "Muat semula halaman ini, kemudian buka TextWarden dari pangkalan alat browser."
+  },
+  "ui_reload_this_page_to_reconnect_textwarden": {
+    "message": "Muat semula laman ini untuk menyambung TextWarden."
+  },
+  "ui_resume_in_1": {
+    "message": "Mulakan semula dalam $1"
+  },
+  "ui_resume_in_browser": {
+    "message": "Teruskan dalam pelayar"
+  },
+  "ui_resume_website": {
+    "message": "Sambung laman web"
+  },
+  "ui_return_to_this_editor_and_try_again_nothing_was_changed": {
+    "message": "Kembali ke editor ini dan cuba sekali lagi. Tidak ada yang berubah."
+  },
+  "ui_return_to_your_browser_to_open_this_suggestion": {
+    "message": "Kembali ke pelayar untuk membuka cadangan ini"
+  },
+  "ui_rewrite_cancelled": {
+    "message": "Semula ditangguhkan."
+  },
+  "ui_rewriting_locally": {
+    "message": "Mengubah semula secara tempatan…"
+  },
+  "ui_select_a_shorter_passage_for_apple_intelligence": {
+    "message": "Pilih satu bahagian yang lebih pendek untuk Apple Intelligence."
+  },
+  "ui_select_text_in_a_supported_editor": {
+    "message": "Pilih teks dalam penyunting sokongan."
+  },
+  "ui_select_text_to_rewrite": {
+    "message": "Pilih teks untuk menulis semula"
+  },
+  "ui_show_underlines": {
+    "message": "Tunjukkan garis bawah"
+  },
+  "ui_style_clarity": {
+    "message": "Gaya dan kejelasan"
+  },
+  "ui_suggestions": {
+    "message": "Cadangan"
+  },
+  "ui_textwarden_browser_settings": {
+    "message": "Tetapan pelayar dalam TextWarden"
+  },
+  "ui_textwarden_did_not_respond": {
+    "message": "TextWarden tidak responsif."
+  },
+  "ui_textwarden_disconnected_click_another_editor_or_type_to_reconnect": {
+    "message": "TextWarden telah terputus. Klik editor lain atau ketik untuk menyambungkan semula."
+  },
+  "ui_textwarden_disconnected_reload_this_page_to_reconnect": {
+    "message": "TextWarden telah terputus. Muat semula halaman ini untuk menyambungkan."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_or_choose_reconnect": {
+    "message": "TextWarden tidak merespons. Buka aplikasi atau pilih Reconnect."
+  },
+  "ui_textwarden_is_not_responding_open_the_app_to_reconnect": {
+    "message": "TextWarden tidak merespons. Buka aplikasi untuk menyambungkan semula."
+  },
+  "ui_textwarden_is_not_responding_writing_tools_are_unavailable_open_the_app_and_try_again": {
+    "message": "TextWarden tidak merespons. Alat tulisan tidak tersedia. Buka aplikasi dan cuba lagi."
+  },
+  "ui_textwarden_is_paused_for_this_page": {
+    "message": "TextWarden ditangguhkan untuk halaman ini."
+  },
+  "ui_textwarden_is_paused_in_1": {
+    "message": "TextWarden ditangguhkan di $1."
+  },
+  "ui_textwarden_page_options": {
+    "message": "Pilihan halaman TextWarden"
+  },
+  "ui_textwarden_was_updated_reload_this_page_to_reconnect": {
+    "message": "TextWarden telah diperbaharui. Muat semula halaman ini untuk menyambung semula."
+  },
+  "ui_textwarden_writing_tools": {
+    "message": "Alat penulisan TextWarden"
+  },
+  "ui_the_extension_could_not_connect_close_and_reopen_this_menu_on_a_regular_web_page": {
+    "message": "Perluasan tidak berjaya menyambung. Tutup dan buka semula menu ini pada halaman web biasa."
+  },
+  "ui_the_extension_was_updated_close_and_reopen_this_menu": {
+    "message": "Pemasangan perluas diperbaharui. Tutup dan buka semula menu ini."
+  },
+  "ui_the_text_changed_wait_for_updated_suggestions": {
+    "message": "Teks telah berubah. Tunggu cadangan yang dikemas kini"
+  },
+  "ui_this_browser": {
+    "message": "penjelajah ini"
+  },
+  "ui_this_editor_could_not_apply_the_correction_safely": {
+    "message": "Pembaik yang digunakan tidak dapat menerapkan koreksi secara aman."
+  },
+  "ui_this_extension_cannot_use_the_native_host_install_the_extension_supplied_with_textwarden": {
+    "message": "Pembaharuan ini tidak boleh menggunakan hos asal. Instal pembaharuan yang disediakan bersama TextWarden."
+  },
+  "ui_this_page": {
+    "message": "Halaman Ini"
+  },
+  "ui_this_page_does_not_allow_textwarden_open_a_regular_web_page_to_use_writing_tools": {
+    "message": "Halaman ini tidak membenarkan TextWarden. Buka halaman web biasa untuk menggunakan alat menulis."
+  },
+  "ui_too_many_suggestions_to_display_at_once_check_a_shorter_section": {
+    "message": "Terlalu banyak cadangan untuk ditampilkan bersamaan. Periksa bahagian yang lebih pendek."
+  },
+  "ui_unavailable_on_this_page": {
+    "message": "Tidak tersedia pada halaman ini"
+  },
+  "ui_until_resumed": {
+    "message": "Sehingga disambung semula"
+  },
+  "ui_use_a_shorter_passage_for_style_clarity": {
+    "message": "Gunakan pasal yang lebih pendek untuk Gaya & Keterbacaan."
+  },
+  "ui_uses_your_selected_grammar_engine": {
+    "message": "Menggunakan enjin semakan tatabahasa pilihan anda"
+  },
+  "ui_website_paused": {
+    "message": "Laman web ditangguhkan"
+  },
+  "ui_website_settings": {
+    "message": "Tetapan laman web"
+  }
+}

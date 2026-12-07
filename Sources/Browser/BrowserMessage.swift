@@ -46,6 +46,7 @@ struct BrowserMessage: Codable, Sendable {
     var theme: String?
     var checkingEnabled: Bool?
 
+    var displayLanguage: String?
     var appVersion: String?
     var appBuild: String?
     var pause: String?

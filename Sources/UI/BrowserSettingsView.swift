@@ -169,10 +169,10 @@ struct BrowserExtensionSetupView: View {
                         guard let folder = BrowserSetup.extensionFolder(for: bundleID),
                               FileManager.default.isReadableFile(atPath: folder.appendingPathComponent("manifest.json").path)
                         else {
-                            feedback = "The extension is missing from this build. Reinstall TextWarden."
+                            feedback = DisplayLanguage.formatted("The extension is missing from this build. Reinstall TextWarden.")
                             return
                         }
-                        feedback = NSWorkspace.shared.open(folder) ? nil : "Finder could not open \(folder.path)."
+                        feedback = NSWorkspace.shared.open(folder) ? nil : DisplayLanguage.formatted("Finder could not open \(folder.path).")
                     }
                 }
             }
@@ -189,19 +189,19 @@ struct BrowserExtensionSetupView: View {
                 try await Task.detached(priority: .userInitiated) { try BrowserSetup.registerHost(for: bundleID) }.value
             } catch {
                 guard !Task.isCancelled else { return }
-                feedback = "Could not configure \(name)’s connection: \(error.localizedDescription)"
+                feedback = DisplayLanguage.formatted("Could not configure \(name)’s connection: \(error.localizedDescription)")
             }
         }
     }
 
     private func install(_ extensionURL: URL, in bundleID: String, name: String) {
         guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else {
-            feedback = "Could not find \(name)."
+            feedback = DisplayLanguage.formatted("Could not find \(name).")
             return
         }
         NSWorkspace.shared.open([extensionURL], withApplicationAt: app, configuration: .init()) { _, error in
             Task { @MainActor in
-                feedback = error.map { "Could not open the extension: \($0.localizedDescription)" }
+                feedback = error.map { DisplayLanguage.formatted("Could not open the extension: \($0.localizedDescription)") }
                     ?? "Approve the TextWarden extension installation in \(name)."
             }
         }
@@ -211,7 +211,7 @@ struct BrowserExtensionSetupView: View {
         feedback = nil
         if bundleID == "com.apple.Safari" {
             SFSafariApplication.showPreferencesForExtension(withIdentifier: BrowserWire.safariExtensionID) { error in
-                if error != nil { Task { @MainActor in feedback = "Open Safari → Settings → Extensions to enable TextWarden." } }
+                if error != nil { Task { @MainActor in feedback = DisplayLanguage.formatted("Open Safari → Settings → Extensions to enable TextWarden.") } }
             }
             return
         }
@@ -221,7 +221,7 @@ struct BrowserExtensionSetupView: View {
               let url = URL(string: address) else { return }
         NSWorkspace.shared.open([url], withApplicationAt: app, configuration: .init()) { _, error in
             if let error {
-                Task { @MainActor in feedback = "Could not open the browser: \(error.localizedDescription)" }
+                Task { @MainActor in feedback = DisplayLanguage.formatted("Could not open the browser: \(error.localizedDescription)") }
             }
         }
     }

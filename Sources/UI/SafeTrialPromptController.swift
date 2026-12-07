@@ -133,7 +133,7 @@ final class SafeTrialPromptController: NSObject, NSPopoverDelegate {
         let popover = NSPopover()
         popover.contentSize = Self.contentSize
         popover.contentViewController = NSHostingController(
-            rootView: promptView(for: context, showsPanelBackground: false)
+            rootView: LocalizedRoot(content: promptView(for: context, showsPanelBackground: false))
         )
         popover.behavior = .transient
         popover.animates = !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
@@ -164,7 +164,7 @@ final class SafeTrialPromptController: NSObject, NSPopoverDelegate {
         panel.level = Self.fallbackWindowLevel
         panel.collectionBehavior = Self.fallbackCollectionBehavior
         panel.contentViewController = NSHostingController(
-            rootView: promptView(for: context, showsPanelBackground: true)
+            rootView: LocalizedRoot(content: promptView(for: context, showsPanelBackground: true))
         )
 
         fallbackPanel = panel
