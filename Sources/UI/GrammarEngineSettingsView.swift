@@ -25,13 +25,11 @@ struct GrammarEngineSettingsView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .settingAnchor("Grammar engine")
+                GrammarEngineRatings()
+                    .settingAnchor("Compare grammar engines")
             } header: {
                 GrammarSettingsHeader(title: "Grammar engine", icon: "text.badge.checkmark",
-                                      detail: "Checks spelling and grammar in your apps, browser, and Sketch Pad.")
-            } footer: {
-                if let comparison = URL(string: "https://github.com/PhilipSchmid/textwarden/blob/main/docs/testing/GRAMMAR-ENGINE-COMPARISON.md#measured-results") {
-                    Link("Compare engine test results", destination: comparison)
-                }
+                                      detail: "Harper and a LanguageTool server running on this Mac both work offline.")
             }
 
             if preferences.selectedGrammarEngine == .languageTool {
@@ -117,8 +115,8 @@ struct GrammarEngineSettingsView: View {
     private func engineChoice(_ engine: GrammarEngineSelection) -> some View {
         let selected = preferences.selectedGrammarEngine == engine
         let detail: LocalizedStringKey = engine == .harper
-            ? "Checks English offline on this Mac."
-            : "Opt in to multilingual spelling and grammar with your own server."
+            ? "Built-in English spelling and grammar."
+            : "Check multiple languages with your own server."
 
         return Button {
             preferences.selectedGrammarEngine = engine
@@ -195,6 +193,92 @@ struct GrammarEngineSettingsView: View {
             _ = try? await LanguageToolClient.shared.check(text: LanguageToolClient.probeText, configuration: configuration, respectCooldown: false)
             if !Task.isCancelled { connectionTest = nil }
         }
+    }
+}
+
+private struct GrammarEngineRatings: View {
+    var body: some View {
+        GrammarSettingsDisclosure(title: "Compare grammar engines") {
+            VStack(alignment: .leading, spacing: 12) {
+                Grid(horizontalSpacing: 12, verticalSpacing: 8) {
+                    GridRow {
+                        heading("Engine", alignment: .leading)
+                        heading("Ease of setup", alignment: .leading)
+                        heading("Engine memory", alignment: .leading)
+                            .help("Typical memory after English checks, rounded to the nearest 25 MB.")
+                    }
+                    GridRow {
+                        Text("Harper")
+                        rating(5, label: "Ease of setup, 5 out of 5")
+                        Text("≈ 200 MB").monospacedDigit().accessibilityLabel("Engine memory, about 200 megabytes")
+                    }
+                    .accessibilityElement(children: .combine)
+                    GridRow {
+                        Text("LanguageTool")
+                        rating(3, label: "Ease of setup, 3 out of 5")
+                        Text("≈ 975 MB").monospacedDigit().accessibilityLabel("Engine memory, about 975 megabytes")
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                Divider()
+                Grid(horizontalSpacing: 12, verticalSpacing: 8) {
+                    GridRow {
+                        heading("Engine", alignment: .leading)
+                        heading("Language", alignment: .leading)
+                        heading("Speed")
+                            .help("Time to return suggestions after warming up on the test Mac.")
+                        heading("Accuracy")
+                            .help("Rewards correct suggestions and accounts for missed errors and extra alerts.")
+                    }
+                    row("Harper", "English", speed: 3, accuracy: 3)
+                    row("LanguageTool", "English", speed: 5, accuracy: 3)
+                    row("LanguageTool", "German", speed: 1, accuracy: 2)
+                    row("LanguageTool", "French", speed: 1, accuracy: 4)
+                    row("LanguageTool", "Spanish", speed: 5, accuracy: 3)
+                }
+                Text("More dots mean easier setup, faster checks or better accuracy. Each rated language has 220 test passages.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.callout)
+            .padding(.vertical, 6)
+        }
+    }
+
+    private func heading(_ title: LocalizedStringKey, alignment: HorizontalAlignment = .center) -> some View {
+        Text(title)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: Alignment(horizontal: alignment, vertical: .center))
+            .gridColumnAlignment(alignment)
+    }
+
+    private func row(_ engine: String, _ language: LocalizedStringKey, speed: Int, accuracy: Int) -> some View {
+        GridRow {
+            Text(engine)
+            Text(language)
+            rating(speed, label: "Speed, \(speed) out of 5")
+            rating(accuracy, label: "Accuracy, \(accuracy) out of 5")
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func rating(_ value: Int, label: LocalizedStringKey) -> some View {
+        HStack(spacing: 3) {
+            ForEach(1 ... 5, id: \.self) { index in
+                Image(systemName: index <= value ? "circle.fill" : "circle")
+                    .font(.system(size: 8))
+                    .foregroundStyle(index <= value ? Color.primary : .secondary)
+            }
+            Text("\(value)/5")
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(.secondary)
+                .padding(.leading, 2)
+        }
+        .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(label))
     }
 }
 
@@ -352,13 +436,10 @@ private struct WritingLanguagePicker: View {
     }
 }
 
-private struct LocalServerSetup: View {
+private struct GrammarSettingsDisclosure<Content: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let content: () -> Content
     @State private var expanded = false
-
-    private let commands = """
-    brew install languagetool
-    brew services start languagetool
-    """
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -371,7 +452,7 @@ private struct LocalServerSetup: View {
                         .foregroundStyle(.secondary)
                         .frame(width: 12)
                         .accessibilityHidden(true)
-                    Text("Set up a local server")
+                    Text(title)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 4)
@@ -380,25 +461,36 @@ private struct LocalServerSetup: View {
             .buttonStyle(.plain)
             .accessibilityValue(expanded ? "Expanded" : "Collapsed")
 
-            if expanded {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("1. Install and start LanguageTool").font(.headline)
-                    Text("Install [Homebrew](https://brew.sh/#install), then run these commands in Terminal. The server starts now and at login.")
-                    Text(verbatim: commands)
-                        .font(.system(.callout, design: .monospaced))
-                        .lineSpacing(3)
-                        .textSelection(.enabled)
-                    SettingsCopyButton(title: "Copy commands", value: commands)
-                }
+            if expanded { content() }
+        }
+    }
+}
 
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("2. Test the connection").font(.headline)
-                    Text("In Grammar settings, use \(Text(verbatim: LanguageToolConfiguration.defaultEndpointString).monospaced()) as the server address, then choose **Test Connection**.")
-                }
+private struct LocalServerSetup: View {
+    private let commands = """
+    brew install languagetool
+    brew services start languagetool
+    """
 
-                if let guide = URL(string: "https://dev.languagetool.org/http-server") {
-                    Link("LanguageTool server guide", destination: guide)
-                }
+    var body: some View {
+        GrammarSettingsDisclosure(title: "Set up a local server") {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("1. Install and start LanguageTool").font(.headline)
+                Text("Install [Homebrew](https://brew.sh/#install), then run these commands in Terminal. The server starts now and at login.")
+                Text(verbatim: commands)
+                    .font(.system(.callout, design: .monospaced))
+                    .lineSpacing(3)
+                    .textSelection(.enabled)
+                SettingsCopyButton(title: "Copy commands", value: commands)
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("2. Test the connection").font(.headline)
+                Text("In Grammar settings, use \(Text(verbatim: LanguageToolConfiguration.defaultEndpointString).monospaced()) as the server address, then choose **Test Connection**. With the server running on this Mac, you can check writing offline.")
+            }
+
+            if let guide = URL(string: "https://dev.languagetool.org/http-server") {
+                Link("LanguageTool server guide", destination: guide)
             }
         }
     }

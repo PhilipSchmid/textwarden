@@ -1,30 +1,82 @@
 # Comparing grammar engines
 
-Run `make grammar-eval` on a Mac with the build prerequisites and a LanguageTool server on port 8081. For one engine, use `make grammar-eval EVAL_ENGINE=Harper` (works offline) or `make grammar-eval EVAL_ENGINE=LanguageTool`. A failed server check fails the run. Ordinary tests validate the corpus and scoring without contacting a server.
+Run `make grammar-eval` on a Mac with the build prerequisites and a LanguageTool server on port 8081. For one engine, use `make grammar-eval EVAL_ENGINE=Harper` or `make grammar-eval EVAL_ENGINE=LanguageTool`. Both engines can run without internet access after setup. LanguageTool needs the local server to be running. A failed request fails the run. Allow about 23 minutes for the full comparison on the tested configuration. Ordinary tests validate the corpus and scoring without contacting a server.
 
 ## Measured results
 
-On 7 December 2026, a Release build on an Apple M5 Pro running macOS 27.2.1 and Xcode 27.2 checked 72 distinct synthetic documents. The engines were bundled Harper 3.3.0 (`def87ae`) and stock Homebrew LanguageTool 6.8 on loopback. The Mac used the Swiss region and American English. The English set contained 23 annotated errors and 29 clean controls. The nine-language set contained 10 errors and their 10 controls.
+On 7 December 2026, I tested a Release build on an Apple M5 Pro with macOS 27.2.1 and Xcode 27.2. The engines were bundled Harper 3.3.0 (`def87ae`) and stock Homebrew LanguageTool 6.8 running on the same Mac. The Mac used the Swiss region and the American English dialect. In Grammar settings, open **Compare grammar engines** to see the ratings for a selected writing language.
 
-| Engine and language | Repairs (first choice) | Clean controls | Correction F1 · rating | Warm median / p95 | Speed rating |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Harper, American English | 16/23 (14) | 28/29 | 80.0% · 3/5 | 20.2 / 43.2 ms | 3/5 |
-| LanguageTool, US English | 18/23 (18) | 27/29 | 83.7% · 3/5 | 6.3 / 9.9 ms | 5/5 |
-| LanguageTool, Automatic on English | 18/23 (18) | 27/29 | 83.7% · 3/5 | 6.2 / 9.3 ms | 5/5 |
-| LanguageTool, nine explicit languages | 9/10 (8) | 10/10 | 94.7% · 4/5 | 145.9 / 542.9 ms | 1/5 |
-| LanguageTool, Automatic on those languages | 9/10 (8) | 10/10 | 94.7% · 4/5 | 138.0 / 538.1 ms | 1/5 |
+| Engine | Language | Writing language | Repairs / 100 (first choice) | Extra findings | Quiet / 120 | Correction F1 · accuracy | Warm median / p95 | Speed |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Harper | English | Built in | 56 (51) | 4 | 118/120 | 70.0% · 3/5 | 19.4 / 45.3 ms | 3/5 |
+| LanguageTool | English | en-US | 69 (65) | 4 | 118/120 | 79.8% · 3/5 | 6.5 / 9.6 ms | 5/5 |
+| LanguageTool | English | Automatic | 69 (65) | 4 | 118/120 | 79.8% · 3/5 | 6.2 / 9.1 ms | 5/5 |
+| LanguageTool | German | de-DE | 57 (50) | 7 | 120/120 | 69.5% · 2/5 | 399.0 / 453.4 ms | 1/5 |
+| LanguageTool | German | Automatic | 56 (50) | 21 | 113/120 | 63.3% · 2/5 | 451.1 / 487.5 ms | 1/5 |
+| LanguageTool | French | fr | 77 (65) | 4 | 120/120 | 85.1% · 4/5 | 531.5 / 547.0 ms | 1/5 |
+| LanguageTool | French | Automatic | 77 (65) | 4 | 120/120 | 85.1% · 4/5 | 523.8 / 539.3 ms | 1/5 |
+| LanguageTool | Spanish | es | 68 (62) | 2 | 120/120 | 80.0% · 3/5 | 3.5 / 6.0 ms | 5/5 |
+| LanguageTool | Spanish | Automatic | 67 (61) | 35 | 112/120 | 66.3% · 2/5 | 3.7 / 26.1 ms | 4/5 |
 
-Both integrations preserved every annotated repair offered by their direct reference on these documents. The comparison exposed two Harper spelling alternatives that the shared filter previously discarded. For *adress* and *intresting*, the editor now offers *address* and *interesting* alongside *a dress* and *int resting*. This increased Harper's editor result from 14 to 16 repairs. Its remaining extra finding flagged the grammatical repetition in “I had had enough.”
+### Which corrections reached the editor?
 
-LanguageTool's raw English response had four extra findings and the editor showed two. The remaining ones flagged a deliberate misspelling inside inline code and a valid decomposed spelling of *café*. On the non-English set the server missed the agreement error in “Les petites filles joue dans le jardin” in both modes. Replaying the English corpus directly with `level=picky` gave the same repairs and rule IDs as the default level on this server.
+| Engine and explicit language | Spelling | Agreement and inflection | Usage and syntax | Punctuation and mechanics | Direct engine repairs | Editor repairs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Harper, English | 25/25 | 8/25 | 9/25 | 14/25 | 54/100 | 56/100 |
+| LanguageTool, English | 24/25 | 14/25 | 13/25 | 18/25 | 69/100 | 69/100 |
+| LanguageTool, German | 22/25 | 10/25 | 2/25 | 23/25 | 57/100 | 57/100 |
+| LanguageTool, French | 24/25 | 21/25 | 10/25 | 22/25 | 77/100 | 77/100 |
+| LanguageTool, Spanish | 25/25 | 12/25 | 7/25 | 24/25 | 68/100 | 68/100 |
 
-Each English row includes 156 warm calls and each multilingual row includes 60. The multilingual run switches among languages, which is a different workload from writing continuously in one language. Corpus composition, server version, hardware and network latency all affect the ratings. Settings links here so readers can see the workload behind each score.
+The run found an integration issue on ordinary English words. The server suggested capitalizing *tuesday*, *january*, *friday* and *boston*, but TextWarden treated each as a recognized personal name and hid the correction. Preserving those suggestions raised the English LanguageTool result from 65 to 69 repairs. The direct-reference check passed for every rated language and mode. On English, Harper also gained two repairs over the direct library in this configuration.
+
+Automatic selected the Swiss spelling preference on this Mac. Six clean Germany-German passages triggered the Swiss spelling rule, including *Straße* → *Strasse*. The seventh triggered French rules. For Spanish, eight clean passages triggered rules from other languages, including Catalan, Portuguese, Italian and French. Choosing Spanish left all 120 controls quiet.
+
+Across the six additional languages, LanguageTool repaired 6/6 spelling errors with the explicit language and 6/6 with Automatic. The respective quiet-control counts were 6/6 and 6/6.
+
+Most samples are short (median 8–9 words per language, range 3–47). The dots summarize these samples on one machine. They can change with the corpus, hardware, server configuration, connection or engine version. When updating the ratings, run the full comparison and copy the explicit-language speed and accuracy grades to the engine picker.
+
+## Setup and memory
+
+The setup score describes the steps for a new local installation. Harper earns **5/5** because it ships with TextWarden and is ready at first launch. Local LanguageTool earns **3/5** because the user installs the server, starts it and tests the connection. These are setup judgments. Speed and correction accuracy come from the corpus.
+
+Run `make grammar-memory` on macOS with the Homebrew `languagetool` formula installed. Each run launches a fresh Release test host per engine and a fresh stock LanguageTool JVM on a dedicated loopback port. The installed TextWarden app and any existing LanguageTool service are outside the measurement. Both engines use explicit American English and the same 220 passages, once to warm up and again to measure. The test samples physical footprint after each check and its shared filtering step. It adds the app and server samples before computing the median. Units are decimal MB.
+
+| Engine and run | Before first check, app / server (MB) | Warm median, app / server (MB) | Warm combined median (MB) | Highest sampled total (MB) |
+| --- | ---: | ---: | ---: | ---: |
+| Harper 1 | 89.3 / — | 375.1 / — | 375.1 | 375.2 |
+| Harper 2 | 87.6 / — | 374.7 / — | 374.7 | 374.9 |
+| Harper 3 | 87.8 / — | 372.7 / — | 372.7 | 372.7 |
+| LanguageTool 1 | 89.4 / 469.9 | 101.4 / 936.7 | 1,038.0 | 1,041.2 |
+| LanguageTool 2 | 87.9 / 481.2 | 99.3 / 973.0 | 1,072.4 | 1,074.7 |
+| LanguageTool 3 | 90.9 / 473.3 | 102.5 / 966.2 | 1,068.7 | 1,070.4 |
+
+The median warm total was **375 MB for TextWarden with Harper** and **1.07 GB for TextWarden with local LanguageTool**. The LanguageTool server accounted for roughly 966 MB. A remote server uses that memory on its own host. The app figures include the XCTest host. Server configuration, active languages and passage length can change the footprint, and brief allocations during a check can exceed the sampled maximum.
+
+### How much memory does Harper itself add?
+
+Settings rounds the engine-only measurements to the nearest 25 MB. Harper’s 199.2 MB displays as **≈ 200 MB** and LanguageTool’s 966.2 MB server footprint displays as **≈ 975 MB**.
+
+Run `make harper-memory` on macOS. Each configuration gets its own Release Rust process. It loads the same 220 English passages, records a baseline before initializing Harper, warms up with one pass, then records macOS physical footprint after each check in a second pass. The control reads the same corpus with checking switched off. These processes run independently of TextWarden, Swift and XCTest.
+
+| Rust configuration | Warm process (MB) | Added above baseline (MB) | Added across three trials (MB) | Highest lifetime peak (MB) |
+| --- | ---: | ---: | ---: | ---: |
+| Corpus only | 2.5 | 0.0 | 0.0–0.0 | 2.5 |
+| Harper library alone | 201.7 | **199.2** | 199.0–199.3 | 201.8 |
+| TextWarden’s Rust analyzer, six optional word lists off | 165.5 | **163.0** | 160.1–163.6 | 193.2 |
+| TextWarden’s Rust analyzer, default word lists on | 236.0 | **233.5** | 233.0–236.0 | 302.5 |
+
+The first two numeric columns report the median across three fresh processes per configuration. Each starts at about 2.5 MB. The lifetime peak includes temporary allocations. The library-alone path uses the bundled Harper revision, its curated dictionary and a reusable linter. The production path uses TextWarden’s merged dictionary and builds the linter per check. Switching on the six word lists in that same production path added about 70 MB to the warm footprint. Subtracting the two production measurements isolates the effect of that setting on this workload. Subtracting the library-alone result from either app total would mix different configurations and processes.
 
 ## What the numbers mean
 
-Both engines check the same American English samples. LanguageTool also checks a separate set in German, French, Spanish, Italian, Portuguese, Dutch, Polish, Russian and Ukrainian. Its explicit and Automatic results appear separately. Harper supports English. All inputs are synthetic. The run uses fresh preferences, the bundled vocabulary switches, an empty personal vocabulary and no macOS learned words. LanguageTool requests go to `127.0.0.1`.
+The rated corpus has 220 distinct documents per language. English (US), German (Germany), French and Spanish each have 25 spelling errors, 25 agreement or inflection errors, 25 usage or syntax errors, and 25 punctuation, spacing or capitalization errors. Every error is paired with a corrected control. Another 20 clean-only examples per language exercise false alarms. Each language includes at least eight multi-paragraph inputs, alongside short messages and ordinary sentences. For example, German exercises case after prepositions, French includes past-participle agreement, and Spanish includes accent contrasts and the subjunctive.
 
-Each annotated error has one intended edit and a corresponding clean control. Additional clean documents cover names, technical terms, valid repetition and literal code. To add a case, edit [the JSON corpus](../../Tests/Fixtures/grammar-comparison.json). Supply an ID, language code, clean document, optional erroneous input and any other acceptable corrected documents. Keep one intended error per input. Each returned edit is applied to the original document. Different replacement spans can earn the same credit. Straight and curly apostrophes are treated alike.
+Both engines see the same English documents. LanguageTool also checks German, French and Spanish with the writing language set explicitly and again with Automatic. Italian, Brazilian Portuguese, Dutch, Polish, Russian and Ukrainian each have one spelling case and its clean counterpart. These 12 additional documents serve as integration smoke tests. The runner reports them without assigning a rating.
+
+The 892 documents are original, purpose-written fixtures. The categories have equal weight by design. This measures performance on known corrections and clean passages. Everyday error frequencies, regional variants beyond the selected settings, and open-ended rewrites would require separate evaluation. The corrected counterparts share context with their erroneous inputs. The warm pass reuses the same documents and adds no accuracy samples.
+
+The harness uses fresh preferences, the bundled vocabulary switches, an empty personal vocabulary and no macOS learned words. LanguageTool requests go to `127.0.0.1`. To add a case, edit [the JSON corpus](../../Tests/Fixtures/grammar-comparison.json). Supply an ID, language code, category, clean document, optional erroneous input and any other acceptable corrected documents. Use `control` for clean-only documents. Keep one intended error per input. Each returned edit is applied to the original document. Different replacement spans can earn the same credit. Straight and curly apostrophes are treated alike, as are ordinary, nonbreaking and narrow nonbreaking spaces. An extra or missing space still counts.
 
 | Measure | How to read it |
 | --- | --- |
@@ -34,7 +86,7 @@ Each annotated error has one intended edit and a corresponding clean control. Ad
 | Correction F1 | Twice the number of repairs divided by the sum of annotated errors and returned findings. The rating rises from 1 to 5 at F1 scores of 50%, 70%, 85% and 95%. |
 | Speed | Median and 95th-percentile wall time from selecting the engine through shared filtering. Warm p95 at or below 10, 30, 100 or 300 ms earns 5, 4, 3 or 2 points. Slower runs earn 1. |
 
-The first pass scores accuracy once and reports its p95 separately. Three further passes through the corpus supply warm timings. Both use nearest-rank percentiles. The server may already be warm and may cache repeated sentences. Timings include loopback HTTP for LanguageTool and exclude host text extraction, typing debounce, popover rendering and the separate reference checks.
+The first pass scores accuracy once and reports its p95 separately. A second pass through every rated document supplies 220 warm timings per engine, language and mode. Both use nearest-rank percentiles. The server may already be warm and may cache repeated sentences. Timings include loopback HTTP for LanguageTool and exclude host text extraction, typing debounce, popover rendering and the separate reference checks.
 
 The Xcode result bundle contains a per-case attachment for every engine and language mode. A rank of zero means no offered edit produced an accepted document. The comparison fails if the direct engine repairs an annotated error and the editor pipeline loses every accepted repair for that case. Changes in engine accuracy and timing appear in the report. Compare three stages to locate a difference.
 

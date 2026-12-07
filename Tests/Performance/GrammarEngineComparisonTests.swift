@@ -3,7 +3,7 @@ import Foundation
 import XCTest
 
 private struct GrammarFixture: Decodable {
-    let id, language, clean: String
+    let id, language, category, clean: String
     let input: String?
     let alternatives: [String]?
 
@@ -46,6 +46,9 @@ private struct CorrectionScore {
 
 @MainActor
 final class GrammarEngineComparisonTests: XCTestCase {
+    private let ratedLanguages = ["en-US", "de-DE", "fr", "es"]
+    private let categories = ["spelling", "agreement", "usage", "mechanics"]
+
     private func corpus() throws -> [GrammarFixture] {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "grammar-comparison", withExtension: "json"))
         return try JSONDecoder().decode([GrammarFixture].self, from: Data(contentsOf: url))
@@ -63,9 +66,14 @@ final class GrammarEngineComparisonTests: XCTestCase {
     }
 
     private func rank(of edits: [[String]], repairs: Set<String>) -> Int? {
-        let targets = Set(repairs.map { $0.replacingOccurrences(of: "’", with: "'") })
+        func normalized(_ text: String) -> String {
+            text.replacingOccurrences(of: "’", with: "'")
+                .replacingOccurrences(of: "\u{00A0}", with: " ")
+                .replacingOccurrences(of: "\u{202F}", with: " ")
+        }
+        let targets = Set(repairs.map(normalized))
         return edits.compactMap { choices in
-            choices.firstIndex { targets.contains($0.replacingOccurrences(of: "’", with: "'")) }
+            choices.firstIndex { targets.contains(normalized($0)) }
         }.min().map { $0 + 1 }
     }
 
@@ -73,8 +81,19 @@ final class GrammarEngineComparisonTests: XCTestCase {
         let fixtures = try corpus()
         XCTAssertFalse(fixtures.isEmpty)
         XCTAssertEqual(Set(fixtures.map(\.id)).count, fixtures.count)
+        for language in ratedLanguages {
+            let cases = fixtures.filter { $0.language == language }
+            let samples = cases.flatMap(\.samples).map(\.text)
+            XCTAssertEqual(Set(samples).count, samples.count, language)
+            for category in categories {
+                XCTAssertGreaterThanOrEqual(cases.filter { $0.category == category && $0.input != nil }.count, 25, "\(language) \(category)")
+            }
+            XCTAssertGreaterThanOrEqual(cases.filter { $0.input == nil }.count, 20, language)
+            XCTAssertGreaterThanOrEqual(cases.filter { $0.input?.contains("\n\n") == true }.count, 8, language)
+        }
         for fixture in fixtures {
             XCTAssertFalse(fixture.clean.isEmpty)
+            XCTAssertTrue(fixture.input == nil ? fixture.category == "control" : categories.contains(fixture.category), fixture.id)
             if let input = fixture.input {
                 XCTAssertFalse(input.isEmpty)
                 XCTAssertFalse(fixture.samples[0].repairs.contains(input), fixture.id)
@@ -84,6 +103,7 @@ final class GrammarEngineComparisonTests: XCTestCase {
         let finding = GrammarErrorModel(start: 2, end: 3, message: "", severity: .error, category: "Grammar", lintId: "test", suggestions: ["One", "An"])
         let rank = try rank(of: [finding], text: text, repairs: ["🍊 An orange."])
         XCTAssertEqual(rank, 2)
+        XCTAssertEqual(self.rank(of: [["C’est prêt\u{202F}?"]], repairs: ["C'est prêt ?"]), 1)
         var score = CorrectionScore()
         score.record(rank: rank, findings: 2, control: false)
         score.record(rank: nil, findings: 0, control: false)
@@ -112,20 +132,77 @@ final class GrammarEngineComparisonTests: XCTestCase {
         for engine in engines {
             preferences.selectedGrammarEngine = engine
             let reference = try GrammarComparisonReference(engine)
-            for english in engine == .harper ? [true] : [true, false] {
+            for group in engine == .harper ? ["en-US"] : ratedLanguages + ["smoke"] {
+                let smoke = group == "smoke"
+                let cases = fixtures.filter { smoke ? !ratedLanguages.contains($0.language) : $0.language == group }
                 for automatic in engine == .harper ? [false] : [false, true] {
-                    let label = "\(engine.rawValue) / \(english ? "English" : "multilingual") / \(automatic ? "automatic" : "explicit")"
-                    try await compare(fixtures.filter { ($0.language == "en-US") == english }, label: label, automatic: automatic,
+                    let label = "\(engine.rawValue) / \(group) / \(automatic ? "automatic" : "explicit")"
+                    try await compare(cases, label: label, automatic: automatic, smoke: smoke,
                                       preferences: preferences, vocabulary: vocabulary, reference: reference)
                 }
             }
         }
     }
 
+    func testEnglishMemoryFootprint() async throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard let selection = environment["TEXTWARDEN_MEMORY_ENGINE"] else {
+            throw XCTSkip("Run make grammar-memory for isolated engine processes.")
+        }
+        let engine = try XCTUnwrap(GrammarEngineSelection(rawValue: selection))
+        let suite = "TextWardenTests.engineMemory." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let preferences = UserPreferences(defaults: defaults)
+        preferences.selectedGrammarEngine = engine
+        preferences.selectedDialect = "American"
+        preferences.languageToolLanguage = "en-US"
+        preferences.enableMacOSDictionary = false
+        var serverPID: Int32?
+        if engine == .languageTool {
+            let port = try XCTUnwrap(environment["TEXTWARDEN_MEMORY_PORT"].flatMap(UInt16.init))
+            serverPID = try XCTUnwrap(environment["TEXTWARDEN_MEMORY_PID"].flatMap(Int32.init))
+            preferences.languageToolEndpoint = "http://127.0.0.1:\(port)"
+        }
+        let texts = try corpus().filter { $0.language == "en-US" }.flatMap(\.samples).map(\.text)
+        _ = try XCTUnwrap(texts.first, "The English memory workload is empty")
+        let filter = GrammarFilterConfig.fromPreferences(preferences)
+        let vocabulary = CustomVocabulary(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))
+        func footprint() throws -> (app: Double, server: Double) {
+            let app = SystemMetrics.getMemoryUsage()
+            XCTAssertGreaterThan(app, 0)
+            var usage = rusage_info_v2()
+            if let serverPID {
+                let status = withUnsafeMutablePointer(to: &usage) { pointer in
+                    pointer.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { proc_pid_rusage(serverPID, RUSAGE_INFO_V2, $0) }
+                }
+                guard status == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+                XCTAssertGreaterThan(usage.ri_phys_footprint, 0)
+            }
+            return (Double(app) / 1e6, Double(usage.ri_phys_footprint) / 1e6)
+        }
+        let baseline = try footprint()
+        var appMB: [Double] = [], serverMB: [Double] = [], totalMB: [Double] = []
+        for pass in 1 ... 2 {
+            for text in texts {
+                let result = try await GrammarEngine.analyzeWithSelectedEngine(text, preferences: preferences)
+                _ = GrammarErrorFilter.filter(errors: result.errors, sourceText: text, config: filter, customVocabulary: vocabulary)
+                if pass == 2 {
+                    let sample = try footprint()
+                    appMB.append(sample.app)
+                    serverMB.append(sample.server)
+                    totalMB.append(sample.app + sample.server)
+                }
+            }
+        }
+        print("GRAMMAR-MEMORY \(selection) | baseline app/server MB \(format(baseline.app))/\(format(baseline.server)) | warm median app/server MB \(format(percentile(appMB, 0.5)))/\(format(percentile(serverMB, 0.5))) | warm combined median/max MB \(format(percentile(totalMB, 0.5)))/\(format(percentile(totalMB, 1))) | n=\(totalMB.count)")
+    }
+
     private func compare(
         _ fixtures: [GrammarFixture],
         label: String,
         automatic: Bool,
+        smoke: Bool,
         preferences: UserPreferences,
         vocabulary: CustomVocabulary,
         reference: GrammarComparisonReference
@@ -133,12 +210,13 @@ final class GrammarEngineComparisonTests: XCTestCase {
         _ = try XCTUnwrap(fixtures.first, "Missing fixtures for \(label)")
         var adapter = CorrectionScore()
         var visible = CorrectionScore()
+        var repairsByCategory: [String: Int] = [:]
         var firstPass: [Double] = []
         var repeated: [Double] = []
         var evidence: [String] = []
         var repairedFixtures = Set<String>()
         let filter = GrammarFilterConfig.fromPreferences(preferences)
-        for pass in 0 ... 3 {
+        for pass in 0 ... (smoke ? 0 : 1) {
             for fixture in fixtures {
                 let language = automatic ? "auto" : fixture.language
                 if preferences.languageToolLanguage != language { preferences.languageToolLanguage = language }
@@ -154,7 +232,10 @@ final class GrammarEngineComparisonTests: XCTestCase {
                     firstPass.append(ms)
                     let before = try rank(of: result.errors, text: text, repairs: repairs)
                     let after = try rank(of: errors, text: text, repairs: repairs)
-                    if after != nil { repairedFixtures.insert(fixture.id) }
+                    if after != nil {
+                        repairedFixtures.insert(fixture.id)
+                        repairsByCategory[fixture.category, default: 0] += 1
+                    }
                     adapter.record(rank: before, findings: result.errors.count, control: repairs.isEmpty)
                     visible.record(rank: after, findings: errors.count, control: repairs.isEmpty)
                     let findings = errors.map { "\($0.lintId)@\($0.start)..<\($0.end)=\($0.suggestions.prefix(5))" }.joined(separator: " ")
@@ -177,16 +258,22 @@ final class GrammarEngineComparisonTests: XCTestCase {
                 version = result.version
             }
         }
-        let p95 = percentile(repeated, 0.95)
-        let speed = 1 + [10.0, 30.0, 100.0, 300.0].filter { p95 <= $0 }.count
-        let summary = [
+        var fields = [
             label, "repairs \(visible.hits)/\(visible.expected) (first choice \(visible.firstChoice))",
             "extra findings \(visible.extras)", "quiet controls \(visible.quietControls)/\(visible.controls)",
-            "F1 \(format(visible.f1 * 100))% (\(visible.accuracyRating)/5)", "first-pass p95 \(format(percentile(firstPass, 0.95))) ms",
-            "repeat p50/p95 \(format(percentile(repeated, 0.5))) / \(format(p95)) ms (\(speed)/5, n=\(repeated.count))",
             "before shared filter \(adapter.hits) repairs, \(adapter.extras) extras",
             "direct \(version) \(direct.hits) repairs, \(direct.extras) extras",
-        ].joined(separator: " | ")
+        ]
+        if !smoke {
+            let p95 = percentile(repeated, 0.95)
+            let speed = 1 + [10.0, 30.0, 100.0, 300.0].filter { p95 <= $0 }.count
+            fields += ["F1 \(format(visible.f1 * 100))% (\(visible.accuracyRating)/5)", "first-pass p95 \(format(percentile(firstPass, 0.95))) ms",
+                       "repeat p50/p95 \(format(percentile(repeated, 0.5))) / \(format(p95)) ms (\(speed)/5, n=\(repeated.count))"]
+            fields += categories.map { category in
+                "\(category) \(repairsByCategory[category, default: 0])/\(fixtures.filter { $0.category == category }.count)"
+            }
+        }
+        let summary = fields.joined(separator: " | ")
         print("GRAMMAR-EVAL \(summary)")
         let attachment = XCTAttachment(string: ([summary] + evidence).joined(separator: "\n"))
         attachment.name = label.replacingOccurrences(of: "/", with: "-")

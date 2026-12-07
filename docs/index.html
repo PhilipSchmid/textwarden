@@ -6,10 +6,10 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#181616">
   <title>TextWarden — Private grammar checking for Mac</title>
-  <meta name="description" content="Check English offline with Harper or opt in to multilingual spelling and grammar with a local LanguageTool server. TextWarden is free and open source for macOS.">
+  <meta name="description" content="Proofread offline on your Mac with built-in Harper for English or a local LanguageTool server for multilingual checks. TextWarden is free and open source for macOS.">
   <link rel="canonical" href="https://textwarden.io/">
   <meta property="og:title" content="TextWarden — Private grammar checking for Mac">
-  <meta property="og:description" content="Catch English spelling and grammar mistakes across Mac apps, even offline. TextWarden is free and open source.">
+  <meta property="og:description" content="Proofread offline across Mac apps with Harper or a local LanguageTool server. TextWarden is free and open source.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://textwarden.io/">
   <meta property="og:image" content="https://textwarden.io/site/mail-example.webp">
@@ -49,7 +49,7 @@
         <div class="hero-copy">
           <p class="eyebrow"><span></span> On-device grammar checker</p>
           <h1 id="hero-title">Better writing.<br><em>Kept private.</em></h1>
-          <p class="intro">Catch English spelling and grammar mistakes as you type in supported Mac apps. The built-in grammar engine runs on your device, even offline.</p>
+          <p class="intro">Catch spelling and grammar mistakes as you type in supported Mac apps. Use built-in Harper for English or add a local LanguageTool server for more languages.</p>
           <div class="hero-actions">
             <a class="download" href="https://github.com/PhilipSchmid/textwarden/releases/latest"><img src="site/download-macos-button.png" width="388" height="131" alt="Download TextWarden for macOS"></a>
             <a class="explore" href="#features"><svg aria-hidden="true"><use href="#i-play"/></svg>See it in action</a>
@@ -71,7 +71,7 @@
       <ul class="wrap" role="list" aria-label="TextWarden at a glance">
         <li>
           <svg aria-hidden="true"><use href="#i-shield"/></svg>
-          <div><strong>Private proofreading</strong><p>Your Mac checks spelling and grammar even when you’re offline. Harper checks your draft on-device.</p></div>
+          <div><strong>Private proofreading</strong><p>Harper and a local LanguageTool server both check your draft on your Mac, even without internet access.</p></div>
         </li>
         <li>
           <svg aria-hidden="true"><use href="#i-code"/></svg>
@@ -106,12 +106,12 @@
         <figure data-tab="Grammar engine" id="grammar-engine">
           <div class="gallery-caption">
             <h3>Proofread in more languages.</h3>
-            <p>Harper, the built-in engine, checks English offline. If you write in German, French, or another language supported by LanguageTool, you can run a LanguageTool server on your Mac and keep proofreading on-device.</p>
+            <p>Harper checks English as soon as you open TextWarden. For German, French, Spanish and more, install LanguageTool on your Mac. Both setups work offline.</p>
             <p>Open <strong>Settings → Grammar → Grammar engine</strong> to opt in. Choose a writing language for short passages or regional spelling. Your choice carries over to supported apps, the browser extension, and Sketch Pad. <a href="https://github.com/PhilipSchmid/textwarden/blob/main/CONFIGURATION.md#set-up-languagetool-on-macos">Set up LanguageTool with Homebrew</a>.</p>
           </div>
           <a class="capture" href="site/grammar-engine-full.webp" aria-label="Enlarge the Grammar engine settings">
             <span class="capture-bar"><span>Grammar engine</span><span>TextWarden Settings</span></span>
-            <span class="capture-body"><img src="site/grammar-engine.webp" width="1480" height="780" loading="lazy" alt="Grammar settings with Harper selected for offline English checks and LanguageTool available for multilingual checking."></span>
+            <span class="capture-body"><img src="site/grammar-engine.webp" width="1480" height="780" loading="lazy" alt="Grammar settings with Harper selected for built-in English checks and LanguageTool available for multilingual checking."></span>
             <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
           </a>
         </figure>
@@ -306,9 +306,9 @@
 
     <section class="privacy section" id="privacy" aria-labelledby="privacy-title">
       <div class="wrap privacy-layout">
-        <div class="reveal"><p class="eyebrow"><span></span> Privacy by design</p><h2 id="privacy-title">Your words stay<br><em>on your Mac.</em></h2><p class="privacy-intro">The default grammar engine and Apple Intelligence process your writing on-device. You can keep proofreading with Wi-Fi switched off.</p></div>
+        <div class="reveal"><p class="eyebrow"><span></span> Privacy by design</p><h2 id="privacy-title">Your words stay<br><em>on your Mac.</em></h2><p class="privacy-intro">Harper, a local LanguageTool server and Apple Intelligence process your writing on-device. You can keep proofreading with Wi-Fi switched off.</p></div>
         <dl class="privacy-details">
-          <div class="reveal"><dt>Fast feedback, entirely local</dt><dd>The bundled Harper engine checks English grammar, spelling, and punctuation as you type, without waiting for a server.</dd></div>
+          <div class="reveal"><dt>Fast feedback, entirely local</dt><dd>Harper runs inside TextWarden. LanguageTool runs at the server address you choose. Use localhost to keep checks on your Mac.</dd></div>
           <div class="reveal"><dt>Optional AI stays local too</dt><dd>Style suggestions, rewrites, and composition use Apple Intelligence on a compatible M-series Mac with macOS 26 or later. These tools are off by default.</dd></div>
           <div class="reveal" id="support">
             <dt>Open code, no tracking</dt>

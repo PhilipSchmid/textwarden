@@ -46,9 +46,9 @@ Onboarding asks whether to enable automatic checks and saves that choice. Update
 Open **Settings → Grammar → Grammar engine** and choose **Harper** or **LanguageTool**. The choice applies to supported apps, the browser extension, and Sketch Pad. If you enabled the external server in an earlier preview, TextWarden selects LanguageTool and keeps your server settings.
 
 - **Harper** is the default. It checks English on your Mac and is ready to use immediately.
-- **LanguageTool** is the opt-in engine for multilingual spelling and grammar. The server you choose receives the text being checked. Run it on your Mac for on-device proofreading.
+- **LanguageTool** is the opt-in engine for multilingual spelling and grammar. The server you choose receives the text being checked. With the server installed and running at `localhost`, both engines work without internet access. If you enter a server address on another machine, text travels to that machine and it must be reachable.
 
-For measured correction rates and local response times, see the [grammar engine comparison](docs/testing/GRAMMAR-ENGINE-COMPARISON.md).
+Open **Compare grammar engines** beneath the picker to see setup effort, engine memory, speed and accuracy. The comparison starts collapsed. More dots mean easier setup, faster checks or better accuracy. Harper is built in (5/5 for setup). Running LanguageTool locally involves installing and starting a server (3/5). Engine memory is rounded to the nearest 25 MB. Both engines checked the same English passages. LanguageTool also has separate German, French and Spanish ratings. [Full results and scoring](docs/testing/GRAMMAR-ENGINE-COMPARISON.md#measured-results)
 
 #### Set up LanguageTool on macOS
 
@@ -125,7 +125,7 @@ Add project terms, product names, or proper nouns to the custom dictionary so th
 | Person Names | More than 100,000 international first names |
 | Surnames | More than 150,000 US Census surnames |
 
-Matching is case-insensitive. You can also enable **Import macOS learned words**, which asks `NSSpellChecker` about words learned through the system **Learn Spelling** command. TextWarden's own custom words remain separate from the macOS dictionary.
+Word lists match case-insensitively. LanguageTool can still suggest capitalizing a lowercase word that also occurs in a name list, such as *tuesday* → *Tuesday*. You can also enable **Import macOS learned words**, which asks `NSSpellChecker` about words learned through the system **Learn Spelling** command. TextWarden's own custom words remain separate from the macOS dictionary.
 
 ### Language detection
 

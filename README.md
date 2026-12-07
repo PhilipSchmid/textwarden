@@ -7,7 +7,7 @@
 
 TextWarden is a free, open-source writing assistant for macOS. It checks English as you type with bundled Harper. For spelling and grammar in other languages, opt in to LanguageTool and connect a server running on your Mac. [Multilingual setup](CONFIGURATION.md#set-up-languagetool-on-macos)
 
-**Your writing stays on your Mac by default.** The bundled grammar engine works offline and Apple Intelligence runs on-device. There is no account to create and no subscription.
+**Your writing stays on your Mac by default.** Harper and a locally installed LanguageTool server both check grammar without internet access. Apple Intelligence runs on-device. There is no account to create and no subscription.
 
 <p align="center">
   <img src="Assets/textwarden_logo.svg" alt="TextWarden macOS grammar checker logo" width="180" height="180">
@@ -24,7 +24,7 @@ TextWarden is a free, open-source writing assistant for macOS. It checks English
 
 ## Why TextWarden?
 
-- **On-device proofreading:** Check English offline with the bundled Harper engine, or set up a local LanguageTool server in **Settings → Grammar** to proofread in other languages. Both options keep proofreading on your Mac.
+- **On-device proofreading:** Use built-in Harper for English. For more languages, open **Settings → Grammar** and connect a local LanguageTool server.
 - **Works in many Mac apps:** Apple Mail, WeChat, and Firefox are a few of the [supported apps](#supported-apps).
 - **Fast feedback:** TextWarden underlines errors when an app provides the location of each word. In apps without word locations, use the [optional floating pill](docs/SCREENSHOTS.md#the-floating-pill) to review suggestions.
 - **Quick Rewrite:** Select a passage, review a rewrite in your preferred style, and apply it in the same app.
@@ -35,7 +35,7 @@ TextWarden is a free, open-source writing assistant for macOS. It checks English
     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/screenshots/benefits-dark-mobile.webp">
     <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/benefits-dark.webp">
     <source media="(max-width: 600px)" srcset="docs/screenshots/benefits-mobile.webp">
-    <img src="docs/screenshots/benefits.webp" width="720" alt="Harper checks English offline by default. A local LanguageTool server adds multilingual proofreading on your Mac. See corrections as you type. Quick Rewrite revises selected text, and AI Compose drafts from a prompt using on-device Apple Intelligence. Works in supported Mac apps, browser text fields, and Sketch Pad without an account or subscription.">
+    <img src="docs/screenshots/benefits.webp" width="720" alt="Harper checks English out of the box. A local LanguageTool server adds multilingual proofreading. See corrections as you type. Quick Rewrite revises selected text, and AI Compose drafts from a prompt using on-device Apple Intelligence. Works in supported Mac apps, browser text fields, and Sketch Pad without an account or subscription.">
   </picture>
 </p>
 
@@ -114,7 +114,7 @@ Choose **Preferences** from the TextWarden menu bar icon to open Settings. Press
 
 ### Choose a grammar engine
 
-**Harper** checks English offline and is ready on first launch. To opt in to proofreading in German, French, Spanish, or another language your server offers, open **Settings → Grammar**, choose **LanguageTool**, and expand **Set up a local server**. Run the Homebrew commands on your Mac, keep the address at `http://localhost:8081`, then choose **Test Connection**.
+**Harper** checks English and is ready on first launch. To opt in to proofreading in German, French, Spanish, or another language your server offers, open **Settings → Grammar**, choose **LanguageTool**, and expand **Set up a local server**. Run the Homebrew commands on your Mac, keep the address at `http://localhost:8081`, then choose **Test Connection**. With the server running at that address, grammar checks stay on your Mac even when you disconnect from the internet.
 
 **Writing language → Automatic** works best with a passage in one language. For a short message or a particular spelling convention, choose a language from the server’s list, such as German (Switzerland) or Portuguese (Brazil). The same choice applies in supported Mac apps, browser-extension editors, and Sketch Pad. [Multilingual proofreading and examples](CONFIGURATION.md#proofread-in-another-language)
 

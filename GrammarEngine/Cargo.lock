@@ -942,6 +942,7 @@ dependencies = [
  "criterion",
  "directories",
  "harper-core",
+ "libc",
  "serde",
  "serde_json",
  "swift-bridge",
