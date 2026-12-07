@@ -25,7 +25,9 @@ function selectExample(index) {
 }
 
 function showLinkedExample() {
-  const linked = panels.findIndex(panel => "#" + panel.id === location.hash);
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.matches(".control-list details")) target.open = true;
+  const linked = panels.indexOf(target?.closest(".gallery figure"));
   if (linked !== -1) selectExample(linked);
 }
 tabList.setAttribute("role", "tablist");

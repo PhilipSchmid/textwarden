@@ -12,7 +12,7 @@
   <meta property="og:description" content="Proofread offline across Mac apps with Harper or a local LanguageTool server. TextWarden is free and open source.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://textwarden.io/">
-  <meta property="og:image" content="https://textwarden.io/site/mail-example.webp">
+  <meta property="og:image" content="https://textwarden.io/screenshots/mail-underline.webp">
   <link rel="icon" type="image/svg+xml" href="site/mascot.svg">
   <link rel="stylesheet" href="site/style.css">
   <script src="site/site.js" defer></script>
@@ -60,9 +60,9 @@
         <figure class="hero-example">
           <a class="capture hero-capture" href="site/mail-hero.webp" aria-label="Enlarge the grammar suggestion for the meeting update">
             <span class="capture-bar"><span>Grammar suggestion</span><span>Meeting update</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
-            <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/mail-hero-dark.webp"><img src="site/mail-hero.webp" width="1440" height="760" alt="The grammar card highlights “should of” in the meeting update and offers “should have.”"></picture></span>
+            <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/mail-hero-dark.webp"><img src="site/mail-hero.webp" width="800" height="294" alt="The grammar card highlights “should of” in the meeting update and offers “should have.”"></picture></span>
           </a>
-          <figcaption>TextWarden catches <em>should of</em> before you send. Open the floating pill and choose <strong>should have</strong>.</figcaption>
+          <figcaption>Choose <strong>should have</strong> to correct <em>should of</em> before sending the update.</figcaption>
         </figure>
       </div>
     </section>
@@ -94,42 +94,39 @@
         <figure data-tab="Inline corrections" id="mail">
           <div class="gallery-caption">
             <h3>Fix mistakes as you type.</h3>
-            <p>Hover over an underline to see what TextWarden spotted. Click a suggestion to correct the word or punctuation in place. Use Fix All to apply every edit that has just one suggested correction.</p>
-            <p>For a faster review, press <kbd>Control–Option–G</kbd> to open grammar suggestions, then <kbd>Tab</kbd> to accept the current one. You can customize these and other <a href="https://github.com/PhilipSchmid/textwarden/blob/main/CONFIGURATION.md#keyboard-shortcuts">keyboard shortcuts</a> in Settings → Keyboard Shortcuts.</p>
+            <p>Hover over an underline and choose <strong>recommend</strong> to replace <em>reccomend</em> in your draft. For a name or term you want to keep, choose <strong>Add to dictionary</strong>.</p>
+            <p>Press <kbd>Control–Option–G</kbd> to open grammar suggestions and <kbd>Tab</kbd> to accept one. Fix All applies edits with a single suggested correction. Customize your <a href="https://github.com/PhilipSchmid/textwarden/blob/main/CONFIGURATION.md#keyboard-shortcuts">keyboard shortcuts</a> in Settings → Keyboard Shortcuts.</p>
           </div>
-          <a class="capture" href="site/mail-example.webp" aria-label="Enlarge the inline spelling suggestion in Apple Mail">
-            <span class="capture-bar"><span>Spelling suggestion</span><span>Underline hover</span></span>
-            <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/mail-underline-dark.webp"><img src="site/mail-example.webp" width="1440" height="760" loading="lazy" alt="The spelling popover offers “recommend” for “reccomend,” with an Add to dictionary button."></picture></span>
-            <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
+          <a class="capture" href="site/mail-example.webp" aria-label="Enlarge the underlined word and its hover suggestion">
+            <span class="capture-bar"><span>Inline correction</span><span>Spelling</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+            <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/mail-example-dark.webp"><img src="site/mail-example.webp" width="752" height="528" loading="lazy" alt="In “I reccomend booking a table,” the pointer rests on the red underline beneath “reccomend.” The open spelling popover offers “recommend.”"></picture></span>
           </a>
         </figure>
         <figure data-tab="Grammar engine" id="grammar-engine">
           <div class="gallery-caption">
             <h3>Proofread in more languages.</h3>
             <p>Harper checks English as soon as you open TextWarden. For German, French, Spanish and more, install LanguageTool on your Mac. Both setups work offline.</p>
-            <p>Open <strong>Settings → Grammar → Grammar engine</strong> to opt in. Choose a writing language for short passages or regional spelling. Your choice carries over to supported apps, the browser extension, and Sketch Pad. <a href="https://github.com/PhilipSchmid/textwarden/blob/main/CONFIGURATION.md#set-up-languagetool-on-macos">Set up LanguageTool with Homebrew</a>.</p>
+            <p>Open <strong>Settings → Grammar → Grammar engine</strong> to opt in. Expand <strong>Set up a local server</strong> for the Homebrew commands, then choose <strong>Test Connection</strong>. Your writing language applies in supported apps, the browser extension, and Sketch Pad. <a href="https://github.com/PhilipSchmid/textwarden/blob/main/CONFIGURATION.md#set-up-languagetool-on-macos">Set up LanguageTool with Homebrew</a>.</p>
           </div>
-          <a class="capture" href="site/grammar-engine-full.webp" aria-label="Enlarge the Grammar engine settings">
-            <span class="capture-bar"><span>Grammar engine</span><span>TextWarden Settings</span></span>
-            <span class="capture-body"><img src="site/grammar-engine.webp" width="1480" height="780" loading="lazy" alt="Grammar settings with Harper selected for built-in English checks and LanguageTool available for multilingual checking."></span>
-            <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
+          <a class="capture" href="screenshots/settings-languagetool.webp" aria-label="Enlarge the local LanguageTool server settings">
+            <span class="capture-bar"><span>LanguageTool server</span><span>Settings → Grammar</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+            <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/settings-languagetool-dark.webp"><img src="screenshots/settings-languagetool.webp" width="1310" height="746" loading="lazy" alt="LanguageTool settings show the localhost server address, Test Connection, and Homebrew setup commands."></picture></span>
           </a>
         </figure>
-        <figure data-tab="Grammar categories" id="messengers">
+        <figure data-tab="Grammar categories" id="grammar-categories">
           <div class="gallery-caption">
-            <h3>Choose what gets flagged.</h3>
-            <p>Color-coded underlines help you tell a typo from redundant wording at a glance. Choose which categories to check in Grammar settings. The same settings apply across all supported apps.</p>
+            <h3 id="messengers">Choose what gets flagged.</h3>
+            <p>Open <strong>Settings → Grammar → Grammar Categories</strong> to choose what TextWarden checks. Spelling and agreement have their own switches. With Harper, turning on <strong>Punctuation</strong> also lets you choose rules for the Oxford comma, ellipses, and dashes. Your choices apply across supported apps.</p>
           </div>
-          <a class="capture" href="site/whatsapp-dinner.webp" aria-label="Enlarge the spelling suggestion for the dinner plan">
-            <span class="capture-bar"><span>Spelling suggestion</span><span>Dinner plan</span></span>
-            <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/whatsapp-dinner-dark.webp"><img src="site/whatsapp-dinner.webp" width="1440" height="760" loading="lazy" alt="The spelling popover offers “confirmed” for “confimed.”"></picture></span>
-            <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
+          <a class="capture" href="site/settings-checks-full.webp" aria-label="Enlarge the grammar category switches">
+            <span class="capture-bar"><span>Core Checks</span><span>Settings → Grammar</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+            <span class="capture-body"><img src="site/settings-checks.webp" width="1260" height="806" loading="lazy" alt="Core Checks has separate switches for spelling, typos, grammar, word order, agreement, and punctuation rules."></span>
           </a>
         </figure>
         <figure data-tab="Browser extension" id="browser">
           <div class="gallery-caption">
             <h3>Proofread in your browser.</h3>
-            <p>The TextWarden extension adds inline suggestions to text fields and simple web editors in these browsers. Click the feather in the toolbar to start checking the current page.</p>
+            <p>Click the toolbar feather, then focus a text field or simple web editor. In this newsletter draft, the extension underlines <strong>tril</strong> and the pill shows one issue.</p>
             <ul class="browsers" aria-label="Browsers with extension support">
               <li><img src="site/chrome.webp" width="24" height="24" alt="" loading="lazy">Chrome</li>
               <li><img src="site/brave.webp" width="24" height="24" alt="" loading="lazy">Brave</li>
@@ -141,9 +138,18 @@
             <p class="browser-note">Google Docs and other complex editors are unsupported.</p>
           </div>
           <a class="capture" href="site/chrome-walk.webp" aria-label="Enlarge the browser extension example in Chrome">
-            <span class="capture-bar"><span>Inline browser checks</span><span>Shown in Chrome</span></span>
+            <span class="capture-bar"><span>Inline browser checks</span><span>Chrome</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
             <span class="capture-body"><img src="site/chrome-walk.webp" width="1604" height="666" loading="lazy" alt="Chrome shows a neighborhood walking group newsletter. TextWarden underlines “tril” in the advice to wear sturdy shoes."></span>
-            <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
+          </a>
+        </figure>
+        <figure data-tab="Style suggestions" id="style-suggestions">
+          <div class="gallery-caption">
+            <h3>Find the wording you want.</h3>
+            <p>With AI style checking enabled, open the purple style count to review a suggested edit. Here, TextWarden offers <strong>additional bags</strong> for <strong>extra bags</strong>. Accept the change, keep your wording with Reject, or choose Retry for another suggestion.</p>
+          </div>
+          <a class="capture" href="site/style-suggestion.webp" aria-label="Enlarge the style suggestion comparing two word choices">
+            <span class="capture-bar"><span>Style suggestion</span><span>Word choice</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+            <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/style-suggestion-dark.webp"><img src="site/style-suggestion.webp" width="800" height="402" loading="lazy" alt="The style card proposes “additional bags” for “extra bags,” with Accept, Reject, and Retry controls."></picture></span>
           </a>
         </figure>
         <figure data-tab="Quick Rewrite" id="rewrite">
@@ -152,22 +158,31 @@
             <p>With AI style checking enabled, select a passage in a supported editor and press <kbd>Option–Shift–R</kbd>. TextWarden rewrites it in your preferred style, such as concise or formal. Compare both versions before applying the change.</p>
           </div>
           <a class="capture" href="site/rewrite-update.webp" aria-label="Enlarge Quick Rewrite screenshot">
-            <span class="capture-bar"><span>Quick Rewrite</span><span>Original &amp; rewrite</span></span>
-            <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/quick-rewrite-dark.webp"><img src="site/rewrite-update.webp" width="1440" height="760" loading="lazy" alt="Quick Rewrite compares two versions of the update about reviewing 17 reports by tomorrow, with Cancel and Apply controls."></picture></span>
-            <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
+            <span class="capture-bar"><span>Quick Rewrite</span><span>Original &amp; rewrite</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+            <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/rewrite-update-dark.webp"><img src="site/rewrite-update.webp" width="880" height="326" loading="lazy" alt="Quick Rewrite compares two versions of the update about reviewing 17 reports by tomorrow, with Cancel and Apply controls."></picture></span>
           </a>
         </figure>
         <figure data-tab="AI Compose" id="compose">
           <div class="gallery-caption">
             <h3>Turn an instruction into a draft.</h3>
             <p>Open AI Compose from the floating pill or press <kbd>Control–Option–W</kbd>. Describe what you want to write, or select a passage first and ask for a specific change.</p>
-            <p>Choose a tone and generate a draft with Apple Intelligence on your Mac. Review it, then insert it into your editor or copy it.</p>
+            <p>For the ridge-walk invitation shown here, choose <strong>Casual</strong> under Style and click <strong>Generate</strong>. Apple Intelligence drafts the invitation on your Mac. Review it before inserting or copying it.</p>
           </div>
-          <a class="capture" href="site/ai-compose.webp" aria-label="Enlarge the AI Compose instruction and draft">
-            <span class="capture-bar"><span>AI Compose</span><span>Review draft</span></span>
-            <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/firefox-compose-dark.webp"><img src="site/ai-compose.webp" width="1440" height="760" loading="lazy" alt="AI Compose shows a ridge-walk invitation ready to copy, regenerate, edit, or insert."></picture></span>
-            <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
-          </a>
+          <fieldset class="capture-choices">
+            <legend>Compose step</legend>
+            <label><input type="radio" name="compose-step" value="instructions" checked> Instructions</label>
+            <label><input type="radio" name="compose-step" value="review"> Review draft</label>
+            <div class="capture-variants">
+              <a class="capture" data-stage="instructions" href="site/ai-compose-instructions.webp" aria-label="Enlarge the AI Compose instruction, style picker, and Generate button">
+                <span class="capture-bar"><span>AI Compose</span><span>Instructions</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+                <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/ai-compose-instructions-dark.webp"><img src="site/ai-compose-instructions.webp" width="800" height="536" loading="lazy" alt="AI Compose contains an instruction to invite the team on a Saturday ridge walk. Casual is selected and the Generate button is enabled."></picture></span>
+              </a>
+              <a class="capture" data-stage="review" href="site/ai-compose.webp" aria-label="Enlarge the draft ready to insert in AI Compose">
+                <span class="capture-bar"><span>AI Compose</span><span>Review draft</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+                <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/ai-compose-dark.webp"><img src="site/ai-compose.webp" width="800" height="530" loading="lazy" alt="AI Compose shows a ridge-walk invitation ready to copy, regenerate, edit, or insert."></picture></span>
+              </a>
+            </div>
+          </fieldset>
         </figure>
         <figure data-tab="Sketch Pad" id="sketch-pad">
           <div class="gallery-caption">
@@ -176,9 +191,8 @@
             <p>Review suggestions beside your text and see how easy it is to read. When you’re ready to share it, copy the draft or export it as Markdown.</p>
           </div>
           <a class="capture" href="site/sketch-pad.webp" aria-label="Enlarge the Sketch Pad editor and writing insights">
-            <span class="capture-bar"><span>Sketch Pad</span><span>Draft &amp; insights</span></span>
+            <span class="capture-bar"><span>Sketch Pad</span><span>Draft &amp; insights</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
             <span class="capture-body"><img src="site/sketch-pad.webp" width="1960" height="1620" loading="lazy" alt="Sketch Pad shows a draft about picking up book club copies at the library. The insights panel beside the draft shows its readability score and suggested edits."></span>
-            <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
           </a>
         </figure>
       </div>
@@ -227,11 +241,10 @@
         <details name="tool-controls" id="settings" open>
           <summary>Grammar settings</summary>
           <div class="control-detail">
-            <p>Choose your English dialect and punctuation rules with Harper, or select a writing language with LanguageTool. To skip passages in particular languages, turn on <strong>Ignore selected languages</strong> and choose <strong>Edit…</strong>.</p>
-            <a class="capture" href="site/settings-checks-full.webp" aria-label="Enlarge TextWarden settings">
-              <span class="capture-bar"><span>TextWarden Settings</span><span>Grammar</span></span>
-              <span class="capture-body"><img src="site/settings-checks.webp" width="1440" height="751" loading="lazy" alt="The Grammar page includes individual switches for spelling, typos, grammar, word order, agreement, and punctuation."></span>
-              <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
+            <p>With Harper selected, choose your English dialect under <strong>Language preferences</strong>. With LanguageTool, choose a writing language instead. To skip passages in particular languages, turn on <strong>Ignore selected languages</strong> and choose <strong>Edit…</strong>.</p>
+            <a class="capture" href="site/grammar-engine-full.webp" aria-label="Enlarge the grammar language preferences">
+              <span class="capture-bar"><span>Language preferences</span><span>Settings → Grammar</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+              <span class="capture-body"><img src="site/grammar-engine.webp" width="1480" height="780" loading="lazy" alt="Harper is selected with the American English dialect. Ignore selected languages is on, and German is listed."></span>
             </a>
           </div>
         </details>
@@ -244,9 +257,8 @@
               <div><dt>Underlines</dt><dd>Choose a line thickness from 1 to 5&nbsp;pt.</dd></div>
             </dl>
             <a class="capture" href="site/settings-appearance-full.webp" aria-label="Enlarge popover, theme, and underline settings">
-              <span class="capture-bar"><span>TextWarden Settings</span><span>Appearance</span></span>
+              <span class="capture-bar"><span>Themes &amp; underlines</span><span>Settings → Appearance</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
               <span class="capture-body"><img src="site/settings-appearance.webp" width="1440" height="837" loading="lazy" alt="The Light theme is selected for Settings. The separate Overlay theme is set to Dark."></span>
-              <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
             </a>
           </div>
         </details>
@@ -255,47 +267,37 @@
           <div class="control-detail">
             <p>Open the feather menu in a supported browser to show or hide underlines on the current page. You can also pause checking for the whole site.</p>
             <a class="capture" href="site/chrome-toolbar.webp" aria-label="Enlarge the open browser extension">
-              <span class="capture-bar"><span>Toolbar menu</span><span>Website controls</span></span>
-              <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/firefox-toolbar-dark.webp"><img src="site/chrome-toolbar.webp" width="1440" height="760" loading="lazy" alt="The browser toolbar popup shows the connection status, page and underline switches, and website pause durations."></picture></span>
-              <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
+              <span class="capture-bar"><span>Toolbar menu</span><span>Website controls</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+              <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/chrome-toolbar-dark.webp"><img src="site/chrome-toolbar.webp" width="688" height="734" loading="lazy" alt="The browser toolbar popup shows the connection status, page and underline switches, and website pause durations."></picture></span>
             </a>
           </div>
         </details>
         <details name="tool-controls" id="suggestion-options">
           <summary>Suggestion options</summary>
           <div class="control-detail">
-            <p>Choose <strong>More</strong> to see the rule and ignore future matches. For spelling suggestions, <strong>Add to dictionary</strong> is on the card itself.</p>
-            <a class="capture" href="site/suggestion-options.webp" aria-label="Enlarge the suggestion options">
-              <span class="capture-bar"><span>TextWarden</span><span>More actions</span></span>
-              <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/suggestion-options-dark.webp"><img src="site/suggestion-options.webp" width="1440" height="760" loading="lazy" alt="The spelling card with More open shows the rule name and the command to ignore future matches."></picture></span>
-              <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
+            <p>Open <strong>More</strong> on a suggestion to see which rule flagged it. Use <strong>Ignore this text</strong> to stop flagging the exact text, or <strong>Ignore future matches like this</strong> to skip suggestions that match this spelling rule.</p>
+            <a class="capture" href="site/suggestion-options.webp" aria-label="Enlarge the spelling popover and its open More menu">
+              <span class="capture-bar"><span>More menu</span><span>Spelling suggestion</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+              <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/suggestion-options-dark.webp"><img src="site/suggestion-options.webp" width="684" height="586" loading="lazy" alt="The spelling popover for “tril” has More pressed. Directly below it, the open menu shows Ignore this text, the Spell check rule, and Ignore future matches like this."></picture></span>
             </a>
           </div>
         </details>
         <details name="tool-controls" id="pill">
           <summary>Floating pill</summary>
           <div class="control-detail">
-            <p>Click the grammar count to review corrections, even in editors that don’t show underlines. With AI writing tools enabled, the purple count opens style suggestions you can accept, reject, or retry. The compose button starts a draft. Drag the pill to a window edge to dock it. In native Mac apps, TextWarden remembers your placement for each app.</p>
-            <fieldset class="pill-views">
-              <legend>Pill view</legend>
+            <p>In the browser, drag the pill to the right edge to stack its controls or to the top edge to line them up. The count opens grammar corrections. With AI writing tools enabled, the sparkle opens style suggestions and the pencil starts AI Compose. In native Mac apps, TextWarden remembers your pill position for each app.</p>
+            <fieldset class="capture-choices">
+              <legend>Dock position in Chrome</legend>
               <label><input type="radio" name="pill-view" value="right" checked> Right edge</label>
               <label><input type="radio" name="pill-view" value="top"> Top edge</label>
-              <label><input type="radio" name="pill-view" value="suggestions"> Style suggestions</label>
-              <div class="pill-shots">
+              <div class="capture-variants">
                 <a class="capture" data-position="right" href="site/pill-right.webp" aria-label="Enlarge the pill on the right edge">
-                  <span class="capture-bar"><span>Floating pill</span><span>Right edge</span></span>
-                  <span class="capture-body"><img src="site/pill-right.webp" width="1604" height="665" loading="lazy" alt="The writing tools form a vertical pill on the right side of the editor."></span>
-                  <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
+                  <span class="capture-bar"><span>Floating pill</span><span>Right edge</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+                  <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/pill-right-dark.webp"><img src="site/pill-right.webp" width="848" height="432" loading="lazy" alt="The writing tools form a vertical pill on the right side of the editor."></picture></span>
                 </a>
                 <a class="capture" data-position="top" href="site/pill-top.webp" aria-label="Enlarge the pill on the top edge">
-                  <span class="capture-bar"><span>Floating pill</span><span>Top edge</span></span>
-                  <span class="capture-body"><img src="site/pill-top.webp" width="1604" height="665" loading="lazy" alt="After dragging to the top, the same writing tools form a horizontal pill above the editor."></span>
-                  <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
-                </a>
-                <a class="capture" data-position="suggestions" href="site/pill-style.webp" aria-label="Enlarge the style suggestion opened from the floating pill">
-                  <span class="capture-bar"><span>Style suggestion</span><span>Floating pill</span></span>
-                  <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/mail-style-dark.webp"><img src="site/pill-style.webp" width="1440" height="760" loading="lazy" alt="A style suggestion compares “extra bags” with “additional bags” and offers Accept, Reject, and Retry."></picture></span>
-                  <svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg>
+                  <span class="capture-bar"><span>Floating pill</span><span>Top edge</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+                  <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/pill-top-dark.webp"><img src="site/pill-top.webp" width="848" height="432" loading="lazy" alt="After dragging to the top, the same writing tools form a horizontal pill above the editor."></picture></span>
                 </a>
               </div>
             </fieldset>

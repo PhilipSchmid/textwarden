@@ -4,7 +4,9 @@ The landing page lives in `docs/index.html`. GitHub Pages can serve the `docs` d
 
 ## Preview locally
 
-From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open [the local preview](http://127.0.0.1:8000). Open the Apple Mail screenshot in the hero, then check the feature tabs (including AI Compose and Sketch Pad) and the mobile layout. Open a screenshot, toggle Actual size, and press Escape to return to the gallery. Under Customize TextWarden, expand the toolbar and suggestion menus and switch between the pill positions and the open style suggestion. Disable JavaScript to read the feature tabs in sequence and use the native customization controls.
+From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open [the local preview](http://127.0.0.1:8000). Check the hero and each feature tab at desktop and mobile widths in both macOS appearances. Compare the pictured control or edit with the heading, caption and alt text. In AI Compose, switch from Instructions to Review draft and check both images. Open a screenshot, toggle Actual size, and press Escape to return to the gallery. Under Customize TextWarden, expand the toolbar and suggestion menus and switch between the two pill positions in Chrome. Disable JavaScript to read the feature tabs in sequence and use the native customization controls.
+
+Use the original interface captures on the website. The HTML frame supplies the branding, caption, and warm backdrop. The README and screenshot gallery use their own branded artwork.
 
 ## Update Settings screenshots
 
@@ -12,7 +14,7 @@ Capture the installed Settings window using the same size for Light and Dark. In
 
 - The README and [screenshot gallery](SCREENSHOTS.md#general-settings) share the General images in `docs/screenshots/`. Check the desktop, narrow-screen and full-size links in each theme.
 - The gallery and [LanguageTool setup guide](../CONFIGURATION.md#set-up-languagetool-on-macos) share the expanded server instructions. Run `make help-book` to bundle both sets of illustrations for offline Help.
-- The website uses separate Grammar engine, Core Checks and Appearance previews in `docs/site/`. Open each preview to check its full-size image and compare the caption with the visible selection.
+- The Grammar categories tab shows Core Checks, and the Grammar engine tab shows the local LanguageTool setup. The customization panels show language preferences and appearance. Open each preview to check its full-size image and compare the caption with the visible selection.
 
 ## Publish on the two domains
 
