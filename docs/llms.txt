@@ -1,0 +1,19 @@
+# TextWarden
+
+> TextWarden is a free, open-source grammar and spelling checker for macOS 14 and later on Intel and Apple silicon. It checks writing in supported Mac apps and browser text fields.
+
+The built-in Harper engine checks English offline. For other languages, TextWarden sends the text to the LanguageTool server the user chooses. A server running on localhost keeps proofreading on the Mac. Optional style suggestions, Quick Rewrite and AI Compose use on-device Apple Intelligence on a compatible M-series Mac with macOS 26 or later.
+
+## Product and installation
+
+- [Official website](https://textwarden.io/): Features, examples and privacy.
+- [Getting started](https://textwarden.io/get-started/): Download the app, grant Accessibility permission and try a correction.
+- [Supported apps](https://textwarden.io/#supported-apps): Mac apps, browser support and limits on inline underlines.
+- [Latest stable release](https://github.com/PhilipSchmid/textwarden/releases/latest): Mac installer and release notes.
+
+## Project documentation
+
+- [Product README](https://raw.githubusercontent.com/PhilipSchmid/textwarden/main/README.md): Compatibility table, hardware requirements and Apache 2.0 license information.
+- [Configuration guide](https://raw.githubusercontent.com/PhilipSchmid/textwarden/main/CONFIGURATION.md): Local LanguageTool setup, writing languages, per-app controls and keyboard shortcuts.
+- [Browser extension guide](https://raw.githubusercontent.com/PhilipSchmid/textwarden/main/BrowserExtension/README.md): Installation by browser, editor support and privacy.
+- [Troubleshooting guide](https://raw.githubusercontent.com/PhilipSchmid/textwarden/main/TROUBLESHOOTING.md): Permissions, missing underlines and connection problems.

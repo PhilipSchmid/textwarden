@@ -8,6 +8,14 @@ From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1 --di
 
 Use the original interface captures on the website. The HTML frame supplies the branding, caption, and warm backdrop. The README and screenshot gallery use their own branded artwork.
 
+## Search and AI discovery
+
+The homepage and [installation guide](get-started/index.html) serve their text and links in HTML. When adding a public page, give it a descriptive title and description, an HTTPS canonical URL on `textwarden.io`, and a link from an existing page. Add its canonical URL to [sitemap.xml](sitemap.xml). The [crawler policy](robots.txt) advertises the sitemap and permits crawling of public content.
+
+Keep the homepage’s `SoftwareApplication` data in sync with the visible product details. Both pages use a JPEG of the Apple Mail example for link previews. The [AI reading guide](llms.txt) points tools to the official pages and the Markdown sources for detailed answers.
+
+After publishing, check that both pages, the sitemap, the crawler policy and the AI guide return HTTP 200 at the custom domain. Submit `https://textwarden.io/sitemap.xml` in the verified site properties, then inspect the two page URLs for indexing. Use the property reports to see which searches bring readers to the site. [Google Search Console](https://search.google.com/search-console) · [Bing Webmaster Tools](https://www.bing.com/webmasters/)
+
 ## Update Settings screenshots
 
 Capture the installed Settings window using the same size for Light and Dark. In **Appearance**, change **Settings theme** and keep **Overlay theme** fixed. Restore the original Settings theme and grammar engine after capturing.
@@ -22,3 +30,5 @@ Capture the installed Settings window using the same size for Light and Dark. In
 2. In the Cloudflare zone for `textwarden.io`, configure the apex (`@`) with four **DNS only** A records, one each for `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, and `185.199.111.153`. Check for conflicting apex address records. Once GitHub verifies DNS and provisions the certificate, enable **Enforce HTTPS** in Pages settings. [GitHub apex domain setup](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
 3. GitHub Pages supports one apex domain per site. In the Cloudflare zone for `textwarden.app`, create a **Proxied** A record for `@` pointing to `192.0.2.1` and confirm the edge certificate is active. Create a **Single Redirect** matching `http.host eq "textwarden.app"`. Use the dynamic destination `concat("https://textwarden.io", http.request.uri.path)`, status **301**, and enable **Preserve query string**. [Cloudflare domain redirects](https://developers.cloudflare.com/fundamentals/manage-domains/redirect-domain/)
 4. Verify `curl -I https://textwarden.io/` returns 200 and `curl -I 'https://textwarden.app/?ref=local'` returns 301 with `Location: https://textwarden.io/?ref=local`. Check that the Mac download button opens the latest GitHub release.
+
+To serve visitors who type `www.textwarden.io`, add a DNS-only `www` CNAME pointing to `philipschmid.github.io` in the `textwarden.io` zone. With the apex configured as the Pages custom domain, GitHub redirects the www host to it. After DNS and certificate provisioning, check `https://www.textwarden.io/get-started/` redirects to `https://textwarden.io/get-started/`. [GitHub Pages subdomain configuration](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site#configuring-a-subdomain)
