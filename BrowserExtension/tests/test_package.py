@@ -19,6 +19,19 @@ spec.loader.exec_module(extension)
 
 
 class PackageTests(unittest.TestCase):
+    def test_firefox_reviewer_source_reproduces_submission(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / 'source.zip'
+            extension.reviewer_source(archive)
+            with zipfile.ZipFile(archive) as zipped:
+                zipped.extractall(root)
+            subprocess.run([sys.executable, 'Scripts/browser-extension.py', 'prepare', 'Info.plist',
+                            'rebuilt', '--browser', 'firefox'], cwd=root, check=True)
+            extension.prepare(extension.ROOT / 'Info.plist', root / 'expected', 'firefox')
+            for name in extension.FILES:
+                self.assertEqual((root / 'rebuilt' / name).read_bytes(), (root / 'expected' / name).read_bytes(), name)
+
     def test_versions_and_exact_runtime_package(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

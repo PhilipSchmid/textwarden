@@ -290,15 +290,17 @@ sign_firefox_extension() {
     local version="$1"
     local source_dir="$RELEASE_DIR/firefox-source"
     local artifacts_dir="$RELEASE_DIR/firefox-signing"
+    local reviewer_source="$RELEASE_DIR/TextWarden-Firefox-Reviewer-Source-$version.zip"
     local output="$RELEASE_DIR/TextWarden-Browser-Extension-Firefox-$version.xpi"
 
     rm -rf "$source_dir" "$artifacts_dir"
     python3 "$PROJECT_ROOT/Scripts/browser-extension.py" prepare "$PROJECT_ROOT/Info.plist" "$source_dir" --browser firefox
+    python3 "$PROJECT_ROOT/Scripts/browser-extension.py" reviewer-source "$reviewer_source"
     mkdir -p "$artifacts_dir"
     # AMO manual review can exceed web-ext's 15-minute default.
     WEB_EXT_SOURCE_DIR="$source_dir" WEB_EXT_ARTIFACTS_DIR="$artifacts_dir" \
         WEB_EXT_CHANNEL=unlisted WEB_EXT_NO_INPUT=true \
-        WEB_EXT_APPROVAL_TIMEOUT="${WEB_EXT_APPROVAL_TIMEOUT:-86400000}" web-ext sign >&2
+        WEB_EXT_APPROVAL_TIMEOUT="${WEB_EXT_APPROVAL_TIMEOUT:-86400000}" web-ext sign --upload-source-code "$reviewer_source" >&2
 
     local signed_files=("$artifacts_dir"/*.xpi)
     if [[ ${#signed_files[@]} -ne 1 || ! -f "${signed_files[0]}" ]]; then

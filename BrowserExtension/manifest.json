@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TextWarden",
-  "version": "0.7.3.51",
+  "version": "0.8.0.52",
   "description": "__MSG_extensionDescription__",
   "permissions": [
     "activeTab",
@@ -28,7 +28,7 @@
     "128": "icon.png"
   },
   "minimum_chrome_version": "127",
-  "version_name": "0.7.3",
+  "version_name": "0.8.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAk0mThK4lQai2i277G7lfiGPUZGRWKR/YFGYvBmDYBox3SMVY+97ehjAzSGpiLpV4S7rZ346e4CaI9ER0Ovjkzkb5g4Oc2rIe5ANDn4L/Sw+QDQIRqAst2aInOKv7/2WjND5eGUhdC7vLOq3sufo1MPazwGkTXOWy2Lp56zbWogQ5CKHeisTtM5fWlz92uwSK3vhASzKxc1w5CUU07eBE5JcKm12IwENT/76nouuaZtpmVKQ/OxXEf814VeVENzv5ecNH4gtxE5LTTdyeaFVWU2cTfiMGhN2RVAyTUVVhu14OiWLsPdW4BiWzry0m+uzmx+K4nuuZHeyphPO8iN+3uQIDAQAB",
   "browser_specific_settings": {
     "gecko": {
