@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#181616">
+  <title>Install TextWarden on Mac and check your first draft</title>
+  <meta name="description" content="Install TextWarden on macOS, enable Accessibility and try an offline grammar correction. Set up proofreading in your browser or add a second writing language.">
+  <meta name="robots" content="max-image-preview:large">
+  <link rel="canonical" href="https://textwarden.io/get-started/">
+  <link rel="describedby" href="../llms.txt" type="text/plain">
+  <meta property="og:site_name" content="TextWarden">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Install TextWarden on Mac and check your first draft">
+  <meta property="og:description" content="From the Mac download to your first offline correction in Apple Mail. Includes browser setup and multilingual proofreading.">
+  <meta property="og:url" content="https://textwarden.io/get-started/">
+  <meta property="og:image" content="https://textwarden.io/site/mail-preview.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1440">
+  <meta property="og:image:height" content="760">
+  <meta property="og:image:alt" content="TextWarden offers to replace “reccomend” with “recommend” in an Apple Mail draft.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../site/mascot.svg">
+  <link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead wrap masthead-inner">
+    <a class="brand" href="../"><img src="../site/mascot.svg" width="40" height="40" alt="">TextWarden</a>
+    <nav aria-label="Main navigation">
+      <a href="../#features">Features</a>
+      <a href="../#supported-apps">Supported apps</a>
+    </nav>
+  </header>
+  <main id="main" class="guide wrap">
+    <h1>Install TextWarden <em>on Mac.</em></h1>
+    <p>TextWarden checks English spelling and grammar offline on Intel and Apple silicon Macs running macOS 14 Sonoma or later. You can start with the built-in Harper checker without an account or subscription.</p>
+
+    <h2 id="install">Download and grant access</h2>
+    <ol>
+      <li>Open the <a href="https://github.com/PhilipSchmid/textwarden/releases/latest">latest TextWarden release</a> and download the <strong>.dmg</strong> installer under Assets.</li>
+      <li>Open the disk image, drag TextWarden to Applications, then open the app. Look for the feather in the Mac menu bar.</li>
+      <li>Choose <strong>Open System Settings…</strong> during setup. Under <strong>Privacy &amp; Security → Accessibility</strong>, turn on TextWarden, then return to setup and choose <strong>Continue</strong>. This permission lets TextWarden read and correct editable text in other apps.</li>
+    </ol>
+
+    <h2 id="first-correction">Try a correction in Apple Mail</h2>
+    <p>Open a new message and type “We should of sent the update.” Pause, then hover over the underline and choose <strong>should have</strong>. You can also open suggestions from TextWarden’s floating pill. In apps that expose only some text positions, the pill can show corrections even when an underline is missing.</p>
+    <picture><source media="(prefers-color-scheme: dark)" srcset="../site/mail-hero-dark.webp"><img src="../site/mail-hero.webp" width="800" height="294" loading="lazy" alt="The TextWarden suggestion card marks “should of” and offers “should have” as its replacement."></picture>
+    <p>If you don’t see a suggestion, check that TextWarden is active in its menu bar and that Mail is enabled in <strong>Settings → Applications</strong>. For problems with permissions or missing underlines, see the <a href="https://github.com/PhilipSchmid/textwarden/blob/main/TROUBLESHOOTING.md">troubleshooting guide</a>.</p>
+
+    <h2 id="browsers">Set up the browser extension</h2>
+    <p>The extension comes with the Mac app. Open TextWarden’s <strong>Settings → Browser Extensions</strong> and choose <strong>Install Extension…</strong> next to your browser.</p>
+    <ul>
+      <li><strong>Safari.</strong> Enable TextWarden in Safari → Settings → Extensions.</li>
+      <li><strong>Chrome, Brave or Vivaldi.</strong> Enable Developer mode on the browser’s extensions page. Choose <strong>Load unpacked</strong> and select the folder shown by TextWarden.</li>
+      <li><strong>Firefox or Zen.</strong> Choose the install button for your browser in TextWarden and approve the signed add-on.</li>
+    </ul>
+    <p>Click the toolbar feather on the page, then type in a text field or simple rich-text editor. Google Docs and other complex web editors are unsupported. See the <a href="https://github.com/PhilipSchmid/textwarden/blob/main/BrowserExtension/README.md">browser extension guide</a> for site permissions and updates.</p>
+
+    <h2 id="languages">Check writing in another language</h2>
+    <p>To proofread German, French, Spanish or another language supported by LanguageTool, open <strong>Settings → Grammar</strong>, choose <strong>LanguageTool</strong> and expand <strong>Set up a local server</strong>. Follow the <a href="https://github.com/PhilipSchmid/textwarden/blob/main/CONFIGURATION.md#set-up-languagetool-on-macos">LanguageTool installation steps</a>. Keep the server address at <code>http://localhost:8081</code> to check text on this Mac, then choose <strong>Test Connection</strong>.</p>
+    <p>Choose your language under <strong>Writing language</strong>. It applies in supported Mac apps, browser text fields and Sketch Pad. If you choose a server on another machine, that server receives your text.</p>
+
+    <h2 id="apple-intelligence">Do I need Apple Intelligence?</h2>
+    <p>Grammar and spelling work on Intel and Apple silicon Macs without Apple Intelligence. Optional features such as <a href="../#rewrite">Quick Rewrite</a> and <a href="../#compose">AI Compose</a> require a compatible M-series Mac running macOS 26 or later with Apple Intelligence enabled. Turn on style checking in TextWarden to use them.</p>
+  </main>
+  <footer class="wrap footer">
+    <nav aria-label="Project links">
+      <a href="../">TextWarden home</a>
+      <a href="../#privacy">Privacy</a>
+      <a href="https://github.com/PhilipSchmid/textwarden/discussions">Community</a>
+    </nav>
+  </footer>
+</body>
+</html>

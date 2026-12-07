@@ -5,7 +5,7 @@
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![macOS](https://img.shields.io/badge/macOS-14%2B-brightgreen.svg)](https://github.com/PhilipSchmid/textwarden/releases/latest)
 
-TextWarden is a free, open-source writing assistant for macOS. It checks English as you type with bundled Harper. For spelling and grammar in other languages, opt in to LanguageTool and connect a server running on your Mac. [Multilingual setup](CONFIGURATION.md#set-up-languagetool-on-macos)
+[TextWarden](https://textwarden.io/) is a free, open-source writing assistant for macOS. It checks English as you type with bundled Harper. For spelling and grammar in other languages, opt in to LanguageTool and connect a server running on your Mac. [Multilingual setup](CONFIGURATION.md#set-up-languagetool-on-macos)
 
 **Your writing stays on your Mac by default.** Harper and a locally installed LanguageTool server both check grammar without internet access. Apple Intelligence runs on-device. There is no account to create and no subscription.
 

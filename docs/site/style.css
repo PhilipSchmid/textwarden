@@ -192,6 +192,14 @@ kbd { font: .9em var(--mono); color: var(--ink); }
 .install-mascot { margin-bottom: 1rem; }
 .install > p:not(.compatibility) { margin: 1rem auto 1.6rem; max-width: 34rem; }
 .install > p.install-help { margin: .85rem auto 0; font-size: .95rem; }
+.guide { max-width: 44rem; padding-block: clamp(2rem, 5vw, 5rem); }
+.guide h1 { font-size: clamp(2.65rem, 5.5vw, 4.5rem); }
+.guide h2 { margin: 2.5rem 0 .8rem; font-size: clamp(1.6rem, 3vw, 2.2rem); }
+.guide p, .guide li { color: var(--muted); }
+.guide p + p, .guide li + li { margin-top: .65rem; }
+.guide ol, .guide ul { padding-inline-start: 1.5rem; }
+.guide a { color: var(--accent); }
+.guide picture img { margin-block: 1rem; height: auto; border-radius: 6px; }
 .footer { flex-wrap: wrap; padding-block: 1.5rem clamp(2.5rem, 4vw, 4rem); }
 .footer .brand { font-size: 1.05rem; }
 .footer nav { flex-wrap: wrap; }
