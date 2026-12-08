@@ -970,8 +970,8 @@ dependencies = [
 
 [[package]]
 name = "harper-brill"
-version = "3.3.0"
-source = "git+https://github.com/PhilipSchmid/harper?rev=def87ae5175e6887ec370ea547c5ea9e7a1c7881#def87ae5175e6887ec370ea547c5ea9e7a1c7881"
+version = "3.4.0"
+source = "git+https://github.com/PhilipSchmid/harper?rev=a2cd7fa905e021b29fc89bd4262be3a2bfc9cbc2#a2cd7fa905e021b29fc89bd4262be3a2bfc9cbc2"
 dependencies = [
  "harper-pos-utils",
  "serde_json",
@@ -979,8 +979,8 @@ dependencies = [
 
 [[package]]
 name = "harper-context-ranker"
-version = "3.3.0"
-source = "git+https://github.com/PhilipSchmid/harper?rev=def87ae5175e6887ec370ea547c5ea9e7a1c7881#def87ae5175e6887ec370ea547c5ea9e7a1c7881"
+version = "3.4.0"
+source = "git+https://github.com/PhilipSchmid/harper?rev=a2cd7fa905e021b29fc89bd4262be3a2bfc9cbc2#a2cd7fa905e021b29fc89bd4262be3a2bfc9cbc2"
 dependencies = [
  "hashbrown 0.16.1",
  "serde",
@@ -989,8 +989,8 @@ dependencies = [
 
 [[package]]
 name = "harper-core"
-version = "3.3.0"
-source = "git+https://github.com/PhilipSchmid/harper?rev=def87ae5175e6887ec370ea547c5ea9e7a1c7881#def87ae5175e6887ec370ea547c5ea9e7a1c7881"
+version = "3.4.0"
+source = "git+https://github.com/PhilipSchmid/harper?rev=a2cd7fa905e021b29fc89bd4262be3a2bfc9cbc2#a2cd7fa905e021b29fc89bd4262be3a2bfc9cbc2"
 dependencies = [
  "ammonia",
  "bitflags",
@@ -1026,8 +1026,8 @@ dependencies = [
 
 [[package]]
 name = "harper-pos-utils"
-version = "3.3.0"
-source = "git+https://github.com/PhilipSchmid/harper?rev=def87ae5175e6887ec370ea547c5ea9e7a1c7881#def87ae5175e6887ec370ea547c5ea9e7a1c7881"
+version = "3.4.0"
+source = "git+https://github.com/PhilipSchmid/harper?rev=a2cd7fa905e021b29fc89bd4262be3a2bfc9cbc2#a2cd7fa905e021b29fc89bd4262be3a2bfc9cbc2"
 dependencies = [
  "burn-core",
  "burn-ndarray",
@@ -1044,8 +1044,8 @@ dependencies = [
 
 [[package]]
 name = "harper-thesaurus"
-version = "3.3.0"
-source = "git+https://github.com/PhilipSchmid/harper?rev=def87ae5175e6887ec370ea547c5ea9e7a1c7881#def87ae5175e6887ec370ea547c5ea9e7a1c7881"
+version = "3.4.0"
+source = "git+https://github.com/PhilipSchmid/harper?rev=a2cd7fa905e021b29fc89bd4262be3a2bfc9cbc2#a2cd7fa905e021b29fc89bd4262be3a2bfc9cbc2"
 dependencies = [
  "hashbrown 0.16.1",
  "indexmap",
