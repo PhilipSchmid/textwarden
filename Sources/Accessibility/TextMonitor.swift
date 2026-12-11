@@ -418,6 +418,13 @@ class TextMonitor: ObservableObject {
             return
         }
 
+        // Codex exposes the prompt directly. A window search on Plan or transcript focus
+        // would traverse unrelated content looking for an inactive composer.
+        if disposition == .searchForAlternative, AppRegistry.shared.configuration(for: bundleID).parserType == .codex {
+            clearMonitoringAndHideOverlays()
+            return
+        }
+
         // A window search can select an inspector, inactive header, cell, or slide instead.
         if behavior.knownQuirks.contains(.requiresDocumentLayoutAncestor), disposition == .searchForAlternative {
             clearMonitoringAndHideOverlays()

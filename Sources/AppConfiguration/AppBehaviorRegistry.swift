@@ -56,7 +56,7 @@ final class AppBehaviorRegistry {
             }
         }
         register(ClaudeBehavior())
-        for bundleID in AppConfiguration.chatgpt.bundleIDs {
+        for bundleID in AppConfiguration.chatgpt.bundleIDs.union(AppConfiguration.codex.bundleIDs) {
             register(ChatGPTBehavior(bundleIdentifier: bundleID))
         }
         register(PerplexityBehavior())

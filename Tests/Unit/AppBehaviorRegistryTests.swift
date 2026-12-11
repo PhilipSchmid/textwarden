@@ -36,7 +36,7 @@ final class AppBehaviorRegistryTests: XCTestCase {
     }
 
     func testChatGPTBundleVariantsUseChatGPTBehavior() throws {
-        for bundleID in AppConfiguration.chatgpt.bundleIDs {
+        for bundleID in ["com.openai.chat", "com.openai.codex"] {
             let behavior = try XCTUnwrap(AppBehaviorRegistry.shared.registeredBehavior(for: bundleID))
             XCTAssertEqual(behavior.bundleIdentifier, bundleID)
             XCTAssertEqual(behavior.displayName, "ChatGPT")

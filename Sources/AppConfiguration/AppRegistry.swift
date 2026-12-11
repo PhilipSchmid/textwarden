@@ -112,6 +112,7 @@ final class AppRegistry {
         register(.teams)
         register(.claude)
         register(.chatgpt)
+        register(.codex)
         register(.perplexity)
         register(.browsers)
         register(.notion)
@@ -298,7 +299,7 @@ extension AppConfiguration {
     static let chatgpt = AppConfiguration(
         identifier: "chatgpt",
         displayName: "ChatGPT",
-        bundleIDs: ["com.openai.chat", "com.openai.codex"],
+        bundleIDs: ["com.openai.chat"],
         category: .electron,
         parserType: .generic,
         fontConfig: FontConfig(
@@ -321,6 +322,18 @@ extension AppConfiguration {
             requiresFrameValidation: false,
             hasTextMarkerIndexOffset: false
         )
+    )
+
+    static let codex = AppConfiguration(
+        identifier: "codex",
+        displayName: "Codex",
+        bundleIDs: ["com.openai.codex"],
+        category: .electron,
+        parserType: .codex,
+        fontConfig: chatgpt.fontConfig,
+        horizontalPadding: chatgpt.horizontalPadding,
+        preferredStrategies: chatgpt.preferredStrategies,
+        features: chatgpt.features
     )
 
     // MARK: - Perplexity
