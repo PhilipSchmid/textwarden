@@ -383,6 +383,14 @@ class TextMonitor: ObservableObject {
         // focus-recovery search here because it can select another editable field in the same
         // authentication window.
         let isProtected = isProtectedTextElement(axElement)
+        if !isProtected, bundleID == MuseContentParser.hostBundleID {
+            guard let editor = MuseContentParser.focusedEditor(from: axElement) else {
+                clearMonitoringAndHideOverlays()
+                return
+            }
+            monitorElement(editor, retryAttempt: retryAttempt)
+            return
+        }
         let isEditable = isProtected ? false : isEditableElement(axElement)
         let isValidContent = if isEditable, let bundleID = currentContext?.bundleIdentifier {
             isValidContentElement(axElement, bundleID: bundleID)
@@ -599,6 +607,10 @@ class TextMonitor: ObservableObject {
         // authoritative focus only for apps that declare this behavior.
         let bundleID = currentContext?.bundleIdentifier ?? "unknown"
         let isProtected = isProtectedTextElement(element)
+        if !isProtected, bundleID == MuseContentParser.hostBundleID, let context = currentContext {
+            monitorFocusedElement(in: AXUIElementCreateApplication(context.processID))
+            return
+        }
         let isEditable = isProtected ? false : isEditableElement(element)
         let isValidContent = if isEditable {
             isValidContentElement(element, bundleID: bundleID)

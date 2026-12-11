@@ -9,6 +9,7 @@ TextWarden is a private macOS grammar checker and writing assistant. These guide
 | [ChatGPT](CHATGPT.md) | ChatGPT and Codex prompt editors, with direct or child-frame positioning |
 | [Claude](CLAUDE.md) | Child-element positioning in Claude Desktop |
 | [DeepSeek Harness](DEEPSEEK-HARNESS.md) | In-place corrections and underlines in the desktop prompt composer |
+| [Meta Muse](MUSE.md) | Spelling and grammar in the focused message composer |
 | [Apple Mail](MAIL.md) | Subject and compose-body checking with WebKit-aware replacement |
 | [Apple Messages](MESSAGES.md) | Catalyst positioning and conversation-change handling |
 | [Notion](NOTION.md) | Block-aware filtering with partial visual underline coverage |

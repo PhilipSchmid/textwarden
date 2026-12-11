@@ -176,6 +176,7 @@ TextWarden is tuned for the apps below. Some apps give macOS less information ab
 | ChatGPT | Full | Full |
 | [Codex](docs/applications/CHATGPT.md) | Prompt only | Prompt only |
 | DeepSeek Harness | Full | Full |
+| Meta Muse | Full | Full |
 | Perplexity | Full | Full |
 | T3 Code | Full | Full |
 | Safari | Full | Full[^extension] |

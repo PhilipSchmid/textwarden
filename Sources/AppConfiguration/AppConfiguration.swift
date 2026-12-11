@@ -25,6 +25,7 @@ enum ParserType {
     case generic
     case codex
     case t3code
+    case muse
     case deepSeekHarness
     case slack
     case claude
