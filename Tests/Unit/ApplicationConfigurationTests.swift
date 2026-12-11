@@ -112,6 +112,19 @@ final class ApplicationConfigurationTests: XCTestCase {
         XCTAssertFalse(ObsidianContentParser.isNoteEditor(role: "AXTextField", classes: ["cm-content"]))
     }
 
+    func testCodexRecognizesOnlyThePromptEditor() {
+        let parser = ContentParserFactory.shared.parser(for: "com.openai.codex")
+        XCTAssertTrue(parser is CodexContentParser)
+        XCTAssertTrue(ContentParserFactory.shared.parser(for: "com.openai.chat") is GenericContentParser)
+
+        let body = ["ComposerLayoutBody-test", "ClippedBody-test"]
+        XCTAssertTrue(CodexContentParser.isPrompt(role: "AXTextArea", classes: ["ProseMirror"], parentClasses: body))
+        XCTAssertFalse(CodexContentParser.isPrompt(role: "AXTextArea", classes: ["cm-content", "cm-lineWrapping"], parentClasses: ["cm-scroller"]))
+        XCTAssertFalse(CodexContentParser.isPrompt(role: "AXTextArea", classes: ["ProseMirror", "ProseMirror-focused"], parentClasses: ["@container/request-card"]))
+        XCTAssertFalse(CodexContentParser.isPrompt(role: "AXStaticText", classes: ["ProseMirror"], parentClasses: body))
+        XCTAssertFalse(CodexContentParser.isPrompt(role: "AXTextArea", classes: ["ProseMirror"], parentClasses: nil))
+    }
+
     func testT3CodeUsesExactTextRunsAndUTF16EditorSelection() {
         let bundleID = "com.t3tools.t3code"
         let config = AppRegistry.shared.configuration(for: bundleID)

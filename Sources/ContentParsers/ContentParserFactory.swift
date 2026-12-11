@@ -25,6 +25,7 @@ final class ContentParserFactory {
             .generic: GenericContentParser(bundleIdentifier: "default"),
             .slack: SlackContentParser(),
             .claude: ClaudeContentParser(),
+            .codex: CodexContentParser(),
             .browser: BrowserContentParser(bundleIdentifier: "browser"),
             .notion: NotionContentParser(bundleIdentifier: "notion"),
             .t3code: T3CodeContentParser(),

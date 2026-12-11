@@ -23,6 +23,7 @@ enum AppCategory {
 /// Identifies a parser implementation
 enum ParserType {
     case generic
+    case codex
     case t3code
     case deepSeekHarness
     case slack
