@@ -3,6 +3,20 @@
     <channel>
         <title>TextWarden Releases</title>
         <item>
+            <title>0.8.1</title>
+            <pubDate>Fri, 11 Dec 2026 10:17:13 +0100</pubDate>
+            <sparkle:version>53</sparkle:version>
+            <sparkle:shortVersionString>0.8.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description>&lt;h3&gt;What&amp;#x27;s Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;feat: support the Meta Muse prompt editor (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/d02e4e7&quot;&gt;&lt;code&gt;d02e4e7&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix: limit Codex checks to the prompt editor (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/5efad53&quot;&gt;&lt;code&gt;5efad53&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;chore: Update Harper to 3.4.0 (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/1ac899f&quot;&gt;&lt;code&gt;1ac899f&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;/ul&gt;</description>
+            <enclosure url="https://github.com/PhilipSchmid/textwarden/releases/download/v0.8.1/TextWarden-0.8.1-Universal.dmg" length="34801204" type="application/octet-stream" sparkle:edSignature="ucKjMdinCVZJjTjCDKuxzDETgGd452BpyBE3zxxbkJVjsMZ29uJj7gJ4gCyS1Ok13r1HQIEJk9iHhLNboh0UCQ=="/>
+        </item>
+        <item>
             <title>0.8.0</title>
             <pubDate>Mon, 07 Dec 2026 22:38:34 +0100</pubDate>
             <sparkle:version>52</sparkle:version>
