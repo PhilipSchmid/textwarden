@@ -29,13 +29,19 @@ struct TextRunStrategy: GeometryProvider {
 
         let target = NSRange(location: utf16Range.location, length: utf16Range.length)
         let source = text as NSString
-        var runs = [element]
+        var runs: [AXUIElement]
+        if let muse = parser as? MuseContentParser {
+            guard let run = muse.textRun(in: element) else { return nil }
+            runs = [run]
+        } else {
+            runs = [element]
+        }
         var offset = 0
         var remaining = 512
         var coveredLength = 0
         var bounds = CGRect.null
 
-        // Chromium can expose precise bounds on static-text children even when the editor returns an empty rect.
+        // WebKit and Chromium can expose exact bounds on text runs when the editor returns an empty rect.
         while let run = runs.popLast(), remaining > 0 {
             remaining -= 1
             let role = attribute(kAXRoleAttribute, in: run) as? String

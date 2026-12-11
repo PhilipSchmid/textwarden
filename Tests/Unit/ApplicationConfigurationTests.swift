@@ -75,6 +75,22 @@ final class ApplicationConfigurationTests: XCTestCase {
         }
     }
 
+    func testMuseUsesItsWebKitComposerForPositioningAndReplacement() {
+        let id = MuseContentParser.hostBundleID
+        let config = AppRegistry.shared.configuration(for: id)
+        XCTAssertEqual(AppRegistry.shared.policy(for: id), .supported)
+        XCTAssertEqual(config.preferredStrategies, [.textRuns])
+        XCTAssertEqual(config.features.textReplacementMethod, .browserStyle)
+        let behavior = AppBehaviorRegistry.shared.registeredBehavior(for: id)
+        XCTAssertTrue(behavior?.usesUTF16TextIndices == true)
+        XCTAssertTrue(behavior?.requiresUnchangedTextBeforePaste == true)
+        XCTAssertTrue(ContentParserFactory.shared.parser(for: id) is MuseContentParser)
+        XCTAssertTrue(MuseContentParser.isComposerButton(role: "AXButton", classes: ["cursor-text", "relative"]))
+        XCTAssertFalse(MuseContentParser.isComposerButton(role: "AXTextField", classes: ["cursor-text"]))
+        XCTAssertFalse(MuseContentParser.isComposerButton(role: "AXButton", classes: ["cursor-pointer"]))
+        XCTAssertFalse(MuseContentParser.isComposerButton(role: nil, classes: nil))
+    }
+
     func testWeChatSupportsOnlyTheFocusedMessageComposer() {
         let bundleID = "com.tencent.xinWeChat"
         let config = AppRegistry.shared.configuration(for: bundleID)

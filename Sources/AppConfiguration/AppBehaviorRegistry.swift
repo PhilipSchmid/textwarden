@@ -46,11 +46,11 @@ final class AppBehaviorRegistry {
     }
 
     private func registerBuiltInBehaviors() {
-        // Electron/Chromium apps
+        // Desktop apps with web-based editors
         register(SlackBehavior())
         register(NotionBehavior())
         register(ObsidianBehavior())
-        for configuration in [AppConfiguration.t3code, .deepSeekHarness] {
+        for configuration in [AppConfiguration.t3code, .deepSeekHarness, .muse] {
             for bundleID in configuration.bundleIDs {
                 register(TextRunComposerBehavior(bundleIdentifier: bundleID, displayName: configuration.displayName))
             }

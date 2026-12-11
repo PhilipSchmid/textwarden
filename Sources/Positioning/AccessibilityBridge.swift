@@ -1271,6 +1271,9 @@ enum AccessibilityBridge {
                 }
 
                 let focusedElement = unsafeBitCast(focusedElementValue, to: AXUIElement.self)
+                if context.bundleIdentifier == MuseContentParser.hostBundleID {
+                    return MuseContentParser.focusedEditor(from: focusedElement).map { CFEqual(element, $0) } ?? false
+                }
                 return CFEqual(element, focusedElement)
             }
         ) else {

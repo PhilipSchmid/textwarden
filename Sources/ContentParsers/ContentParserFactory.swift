@@ -28,6 +28,7 @@ final class ContentParserFactory {
             .codex: CodexContentParser(),
             .browser: BrowserContentParser(bundleIdentifier: "browser"),
             .notion: NotionContentParser(bundleIdentifier: "notion"),
+            .muse: MuseContentParser(),
             .t3code: T3CodeContentParser(),
             .deepSeekHarness: DeepSeekHarnessContentParser(),
             .obsidian: ObsidianContentParser(),

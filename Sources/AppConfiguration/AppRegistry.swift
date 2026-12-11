@@ -117,6 +117,7 @@ final class AppRegistry {
         register(.browsers)
         register(.notion)
         register(.obsidian)
+        register(.muse)
         register(.t3code)
         register(.deepSeekHarness)
         register(.mail)
@@ -155,6 +156,18 @@ extension AppConfiguration {
         defersTextExtraction: false,
         requiresFrameValidation: false,
         hasTextMarkerIndexOffset: false
+    )
+
+    // MARK: - Meta Muse
+
+    static let muse = AppConfiguration(
+        identifier: "muse",
+        displayName: "Meta Muse",
+        bundleIDs: [MuseContentParser.hostBundleID],
+        category: .native,
+        parserType: .muse,
+        preferredStrategies: [.textRuns],
+        features: textRunComposerFeatures
     )
 
     // MARK: - T3 Code
