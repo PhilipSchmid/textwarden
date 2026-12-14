@@ -1183,16 +1183,21 @@ private struct AIAssistantSection: View {
     }
 
     /// Whether text is currently selected in the editor
-    private var hasSelection: Bool {
-        guard let stTextView = viewModel.stTextView else { return false }
+    private var selectedRange: NSRange? {
+        guard let stTextView = viewModel.stTextView else { return nil }
         let selectedRanges = stTextView.textLayoutManager.textSelections.flatMap(\.textRanges)
         guard let firstRange = selectedRanges.first,
               let textContentStorage = stTextView.textContentManager as? NSTextContentStorage,
               let documentRange = textContentStorage.documentRange.location as NSTextLocation?
-        else { return false }
+        else { return nil }
         let startOffset = textContentStorage.offset(from: documentRange, to: firstRange.location)
         let endOffset = textContentStorage.offset(from: documentRange, to: firstRange.endLocation)
-        return (endOffset - startOffset) > 0
+        guard startOffset >= 0, endOffset >= startOffset else { return nil }
+        return NSRange(location: startOffset, length: endOffset - startOffset)
+    }
+
+    private var hasSelection: Bool {
+        (selectedRange?.length ?? 0) > 0
     }
 
     var body: some View {
@@ -1324,64 +1329,13 @@ private struct AIAssistantSection: View {
     }
 
     private func runCustomPrompt() async {
-        let promptText = aiPrompt.wrappedValue
-        guard !promptText.isEmpty else { return }
-
+        let instruction = aiPrompt.wrappedValue
+        guard !instruction.isEmpty else { return }
+        let style = WritingStyle.allCases.first { $0.displayName == UserPreferences.shared.selectedWritingStyle } ?? .default
         isProcessing = true
         defer { isProcessing = false }
-
-        // Get text to process - can be empty for "generate from scratch" prompts
-        let textToProcess = getTextToProcess()
-
-        Logger.info("Running custom AI prompt on \(textToProcess.count) characters", category: Logger.ui)
-
-        // Check macOS version and run AI generation
-        if #available(macOS 26.0, *) {
-            let fmEngine = FoundationModelsEngine()
-            fmEngine.checkAvailability()
-
-            guard fmEngine.status.isAvailable else {
-                Logger.warning("Apple Intelligence not available: \(fmEngine.status.userMessage)", category: Logger.ui)
-                return
-            }
-
-            do {
-                // Create context - use .none source for empty documents (generate from scratch)
-                let context = GenerationContext(
-                    selectedText: textToProcess.isEmpty ? nil : textToProcess,
-                    surroundingText: nil,
-                    fullTextLength: viewModel.plainTextContent.count,
-                    cursorPosition: nil,
-                    source: textToProcess.isEmpty ? .none : .selection
-                )
-
-                // Convert display name to WritingStyle enum
-                let styleName = UserPreferences.shared.selectedWritingStyle
-                let style = WritingStyle.allCases.first { $0.displayName == styleName } ?? .default
-
-                // Instruction with limited formatting (plain text, headings, lists only)
-                let enhancedInstruction = """
-                \(promptText)
-
-                FORMATTING: Output plain text only. You may use:
-                - # headings for titles/sections (# for H1, ## for H2, ### for H3)
-                - Bullet lists using - or *
-                - Numbered lists using 1. 2. 3.
-                Do NOT use **bold**, *italic*, `code`, or > quotes. Keep it simple.
-                """
-
-                let result = try await fmEngine.generateText(
-                    instruction: enhancedInstruction,
-                    context: context,
-                    style: style
-                )
-                applyAIResult(result, useMarkdown: true)
-                aiPrompt.wrappedValue = "" // Clear prompt after successful generation
-            } catch {
-                Logger.error("AI generation failed: \(error.localizedDescription)", category: Logger.ui)
-            }
-        } else {
-            Logger.warning("AI Assistant requires macOS 26.0 or later", category: Logger.ui)
+        if await propose(instruction: instruction, style: style, wholeDocument: false), aiPrompt.wrappedValue == instruction {
+            aiPrompt.wrappedValue = ""
         }
     }
 
@@ -1422,51 +1376,34 @@ private struct AIAssistantSection: View {
         loadingAction = style
         defer { loadingAction = nil }
 
-        let textToProcess = getTextToProcess()
-        guard !textToProcess.isEmpty else {
-            Logger.warning("No text to process for tone change", category: Logger.ui)
-            showStatus("No text to process", isError: true)
-            return
+        _ = await propose(instruction: toneInstruction(for: style), style: style, wholeDocument: true)
+    }
+
+    private func propose(instruction: String, style: WritingStyle, wholeDocument: Bool) async -> Bool {
+        guard UserPreferences.shared.enableStyleChecking, let view = viewModel.stTextView,
+              let docID = viewModel.currentDocument?.id, let range = selectedRange else { return false }
+        let original = view.text ?? ""
+        let target = range.length == 0 && wholeDocument ? NSRange(location: 0, length: original.utf16.count) : range
+        guard let indices = Range(target, in: original) else { return false }
+        let source = String(original[indices])
+        let context = GenerationContext(selectedText: source.isEmpty ? nil : source, surroundingText: nil, fullTextLength: original.count,
+                                        cursorPosition: range.location, source: source.isEmpty ? .none : .selection)
+        let engine = WritingEngine()
+        func current() -> Bool {
+            engine.current && UserPreferences.shared.enableStyleChecking && viewModel.currentDocument?.id == docID &&
+                viewModel.stTextView === view && view.text == original && selectedRange == range
         }
-
-        Logger.info("Applying tone '\(style)' to \(textToProcess.count) characters", category: Logger.ui)
-
-        // Check macOS version and run tone transformation
-        if #available(macOS 26.0, *) {
-            let fmEngine = FoundationModelsEngine()
-            fmEngine.checkAvailability()
-
-            guard fmEngine.status.isAvailable else {
-                Logger.warning("Apple Intelligence not available: \(fmEngine.status.userMessage)", category: Logger.ui)
-                showStatus("Apple Intelligence is not available", isError: true)
-                return
-            }
-
-            do {
-                // Use generateText with a tone-specific instruction
-                let instruction = toneInstruction(for: style)
-                let context = GenerationContext(
-                    selectedText: textToProcess,
-                    surroundingText: nil,
-                    fullTextLength: viewModel.plainTextContent.count,
-                    cursorPosition: nil,
-                    source: .selection
-                )
-
-                let result = try await fmEngine.generateText(
-                    instruction: instruction,
-                    context: context,
-                    style: style
-                )
-                applyAIResult(result, useMarkdown: true)
-                showStatus("Text updated successfully", isError: false)
-            } catch {
-                Logger.error("Tone transformation failed: \(error.localizedDescription)", category: Logger.ui)
-                showStatus("Failed to transform text", isError: true)
-            }
-        } else {
-            Logger.warning("AI Assistant requires macOS 26.0 or later", category: Logger.ui)
-            showStatus("Requires macOS 26 or later", isError: true)
+        do {
+            let result = try await engine.generateText(instruction: instruction, context: context, style: style, eligible: current)
+            guard current(), !result.isEmpty, result != source else { return false }
+            guard await QuickRewriteStatus.shared.confirmReplacement(original: source, proposed: result, reason: .standard),
+                  current() else { return false }
+            view.insertText(result, replacementRange: target)
+            viewModel.plainTextContentInternal = view.text ?? ""
+            return true
+        } catch {
+            showStatus(FoundationModelsError.safeMessage(for: error), isError: true)
+            return false
         }
     }
 
@@ -1493,108 +1430,6 @@ private struct AIAssistantSection: View {
         - Numbered lists using 1. 2. 3.
         Do NOT use **bold**, *italic*, `code`, or > quotes. Keep it simple.
         """
-    }
-
-    /// Get text to process - selected text if any, otherwise entire document
-    private func getTextToProcess() -> String {
-        guard let stTextView = viewModel.stTextView else {
-            return viewModel.plainTextContent
-        }
-
-        let currentText = stTextView.text ?? ""
-        let selectedRanges = stTextView.textLayoutManager.textSelections.flatMap(\.textRanges)
-
-        if let firstRange = selectedRanges.first,
-           let textContentStorage = stTextView.textContentManager as? NSTextContentStorage,
-           let documentRange = textContentStorage.documentRange.location as NSTextLocation?
-        {
-            let startOffset = textContentStorage.offset(from: documentRange, to: firstRange.location)
-            let endOffset = textContentStorage.offset(from: documentRange, to: firstRange.endLocation)
-            let length = endOffset - startOffset
-
-            if length > 0 {
-                let startIndex = currentText.index(currentText.startIndex, offsetBy: startOffset)
-                let endIndex = currentText.index(startIndex, offsetBy: length)
-                return String(currentText[startIndex ..< endIndex])
-            }
-        }
-        return currentText
-    }
-
-    /// Apply AI result - replace selected text or entire document
-    /// - Parameters:
-    ///   - result: The AI-generated text
-    ///   - useMarkdown: Unused - kept for API compatibility (STTextView uses plain markdown text)
-    private func applyAIResult(_ result: String, useMarkdown _: Bool = false) {
-        guard let stTextView = viewModel.stTextView else {
-            Logger.warning("No text view available to apply AI result", category: Logger.ui)
-            return
-        }
-        applyAIResultToSTTextView(result, textView: stTextView)
-    }
-
-    /// Whitespace characters including NBSPs that AI models sometimes add
-    private static let aiWhitespaceCharacters: CharacterSet = {
-        var chars = CharacterSet.whitespacesAndNewlines
-        if let nbsp = Unicode.Scalar(0x00A0) { chars.insert(nbsp) } // NBSP
-        if let figureSpace = Unicode.Scalar(0x2007) { chars.insert(figureSpace) } // Figure space
-        if let narrowNbsp = Unicode.Scalar(0x202F) { chars.insert(narrowNbsp) } // Narrow NBSP
-        return chars
-    }()
-
-    /// Apply AI result to STTextView (plain markdown text)
-    /// Uses insertText to properly register with the undo manager
-    private func applyAIResultToSTTextView(_ result: String, textView: STTextView) {
-        // Trim trailing whitespace including NBSPs that AI sometimes adds
-        var trimmedResult = result
-        while let last = trimmedResult.unicodeScalars.last, Self.aiWhitespaceCharacters.contains(last) {
-            trimmedResult.removeLast()
-        }
-
-        let currentText = textView.text ?? ""
-        let selectedRanges = textView.textLayoutManager.textSelections.flatMap(\.textRanges)
-
-        // Determine the replacement range
-        var replacementRange: NSRange
-
-        // Get the first selection range
-        if let firstRange = selectedRanges.first,
-           let textContentStorage = textView.textContentManager as? NSTextContentStorage,
-           let documentRange = textContentStorage.documentRange.location as NSTextLocation?
-        {
-            // Convert NSTextRange to NSRange
-            let startOffset = textContentStorage.offset(from: documentRange, to: firstRange.location)
-            let endOffset = textContentStorage.offset(from: documentRange, to: firstRange.endLocation)
-            let selectedRange = NSRange(location: startOffset, length: endOffset - startOffset)
-
-            if selectedRange.length > 0 {
-                // Replace selected text
-                replacementRange = selectedRange
-            } else {
-                // No selection - replace entire document
-                replacementRange = NSRange(location: 0, length: currentText.utf16.count)
-            }
-        } else {
-            // No selection info available, replace entire content
-            replacementRange = NSRange(location: 0, length: currentText.utf16.count)
-        }
-
-        // Use insertText to properly register with the undo manager
-        // This makes the change undoable with Cmd+Z
-        textView.insertText(trimmedResult, replacementRange: replacementRange)
-
-        // Sync to view model
-        viewModel.plainTextContentInternal = textView.text ?? ""
-
-        // Force the text view to refresh its display immediately
-        textView.needsDisplay = true
-        textView.needsLayout = true
-        textView.layoutSubtreeIfNeeded()
-
-        // Also invalidate the text layout to ensure proper rendering
-        textView.textLayoutManager.textViewportLayoutController.layoutViewport()
-
-        Logger.info("Applied AI result to STTextView (\(trimmedResult.count) characters)", category: Logger.ui)
     }
 }
 

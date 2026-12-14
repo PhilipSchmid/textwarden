@@ -180,169 +180,169 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWarden verbindet sich mit dem LanguageTool-Server, den du in den Grammatikeinstellungen ausgewählt hast, um deinen Text zu prüfen."
+            "value": "TextWarden verbindet sich mit den Servern, die du für Grammatikprüfungen und KI-Schreibwerkzeuge auswählst."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour vérifier votre texte, TextWarden se connecte au serveur LanguageTool que vous avez choisi dans les réglages de grammaire."
+            "value": "TextWarden se connecte aux serveurs que vous choisissez pour la vérification grammaticale et les outils de rédaction assistée par IA."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para revisar tu texto, TextWarden se conecta al servidor LanguageTool que elegiste en los ajustes de gramática."
+            "value": "TextWarden se conecta a los servidores que elijas para la revisión gramatical y las herramientas de escritura con IA."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para revisar seu texto, o TextWarden se conecta ao servidor LanguageTool que você escolheu nos ajustes de gramática."
+            "value": "O TextWarden se conecta aos servidores que você escolher para a revisão gramatical e as ferramentas de escrita com IA."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWardenは文章を校正するために、「文法」設定で選択したLanguageToolサーバに接続します。"
+            "value": "TextWarden は、文法チェックと AI 執筆ツール用に選択したサーバに接続します。"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per controllare il tuo testo, TextWarden si collega al server LanguageTool che hai scelto nelle impostazioni di grammatica."
+            "value": "TextWarden si collega ai server che scegli per i controlli grammaticali e gli strumenti di scrittura con IA."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWarden 会连接到你在“语法”设置中选择的 LanguageTool 服务器，以检查你的文字。"
+            "value": "TextWarden 会连接到你选择的服务器，以进行语法检查并提供 AI 写作工具。"
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para suriin ang iyong teksto, kumokonekta ang TextWarden sa server ng LanguageTool na pinili mo sa mga setting ng gramatika."
+            "value": "Kumokonekta ang TextWarden sa mga server na pipiliin mo para sa pagsusuri ng gramatika at mga tool sa pagsulat gamit ang AI."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Untuk menyemak tulisan anda, TextWarden menyambung kepada pelayan LanguageTool yang anda pilih dalam tetapan tatabahasa."
+            "value": "TextWarden bersambung kepada pelayan yang anda pilih untuk semakan tatabahasa dan alat penulisan AI."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для проверки текста TextWarden подключается к серверу LanguageTool, выбранному в настройках грамматики."
+            "value": "TextWarden подключается к выбранным вами серверам для проверки грамматики и работы с текстом с помощью ИИ."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для перевірки тексту TextWarden підключається до сервера LanguageTool, вибраного в налаштуваннях граматики."
+            "value": "TextWarden підключається до вибраних вами серверів для перевірки граматики та роботи з текстом за допомогою ШІ."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWarden maakt verbinding met de LanguageTool-server die je in de grammatica-instellingen hebt gekozen om je tekst te controleren."
+            "value": "TextWarden maakt verbinding met de servers die je kiest voor grammaticacontrole en AI-schrijfhulp."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWarden برای بررسی نوشته‌تان به سرور LanguageTool متصل می‌شود که در تنظیمات دستور زبان انتخاب کرده‌اید."
+            "value": "‏TextWarden برای بررسی دستور زبان و ابزارهای نگارش با هوش مصنوعی به سرورهایی که انتخاب می‌کنید متصل می‌شود."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWarden เชื่อมต่อกับเซิร์ฟเวอร์ LanguageTool ที่คุณเลือกในการตั้งค่าไวยากรณ์เพื่อตรวจงานเขียนของคุณ"
+            "value": "TextWarden เชื่อมต่อกับเซิร์ฟเวอร์ที่คุณเลือกสำหรับการตรวจไวยากรณ์และเครื่องมือช่วยเขียนด้วย AI"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يتصل TextWarden بخادم LanguageTool الذي اخترته في إعدادات القواعد لتدقيق نصك."
+            "value": "يتصل TextWarden بالخوادم التي تختارها للتدقيق النحوي وأدوات الكتابة بالذكاء الاصطناعي."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWarden connects to the LanguageTool server you chose in Grammar settings to check your writing."
+            "value": "TextWarden connects to the servers you choose for grammar checks and AI writing tools."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWarden आपके लेखन की जाँच करने के लिए Grammar सेटिंग्स में आपके द्वारा चुने गए LanguageTool सर्वर से जुड़ता है।"
+            "value": "TextWarden व्याकरण जाँच और एआई लेखन टूल के लिए आपके चुने हुए सर्वर से जुड़ता है।"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আপনার লেখা পরীক্ষা করার জন্য TextWarden আপনার পছন্দ করা LanguageTool সার্ভারের সাথে সংযোগ স্থাপন করে।"
+            "value": "ব্যাকরণ পরীক্ষা ও এআই লেখার সরঞ্জামের জন্য আপনার বেছে নেওয়া সার্ভারের সঙ্গে TextWarden সংযোগ করে।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWarden terhubung ke server LanguageTool yang Anda pilih di pengaturan Tata bahasa untuk memeriksa tulisan Anda."
+            "value": "TextWarden terhubung ke server yang Anda pilih untuk pemeriksaan tata bahasa dan alat bantu menulis berbasis AI."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWarden آپ کی تحریر کو چیک کرنے کے لیے Grammar ترتیبات میں منتخب کردہ LanguageTool سرور سے جڑتا ہے۔"
+            "value": "‏TextWarden قواعد کی جانچ اور اے آئی کے تحریری ٹولز کے لیے آپ کے منتخب کردہ سرورز سے منسلک ہوتا ہے۔"
           }
         },
         "pcm": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWarden dey connect to di LanguageTool server wey you pick for Grammar settings to check your writing."
+            "value": "TextWarden dey connect to di servers wey you choose to check grammar and use AI writing tools."
           }
         },
         "arz": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWarden بيتوصل بسيرفر LanguageTool اللي اخترته في إعدادات Grammar عشان يفحص كتابتك."
+            "value": "TextWarden بيتصل بالسيرفرات اللي بتختارها علشان يراجع القواعد ويشغّل أدوات الكتابة بالذكاء الاصطناعي."
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "तुमचे लेखन तपासण्यासाठी TextWarden तुम्ही व्याकरण (Grammar) सेटिंग्जमध्ये निवडलेल्या LanguageTool सर्व्हरशी कनेक्ट होते."
+            "value": "व्याकरण तपासणी आणि एआय लेखन साधनांसाठी तुम्ही निवडलेल्या सर्व्हरशी TextWarden जोडले जाते."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWarden kết nối với máy chủ LanguageTool bạn đã chọn trong Cài đặt ngữ pháp để kiểm tra văn bản của bạn."
+            "value": "TextWarden kết nối với các máy chủ bạn chọn để kiểm tra ngữ pháp và sử dụng công cụ viết bằng AI."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "మీ రచనను తనిఖీ చేయడానికి TextWarden, మీరు వ్యాకరణ సెట్టింగ్‌లలో ఎంచుకున్న LanguageTool సర్వర్‌కు కనెక్ట్ అవుతుంది."
+            "value": "వ్యాకరణ తనిఖీలు, ఏఐ రచనా సాధనాల కోసం మీరు ఎంచుకున్న సర్వర్లకు TextWarden కనెక్ట్ అవుతుంది."
           }
         },
         "sw": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWarden huunganishwa na seva ya LanguageTool uliyochagua katika mipangilio ya Sarufi ili kukagua maandishi yako."
+            "value": "TextWarden huunganisha na seva unazochagua kwa ukaguzi wa sarufi na zana za uandishi zinazotumia akili bandia."
           }
         },
         "ha": {
           "stringUnit": {
             "state": "translated",
-            "value": "TextWarden yana haɗuwa da server ɗin LanguageTool da ka zaɓa a Saitunan Nahawu don bincika rubutunka."
+            "value": "TextWarden yana haɗuwa da sabar da ka zaɓa don duba nahawu da amfani da kayan aikin rubutu na AI."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "O TextWarden liga-se ao servidor LanguageTool que escolheu nas definições de Gramática para verificar a sua escrita."
+            "value": "O TextWarden liga-se aos servidores que escolher para a revisão gramatical e as ferramentas de escrita com IA."
           }
         }
       }

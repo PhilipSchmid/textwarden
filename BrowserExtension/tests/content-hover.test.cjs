@@ -349,3 +349,18 @@ test("restoring policy after connection loss rechecks the current editor", () =>
   context.focus(field);
   assert.equal(checks, 1, "a paused editor must not restart analysis");
 });
+
+test("rewrite progress stays quiet while failures open the browser status", () => {
+  const source = readFileSync(require.resolve("../content.js"), "utf8");
+  const handler = source.slice(source.indexOf("  function receive("), source.indexOf("    if (message.revision !== revision")) + "}";
+  const context = vm.createContext({
+    session: "field", field: {}, eligible: field => field, document: { hasFocus: () => true },
+    menu: { hidden: true }, setStatus() {}, updateUI() {}, scheduleRender() {},
+  });
+  vm.runInContext(handler, context);
+  const message = { version: 1, kind: "status", session: "field" };
+  context.receive({ ...message, action: "rewriting", status: "Rewriting with Ollama…" });
+  assert.equal(context.menu.hidden, true);
+  context.receive({ ...message, status: "Start Ollama and try again." });
+  assert.equal(context.menu.hidden, false);
+});

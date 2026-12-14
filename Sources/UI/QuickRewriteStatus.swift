@@ -126,6 +126,7 @@ final class QuickRewriteStatus: ObservableObject {
         if cancelled || error is CancellationError {
             return DisplayLanguage.formatted("Rewrite cancelled")
         }
+        if let error = error as? WritingFailure { return error.localizedDescription }
         if let error = error as? FoundationModelsError {
             switch error {
             case .uncertainRewriteLanguage, .rewriteLanguageChanged:

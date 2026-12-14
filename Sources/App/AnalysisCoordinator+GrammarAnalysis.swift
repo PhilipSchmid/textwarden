@@ -135,6 +135,27 @@ extension AnalysisCoordinator {
 
         guard hasChanged else { return }
 
+        if WritingSettings.shared.connection.provider != .apple,
+           let element = textMonitor.monitoredElement, let context = monitoredContext
+        {
+            remoteReview.observe(owner: reviewID(for: element), text: text, eligible: { [weak self] in
+                guard let self else { return false }
+                return (!context.isBrowser || browserURL().map { self.userPreferences.isEnabled(forURL: $0) } == true) &&
+                    userPreferences.isEnabled && userPreferences.effectivePauseScope(for: context.bundleIdentifier) == nil &&
+                    previousText == text && textMonitor.monitoredElement.map { CFEqual($0, element) } == true &&
+                    NSWorkspace.shared.frontmostApplication?.processIdentifier == context.processID &&
+                    suggestionTracker.shouldRunAutoStyleAnalysis() && textMonitor.isEditableElement(element)
+            }, publish: { [weak self] edits in
+                guard let self else { return }
+                let sensitivity = StyleSensitivity(rawValue: userPreferences.styleSensitivity) ?? .balanced
+                let visible = edits.filter {
+                    self.suggestionTracker.shouldShowStyleSuggestion(originalText: $0.originalText, confidence: $0.confidence, impact: $0.impact, source: "writingProvider", isManualCheck: false, sensitivity: sensitivity)
+                }
+                currentStyleSuggestions = filterStyleSuggestionsNotOverlappingGrammarErrors(visible, grammarErrors: currentErrors)
+                styleAnalysisSourceText = text
+                floatingIndicator.showStyleSuggestionsReady(count: currentStyleSuggestions.count, styleSuggestions: currentStyleSuggestions)
+            })
+        }
         // For now, analyze full text
         // TODO: Implement true incremental diffing for large documents
         let shouldAnalyzeFull = text.count < 1000 || textHasChangedSignificantly(text)
@@ -458,7 +479,7 @@ extension AnalysisCoordinator {
     func shouldRunAutoStyleChecking() -> Bool {
         let styleCheckingEnabled = userPreferences.enableStyleChecking
         Logger.debug("AnalysisCoordinator: Style check eligibility - enabled=\(styleCheckingEnabled)", category: Logger.llm)
-        return styleCheckingEnabled
+        return styleCheckingEnabled && WritingSettings.shared.connection.provider == .apple
     }
 
     /// Run debounced style analysis after grammar check completes
@@ -478,7 +499,7 @@ extension AnalysisCoordinator {
     /// Execute auto style check with defensive rate limiting
     private func executeAutoStyleCheck(text: String) {
         // Guard: Don't run if already in progress
-        guard !isAutoStyleCheckInProgress else {
+        guard WritingSettings.shared.connection.provider == .apple, !isAutoStyleCheckInProgress else {
             Logger.debug("Auto style check: Skipping - already in progress", category: Logger.llm)
             return
         }

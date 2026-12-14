@@ -193,7 +193,7 @@ extension AnalysisCoordinator {
                     if suggestion.originalStart >= error.end {
                         let newStart = suggestion.originalStart + lengthDelta
                         let newEnd = suggestion.originalEnd + lengthDelta
-                        Logger.debug("removeErrorAndUpdateUI: Style '\(suggestion.originalText.prefix(25))...' adjusted from \(suggestion.originalStart)-\(suggestion.originalEnd) to \(newStart)-\(newEnd)", category: Logger.analysis)
+                        Logger.debug("removeErrorAndUpdateUI: Style the passage adjusted from \(suggestion.originalStart)-\(suggestion.originalEnd) to \(newStart)-\(newEnd)", category: Logger.analysis)
                         return StyleSuggestionModel(
                             id: suggestion.id,
                             originalStart: suggestion.originalStart + lengthDelta,
@@ -233,7 +233,7 @@ extension AnalysisCoordinator {
                         currentStyleSuggestions.removeAll { suggestion in
                             let textExists = currentText.contains(suggestion.originalText)
                             if !textExists {
-                                Logger.debug("removeErrorAndUpdateUI: Invalidating style suggestion - originalText '\(suggestion.originalText.prefix(30))...' no longer in document", category: Logger.analysis)
+                                Logger.debug("removeErrorAndUpdateUI: Invalidating style suggestion - originalText the passage no longer in document", category: Logger.analysis)
                             }
                             return !textExists
                         }
@@ -881,7 +881,7 @@ extension AnalysisCoordinator {
             // This guards against race conditions where another process modifies clipboard
             let currentClipboard = pasteboard.string(forType: .string)
             guard currentClipboard == expectedText else {
-                Logger.error("Style replacement ABORTED: Clipboard was modified! Expected '\(expectedText.prefix(20))...' but found '\(currentClipboard?.prefix(20) ?? "nil")...'", category: Logger.analysis)
+                Logger.error("Style replacement ABORTED: Clipboard was modified! Expected the passage but found the passage", category: Logger.analysis)
                 // Restore original clipboard since we're not pasting
                 if let original = originalString {
                     pasteboard.clearContents()
@@ -947,7 +947,7 @@ extension AnalysisCoordinator {
                     {
                         let actualReplacedText = String(newText[startIdx ..< endIdx])
                         self?.suggestionTracker.addActualReplacementText(actualReplacedText)
-                        Logger.debug("Style replace: Stored actual replacement text (keyboard): '\(actualReplacedText.prefix(50))...'", category: Logger.analysis)
+                        Logger.debug("Style replace: Stored actual replacement text (keyboard): the passage", category: Logger.analysis)
                     }
                 }
             }
@@ -1229,7 +1229,7 @@ extension AnalysisCoordinator {
                     let shouldRemove = exactMatch || (containsMatch && abs(normalizedSentence.count - normalizedOriginal.count) < 10)
 
                     if shouldRemove {
-                        Logger.debug("Removing readability sentence: '\(sentenceResult.sentence.prefix(50))...' (matched original)", category: Logger.analysis)
+                        Logger.debug("Removing readability sentence: the passage (matched original)", category: Logger.analysis)
                     }
                     return !shouldRemove
                 }
@@ -1252,7 +1252,7 @@ extension AnalysisCoordinator {
                     // (e.g., different whitespace handling between analysis and suggestion creation).
                     // Don't clear the entire analysis - the underline was already removed via state manager
                     // and the scheduled re-analysis will create fresh data with correct positions.
-                    Logger.warning("Could not find matching sentence to remove from analysis. Original: '\(suggestion.originalText.prefix(50))...' - underline already cleared via state manager", category: Logger.analysis)
+                    Logger.warning("Could not find matching sentence to remove from analysis. Original: the passage - underline already cleared via state manager", category: Logger.analysis)
                 }
             }
         }
@@ -1631,7 +1631,7 @@ extension AnalysisCoordinator {
             // Try to find child element containing the text and select within it
             // Pass the expected position for disambiguation when there are multiple occurrences
             let expectedPosition = fallbackRange?.location
-            Logger.debug("Selection: Looking for '\(searchText.prefix(40))...' in element, expectedPosition=\(expectedPosition ?? -1)", category: Logger.analysis)
+            Logger.debug("Selection: Looking for the passage in element, expectedPosition=\(expectedPosition ?? -1)", category: Logger.analysis)
 
             if let result = findChildElementContainingText(searchText, in: element, expectedPosition: expectedPosition) {
                 let childElement = result.element
@@ -1683,14 +1683,6 @@ extension AnalysisCoordinator {
                     }
                 }
 
-                // Log what text we're about to select
-                if selectionOffset >= 0, selectionOffset + selectionLength <= childText.count {
-                    let startIdx = childText.index(childText.startIndex, offsetBy: selectionOffset)
-                    let endIdx = childText.index(startIdx, offsetBy: selectionLength)
-                    let textToSelect = String(childText[startIdx ..< endIdx])
-                    Logger.debug("Selection: textToSelect='\(textToSelect.prefix(50))...' at grapheme \(selectionOffset)-\(selectionOffset + selectionLength)", category: Logger.analysis)
-                }
-
                 // Convert grapheme indices to UTF-16 indices
                 let utf16Range = TextIndexConverter.graphemeToUTF16Range(
                     NSRange(location: selectionOffset, length: selectionLength),
@@ -1725,7 +1717,7 @@ extension AnalysisCoordinator {
                 if AXUIElementCopyAttributeValue(childElement, kAXSelectedTextAttribute as CFString, &selectedTextRef) == .success,
                    let selectedText = selectedTextRef as? String
                 {
-                    Logger.debug("Selection: Verification - selectedText='\(selectedText.prefix(50))...' (\(selectedText.count) chars)", category: Logger.analysis)
+                    Logger.debug("Selection: Verification - selectedText=the passage (\(selectedText.count) chars)", category: Logger.analysis)
 
                     if selectedText.isEmpty {
                         // Empty could mean "can't read back" rather than "selection failed"
@@ -1739,7 +1731,7 @@ extension AnalysisCoordinator {
                         Logger.debug("Selection: Verification returned empty - proceeding (may not support read-back)", category: Logger.analysis)
                     } else if selectedText != searchText {
                         // Selection got wrong text - this would corrupt the document
-                        Logger.warning("Selection: Mismatch - expected '\(searchText.prefix(30))...' but got '\(selectedText.prefix(30))...'", category: Logger.analysis)
+                        Logger.warning("Selection: Mismatch - expected the passage but got the passage", category: Logger.analysis)
                         Logger.debug("Selection: Expected \(searchText.count) chars, got \(selectedText.count) chars", category: Logger.analysis)
 
                         // Detailed diff to find exactly where mismatch occurs
@@ -1948,7 +1940,7 @@ extension AnalysisCoordinator {
         in element: AXUIElement,
         expectedPosition: Int? = nil
     ) -> (element: AXUIElement, offset: Int, isRootOnly: Bool)? {
-        Logger.debug("Find child: Looking for '\(targetText.prefix(40))...' (\(targetText.count) chars), expectedPosition=\(expectedPosition ?? -1)", category: Logger.analysis)
+        Logger.debug("Find child: Looking for the passage (\(targetText.count) chars), expectedPosition=\(expectedPosition ?? -1)", category: Logger.analysis)
 
         // Log special characters that might cause matching issues (mentions, links, emoji)
         let specialChars = targetText.filter { $0 == "@" || $0 == "#" || $0.unicodeScalars.first?.value ?? 0 > 127 }
@@ -2529,7 +2521,7 @@ extension AnalysisCoordinator {
             // CRITICAL: Verify clipboard still contains our text before pasting
             let currentClipboard = pasteboard.string(forType: .string)
             guard currentClipboard == suggestion else {
-                Logger.error("Office replacement ABORTED: Clipboard was modified! Expected '\(suggestion.prefix(20))...' but found '\(currentClipboard?.prefix(20) ?? "nil")...'", category: Logger.analysis)
+                Logger.error("Office replacement ABORTED: Clipboard was modified! Expected the passage but found the passage", category: Logger.analysis)
                 if let original = originalString {
                     pasteboard.clearContents()
                     pasteboard.setString(original, forType: .string)
@@ -3059,7 +3051,7 @@ extension AnalysisCoordinator {
         // During navigation, another process could have modified the clipboard
         let currentClipboard = pasteboard.string(forType: .string)
         guard currentClipboard == suggestion else {
-            Logger.error("Standard keyboard replacement ABORTED: Clipboard was modified during navigation! Expected '\(suggestion.prefix(20))...' but found '\(currentClipboard?.prefix(20) ?? "nil")...'", category: Logger.analysis)
+            Logger.error("Standard keyboard replacement ABORTED: Clipboard was modified during navigation! Expected the passage but found the passage", category: Logger.analysis)
             return
         }
 

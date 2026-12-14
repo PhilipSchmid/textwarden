@@ -71,7 +71,7 @@ Supported writing styles are Default, Concise, Formal, Casual, and Business. In 
 | Balanced | Temperature `0.3` |
 | Creative | Temperature `0.5` |
 
-Manual style checks pass the selected preset. The automatic style path currently calls `analyzeStyle` without a preset argument, so it uses the default Balanced preset.
+Manual and automatic checks both use the selected preset. On macOS 27, structured style review uses bounded top-40 sampling to limit repetition. Consistent uses seed zero and temperature `0.3` in that path.
 
 Sampling controls variation, not correctness. Greedy output can still miss corrections or change meaning; even a repeatable result needs review. Model and operating-system updates can also change the output.
 
@@ -97,19 +97,19 @@ Cached results still pass sensitivity, overlap, and suggestion-history filters b
 
 ### Regeneration
 
-`regenerateStyleSuggestion()` includes the previous suggestion in the new session's instructions, uses temperature `0.5`, and returns the first validated result whose replacement differs from the previous one.
+`regenerateStyleSuggestion()` includes the rejected wording and asks for a different edit in the same style. It uses the selected temperature, with a minimum of `0.1` on an explicit retry.
 
 ## AI Compose
 
-`generateText(instruction:context:style:variationSeed:)` has two explicit contracts: without a selection it drafts from the instruction alone; with a selection it edits the entire selected passage according to the instruction. Both use the chosen writing style. The panel labels drafting separately and tells users to select text for rewriting.
+`generateText(instruction:context:style:preset:variationSeed:)` drafts from the instruction alone or edits the selected passage. Compose starts with the saved style. An explicit instruction about tone or format takes priority over that default.
 
 Selected text is limited to 4,000 UTF-8 bytes and rejected if it exceeds that limit; it is never silently shortened. Nearby document text is not sent to the model for drafting, preventing unrelated facts or grammatical errors from contaminating the new draft. Context extraction still records the editor source for insertion and request identity. Sketch Pad's explicit document-edit actions supply their chosen text as the editing source.
 
-The first request uses temperature `0.3`. Retry uses a counter bounded to 31 bits (the installed runtime rejects larger seeds), with random top-40 sampling. Selected-text retries also use `0.3` to favor fidelity; instruction-only draft retries retain `0.8`. The returned `FMTextGenerationResult.generatedText` is shown for insertion or copying. These settings do not guarantee different wording or correct output.
+The first request uses the selected preset. An explicit retry uses random top-40 sampling with a 31-bit seed and the preset temperature, raised to `0.1` for Consistent. A generation may still repeat the previous result.
 
 Retries use fresh model sessions. A failed retry preserves the reviewed result; insertion is disabled while a request is pending. Context exhaustion can involve generated output as well as input, so the error does not claim that a short user request is necessarily too long. No response-token cap is imposed: Apple's documented cap can terminate text without an error, which risks offering incomplete text for insertion.
 
-Results belong to the current instruction, style, and source context. Changing any of these, clearing, or closing Compose cancels generation and discards its results. Request identity also rejects late responses from a model call that has already been cancelled. Reopening retains the instruction and style, not a previous editor's generated text. Retry history exists only within the current request.
+Results belong to the current instruction, style, and source context. Changing any of these, clearing, or closing Compose cancels generation and discards its results. Request identity also rejects late responses from a model call that has already been cancelled. Reopening uses the saved writing style and resumes the instruction only when the same editor and document can be identified. Retry history exists only within the current request.
 
 ## Quick Rewrite review
 
@@ -161,7 +161,7 @@ Callers log the failure and keep results from the selected grammar engine availa
 
 ## Privacy and Logging
 
-Requests go to Apple's on-device system model. TextWarden does not send them to a TextWarden service and does not require an API key.
+When Apple Intelligence is selected, requests go to Apple’s on-device system model. TextWarden does not send them to a TextWarden service and does not require an API key.
 
 Foundation Models request errors use fixed messages rather than framework debug descriptions, which may contain source text. Engine and guided-result validation logs use metadata instead of source fragments, alternatives, or generated tips. This is not a guarantee for every diagnostic path in the app: users should still review verbose diagnostic exports before sharing.
 

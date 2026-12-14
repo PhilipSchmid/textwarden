@@ -52,7 +52,7 @@ enum LogSanitizer {
     private static let sensitiveKeywords = [
         "password", "passwd", "token", "secret", "credential",
         "apikey", "api_key", "api-key", "auth_token", "authtoken",
-        "access_token", "accesstoken", "private_key", "privatekey",
+        "access_token", "accesstoken", "private_key", "privatekey", "authorization", "bearer ", "sk-ant-", "sk-or-", "sk-proj-", "xai-",
     ]
 
     /// Sanitize log file contents for safe export

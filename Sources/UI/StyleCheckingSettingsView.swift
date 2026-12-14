@@ -7,15 +7,10 @@
 
 import SwiftUI
 
-#if canImport(FoundationModels)
-    import FoundationModels
-#endif
-
 struct StyleCheckingSettingsView: View {
     @ObservedObject private var preferences = UserPreferences.shared
 
-    /// Foundation Models engine status - wrapped for availability
-    @State private var fmStatus: StyleEngineStatus = .unknown("")
+    @ObservedObject private var writing = WritingSettings.shared
 
     var body: some View {
         Form {
@@ -97,73 +92,17 @@ struct StyleCheckingSettingsView: View {
                 }
             }
 
-            // MARK: - AI Style Suggestions Section
-
-            // Availability status (small section with the header)
-            Section {
-                HStack(spacing: 12) {
-                    Image(systemName: fmStatus.symbolName)
-                        .font(.title3)
-                        .foregroundColor(fmStatus.isAvailable ? .green : .orange)
-
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(fmStatus.isAvailable ? "Ready" : "Not Available")
-                            .font(.system(size: 12, weight: .medium))
-
-                        if !fmStatus.isAvailable {
-                            Text(fmStatus.userMessage)
-                                .font(.caption2)
-                                .foregroundColor(.secondary)
-                        }
+            Section("AI Style Suggestions") {
+                LabeledContent("Writing provider") {
+                    Button {
+                        PreferencesWindowController.shared.selectTab(.writingProviders)
+                    } label: {
+                        Label(writing.connection.provider.title, systemImage: "chevron.right")
+                            .labelStyle(.titleAndIcon)
                     }
-
-                    Spacer()
-
-                    if fmStatus == .appleIntelligenceNotEnabled {
-                        Button("Open Settings") {
-                            if let url = URL(string: "x-apple.systempreferences:com.apple.preference.appleintelli") {
-                                NSWorkspace.shared.open(url)
-                            }
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.mini)
-                    } else if fmStatus.canRetry {
-                        Button("Check Again") {
-                            checkFMAvailability()
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.mini)
-                    }
+                    .buttonStyle(.link)
+                    .accessibilityHint("Open Writing Providers settings")
                 }
-            } header: {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "sparkles")
-                            .font(.title2)
-                            .foregroundColor(.purple)
-                        Text("AI Style Suggestions")
-                            .font(.title3)
-                            .fontWeight(.semibold)
-                    }
-
-                    Text("AI-powered suggestions to improve your writing. Includes AI Compose for generating text from instructions. All processing happens on your device.")
-                        .font(.caption)
-                        .settingAnchor("AI availability")
-                        .foregroundColor(.secondary)
-                }
-            }
-            .onAppear {
-                checkFMAvailability()
-            }
-            .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-                checkFMAvailability()
-            }
-            .background {
-                foundationModelsAvailabilityObserver
-            }
-
-            // Main toggle and options (no header, continues the section visually)
-            Section {
                 Toggle(isOn: $preferences.enableStyleChecking) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Enable AI Style Suggestions")
@@ -173,7 +112,6 @@ struct StyleCheckingSettingsView: View {
                     }
                 }
                 .toggleStyle(.switch)
-                .disabled(!fmStatus.isAvailable)
                 .settingAnchor("Enable AI Style Suggestions")
 
                 if preferences.enableStyleChecking {
@@ -306,44 +244,7 @@ struct StyleCheckingSettingsView: View {
     private var selectedTemperaturePreset: StyleTemperaturePreset {
         StyleTemperaturePreset(rawValue: preferences.styleTemperaturePreset) ?? .balanced
     }
-
-    // MARK: - Foundation Models Availability
-
-    @ViewBuilder
-    private var foundationModelsAvailabilityObserver: some View {
-        #if canImport(FoundationModels)
-            if #available(macOS 26.0, *) {
-                FoundationModelsAvailabilityObserver(status: $fmStatus)
-            }
-        #endif
-    }
-
-    /// Check Foundation Models availability (requires macOS 26+)
-    private func checkFMAvailability() {
-        if #available(macOS 26.0, *) {
-            fmStatus = FoundationModelsEngine().status
-        } else {
-            fmStatus = .deviceNotEligible
-        }
-    }
 }
-
-#if canImport(FoundationModels)
-    @available(macOS 26.0, *)
-    private struct FoundationModelsAvailabilityObserver: View {
-        @Binding var status: StyleEngineStatus
-        @State private var model = SystemLanguageModel.default
-
-        var body: some View {
-            Color.clear
-                .frame(width: 0, height: 0)
-                .accessibilityHidden(true)
-                .onChange(of: model.availability, initial: true) {
-                    status = FoundationModelsEngine().status
-                }
-        }
-    }
-#endif
 
 #Preview {
     StyleCheckingSettingsView()

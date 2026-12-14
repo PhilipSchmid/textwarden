@@ -24,11 +24,12 @@ enum SettingsTab: Int, CaseIterable {
     case appearance
     case shortcuts
     case dictionary
+    case writingProviders
 
     static let groups: [(title: String?, pages: [Self])] = [
         (nil, [.general, .appearance, .shortcuts]),
         ("Writing", [.grammar, .dictionary, .style]),
-        ("Integrations", [.applications, .browser, .websites]),
+        ("Integrations", [.writingProviders, .applications, .browser, .websites]),
         ("Information", [.statistics, .diagnostics, .about]),
     ]
 
@@ -40,6 +41,7 @@ enum SettingsTab: Int, CaseIterable {
         case .grammar: ("Grammar", "text.badge.checkmark")
         case .dictionary: ("Dictionary", "text.book.closed")
         case .style: ("Style & Readability", "sparkles")
+        case .writingProviders: ("Writing Providers", "cpu")
         case .applications: ("Applications", "app.badge")
         case .browser: ("Browser Extensions", "puzzlepiece.extension")
         case .websites: ("Websites", "globe")

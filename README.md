@@ -63,6 +63,8 @@ On macOS 26 or later, a compatible Mac with an Apple M-series chip can use Apple
 - Sentence simplification and readability tips
 - Quick actions in Sketch Pad for professional, friendly, concise, or refined rewrites
 
+For style review, Quick Rewrite, and AI Compose you can also choose OpenAI, Anthropic, xAI, OpenRouter, Ollama, or a compatible server such as vLLM. External writing requests use your selected endpoint and billing account. Automatic paragraph review has a separate opt-in. [Writing provider setup and usage controls](docs/WRITING_PROVIDERS.md)
+
 These features are off by default. Grammar checking, spell checking, custom dictionaries, language detection, and readability scoring do not require Apple Intelligence.
 
 ### Quick Rewrite
@@ -163,7 +165,7 @@ After you grant permission, TextWarden reads the text field you are typing in an
 
 Both engines check up to **100,000 UTF-16 units** per native text field, browser-extension editor, or Sketch Pad document. Most letters count as one unit. Some emoji count as several. Above the limit, checking pauses and your writing stays intact. Local LanguageTool checks eligible drafts in parts of up to 20,000 units by default. For off-device servers, that setting limits the whole document and oversized drafts stay on your Mac. [Grammar checking limits](CONFIGURATION.md#how-much-text-can-textwarden-check)
 
-When Apple Intelligence features are enabled, TextWarden gives the current text or selection to Apple's on-device AI. With LanguageTool selected, TextWarden sends the current text to the server saved in Grammar settings.
+Writing actions send the relevant selection, instruction, or reviewed passage to your chosen provider. Apple Intelligence processes it on-device. With LanguageTool selected, TextWarden sends the current text to the server saved in Grammar settings.
 
 ## Supported Apps
 
@@ -224,7 +226,7 @@ Terminal apps are paused by default because command output and source code produ
 
 TextWarden’s default configuration checks your writing on this Mac. TextWarden has no account, analytics, telemetry, advertising, or automatic crash reporting.
 
-Harper grammar checks, language detection, and readability scoring run inside TextWarden. Optional AI features run on your Mac through Apple Intelligence.
+Harper grammar checks, language detection, and readability scoring run inside TextWarden. Apple Intelligence runs on your Mac. External writing providers are optional and receive writing requests directly.
 
 Selecting **LanguageTool** sends the text being checked to your configured server. We recommend keeping the default localhost address. Your custom dictionary and macOS learned words stay local to the app and the system. See [Grammar engine setup and preferences](CONFIGURATION.md#grammar-engine).
 

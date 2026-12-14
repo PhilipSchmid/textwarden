@@ -159,6 +159,8 @@ class SketchPadViewModel: ObservableObject {
 
     /// Grammar errors from analysis
     @Published private(set) var grammarCheckMessage: String?
+    private let remoteReview = WritingBackgroundReview()
+    private var writingSettingsObserver: AnyCancellable?
     private var grammarSettingsObserver: AnyCancellable?
     private var grammarSettingsGeneration = 0
     @Published var grammarErrors: [GrammarErrorModel] = []
@@ -728,6 +730,17 @@ class SketchPadViewModel: ObservableObject {
 
         isInitializing = false
 
+        writingSettingsObserver = NotificationCenter.default.publisher(for: .writingConnectionChanged)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                remoteReview.reset()
+                styleAnalysisDebounceTask?.cancel()
+                styleAnalysisTask?.cancel()
+                styleSuggestions = []
+                unifiedInsights.removeAll { $0.source.isWritingProvider }
+                analysisCache.removeAll()
+                updateUnderlineRects()
+            }
         grammarSettingsObserver = NotificationCenter.default.publisher(for: .grammarEngineSettingsChanged)
             .sink { [weak self] _ in
                 guard let self else { return }
@@ -1380,6 +1393,24 @@ class SketchPadViewModel: ObservableObject {
     /// Schedule style analysis with debouncing and rate limiting
     /// This prevents excessive LLM calls during rapid typing
     private func scheduleStyleAnalysis(forDocumentId documentId: UUID, text: String, contentHash: Int) {
+        if WritingSettings.shared.connection.provider != .apple {
+            guard currentDocument?.id == documentId else { return }
+            remoteReview.observe(owner: documentId, text: text, eligible: { [weak self] in
+                guard let self else { return false }
+                return currentDocument?.id == documentId && plainTextContent == text && stTextView?.window?.isKeyWindow == true &&
+                    UserPreferences.shared.isEnabled && suggestionTracker.shouldRunAutoStyleAnalysis()
+            }, publish: { [weak self] edits in
+                guard let self else { return }
+                let sensitivity = StyleSensitivity(rawValue: UserPreferences.shared.styleSensitivity) ?? .balanced
+                styleSuggestions = edits.filter {
+                    self.suggestionTracker.shouldShowStyleSuggestion(originalText: $0.originalText, confidence: $0.confidence, impact: $0.impact, source: "writingProvider", isManualCheck: false, sensitivity: sensitivity)
+                }
+                unifiedInsights.removeAll { $0.source.isWritingProvider }
+                unifiedInsights += styleSuggestions.map { $0.toUnifiedSuggestion() }.filter { !DismissedSuggestionsStore.shared.isDismissed($0, documentId: documentId) }
+                updateUnderlineRects()
+            })
+            return
+        }
         // Cancel any pending style analysis debounce
         styleAnalysisDebounceTask?.cancel()
 
@@ -1398,7 +1429,7 @@ class SketchPadViewModel: ObservableObject {
     /// Run style analysis using Apple Intelligence (async)
     /// Continues in background if document is switched and stores results in cache
     private func runStyleAnalysisInternal(forDocumentId documentId: UUID, text: String, contentHash: Int, isManualTrigger: Bool) {
-        guard #available(macOS 26.0, *) else { return }
+        guard UserPreferences.shared.enableStyleChecking, isManualTrigger || WritingSettings.shared.connection.provider == .apple else { return }
 
         // Guard: Don't run if suppressed (user just accepted/rejected a style suggestion)
         // This prevents the "endless suggestion loop" where applying a suggestion
@@ -1475,7 +1506,7 @@ class SketchPadViewModel: ObservableObject {
                 return
             }
 
-            let engine = FoundationModelsEngine()
+            let engine = WritingEngine()
             let engineStatus = engine.status
             guard engineStatus == .available else {
                 await MainActor.run { [weak self] in
@@ -1495,9 +1526,11 @@ class SketchPadViewModel: ObservableObject {
                     text,
                     style: style,
                     temperaturePreset: temperaturePreset,
-                    customVocabulary: vocabulary
+                    customVocabulary: vocabulary,
+                    eligible: { self.currentDocument?.id == documentId && self.plainTextContent == text }
                 )
 
+                guard engine.current, engine.apple || (self.currentDocument?.id == documentId && self.plainTextContent == text) else { return }
                 // Check for cancellation after the async call
                 guard !Task.isCancelled else {
                     let elapsed = CFAbsoluteTimeGetCurrent() - startTime
@@ -1593,6 +1626,9 @@ class SketchPadViewModel: ObservableObject {
                 await MainActor.run { [weak self] in
                     if self?.currentDocument?.id == documentId {
                         self?.isAnalyzingStyle = false
+                        if isManualTrigger, !isCancellation, engine.current, self?.plainTextContent == text, let failure = error as? WritingFailure {
+                            QuickRewriteStatus.shared.show(failure.localizedDescription)
+                        }
                         Logger.trace("Sketch Pad: [Style] Set isAnalyzingStyle=false (error) - doc=\(shortDocId)", category: Logger.analysis)
                     }
                 }
@@ -1751,7 +1787,8 @@ class SketchPadViewModel: ObservableObject {
                     originalText: s.originalText, suggestedText: s.suggestedText, explanation: s.explanation,
                     confidence: s.confidence, style: s.style, diff: s.diff,
                     isReadabilitySuggestion: s.isReadabilitySuggestion, readabilityScore: s.readabilityScore,
-                    targetAudience: s.targetAudience
+                    targetAudience: s.targetAudience,
+                    source: s.source
                 )
             }
             return s
@@ -1777,7 +1814,7 @@ class SketchPadViewModel: ObservableObject {
         selectedInsightId = nil
         updateUnderlineRects()
 
-        Logger.info("Applied fix: '\(insight.originalText)' -> '\(replacement)' (delta: \(delta))", category: Logger.ui)
+        Logger.info("Applied fix: the passage -> the passage (delta: \(delta))", category: Logger.ui)
     }
 
     /// Ignore a suggestion (persisted per document)
@@ -1805,7 +1842,7 @@ class SketchPadViewModel: ObservableObject {
         updateUnderlineRects()
         updateDismissedCount()
 
-        Logger.info("Dismissed suggestion permanently: '\(insight.originalText)' - \(insight.message)", category: Logger.ui)
+        Logger.info("Dismissed suggestion permanently: the passage", category: Logger.ui)
     }
 
     /// Reset all dismissed suggestions for current document and re-run analysis
@@ -2055,7 +2092,8 @@ class SketchPadViewModel: ObservableObject {
                     diff: s.diff,
                     isReadabilitySuggestion: s.isReadabilitySuggestion,
                     readabilityScore: s.readabilityScore,
-                    targetAudience: s.targetAudience
+                    targetAudience: s.targetAudience,
+                    source: s.source
                 )
             }
             return s // Suggestion before the accepted one - keep as is
@@ -2066,7 +2104,7 @@ class SketchPadViewModel: ObservableObject {
             if insight.id == suggestion.id {
                 return nil // Remove the accepted suggestion
             }
-            if insight.source == .appleIntelligence, insight.start >= acceptedEnd {
+            if insight.source.isWritingProvider, insight.start >= acceptedEnd {
                 // Adjust position for subsequent style insights - create new instance
                 return UnifiedSuggestion(
                     id: insight.id,
@@ -2092,7 +2130,7 @@ class SketchPadViewModel: ObservableObject {
 
         updateUnderlineRects()
 
-        Logger.info("Applied style suggestion: '\(suggestion.originalText)' -> '\(suggestion.suggestedText)' (delta: \(delta))", category: Logger.ui)
+        Logger.info("Applied style suggestion: the passage -> the passage (delta: \(delta))", category: Logger.ui)
     }
 
     /// Reject a style suggestion (remove from display)
@@ -2104,14 +2142,12 @@ class SketchPadViewModel: ObservableObject {
         unifiedInsights.removeAll { $0.id == suggestion.id }
         updateUnderlineRects()
 
-        Logger.debug("Rejected style suggestion: '\(suggestion.originalText)'", category: Logger.ui)
+        Logger.debug("Rejected style suggestion", category: Logger.ui)
     }
 
     /// Regenerate a style suggestion with different output
     func regenerateStyleSuggestion(_ suggestion: StyleSuggestionModel) async -> StyleSuggestionModel? {
-        guard #available(macOS 26.0, *) else { return nil }
-
-        let engine = FoundationModelsEngine()
+        let engine = WritingEngine()
         guard engine.status == .available else {
             Logger.warning("Cannot regenerate: Apple Intelligence not available", category: Logger.analysis)
             return nil
@@ -2131,7 +2167,7 @@ class SketchPadViewModel: ObservableObject {
                 style: style
             )
 
-            guard let newSuggestion else {
+            guard engine.current, plainTextContent == text, let newSuggestion else {
                 Logger.debug("Regenerate returned no alternative", category: Logger.analysis)
                 return nil
             }
@@ -2150,7 +2186,7 @@ class SketchPadViewModel: ObservableObject {
                 updateUnderlineRects()
             }
 
-            Logger.info("Regenerated style suggestion for: '\(suggestion.originalText)'", category: Logger.analysis)
+            Logger.info("Regenerated style suggestion for: the passage", category: Logger.analysis)
             return newSuggestion
 
         } catch {

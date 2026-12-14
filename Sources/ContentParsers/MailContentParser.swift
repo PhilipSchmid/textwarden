@@ -184,7 +184,7 @@ class MailContentParser: ContentParser {
 
     /// Capture Mail's current WebKit selection so it can be restored after
     /// TextWarden's AI Compose panel temporarily takes keyboard focus.
-    static func selectionSnapshot(in element: AXUIElement) -> SelectionSnapshot? {
+    static func selectionSnapshot(in element: AXUIElement, includingCaret: Bool = false) -> SelectionSnapshot? {
         var markerRangeRef: CFTypeRef?
         let markerRangeResult = AXUIElementCopyAttributeValue(
             element,
@@ -207,7 +207,7 @@ class MailContentParser: ContentParser {
 
         guard selectedTextResult == .success,
               let selectedText = selectedTextRef as? String,
-              !selectedText.isEmpty
+              includingCaret || !selectedText.isEmpty
         else {
             Logger.debug("MailContentParser: AXStringForTextMarkerRange returned no selection: \(selectedTextResult.rawValue)", category: Logger.accessibility)
             return nil
@@ -232,7 +232,7 @@ class MailContentParser: ContentParser {
             return false
         }
 
-        guard selectedText(in: element) == snapshot.text else {
+        guard let restored = selectionSnapshot(in: element, includingCaret: true), snapshot.matches(restored) else {
             Logger.warning("MailContentParser: Restored WebKit selection did not match the captured text", category: Logger.accessibility)
             return false
         }

@@ -310,7 +310,7 @@ enum UnderlineGeometryCalculator {
                 from: sourceText
             ) ?? ""
             if extractedText != suggestion.originalText {
-                Logger.debug("Style suggestion text mismatch - expected '\(suggestion.originalText.prefix(30))...', found '\(extractedText.prefix(30))...' at position \(suggestion.originalStart)", category: Logger.analysis)
+                Logger.debug("Style suggestion text mismatch - expected the passage, found the passage at position \(suggestion.originalStart)", category: Logger.analysis)
                 continue
             }
 

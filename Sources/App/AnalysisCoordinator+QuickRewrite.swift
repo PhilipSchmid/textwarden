@@ -55,7 +55,7 @@ extension AnalysisCoordinator {
         if let task = quickRewriteTask {
             Logger.debug("Quick Rewrite: Cancelling pending request", category: Logger.llm)
             task.cancel()
-            QuickRewriteStatus.shared.show("Rewrite cancelled", completion: .cancelled)
+            QuickRewriteStatus.shared.show(DisplayLanguage.text("Rewrite cancelled"), completion: .cancelled)
             return
         }
         guard userPreferences.isEnabled, userPreferences.enableStyleChecking,
@@ -65,12 +65,12 @@ extension AnalysisCoordinator {
               textMonitor.isEditableElement(element)
         else {
             Logger.debug("Quick Rewrite: App or Style checking is inactive, or no editable context", category: Logger.llm)
-            QuickRewriteStatus.shared.show("Enable TextWarden and Style checking in this app to rewrite")
+            QuickRewriteStatus.shared.show(DisplayLanguage.text("Enable TextWarden and Style checking in this app to rewrite"))
             return
         }
         guard capabilities(for: context).contains(.safeReplacement) else {
             Logger.debug("Quick Rewrite: Safe replacement unavailable", category: Logger.llm)
-            QuickRewriteStatus.shared.show("Quick Rewrite is unavailable in this app's safe trial")
+            QuickRewriteStatus.shared.show(DisplayLanguage.text("Quick Rewrite is unavailable in this app's safe trial"))
             return
         }
         let config = appRegistry.effectiveConfiguration(for: context.bundleIdentifier)
@@ -78,21 +78,16 @@ extension AnalysisCoordinator {
               selection.isCurrent()
         else {
             Logger.debug("Quick Rewrite: Selection missing or no longer current", category: Logger.llm)
-            QuickRewriteStatus.shared.show("Select text to rewrite")
+            QuickRewriteStatus.shared.show(DisplayLanguage.text("Select text to rewrite"))
             return
         }
         // ponytail: bound input for the on-device context window; add chunking only for a document rewrite feature.
         guard selection.text.utf8.count <= GenerationContext.maximumSelectionBytes else {
             Logger.debug("Quick Rewrite: Selection exceeds input limit", category: Logger.llm)
-            QuickRewriteStatus.shared.show("Select a shorter passage to rewrite")
+            QuickRewriteStatus.shared.show(DisplayLanguage.text("Select a shorter passage to rewrite"))
             return
         }
-        guard #available(macOS 26.0, *) else {
-            Logger.debug("Quick Rewrite: Unsupported macOS version", category: Logger.llm)
-            QuickRewriteStatus.shared.show("Quick Rewrite requires macOS 26 and Apple Intelligence")
-            return
-        }
-        let engine = FoundationModelsEngine()
+        let engine = WritingEngine()
         guard engine.status.isAvailable else {
             Logger.debug("Quick Rewrite: Model unavailable", category: Logger.llm)
             QuickRewriteStatus.shared.show(engine.status.userMessage)
@@ -101,7 +96,7 @@ extension AnalysisCoordinator {
         let style = WritingStyle.allCases.first { $0.displayName == userPreferences.selectedWritingStyle } ?? .default
         let preset = StyleTemperaturePreset(rawValue: userPreferences.styleTemperaturePreset) ?? .balanced
         let vocabulary = customVocabulary.allWords().filter { selection.text.localizedCaseInsensitiveContains($0) }
-        QuickRewriteStatus.shared.show("Rewriting · \(style.displayName)", busy: true)
+        QuickRewriteStatus.shared.show(DisplayLanguage.formatted("Rewriting with \(engine.connection.destination) · \(DisplayLanguage.text(style.displayName))"), busy: true)
         floatingIndicator.updateQuickRewrite(isGenerating: true)
 
         quickRewriteTask = Task { @MainActor [weak self] in
@@ -111,7 +106,7 @@ extension AnalysisCoordinator {
             let watcher = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
                     do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
-                    guard selection.isCurrent(allowingPreviewFocus: QuickRewriteStatus.shared.previewHasKeyboardFocus) else {
+                    guard selection.isCurrent(allowingPreviewFocus: QuickRewriteStatus.shared.previewHasKeyboardFocus || engine.settings.confirmingCharge) else {
                         Logger.debug("Quick Rewrite: Source focus or selection changed", category: Logger.llm)
                         self?.quickRewriteTask?.cancel()
                         return
@@ -124,39 +119,41 @@ extension AnalysisCoordinator {
                 floatingIndicator.updateQuickRewrite(isGenerating: false)
             }
             do {
-                let rewrite = try await engine.rewriteSelection(selection.text, style: style, preset: preset, customVocabulary: vocabulary)
+                let rewrite = try await engine.rewriteSelection(selection.text, style: style, preset: preset, customVocabulary: vocabulary, eligible: {
+                    selection.isCurrent(allowingPreviewFocus: engine.settings.confirmingCharge) && self.userPreferences.effectivePauseScope(for: context.bundleIdentifier) == nil
+                })
                 let result = rewrite.text
                 try Task.checkCancellation()
-                guard userPreferences.isEnabled, userPreferences.enableStyleChecking,
+                guard engine.current, userPreferences.isEnabled, userPreferences.enableStyleChecking,
                       userPreferences.effectivePauseScope(for: context.bundleIdentifier) == nil,
                       capabilities(for: context).contains(.safeReplacement),
                       selection.isCurrent()
                 else { throw CancellationError() }
                 guard !result.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                     Logger.debug("Quick Rewrite: Empty result", category: Logger.llm)
-                    QuickRewriteStatus.shared.show("No rewrite returned. Please try again.")
+                    QuickRewriteStatus.shared.show(DisplayLanguage.text("No rewrite returned. Please try again."))
                     return
                 }
                 guard rewrite.hasChanges(comparedTo: selection.text) else {
                     Logger.debug(result == selection.text ? "Quick Rewrite: Result unchanged" : "Quick Rewrite: Ignored boundary-whitespace-only result", category: Logger.llm)
-                    QuickRewriteStatus.shared.show("No rewrite suggested")
+                    QuickRewriteStatus.shared.show(DisplayLanguage.text("No rewrite suggested"))
                     return
                 }
                 Logger.debug("Quick Rewrite: Awaiting review", category: Logger.llm)
                 guard await QuickRewriteStatus.shared.confirmReplacement(original: selection.text, proposed: result, reason: rewrite.reason) else {
                     Logger.debug("Quick Rewrite: Review cancelled", category: Logger.llm)
-                    QuickRewriteStatus.shared.show("Rewrite cancelled", completion: .cancelled)
+                    QuickRewriteStatus.shared.show(DisplayLanguage.text("Rewrite cancelled"), completion: .cancelled)
                     return
                 }
                 Logger.debug("Quick Rewrite: Review accepted", category: Logger.llm)
                 watcher.cancel()
                 // The review panel held keyboard focus, but must never retarget a changed editor.
                 try Task.checkCancellation()
-                guard selection.isCurrent(allowingPreviewFocus: true) else { throw CancellationError() }
+                guard engine.current, selection.isCurrent(allowingPreviewFocus: true) else { throw CancellationError() }
                 NSRunningApplication(processIdentifier: context.processID)?.activate()
                 try await Task.sleep(for: .milliseconds(100))
                 try Task.checkCancellation()
-                guard userPreferences.isEnabled, userPreferences.enableStyleChecking,
+                guard engine.current, userPreferences.isEnabled, userPreferences.enableStyleChecking,
                       userPreferences.effectivePauseScope(for: context.bundleIdentifier) == nil,
                       capabilities(for: context).contains(.safeReplacement), selection.isCurrent()
                 else { throw CancellationError() }
@@ -166,11 +163,11 @@ extension AnalysisCoordinator {
                 switch outcome {
                 case .success, .unverified:
                     refreshAfterGeneratedInsertion(in: context, element: element)
-                    QuickRewriteStatus.shared.show(outcome == .success ? "Text rewritten" : "Rewrite pasted", completion: outcome == .success ? .applied : nil)
+                    QuickRewriteStatus.shared.show(outcome == .success ? DisplayLanguage.text("Text rewritten") : DisplayLanguage.text("Rewrite pasted"), completion: outcome == .success ? .applied : nil)
                     Logger.info("Quick Rewrite: Applied selection rewrite", category: Logger.analysis)
                 case .failed:
                     Logger.debug("Quick Rewrite: Replacement failed", category: Logger.llm)
-                    QuickRewriteStatus.shared.show("Could not replace the selection. Please try again.")
+                    QuickRewriteStatus.shared.show(DisplayLanguage.text("Could not replace the selection. Please try again."))
                 }
             } catch {
                 let cancelled = Task.isCancelled || error is CancellationError

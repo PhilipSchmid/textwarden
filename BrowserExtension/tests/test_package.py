@@ -141,11 +141,22 @@ class PackageTests(unittest.TestCase):
                 subprocess.run(['codesign', '--force', '--sign', '-', '--entitlements', str(entitlements), str(bundle)], check=True, capture_output=True)
             # Exercise the real export function; ad-hoc signatures cannot use a timestamp server.
             script = 'codesign() { local args=(); for arg in "$@"; do [[ "$arg" == --timestamp ]] || args+=("$arg"); done; /usr/bin/codesign "${args[@]}"; }\n'
+            # Supply the output of Xcode's Developer ID export without using an Apple account.
+            export_fixture = r"""xcodebuild() {
+                [[ "$1" == "-exportArchive" ]] || return 1
+                local app="$RELEASE_DIR/export/TextWarden.app"
+                cp -R "$ARCHIVE/Products/Applications/TextWarden.app" "$app" || return 1
+                touch "$app/Contents/embedded.provisionprofile"
+                /usr/bin/codesign --force --sign - --entitlements "$PROJECT_ROOT/SafariExtension/TextWardenBrowserExtension.entitlements" "$app/Contents/PlugIns/TextWardenBrowserExtension.appex" || return 1
+                /usr/bin/codesign --force --sign - --entitlements "$PROJECT_ROOT/TextWarden.entitlements" "$app" || return 1
+            }
+"""
+            script += export_fixture
             xpi = root / 'signed.xpi'
             xpi.write_bytes(b'signed fixture')
             script += export_function + '\nexport_app "$ARCHIVE" "$XPI"'
             environment = dict(os.environ, PROJECT_ROOT=str(project), RELEASE_DIR=str(root / 'release'),
-                APP_NAME='TextWarden', ENTITLEMENTS='TextWarden.entitlements', DEVELOPER_ID='-', ARCHIVE=str(archive), XPI=str(xpi))
+                APP_NAME='TextWarden', ENTITLEMENTS='TextWarden.entitlements', DEVELOPER_ID='-', TEAM_ID='KSW8RTNTKJ', ARCHIVE=str(archive), XPI=str(xpi))
             subprocess.run(['bash', '-e', '-c', script], env=environment, check=True, capture_output=True)
             exported = root / 'release/export/TextWarden.app'
             self.assertEqual((exported / 'Contents/Resources/TextWarden-Browser-Extension-Firefox.xpi').read_bytes(), xpi.read_bytes())
@@ -158,7 +169,7 @@ class PackageTests(unittest.TestCase):
             self.assertNotIn('com.apple.security.files.user-selected.read-write', child)
             self.assertNotIn('com.apple.security.get-task-allow', child)
             self.assertEqual(entitlements(exported), plistlib.loads((project / 'TextWarden.entitlements').read_bytes()))
-            failed_signing = 'codesign() { return 99; }\n' + export_function + '\nif result=$(export_app "$ARCHIVE"); then exit 1; fi'
+            failed_signing = export_fixture + 'codesign() { return 99; }\n' + export_function + '\nif result=$(export_app "$ARCHIVE" "$XPI"); then exit 1; fi'
             subprocess.run(['bash', '-c', failed_signing], env=environment, check=True, capture_output=True)
 
     def test_safari_shares_versions_and_packages_only_runtime_files(self):

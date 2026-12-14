@@ -97,6 +97,7 @@ public struct DiffSegmentModel: Identifiable, Sendable {
 /// A style improvement suggestion
 public struct StyleSuggestionModel: Identifiable {
     public let id: String
+    public let source: SuggestionSource
     public let originalStart: Int
     public let originalEnd: Int
     public let originalText: String
@@ -127,9 +128,11 @@ public struct StyleSuggestionModel: Identifiable {
         diff: [DiffSegmentModel] = [],
         isReadabilitySuggestion: Bool = false,
         readabilityScore: Int? = nil,
-        targetAudience: String? = nil
+        targetAudience: String? = nil,
+        source: SuggestionSource = .appleIntelligence
     ) {
         self.id = id
+        self.source = source
         self.originalStart = originalStart
         self.originalEnd = originalEnd
         self.originalText = originalText

@@ -567,7 +567,7 @@ class FloatingErrorIndicator: NSPanel {
         case .grammar:
             showGrammarPopover()
         case .styleClarity:
-            showStylePopover()
+            if !styleSuggestions.isEmpty || WritingSettings.shared.connection.provider == .apple { showStylePopover() }
         case .textGeneration:
             showTextGenerationPopover()
         }
@@ -686,7 +686,7 @@ class FloatingErrorIndicator: NSPanel {
 
         // Show the popover with explicit direction
         // fromIndicator: true - popover persists until manually dismissed (consistent with grammar/style popovers)
-        TextGenerationPopover.shared.show(at: anchor.anchorPoint, direction: anchor.edge, context: context, fromIndicator: true)
+        TextGenerationPopover.shared.show(at: anchor.anchorPoint, direction: anchor.edge, context: context, fromIndicator: true, editorID: context.editorID)
     }
 
     /// Show readability score popover

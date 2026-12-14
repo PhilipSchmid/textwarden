@@ -31,7 +31,7 @@ Click the toolbar feather on a page, then focus an editor. Access uses temporary
   <img src="../docs/screenshots/firefox-toolbar.webp" width="720" alt="TextWarden’s connected browser popup with controls for the current page and website.">
 </picture>
 
-Text fields and simple rich-text editors support corrections and Undo. Google Docs, ProseMirror, Quill, Lexical, cross-origin frames, and shadow-root editors are not supported yet. AI Compose and Rewrite require macOS 26+, Apple Intelligence, and Style checking enabled.
+Text fields and simple rich-text editors support corrections and Undo. Google Docs, ProseMirror, Quill, Lexical, cross-origin frames, and shadow-root editors are not supported yet. Enable Style checking and choose a [writing provider](../docs/WRITING_PROVIDERS.md) for AI Compose, Quick Rewrite and Style & Clarity. Apple Intelligence requires macOS 26 or later. Ollama can run a [local model](../docs/WRITING_PROVIDER_MODELS.md). Compose and style panels use TextWarden’s Accessibility permission to locate the active page.
 
 Opening the toolbar starts TextWarden when needed. A lost connection clears stale indicators and disables writing actions; recovery requests fresh text rather than replaying old edits. Use Open TextWarden & reconnect if automatic recovery fails. TextWarden checks native-host registration when a supported browser launches or becomes active.
 

@@ -91,7 +91,7 @@ After **Test Connection** succeeds, open **Language preferences → Writing lang
 - **One language per draft.** Automatic works best with a few sentences in the same language. It can misidentify a short message or apply one language’s spelling rules to another paragraph in a bilingual draft. For predictable results, check the passages in separate fields or Sketch Pad documents and select the language for each.
 - **Regional spelling.** Automatic uses your saved English dialect. For German it uses the macOS region in Austria and Switzerland, with Germany as the fallback. For Portuguese it uses the regional dictionary in Brazil, Angola, and Mozambique, with Portugal as the fallback. When you select a language explicitly, choose a specific region for regional spelling. Plain **German** can return grammar findings while missing spelling errors. For example, Swiss Standard German uses `Strasse`, and German as written in Germany uses `Straße`.
 - **Ignored languages and words.** Leave the language you want to check off **Languages to ignore**. The 69 entries in that list belong to TextWarden’s exclusion detector. Under **Settings → Dictionary**, enabled word lists can also hide a spelling finding. For example, the first-name list contains `Farrad`. To try German spelling with the default lists, use `Heute fahren wir mit dem Fahhrad zur Arbeit.` and look for `Fahrrad`.
-- **Other writing tools.** Readability uses the English Flesch formula. You can turn it off under **Style & Readability**. Quick Rewrite and AI Compose use Apple Intelligence, which has its own language support.
+- **Other writing tools.** Readability uses the English Flesch formula. You can turn it off under **Style & Readability**.
 
 #### How much text can TextWarden check?
 
@@ -195,6 +195,8 @@ Turn off **Show Complexity Underlines** if you want the overall score without vi
 
 ## Apple Intelligence Features
 
+Apple Intelligence is the default. Choose a writing provider in Settings → Integrations → Writing Providers.
+
 AI Style Suggestions and AI Compose require macOS 26 or later, a supported Apple Silicon Mac, and Apple Intelligence enabled in System Settings. TextWarden uses Apple's Foundation Models framework on-device. The feature is unavailable on Intel Macs, but Harper grammar checking and readability scoring continue to work.
 
 ### AI Style Suggestions
@@ -215,8 +217,6 @@ The **Creativity** control has three presets:
 - **Balanced:** Temperature `0.3` and the default setting
 - **Creative:** Temperature `0.5` for more variation
 
-The selected preset is used for manual style checks. Automatic style checks currently use Balanced.
-
 These presets control variation, not correctness. Even Consistent can miss errors or change meaning, and output can change after model or operating-system updates.
 
 TextWarden filters model output before showing it. Suggestions must point to exact source text, change that text, avoid overlapping ranges, and pass app-level safety checks before replacement.
@@ -236,8 +236,6 @@ Change **Quick Rewrite Selected Text** under **Settings → Keyboard Shortcuts**
 ### AI Compose
 
 AI Compose generates text from an instruction. Open it from the writing section of the floating indicator or press `⌥⌃W`. With text selected, describe how to rewrite that selection. Without a selection, describe a new draft; nearby document text is not used. Choose a writing style, generate, review the result, then insert it. To change existing text, select it before opening Compose.
-
-Generated text can be inserted into the active field or copied. Retry uses a different sampling seed and a higher temperature to produce another version.
 
 ## Sketch Pad
 
