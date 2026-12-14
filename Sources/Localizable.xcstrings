@@ -174740,6 +174740,172 @@
         }
       }
     },
+    "Rewrite a selection, draft text with AI Compose, and get style suggestions.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أعد صياغة النص المحدد واكتب مسودة باستخدام AI Compose واحصل على اقتراحات للأسلوب."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عدّل النص اللي اخترته، واكتب مسودة بـ AI Compose وخد اقتراحات للأسلوب."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "নির্বাচিত অংশ পুনর্লিখুন, AI Compose দিয়ে খসড়া তৈরি করুন এবং শৈলীর পরামর্শ নিন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Formulieren Sie markierten Text um, schreiben Sie mit AI Compose und erhalten Sie Stilvorschläge."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reescribe una selección, crea borradores con AI Compose y recibe sugerencias de estilo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متن انتخابی را بازنویسی کنید، با AI Compose پیش‌نویس بسازید و پیشنهادهای سبکی بگیرید."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muling isulat ang napili, gumawa ng draft sa AI Compose at tumanggap ng mga mungkahi sa estilo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reformulez une sélection, rédigez avec AI Compose et obtenez des suggestions de style."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sake rubuta zaɓi, shirya daftari da AI Compose, kuma sami shawarwarin salo."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चुना हुआ पाठ फिर से लिखें, AI Compose से मसौदा बनाएँ और शैली के सुझाव पाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tulis ulang teks pilihan, buat draf dengan AI Compose, dan dapatkan saran gaya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riscrivi una selezione, crea bozze con AI Compose e ricevi suggerimenti di stile."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "選択範囲の書き換え、AI Compose での下書き作成、文体の提案を利用できます。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "निवडलेला मजकूर पुन्हा लिहा, AI Compose ने मसुदा तयार करा आणि शैलीच्या सूचना मिळवा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tulis semula pilihan, buat draf dengan AI Compose dan dapatkan cadangan gaya."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herschrijf een selectie, maak een concept met AI Compose en krijg stijlsuggesties."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rewrite wetin you select, use AI Compose write draft and get tips for your style."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reescreva uma seleção, crie rascunhos com o AI Compose e receba sugestões de estilo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reescreva uma seleção, crie rascunhos com o AI Compose e receba sugestões de estilo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переписывайте выделенный текст, создавайте черновики с AI Compose и получайте советы по стилю."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andika upya maandishi yaliyochaguliwa, andaa rasimu kwa AI Compose na upate mapendekezo ya mtindo."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఎంచుకున్న వచనాన్ని తిరిగి రాయండి, AI Compose తో ముసాయిదా రూపొందించండి, శైలి సూచనలు పొందండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เขียนส่วนที่เลือกใหม่ ร่างข้อความด้วย AI Compose และรับคำแนะนำด้านสำนวน"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переписуйте виділений текст, створюйте чернетки з AI Compose й отримуйте поради щодо стилю."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منتخب متن دوبارہ لکھیں، AI Compose سے مسودہ بنائیں اور انداز کی تجاویز حاصل کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viết lại phần đã chọn, soạn bản nháp với AI Compose và nhận gợi ý về văn phong."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改写选中文本，使用 AI Compose 起草内容，并获取文体建议。"
+          }
+        }
+      }
+    },
     "Rewrite cancelled": {
       "localizations": {
         "de": {
@@ -176897,6 +177063,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "Executar Verificação de Estilo:"
+          }
+        }
+      }
+    },
+    "Run the style test to enable suggestions for this model.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل اختبار الأسلوب لتفعيل الاقتراحات لهذا النموذج."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جرّب اختبار الأسلوب عشان تفعّل الاقتراحات للنموذج ده."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই মডেলের পরামর্শ চালু করতে শৈলী পরীক্ষা করুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testen Sie die Stilprüfung, um Vorschläge für dieses Modell zu aktivieren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ejecuta la prueba de estilo para activar las sugerencias de este modelo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای فعال‌سازی پیشنهادهای این مدل، آزمون سبک را اجرا کنید."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subukan ang pagsusuri ng estilo para paganahin ang mga mungkahi ng modelong ito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lancez le test de style pour activer les suggestions de ce modèle."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yi gwajin salo don kunna shawarwarin wannan samfurin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस मॉडल के सुझाव चालू करने के लिए शैली जाँच का परीक्षण करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jalankan uji gaya untuk mengaktifkan saran dari model ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esegui il test di stile per attivare i suggerimenti di questo modello."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文体チェックをテストすると、このモデルの提案を有効にできます。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या मॉडेलच्या सूचना सुरू करण्यासाठी शैली चाचणी करा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jalankan ujian gaya untuk mengaktifkan cadangan model ini."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voer de stijltest uit om suggesties van dit model in te schakelen."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Run di style test make this model fit suggest changes."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Execute o teste de estilo para ativar as sugestões deste modelo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Execute o teste de estilo para ativar as sugestões deste modelo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запустите проверку стиля, чтобы включить подсказки этой модели."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaribu ukaguzi wa mtindo ili kuwasha mapendekezo ya modeli hii."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ మోడల్ సూచనలను ప్రారంభించడానికి శైలి పరీక్షను అమలు చేయండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทดสอบการตรวจสำนวนเพื่อเปิดใช้คำแนะนำจากโมเดลนี้"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запустіть перевірку стилю, щоб увімкнути пропозиції цієї моделі."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس ماڈل کی تجاویز فعال کرنے کے لیے انداز کا ٹیسٹ چلائیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chạy thử tính năng kiểm tra văn phong để bật gợi ý cho mô hình này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "运行文体测试以启用此模型的建议。"
           }
         }
       }
@@ -246023,6 +246355,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "Termo/palavra incorreta"
+          }
+        }
+      }
+    },
+    "You can also use Ollama on this Mac or connect to a hosted model.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكنك أيضًا استخدام Ollama على هذا الـ Mac أو الاتصال بنموذج مستضاف."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقدر كمان تستخدم Ollama على الـ Mac ده أو تتصل بنموذج مستضاف."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই Mac-এ Ollama ব্যবহার করতে বা হোস্ট করা মডেলে সংযোগ করতে পারেন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie können auch Ollama auf diesem Mac nutzen oder ein gehostetes Modell verbinden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También puedes usar Ollama en este Mac o conectarte a un modelo alojado."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "همچنین می‌توانید از Ollama روی این Mac استفاده کنید یا به یک مدل میزبانی‌شده وصل شوید."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puwede ring gamitin ang Ollama sa Mac na ito o kumonekta sa isang naka-host na modelo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez aussi utiliser Ollama sur ce Mac ou vous connecter à un modèle hébergé."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Za ka iya amfani da Ollama a wannan Mac ko haɗawa da samfurin da ke kan sabar waje."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप इस Mac पर Ollama भी इस्तेमाल कर सकते हैं या किसी होस्ट किए गए मॉडल से जुड़ सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda juga dapat memakai Ollama di Mac ini atau terhubung ke model yang dihosting."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi anche usare Ollama su questo Mac o connetterti a un modello ospitato su un server."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この Mac で Ollama を使うか、外部サーバー上のモデルに接続することもできます。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुम्ही या Mac वर Ollama वापरू शकता किंवा होस्ट केलेल्या मॉडेलशी जोडू शकता."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda juga boleh menggunakan Ollama pada Mac ini atau menyambung ke model yang dihoskan."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je kunt ook Ollama op deze Mac gebruiken of verbinding maken met een gehost model."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You fit use Ollama for this Mac or connect to model wey dey another server."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você também pode usar o Ollama neste Mac ou conectar-se a um modelo hospedado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Também pode usar o Ollama neste Mac ou ligar-se a um modelo alojado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можно также использовать Ollama на этом Mac или подключиться к модели на сервере."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pia unaweza kutumia Ollama kwenye Mac hii au kuunganisha modeli inayopangishwa kwenye seva."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీరు ఈ Mac లో Ollama వాడవచ్చు లేదా సర్వర్‌లోని మోడల్‌కు కనెక్ట్ కావచ్చు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คุณยังใช้ Ollama บน Mac เครื่องนี้หรือเชื่อมต่อกับโมเดลที่โฮสต์บนเซิร์ฟเวอร์ได้"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Можна також використовувати Ollama на цьому Mac або під’єднатися до моделі на сервері."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آپ اس Mac پر Ollama استعمال کر سکتے ہیں یا کسی ہوسٹ کردہ ماڈل سے جڑ سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn cũng có thể dùng Ollama trên máy Mac này hoặc kết nối với mô hình trên máy chủ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你也可以在这台 Mac 上使用 Ollama，或连接到托管模型。"
           }
         }
       }

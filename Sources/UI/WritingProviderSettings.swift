@@ -49,11 +49,6 @@ struct WritingProviderSettings: View {
         current.rates != nil || current.isLocalOllama
     }
 
-    private var sampleNotice: String {
-        current.isLocalOllama ? DisplayLanguage.text("Both tests send a short sample to Ollama on this Mac.") :
-            DisplayLanguage.text("Generation and style tests send a short sample and may incur a charge.")
-    }
-
     private var missingKey: Bool {
         !current.provider.customServer && current.provider != .apple && hasKey == false
     }
@@ -106,16 +101,13 @@ struct WritingProviderSettings: View {
             }
             if current.provider != .apple {
                 Section("Connection checks") {
-                    HStack {
-                        Button("Test text generation") { run(.generation) }
-                        Button("Test style review") { run(.review) }
-                        if working { ProgressView().controlSize(.small) }
-                    }.disabled(working || missingKey)
+                    WritingConnectionChecks(settings: settings, working: $working)
+                        .id(settings.revision)
+                        .disabled(missingKey)
                     if current.provider == .openRouter {
                         Button("Check OpenRouter key limit") { run(.credit) }.disabled(working || missingKey)
                     }
-                    Text(feedback.isEmpty ? sampleNotice : feedback)
-                        .foregroundStyle(.secondary).font(.callout)
+                    if !feedback.isEmpty { Text(feedback).font(.callout) }
                 }
                 Section("Automatic review") {
                     Toggle("Review edited paragraphs", isOn: Binding(get: { settings.automatic }, set: settings.setAutomatic))
@@ -203,7 +195,7 @@ struct WritingProviderSettings: View {
         }
     }
 
-    private enum Action { case generation, review, credit, removeKey }
+    private enum Action { case credit, removeKey }
 
     private func run(_ action: Action) {
         guard !working else { return }
@@ -214,13 +206,6 @@ struct WritingProviderSettings: View {
             do {
                 let message: String
                 switch action {
-                case .generation:
-                    try await engine.testTextGeneration()
-                    message = DisplayLanguage.text("Text generation verified.")
-                case .review:
-                    try await engine.testStyleReview()
-                    if engine.current { settings.verified(true) }
-                    message = DisplayLanguage.text("Style review verified.")
                 case .credit:
                     let limit = try await WritingTransport.shared.openRouterCreditRemaining(engine.connection)
                     message = limit.map { DisplayLanguage.formatted("Remaining key credit: \($0.formatted(.currency(code: "USD")))") } ?? DisplayLanguage.text("OpenRouter reports no per-key credit limit.")
@@ -233,7 +218,6 @@ struct WritingProviderSettings: View {
                 if engine.current { feedback = message }
             } catch {
                 guard engine.current else { return }
-                if action == .review, let failure = error as? WritingFailure, [.unsupported, .invalidReply, .invalidConfiguration, .ollamaModelMissing].contains(failure) { settings.verified(false) }
                 feedback = WritingProviderSetup.message(for: error)
             }
         }
@@ -251,3 +235,72 @@ struct WritingProviderSettings: View {
         }
     }
 #endif
+
+/// The same explicit probes are available during setup and later in Settings.
+struct WritingConnectionChecks: View {
+    @ObservedObject var settings: WritingSettings
+    @Binding var working: Bool
+    @State private var feedback = ""
+    @State private var generationVerified = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Button { run(review: false) } label: {
+                    HStack {
+                        if generationVerified { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
+                        Text("Test text generation")
+                    }
+                }
+                Button { run(review: true) } label: {
+                    HStack {
+                        if settings.styleVerified { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
+                        Text("Test style review")
+                    }
+                }
+                if working { ProgressView().controlSize(.small) }
+            }
+            .disabled(working)
+            if settings.connection.isLocalOllama {
+                Text("Both tests send a short sample to Ollama on this Mac.").foregroundStyle(.secondary)
+            } else {
+                Text("Generation and style tests send a short sample and may incur a charge.").foregroundStyle(.secondary)
+            }
+            if !feedback.isEmpty {
+                Text(feedback)
+            } else if !settings.styleVerified, !working {
+                Text("Run the style test to enable suggestions for this model.")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .font(.callout)
+    }
+
+    private func run(review: Bool) {
+        guard !working else { return }
+        let engine = WritingEngine(settings: settings)
+        working = true
+        feedback = ""
+        Task {
+            defer { working = false }
+            do {
+                if review {
+                    try await engine.testStyleReview()
+                    guard engine.current else { return }
+                    settings.verified(true)
+                    feedback = DisplayLanguage.text("Style review verified.")
+                } else {
+                    generationVerified = false
+                    try await engine.testTextGeneration()
+                    guard engine.current else { return }
+                    generationVerified = true
+                    feedback = DisplayLanguage.text("Text generation verified.")
+                }
+            } catch {
+                guard engine.current else { return }
+                if review, let failure = error as? WritingFailure, [.unsupported, .invalidReply, .invalidConfiguration, .ollamaModelMissing].contains(failure) { settings.verified(false) }
+                feedback = WritingProviderSetup.message(for: error)
+            }
+        }
+    }
+}

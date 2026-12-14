@@ -9,10 +9,6 @@ import ApplicationServices
 import LaunchAtLogin
 import SwiftUI
 
-#if canImport(FoundationModels)
-    import FoundationModels
-#endif
-
 // MARK: - App URLs
 
 private enum AppURLs {
@@ -32,9 +28,14 @@ struct OnboardingView: View {
 
     @State private var currentStep: OnboardingStep
     @State private var permissionGuide: AccessibilityRecoveryPanel?
-    @State private var appleIntelligenceStatus: AppleIntelligenceStatus = .checking
+    @ObservedObject private var writing: WritingSettings
+    @State private var configuringProvider = false
+    @State private var checkingProvider = false
+    @State private var appleStatus: StyleEngineStatus = .available
+    @State private var writingStyle = UserPreferences.shared.selectedWritingStyle
 
-    init(initialStep: OnboardingStep = .overview) {
+    init(initialStep: OnboardingStep = .overview, writing: WritingSettings = .shared) {
+        self.writing = writing
         _currentStep = State(initialValue: initialStep)
     }
 
@@ -43,13 +44,8 @@ struct OnboardingView: View {
         currentStep == .overview || currentStep == .sponsoring
     }
 
-    /// Apple Intelligence availability status for onboarding
-    private enum AppleIntelligenceStatus {
-        case checking
-        case available
-        case notEnabled
-        case notEligible
-        case notSupported // macOS < 26
+    private var hasPageTitle: Bool {
+        currentStep == .languageDetection || currentStep == .writingEnhancements
     }
 
     var body: some View {
@@ -58,10 +54,10 @@ struct OnboardingView: View {
                 // Use the same full-window layout as the replay tutorial.
                 gettingStartedStep
             } else {
-                // Scrollable content area for all other steps
-                ScrollView {
+                // Only the lists inside a page can scroll.
+                VStack(spacing: 0) {
                     VStack(spacing: 16) {
-                        if currentStep != .languageDetection {
+                        if !hasPageTitle {
                             // Header - larger on overview and sponsoring, compact on other steps
                             VStack(spacing: isLargeHeaderStep ? 12 : 8) {
                                 TextWardenIcon.logo
@@ -114,10 +110,11 @@ struct OnboardingView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 24)
-                        .padding(.top, currentStep == .languageDetection ? 20 : 0)
+                        .padding(.top, hasPageTitle ? 20 : 0)
                         .padding(.bottom, 16)
                     }
                     .frame(width: 580)
+                    Spacer(minLength: 0)
                 }
 
                 // Fixed footer with navigation buttons
@@ -130,6 +127,7 @@ struct OnboardingView: View {
                             goBack()
                         }
                         .keyboardShortcut(.escape)
+                        .disabled(checkingProvider)
                     }
 
                     Spacer()
@@ -165,7 +163,7 @@ struct OnboardingView: View {
 
             VStack(alignment: .leading, spacing: 16) {
                 FeatureRow(icon: "checkmark.circle.fill", title: "Grammar & Spelling", description: "Instant detection of typos, grammar errors, and punctuation issues")
-                FeatureRow(icon: "sparkles", title: "AI Style Suggestions", description: "Apple Intelligence rewrites for clarity, tone, and readability")
+                FeatureRow(icon: "sparkles", title: "AI Style Suggestions", description: "Get suggestions for clarity, tone, and conciseness")
                 FeatureRow(icon: "pencil.and.outline", title: "AI Compose", description: "Generate text from natural language instructions")
                 FeatureRow(icon: "doc.text", title: "Sketch Pad", description: "Built-in writing space with full AI integration — works for any text")
                 FeatureRow(icon: "textformat.size", title: "Readability Score", description: "Real-time Flesch Reading Ease score for your text")
@@ -187,7 +185,7 @@ struct OnboardingView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 FeatureRow(icon: "lock.shield.fill", title: "On-device by default", description: "Harper and a local LanguageTool server both work offline.")
-                FeatureRow(icon: "sparkles", title: "AI Style & Compose", description: "Apple Intelligence for style suggestions and text generation")
+                FeatureRow(icon: "sparkles", title: "AI Style & Compose", description: "Rewrite a selection, draft text with AI Compose, and get style suggestions.")
                 FeatureRow(icon: "macwindow.on.rectangle", title: "Works in Every App", description: "Slack, Notion, Word, Mail, and many more")
             }
             .padding(.vertical, 8)
@@ -315,111 +313,106 @@ struct OnboardingView: View {
     @State private var enableReadability: Bool = true
 
     private var writingEnhancementsStep: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 12) {
-                Image(systemName: "text.badge.star")
-                    .font(.system(size: 40))
-                    .foregroundColor(.accentColor)
-
-                VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 8) {
+                Label {
                     Text("AI Writing Assistant")
-                        .font(.title3)
-                        .fontWeight(.semibold)
+                } icon: {
+                    Image(systemName: "sparkles").foregroundStyle(Color.accentColor)
+                }
+                .font(.title.bold())
+                .accessibilityAddTraits(.isHeader)
+                Text("Rewrite a selection, draft text with AI Compose, and get style suggestions.")
+                    .foregroundStyle(.secondary)
+            }
 
-                    Text("Style suggestions and readability analysis powered by Apple Intelligence")
-                        .font(.body)
-                        .foregroundColor(.secondary)
+            Divider()
+
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Writing provider").font(.headline)
+                HStack(spacing: 12) {
+                    Image(systemName: writing.connection.provider == .apple ? "sparkles" : writing.connection.provider.symbol)
+                        .font(.title2).foregroundStyle(Color.accentColor)
+                        .frame(width: 40, height: 40)
+                        .background(Color.accentColor.opacity(0.1), in: RoundedRectangle(cornerRadius: 9))
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(writing.connection.destination).fontWeight(.medium).lineLimit(1).truncationMode(.middle)
+                        if writing.connection.provider == .apple {
+                            Text("On this Mac · No usage charges").font(.callout).foregroundStyle(.secondary)
+                        } else {
+                            Text(writing.connection.model).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                        }
+                    }
+                    Spacer()
+                    Button("Change…") { configuringProvider = true }
+                        .accessibilityLabel("Change writing provider")
+                        .disabled(checkingProvider)
+                }
+                .padding(12)
+                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+
+                if writing.connection.provider == .apple {
+                    Label {
+                        Text(appleStatus.userMessage)
+                    } icon: {
+                        Image(systemName: appleStatus.symbolName)
+                            .foregroundStyle(appleStatus.isAvailable ? Color.green : Color.orange)
+                    }
+                    .font(.callout)
+                    if appleStatus == .appleIntelligenceNotEnabled {
+                        Link("Open Apple Intelligence settings", destination: AppURLs.appleIntelligenceSettings)
+                    }
+                    Text("You can also use Ollama on this Mac or connect to a hosted model.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    WritingConnectionChecks(settings: writing, working: $checkingProvider)
+                        .id(writing.revision)
                 }
             }
 
             Divider()
 
-            VStack(alignment: .leading, spacing: 16) {
-                // AI Features section
-                VStack(alignment: .leading, spacing: 12) {
-                    // Status indicator
-                    switch appleIntelligenceStatus {
-                    case .checking:
-                        HStack(spacing: 8) {
-                            ProgressView()
-                                .scaleEffect(0.7)
-                            Text("Checking Apple Intelligence availability...")
-                                .font(.body)
-                                .foregroundColor(.secondary)
-                        }
-                    case .available:
-                        // Style Suggestions toggle
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                HStack(spacing: 6) {
-                                    Text("Style Suggestions")
-                                        .font(.body)
-                                        .fontWeight(.medium)
-                                    Image(systemName: "checkmark.circle.fill")
-                                        .foregroundColor(.green)
-                                        .font(.caption)
-                                }
-                                Text("AI-powered suggestions for clarity, tone, and conciseness")
-                                    .font(.body)
-                                    .foregroundColor(.secondary)
-                            }
-                            Spacer()
-                            Toggle("", isOn: $enableStyleChecking)
-                                .toggleStyle(.switch)
-                                .labelsHidden()
-                        }
-
-                        // Readability Analysis toggle
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Readability Analysis")
-                                    .font(.body)
-                                    .fontWeight(.medium)
-                                Text("Flesch Reading Ease score and complex sentence highlighting")
-                                    .font(.body)
-                                    .foregroundColor(.secondary)
-                            }
-                            Spacer()
-                            Toggle("", isOn: $enableReadability)
-                                .toggleStyle(.switch)
-                                .labelsHidden()
-                        }
-
-                        if enableStyleChecking || enableReadability {
-                            Text("Includes AI Compose for generating text. All processing happens on your device.")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                                .padding(.top, 4)
-                        }
-                    case .notEnabled:
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Requires Apple Intelligence to be enabled in System Settings.")
-                                .font(.body)
-                                .foregroundColor(.orange)
-                            Button("Open Settings") {
-                                NSWorkspace.shared.open(AppURLs.appleIntelligenceSettings)
-                            }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                        }
-                    case .notEligible:
-                        Text("Requires a Mac with Apple Silicon (M1 or later).")
-                            .font(.body)
-                            .foregroundColor(.secondary)
-                    case .notSupported:
-                        Text("Requires macOS 26 (Tahoe) or later.")
-                            .font(.body)
-                            .foregroundColor(.secondary)
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("AI Style & Compose").font(.headline)
+                    Text("Get suggestions for clarity, tone, and conciseness").foregroundStyle(.secondary)
+                }
+                Spacer()
+                Toggle("AI Style & Compose", isOn: $enableStyleChecking).labelsHidden()
+            }
+            HStack {
+                Text("Writing Style")
+                Spacer()
+                Picker("Writing Style", selection: $writingStyle) {
+                    ForEach(UserPreferences.writingStyles, id: \.self) { style in
+                        Text(LocalizedStringKey(style)).tag(style)
                     }
                 }
+                .labelsHidden().fixedSize()
+            }
+            .disabled(!enableStyleChecking)
 
-                Text("You can change these settings anytime in Settings → Style & Readability.")
-                    .font(.body)
-                    .foregroundColor(.secondary)
+            Divider()
+
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Readability Analysis").font(.headline)
+                    Text("Flesch Reading Ease score and complex sentence highlighting").foregroundStyle(.secondary)
+                }
+                Spacer()
+                Toggle("Readability Analysis", isOn: $enableReadability).labelsHidden()
             }
         }
-        .onAppear {
-            checkAppleIntelligenceStatus()
+        .toggleStyle(.switch)
+        .sheet(isPresented: $configuringProvider) {
+            WritingProviderSetup(settings: writing)
+        }
+        .onChange(of: writing.connection.provider, initial: true) {
+            if writing.connection.provider == .apple { appleStatus = WritingEngine(settings: writing).status }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            if writing.connection.provider == .apple { appleStatus = WritingEngine(settings: writing).status }
         }
     }
 
@@ -548,27 +541,31 @@ struct OnboardingView: View {
                             .font(.body)
                             .foregroundColor(.secondary)
 
-                        ForEach(excludedWebsitesDuringOnboarding, id: \.self) { website in
-                            HStack {
-                                Image(systemName: "globe")
-                                    .foregroundColor(.secondary)
-                                    .font(.body)
-                                Text(website)
-                                    .font(.body)
-                                Spacer()
-                                Button {
-                                    excludedWebsitesDuringOnboarding.removeAll { $0 == website }
-                                } label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .foregroundColor(.secondary)
+                        ScrollView {
+                            VStack(spacing: 6) {
+                                ForEach(excludedWebsitesDuringOnboarding, id: \.self) { website in
+                                    HStack {
+                                        Image(systemName: "globe")
+                                            .foregroundColor(.secondary)
+                                            .font(.body)
+                                        Text(website)
+                                            .font(.body).lineLimit(1).truncationMode(.middle)
+                                        Spacer()
+                                        Button {
+                                            excludedWebsitesDuringOnboarding.removeAll { $0 == website }
+                                        } label: {
+                                            Image(systemName: "xmark.circle.fill")
+                                                .foregroundColor(.secondary)
+                                        }
+                                        .buttonStyle(.plain)
+                                    }
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 6)
+                                    .background(Color.secondary.opacity(0.1))
+                                    .cornerRadius(6)
                                 }
-                                .buttonStyle(.plain)
                             }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 6)
-                            .background(Color.secondary.opacity(0.1))
-                            .cornerRadius(6)
-                        }
+                        }.frame(maxHeight: 110)
                     }
                 }
 
@@ -766,6 +763,7 @@ struct OnboardingView: View {
                 .frame(minWidth: 150)
         }
         .buttonStyle(.borderedProminent)
+        .disabled(checkingProvider)
         .keyboardShortcut(.defaultAction)
         .accessibilityLabel(actionButtonTitle)
         .accessibilityHint(actionButtonHint)
@@ -865,6 +863,7 @@ struct OnboardingView: View {
 
         case .writingEnhancements:
             // Save writing enhancement settings
+            UserPreferences.shared.selectedWritingStyle = writingStyle
             UserPreferences.shared.enableStyleChecking = enableStyleChecking
             UserPreferences.shared.readabilityEnabled = enableReadability
             Logger.info("Onboarding: Style checking: \(enableStyleChecking), Readability: \(enableReadability)", category: Logger.general)
@@ -902,40 +901,6 @@ struct OnboardingView: View {
             closeOnboardingWindow()
             Logger.info("Onboarding: Complete!", category: Logger.general)
         }
-    }
-
-    private func checkAppleIntelligenceStatus() {
-        #if canImport(FoundationModels)
-            if #available(macOS 26.0, *) {
-                let model = SystemLanguageModel.default
-                switch model.availability {
-                case .available:
-                    appleIntelligenceStatus = .available
-                    Logger.debug("Onboarding: Apple Intelligence available", category: Logger.ui)
-                case let .unavailable(reason):
-                    switch reason {
-                    case .appleIntelligenceNotEnabled:
-                        appleIntelligenceStatus = .notEnabled
-                        Logger.debug("Onboarding: Apple Intelligence not enabled", category: Logger.ui)
-                    case .deviceNotEligible:
-                        appleIntelligenceStatus = .notEligible
-                        Logger.debug("Onboarding: Device not eligible for Apple Intelligence", category: Logger.ui)
-                    case .modelNotReady:
-                        appleIntelligenceStatus = .notEnabled
-                        Logger.debug("Onboarding: Apple Intelligence model not ready", category: Logger.ui)
-                    @unknown default:
-                        appleIntelligenceStatus = .notEnabled
-                        Logger.debug("Onboarding: Apple Intelligence unknown status", category: Logger.ui)
-                    }
-                }
-            } else {
-                appleIntelligenceStatus = .notSupported
-                Logger.debug("Onboarding: macOS version does not support Apple Intelligence", category: Logger.ui)
-            }
-        #else
-            appleIntelligenceStatus = .notSupported
-            Logger.debug("Onboarding: FoundationModels not available", category: Logger.ui)
-        #endif
     }
 }
 
@@ -1011,7 +976,7 @@ enum OnboardingStep {
     case permissionRequest
     case verification
     case launchAtLogin
-    case writingEnhancements // Renamed from appleIntelligence - covers readability + style
+    case writingEnhancements
     case languageDetection
     case websiteExclusion
     case gettingStarted

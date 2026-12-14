@@ -106,29 +106,35 @@ final class LanguagePreferencesTests: XCTestCase {
     }
 
     func testOnboardingPagesFitWithoutScrollingInEveryDisplayLanguage() throws {
-        func firstScrollView(in view: NSView) -> NSScrollView? {
-            (view as? NSScrollView) ?? view.subviews.compactMap { firstScrollView(in: $0) }.first
-        }
+        let suite = "TextWardenTests.onboarding.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let writing = WritingSettings(defaults: defaults)
+        var local = WritingConnection(.ollama)
+        local.model = "google/gemma4:e4b-qat"
+        let steps: [OnboardingStep] = [.overview, .welcome, .permissionRequest, .verification, .launchAtLogin, .writingEnhancements, .languageDetection, .websiteExclusion, .sponsoring]
 
-        for step in [OnboardingStep.overview, .languageDetection] {
+        func verify(_ step: OnboardingStep) {
             for language in DisplayLanguage.languages {
-                let context = "\(step) in \(language.code)"
-                let page = OnboardingView(initialStep: step)
-                    .environment(\.locale, Locale(identifier: language.code))
-                    .environment(\.layoutDirection, DisplayLanguage.direction(for: language.code))
-                let host = NSHostingController(rootView: page)
-                let window = NSWindow(contentViewController: host)
-                window.isReleasedWhenClosed = false
-                defer { window.close() }
-                window.setContentSize(NSSize(width: 640, height: 760))
-                host.view.layoutSubtreeIfNeeded()
-
-                // The ignored-language list scrolls independently of the page.
-                let pageScroll = try XCTUnwrap(firstScrollView(in: host.view), context)
-                let document = try XCTUnwrap(pageScroll.documentView, context)
-                XCTAssertGreaterThan(document.frame.height, 0, context)
-                XCTAssertLessThanOrEqual(document.frame.height, pageScroll.contentSize.height + 1, context)
+                autoreleasepool {
+                    let context = "\(step) in \(language.code), \(writing.connection.provider)"
+                    let page = OnboardingView(initialStep: step, writing: writing)
+                        .environment(\.locale, Locale(identifier: language.code))
+                        .environment(\.layoutDirection, DisplayLanguage.direction(for: language.code))
+                        .fixedSize(horizontal: false, vertical: true)
+                    let host = NSHostingView(rootView: page)
+                    host.frame = NSRect(x: 0, y: 0, width: 640, height: 760)
+                    host.layoutSubtreeIfNeeded()
+                    let size = host.fittingSize
+                    XCTAssertGreaterThan(size.height, 0, context)
+                    XCTAssertLessThanOrEqual(size.height, 761, context)
+                    XCTAssertLessThanOrEqual(size.width, 641, context)
+                }
             }
         }
+
+        for step in steps { verify(step) }
+        try writing.select(local)
+        verify(.writingEnhancements)
     }
 }
