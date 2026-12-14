@@ -135,6 +135,7 @@ test-e2e-tools: ## Run E2E developer-tool tests
 	@swift Scripts/macos-e2e-driver.swift self-test
 	@swift Scripts/profile-cpu.swift self-test
 	@python3 -B Scripts/test_cpu_check.py
+	@python3 -B Scripts/test_score_writing.py
 
 CPU_SUITE ?= smoke
 
@@ -207,6 +208,7 @@ ci-check: ## Run CI checks locally (use before pushing)
 	@swiftlint lint --quiet Sources Tests
 	@python3 -B Scripts/check-localizations.py
 	@python3 -B Scripts/test_cpu_check.py
+	@python3 -B Scripts/test_score_writing.py
 	@echo "$(GREEN)✅ OK$(NC)"
 	@echo ""
 	@echo "$(YELLOW)[5/7] Running Rust tests...$(NC)"

@@ -23,6 +23,22 @@ struct TextGenerationInsertionTarget {
     let element: AXUIElement
     let context: ApplicationContext
     let mailSelection: MailContentParser.SelectionSnapshot?
+    var originalRange: CFRange?
+    var originalValue: String?
+
+    @MainActor
+    func stillMatches() -> Bool {
+        guard AccessibilityBridge.isElement(element, inFocusedWindowOf: context) == true else { return false }
+        if let mailSelection {
+            guard let current = MailContentParser.selectionSnapshot(in: element, includingCaret: true) else { return false }
+            return mailSelection.matches(current)
+        }
+        guard let originalRange, let currentRange = AccessibilityBridge.getSelectedTextRange(element),
+              originalRange.location == currentRange.location, originalRange.length == currentRange.length,
+              let originalValue else { return false }
+        var value: CFTypeRef?
+        return AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &value) == .success && value as? String == originalValue
+    }
 }
 
 /// Coordinates grammar analysis workflow: monitoring → analysis → UI
@@ -116,6 +132,23 @@ class AnalysisCoordinator: ObservableObject {
     /// Editor and exact Mail selection captured before AI Compose takes focus.
     /// The live text monitor may temporarily clear its element while the panel is open.
     var textGenerationInsertionTarget: TextGenerationInsertionTarget?
+    private var composeEditor: (element: AXUIElement, document: String, id: String)?
+
+    func composeEditorID() -> String? {
+        var value: CFTypeRef?
+        guard let element = textGenerationInsertionTarget?.element,
+              let window = AccessibilityBridge.findWindowElement(element),
+              AXUIElementCopyAttributeValue(window, kAXDocumentAttribute as CFString, &value) == .success,
+              let document = value as? String, !document.isEmpty
+        else {
+            composeEditor = nil
+            return nil
+        }
+        if let composeEditor, CFEqual(composeEditor.element, element), composeEditor.document == document { return composeEditor.id }
+        let id = UUID().uuidString
+        composeEditor = (element, document, id)
+        return id
+    }
 
     var quickRewriteTask: Task<Void, Never>?
 
@@ -140,6 +173,18 @@ class AnalysisCoordinator: ObservableObject {
     let analysisQueue = DispatchQueue(label: "com.textwarden.analysis", qos: .userInitiated)
 
     /// Cancellables for Combine subscriptions
+    let remoteReview = WritingBackgroundReview()
+    private var reviewElement: AXUIElement?
+    private var reviewEditorID = UUID()
+
+    func reviewID(for element: AXUIElement) -> UUID {
+        if reviewElement.map({ CFEqual($0, element) }) != true {
+            reviewElement = element
+            reviewEditorID = UUID()
+        }
+        return reviewEditorID
+    }
+
     private var cancellables = Set<AnyCancellable>()
 
     /// Opt-in, text-free state publisher used by external macOS E2E drivers.
@@ -544,7 +589,9 @@ class AnalysisCoordinator: ObservableObject {
         // Handle request for generation context
         floatingIndicator.onRequestGenerationContext = { [weak self] in
             guard let self else { return .empty }
-            return extractGenerationContext()
+            var context = extractGenerationContext()
+            context.editorID = composeEditorID()
+            return context
         }
 
         // Setup text generation popover callbacks
@@ -555,38 +602,23 @@ class AnalysisCoordinator: ObservableObject {
     private func setupTextGenerationCallbacks() {
         // Handle text generation request
         TextGenerationPopover.shared.onGenerate = { [weak self] instruction, style, context, variationSeed in
-            guard self != nil else {
+            guard let self, let target = textGenerationInsertionTarget, target.stillMatches() else {
                 throw FoundationModelsError.analysisError("Coordinator not available")
             }
 
             let seedInfo = variationSeed.map { " (retry seed: \($0))" } ?? ""
             Logger.debug("AnalysisCoordinator: Text generation requested - instruction length: \(instruction.count) chars\(seedInfo)", category: Logger.analysis)
 
-            if #available(macOS 26.0, *) {
-                // Create engine on demand
-                let fmEngine = FoundationModelsEngine()
-                fmEngine.checkAvailability()
-
-                guard fmEngine.status.isAvailable else {
-                    throw FoundationModelsError.notAvailable(fmEngine.status)
-                }
-
-                return try await fmEngine.generateText(
-                    instruction: instruction,
-                    context: context,
-                    style: style,
-                    variationSeed: variationSeed
-                )
-            } else {
-                throw FoundationModelsError.analysisError("Text generation requires macOS 26 or later")
-            }
+            return try await WritingEngine().generateText(instruction: instruction, context: context, style: style, variationSeed: variationSeed, eligible: {
+                target.stillMatches() && self.userPreferences.effectivePauseScope(for: target.context.bundleIdentifier) == nil
+            })
         }
 
         // Handle text insertion from AI Compose
         TextGenerationPopover.shared.onInsertText = { [weak self] text in
             guard let self else { return }
 
-            guard let target = textGenerationInsertionTarget else {
+            guard let target = textGenerationInsertionTarget, target.stillMatches() else {
                 Logger.warning("AnalysisCoordinator: No captured target for generated text insertion", category: Logger.analysis)
                 return
             }
@@ -606,6 +638,7 @@ class AnalysisCoordinator: ObservableObject {
     /// This reuses the same infrastructure as grammar/style corrections
     @MainActor
     private func insertGeneratedTextAsync(_ text: String, target: TextGenerationInsertionTarget) async {
+        guard target.stillMatches(), userPreferences.isEnabled, userPreferences.enableStyleChecking, userPreferences.effectivePauseScope(for: target.context.bundleIdentifier) == nil else { return }
         let element = target.element
         let context = target.context
         let appConfig = appRegistry.configuration(for: context.bundleIdentifier)
@@ -854,11 +887,9 @@ class AnalysisCoordinator: ObservableObject {
         }
 
         // Handle regenerate style suggestion - get alternative suggestion
-        if #available(macOS 26.0, *) {
-            suggestionPopover.onRegenerateStyleSuggestion = { [weak self] suggestion in
-                guard let self else { return nil }
-                return await regenerateStyleSuggestion(suggestion)
-            }
+        suggestionPopover.onRegenerateStyleSuggestion = { [weak self] suggestion in
+            guard let self else { return nil }
+            return await regenerateStyleSuggestion(suggestion)
         }
 
         // Handle copy fallback completion - remove from tracking
@@ -1562,6 +1593,20 @@ class AnalysisCoordinator: ObservableObject {
             }
         }
 
+        NotificationCenter.default.publisher(for: .writingConnectionChanged)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                remoteReview.reset()
+                quickRewriteTask?.cancel()
+                clearStyleCache()
+                currentStyleSuggestions = []
+                styleAnalysisSourceText = ""
+                styleAnalysisGeneration &+= 1
+                floatingIndicator.updateStyleSuggestions([])
+                TextGenerationPopover.shared.hide()
+            }
+            .store(in: &cancellables)
+
         NotificationCenter.default.publisher(for: .grammarEngineSettingsChanged)
             .sink { [weak self] _ in
                 guard let self else { return }
@@ -1746,6 +1791,7 @@ class AnalysisCoordinator: ObservableObject {
 
     /// Stop monitoring
     private func stopMonitoring() {
+        remoteReview.reset()
         invalidateGrammarAnalysis()
         textMonitor.stopMonitoring()
         currentErrors = []
@@ -2110,7 +2156,7 @@ class AnalysisCoordinator: ObservableObject {
         currentStyleSuggestions.removeAll { suggestion in
             let textExists = currentText.contains(suggestion.originalText)
             if !textExists {
-                Logger.debug("invalidateStaleStyleSuggestions: Removing stale suggestion - originalText '\(suggestion.originalText.prefix(30))...' no longer in document", category: Logger.analysis)
+                Logger.debug("invalidateStaleStyleSuggestions: Removing stale suggestion - originalText the passage no longer in document", category: Logger.analysis)
             }
             return !textExists
         }

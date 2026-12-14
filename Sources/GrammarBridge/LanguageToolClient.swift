@@ -299,6 +299,10 @@ final class LanguageToolClient: Sendable {
     private final class ResponseReader: NSObject, URLSessionDataDelegate, @unchecked Sendable {
         let result = AsyncThrowingStream<Data, Error>.makeStream(bufferingPolicy: .bufferingNewest(1))
         private var body = Data()
+        let maximumBytes: Int
+        init(maximumBytes: Int) {
+            self.maximumBytes = maximumBytes
+        }
 
         func urlSession(_: URLSession, task _: URLSessionTask, willPerformHTTPRedirection _: HTTPURLResponse,
                         newRequest _: URLRequest, completionHandler: @escaping (URLRequest?) -> Void)
@@ -318,7 +322,7 @@ final class LanguageToolClient: Sendable {
                     throw LanguageToolError.busy(status: http.statusCode, retryAfter: LanguageToolClient.retryAfter(http.value(forHTTPHeaderField: "Retry-After")))
                 default: throw LanguageToolError.badStatus(http.statusCode)
                 }
-                guard response.expectedContentLength <= LanguageToolConfiguration.maximumResponseBytes else {
+                guard response.expectedContentLength <= maximumBytes else {
                     throw LanguageToolError.responseTooLarge(bytes: Int(clamping: response.expectedContentLength))
                 }
                 completionHandler(.allow)
@@ -329,7 +333,7 @@ final class LanguageToolClient: Sendable {
         }
 
         func urlSession(_: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-            guard data.count <= LanguageToolConfiguration.maximumResponseBytes - body.count else {
+            guard data.count <= maximumBytes - body.count else {
                 result.continuation.finish(throwing: LanguageToolError.responseTooLarge(bytes: body.count + data.count))
                 dataTask.cancel()
                 return
@@ -461,7 +465,11 @@ final class LanguageToolClient: Sendable {
     }
 
     private func responseData(for request: URLRequest) async throws -> Data {
-        let reader = ResponseReader()
+        try await Self.readBoundedResponse(for: request, session: session)
+    }
+
+    static func readBoundedResponse(for request: URLRequest, session: URLSession, maximumBytes: Int = LanguageToolConfiguration.maximumResponseBytes) async throws -> Data {
+        let reader = ResponseReader(maximumBytes: maximumBytes)
         let task = session.dataTask(with: request)
         task.delegate = reader
         let data = try await withTaskCancellationHandler {

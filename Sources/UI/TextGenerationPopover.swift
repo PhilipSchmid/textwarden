@@ -144,9 +144,10 @@ class TextGenerationPopover: NSObject, ObservableObject {
 
     /// Last used instruction (persisted across popover open/close)
     private var lastInstruction: String = ""
+    private var lastEditorID: String?
+    private var resultEngine: WritingEngine?
 
-    /// Last used style
-    private var lastStyle: WritingStyle = .default
+    // Last used style
 
     // MARK: - Callbacks
 
@@ -185,7 +186,7 @@ class TextGenerationPopover: NSObject, ObservableObject {
     ///   - direction: Preferred direction for popover to open
     ///   - context: Generation context with text information
     ///   - fromIndicator: If true, popover persists until manually dismissed (opened from capsule)
-    func show(at position: CGPoint, direction: PopoverOpenDirection = .top, context: GenerationContext, fromIndicator: Bool = false) {
+    func show(at position: CGPoint, direction: PopoverOpenDirection = .top, context: GenerationContext, fromIndicator: Bool = false, editorID: String? = nil) {
         Logger.debug("TextGenerationPopover: show at \(position), direction: \(direction), fromIndicator: \(fromIndicator)", category: Logger.ui)
 
         // Don't show popover if a modal dialog is open (e.g., Print dialog, Save sheet)
@@ -200,6 +201,8 @@ class TextGenerationPopover: NSObject, ObservableObject {
 
         // Keep the instruction, never a result from a previous editor/session.
         discardGeneration()
+        if editorID == nil || editorID != lastEditorID { lastInstruction = "" }
+        lastEditorID = editorID
         instruction = lastInstruction
         self.context = context
         isGenerating = false
@@ -210,15 +213,8 @@ class TextGenerationPopover: NSObject, ObservableObject {
         openDirection = direction
         openedFromIndicator = fromIndicator
 
-        // Retain the last instruction's style; Clear resets to the configured preference.
-        if lastInstruction.isEmpty {
-            // Fresh session: use preference
-            let styleName = UserPreferences.shared.selectedWritingStyle
-            selectedStyle = WritingStyle.allCases.first { $0.displayName == styleName } ?? .default
-        } else {
-            // Preserve the style paired with the retained instruction.
-            selectedStyle = lastStyle
-        }
+        let styleName = UserPreferences.shared.selectedWritingStyle
+        selectedStyle = WritingStyle.allCases.first { $0.displayName == styleName } ?? .default
 
         if panel == nil {
             createPanel()
@@ -261,7 +257,6 @@ class TextGenerationPopover: NSObject, ObservableObject {
 
         // Save current state for next session
         lastInstruction = instruction
-        lastStyle = selectedStyle
         discardGeneration()
 
         hideTimer?.invalidate()
@@ -289,7 +284,6 @@ class TextGenerationPopover: NSObject, ObservableObject {
         // Reset style to user's preference
         let styleName = UserPreferences.shared.selectedWritingStyle
         selectedStyle = WritingStyle.allCases.first { $0.displayName == styleName } ?? .default
-        lastStyle = selectedStyle
 
         discardGeneration()
 
@@ -451,6 +445,8 @@ class TextGenerationPopover: NSObject, ObservableObject {
             return
         }
         guard let onGenerate else { return }
+        let engine = WritingEngine()
+        resultEngine = engine
         let requestStyle = selectedStyle
         let requestContext = context
         let id = UUID()
@@ -470,7 +466,7 @@ class TextGenerationPopover: NSObject, ObservableObject {
             }
             do {
                 let result = try await onGenerate(requestInstruction, requestStyle, requestContext, variationSeed)
-                guard !Task.isCancelled, generationID == id else { return }
+                guard !Task.isCancelled, generationID == id, engine.current else { return }
                 guard !result.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                     errorMessage = DisplayLanguage.formatted("No text returned. Please try again.")
                     return
@@ -486,7 +482,7 @@ class TextGenerationPopover: NSObject, ObservableObject {
                 }
                 currentResultIndex = generatedResults.firstIndex(of: result) ?? 0
             } catch {
-                guard !Task.isCancelled, generationID == id else { return }
+                guard !Task.isCancelled, generationID == id, engine.current else { return }
                 Logger.error("TextGenerationPopover: Generation failed", category: Logger.ui)
                 errorMessage = FoundationModelsError.safeMessage(for: error)
             }
@@ -503,6 +499,7 @@ class TextGenerationPopover: NSObject, ObservableObject {
 
     /// Insert the generated text
     func insertGeneratedText() {
+        guard resultEngine?.current == true else { discardGeneration(); return }
         guard !isGenerating, let result = generatedResult else { return }
         onInsertText?(result)
         hide()
@@ -634,6 +631,9 @@ struct TextGenerationContentView: View {
                     if hasSelectedText {
                         selectedTextSection
                         quickActionsSection
+                    }
+                    if WritingSettings.shared.connection.provider != .apple {
+                        Text(WritingSettings.shared.connection.destination).font(.caption).foregroundStyle(.secondary)
                     }
                     instructionSection
                     stylePicker

@@ -69,6 +69,12 @@ public enum SuggestionSource: String, Sendable {
     case harper
     /// Apple Intelligence Foundation Models
     case appleIntelligence
+    case externalWriting
+
+    var isWritingProvider: Bool {
+        self == .appleIntelligence || self == .externalWriting
+    }
+
     /// External LanguageTool-compatible server on this Mac
     case languageTool
 
@@ -76,6 +82,7 @@ public enum SuggestionSource: String, Sendable {
         switch self {
         case .harper: "Harper"
         case .appleIntelligence: "Apple Intelligence"
+        case .externalWriting: "Writing provider"
         case .languageTool: "LanguageTool"
         }
     }
@@ -293,7 +300,7 @@ public extension StyleSuggestionModel {
             suggestedText: suggestedText,
             message: explanation,
             severity: severity,
-            source: .appleIntelligence,
+            source: source,
             confidence: confidence,
             diff: diff,
             readabilityScore: readabilityScore,

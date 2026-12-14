@@ -118,6 +118,9 @@ jobs:
       - name: Test CPU gate logic (no timing measurements)
         run: python3 -B Scripts/test_cpu_check.py
 
+      - name: Test writing model scoring
+        run: python3 -B Scripts/test_score_writing.py
+
       - name: Test browser extension
         run: make test-browser
 

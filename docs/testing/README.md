@@ -112,6 +112,8 @@ If Computer Use reports a capture failure for TextWarden's overlay-only state, d
 
 ### Feature-specific AI quality
 
+[Compare local writing models](WRITING-MODELS.md) across all five styles using synthetic prompts, repeated timings and a separate scoring script.
+
 `AIInteractionTests` separates draft generation, selected-text editing, simplification, and style suggestions. These opt-in tests use independent synthetic text and the installed on-device model, not a hosted provider. Each quality call retains its input, output, and repetition in XCTest attachments. Ordinary `make test` runs the deterministic prompt/lifecycle checks without requiring Apple Intelligence.
 
 ```bash

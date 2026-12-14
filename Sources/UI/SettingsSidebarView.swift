@@ -241,6 +241,7 @@ struct PreferencesView: View {
         case .grammar: SpellCheckingView()
         case .dictionary: DictionarySettingsView()
         case .style: StyleCheckingSettingsView()
+        case .writingProviders: WritingProviderSettings()
         case .applications:
             ApplicationSettingsView(preferences: preferences, initialFilter: appFilter)
         case .browser: BrowserSettingsView()

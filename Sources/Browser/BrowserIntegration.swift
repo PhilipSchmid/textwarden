@@ -29,6 +29,7 @@ final class BrowserIntegration: ObservableObject {
     private var observers: Set<AnyCancellable> = []
     private var pendingApply: (session: String, revision: Int, expected: String, continuation: CheckedContinuation<Void, Never>)?
     private var applyTimeout: Task<Void, Never>?
+    private let remoteReview = WritingBackgroundReview()
     private var toolTarget: BrowserMessage?
     private var toolTask: Task<Void, Never>?
     private var toolID: UUID?
@@ -42,14 +43,11 @@ final class BrowserIntegration: ObservableObject {
 
     private lazy var compose: TextGenerationPopover = {
         let view = TextGenerationPopover()
-        view.onGenerate = { instruction, style, context, seed in
-            guard #available(macOS 26.0, *) else {
-                throw FoundationModelsError.analysisError("AI Compose requires macOS 26 or later")
-            }
-            let engine = FoundationModelsEngine()
-            engine.checkAvailability()
+        view.onGenerate = { [weak self] instruction, style, context, seed in
+            guard let self, let target = toolTarget, isCurrent(target) else { throw CancellationError() }
+            let engine = WritingEngine()
             guard engine.status.isAvailable else { throw FoundationModelsError.notAvailable(engine.status) }
-            return try await engine.generateText(instruction: instruction, context: context, style: style, variationSeed: seed)
+            return try await engine.generateText(instruction: instruction, context: context, style: style, variationSeed: seed, eligible: { self.isCurrent(target) })
         }
         view.onInsertText = { [weak self] text in
             guard let self, let target = toolTarget else { return }
@@ -145,6 +143,13 @@ final class BrowserIntegration: ObservableObject {
                     for connection in connections.values {
                         connection.send(BrowserMessage(kind: "status", action: "displayLanguageChanged", displayLanguage: DisplayLanguage.current))
                     }
+                }.store(in: &observers)
+            NotificationCenter.default.publisher(for: .writingConnectionChanged)
+                .sink { [weak self] _ in
+                    self?.remoteReview.reset()
+                    self?.cancelTool()
+                    self?.styleResults.removeAll()
+                    self?.popover.hide()
                 }.store(in: &observers)
             UserPreferences.shared.objectWillChange
                 .merge(with: NotificationCenter.default.publisher(for: .grammarEngineSettingsChanged).map { _ in () })
@@ -337,6 +342,23 @@ final class BrowserIntegration: ObservableObject {
             }
             snapshots[session] = message
             if message.kind == "snapshot" {
+                if WritingSettings.shared.connection.provider != .apple, let text = message.text {
+                    remoteReview.observe(owner: session, text: text, eligible: { [weak self] in
+                        guard let self, isBrowserFrontmost(session), activeSession == session, AnalysisCoordinator.shared.suggestionTracker.shouldRunAutoStyleAnalysis(),
+                              snapshots[session]?.revision == revision, snapshots[session]?.text == text,
+                              let url = (message.pageURL ?? message.origin).flatMap(URL.init(string:)) else { return false }
+                        return UserPreferences.shared.isEnabled(for: browserID(for: session)) && UserPreferences.shared.isEnabled(forURL: url)
+                    }, publish: { [weak self] edits in
+                        guard let self else { return }
+                        let tracker = AnalysisCoordinator.shared.suggestionTracker
+                        let sensitivity = StyleSensitivity(rawValue: UserPreferences.shared.styleSensitivity) ?? .balanced
+                        let visible = edits.filter {
+                            tracker.shouldShowStyleSuggestion(originalText: $0.originalText, confidence: $0.confidence, impact: $0.impact, source: "writingProvider", isManualCheck: false, sensitivity: sensitivity)
+                        }
+                        styleResults[session] = AnalysisCoordinator.shared.filterStyleSuggestionsNotOverlappingGrammarErrors(visible, grammarErrors: results[session] ?? [])
+                        sendResults(session)
+                    })
+                }
                 analyze(session)
             } else {
                 openTool(message)
@@ -354,6 +376,7 @@ final class BrowserIntegration: ObservableObject {
             snapshots.removeValue(forKey: session); results.removeValue(forKey: session); styleResults.removeValue(forKey: session)
             if shownSession == session { popover.hide(); shownSession = nil }
         case "applied":
+            remoteReview.reset()
             if message.status == "overLimit", message.text == nil {
                 if let pending = pendingApply, pending.session == session {
                     finishApply(success: message.revision == pending.revision + 1 && !GrammarTextLimit.allows(pending.expected))
@@ -377,7 +400,9 @@ final class BrowserIntegration: ObservableObject {
                                                 origin: previous.origin, pageURL: previous.pageURL, text: text)
             revisions[session] = revision
             analyze(session)
-        case "release": release(session)
+        case "release":
+            if activeSession == session { remoteReview.reset() }
+            release(session)
         case "focus":
             if owners[session] != nil, isBrowserFrontmost(session) { setActiveSession(session) }
         case "blur":
@@ -394,7 +419,14 @@ final class BrowserIntegration: ObservableObject {
                       pendingApply == nil,
                       message.action != "styleHover" || UserPreferences.shared.enableHoverPopover
                 else { return }
-                openStyle(snapshot, indicator: message.indicator)
+                if message.action == "styleHover", WritingSettings.shared.connection.provider != .apple, styleResults[session] == nil { return }
+                var target = snapshot
+                if message.action == "style", let start = message.start, let end = message.end {
+                    guard start >= 0, end >= start, end <= (snapshot.text?.utf16.count ?? 0) else { return }
+                    target.start = start
+                    target.end = end
+                }
+                openStyle(target, indicator: message.indicator, explicit: message.action == "style")
                 return
             }
             guard let snapshot = snapshots[session], snapshot.revision == message.revision,
@@ -492,9 +524,9 @@ final class BrowserIntegration: ObservableObject {
         if hadTarget, activeSession == nil { AnalysisCoordinator.shared.browserFocusChanged() }
     }
 
-    private func status(_ message: String, session: String) {
+    private func status(_ message: String, session: String, action: String? = nil) {
         guard let owner = owners[session] else { return }
-        connections[owner]?.send(BrowserMessage(kind: "status", session: session, status: message))
+        connections[owner]?.send(BrowserMessage(kind: "status", session: session, status: message, action: action))
     }
 
     private func isCurrent(_ target: BrowserMessage) -> Bool {
@@ -535,19 +567,38 @@ final class BrowserIntegration: ObservableObject {
         }
     }
 
-    private func openStyle(_ snapshot: BrowserMessage, indicator: BrowserIndicatorGeometry?) {
+    private func reportMissingPlacement(session: String) {
+        let message = PermissionManager.shared.isPermissionGranted
+            ? "Click in the editor again, then retry."
+            : "Allow TextWarden in System Settings → Privacy & Security → Accessibility, then retry."
+        status(message, session: session)
+    }
+
+    private func openStyle(_ snapshot: BrowserMessage, indicator: BrowserIndicatorGeometry?, explicit: Bool) {
         guard let session = snapshot.session, let text = snapshot.text,
               isBrowserFrontmost(session),
               UserPreferences.shared.enableStyleChecking
         else { return }
         if styleLoadingSession == session { return }
-        guard let placement = indicatorPlacement(indicator, session: session) else { return }
+        guard let placement = indicatorPlacement(indicator, session: session) else {
+            if explicit { reportMissingPlacement(session: session) }
+            return
+        }
         cancelTool()
         toolTarget = snapshot
         guard isCurrent(snapshot) else { cancelTool(); return }
+        var passage = text
+        var offset = 0
+        let selected = snapshot.start != snapshot.end
+        if selected {
+            guard let start = snapshot.start, let end = snapshot.end, start >= 0, end >= start,
+                  let range = Range(NSRange(location: start, length: end - start), in: text) else { cancelTool(); return }
+            passage = String(text[range])
+            offset = text.distance(from: text.startIndex, to: range.lowerBound)
+        }
         let wasShown = shownSession == session
         shownSession = session
-        if let suggestions = styleResults[session] {
+        if !selected, let suggestions = styleResults[session] {
             cancelTool()
             if wasShown, popover.isVisible, popover.currentStyleSuggestion != nil {
                 popover.cancelHide()
@@ -556,12 +607,10 @@ final class BrowserIntegration: ObservableObject {
             }
             return
         }
-        guard #available(macOS 26.0, *) else { status("Apple Intelligence requires macOS 26 or later.", session: session); cancelTool(); return }
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              text.utf8.count <= GenerationContext.maximumSelectionBytes
+        guard !passage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              passage.utf8.count <= GenerationContext.maximumSelectionBytes
         else { status("Use a shorter passage for Style & Clarity.", session: session); cancelTool(); return }
-        let engine = FoundationModelsEngine()
-        engine.checkAvailability()
+        let engine = WritingEngine()
         guard engine.status.isAvailable else { status(engine.status.userMessage, session: session); cancelTool(); return }
         let preferences = UserPreferences.shared
         let style = WritingStyle.allCases.first { $0.displayName == preferences.selectedWritingStyle } ?? .default
@@ -576,7 +625,7 @@ final class BrowserIntegration: ObservableObject {
             guard let self else { return }
             defer { if toolID == id { cancelTool() } }
             do {
-                let suggestions = try await engine.analyzeStyle(text, style: style, temperaturePreset: preset, customVocabulary: vocabulary)
+                let suggestions = try await engine.analyzeStyle(passage, style: style, temperaturePreset: preset, customVocabulary: vocabulary, eligible: { self.isCurrent(snapshot) }).map { $0.shifted(by: offset) }
                 try Task.checkCancellation()
                 guard isCurrent(snapshot) else { return }
                 let coordinator = AnalysisCoordinator.shared
@@ -593,7 +642,9 @@ final class BrowserIntegration: ObservableObject {
                 guard isBrowserFrontmost(session) else { return }
                 popover.showUnified(errors: [], styleSuggestions: valid, at: placement.point, openDirection: placement.direction, constrainToWindow: placement.viewport, sourceText: text)
             } catch {
-                guard !Task.isCancelled else { return }
+                guard !Task.isCancelled, toolID == id else { return }
+                // A result clears the browser status, so end the spinner before showing the failure.
+                cancelTool()
                 status(QuickRewriteStatus.failureMessage(for: error, cancelled: false), session: session)
             }
         }
@@ -606,15 +657,17 @@ final class BrowserIntegration: ObservableObject {
               UserPreferences.shared.isEnabled(for: browserID(for: session)), UserPreferences.shared.isEnabled(forURL: url),
               UserPreferences.shared.enableStyleChecking,
               isBrowserFrontmost(session) || NSRunningApplication.current.isActive,
-              let range = TextIndexConverter.scalarRangeToUTF16CFRange(start: suggestion.originalStart, end: suggestion.originalEnd, in: text),
-              (text as NSString).substring(with: NSRange(location: range.location, length: range.length)) == suggestion.originalText,
+              let start = text.index(text.startIndex, offsetBy: suggestion.originalStart, limitedBy: text.endIndex),
+              let end = text.index(start, offsetBy: suggestion.originalEnd - suggestion.originalStart, limitedBy: text.endIndex),
+              text[start ..< end] == suggestion.originalText,
               let owner = owners[session], let connection = connections[owner]
         else { return }
-        await applyRange(range, replacement: suggestion.suggestedText, snapshot: snapshot, connection: connection)
+        let range = NSRange(start ..< end, in: text)
+        await applyRange(CFRange(location: range.location, length: range.length), replacement: suggestion.suggestedText, snapshot: snapshot, connection: connection)
     }
 
     private func regenerateStyle(_ suggestion: StyleSuggestionModel) async -> StyleSuggestionModel? {
-        guard #available(macOS 26.0, *), let session = shownSession, let snapshot = snapshots[session],
+        guard let session = shownSession, let snapshot = snapshots[session],
               let text = snapshot.text, styleResults[session]?.contains(where: { $0.id == suggestion.id }) == true
         else { return nil }
         cancelTool()
@@ -624,8 +677,7 @@ final class BrowserIntegration: ObservableObject {
         defer { if toolID == id { cancelTool() } }
         guard isCurrent(snapshot), UserPreferences.shared.enableStyleChecking else { return nil }
         do {
-            let engine = FoundationModelsEngine()
-            engine.checkAvailability()
+            let engine = WritingEngine()
             guard let regenerated = try await engine.regenerateStyleSuggestion(originalText: text, previousSuggestion: suggestion,
                                                                                style: suggestion.style, customVocabulary: CustomVocabulary.shared.allWords()),
                 toolID == id, isCurrent(snapshot), UserPreferences.shared.enableStyleChecking,
@@ -664,17 +716,18 @@ final class BrowserIntegration: ObservableObject {
             status("Readability: \(analysis.overallResult.displayScore) · \(analysis.overallResult.label)", session: session)
             return
         }
-        guard #available(macOS 26.0, *) else { status("Apple Intelligence requires macOS 26 or later.", session: session); return }
         guard preferences.enableStyleChecking else { status("Enable Style checking in TextWarden settings.", session: session); return }
-        guard selected.utf8.count <= GenerationContext.maximumSelectionBytes else { status("Select a shorter passage for Apple Intelligence.", session: session); return }
-        let engine = FoundationModelsEngine()
-        engine.checkAvailability()
+        guard selected.utf8.count <= GenerationContext.maximumSelectionBytes else { status("Select a shorter passage for the writing model.", session: session); return }
+        let engine = WritingEngine()
         guard engine.status.isAvailable else { status(engine.status.userMessage, session: session); return }
         if target.kind == "compose" {
             let context = GenerationContext(selectedText: selected.isEmpty ? nil : selected, surroundingText: nil,
                                             fullTextLength: text.count, cursorPosition: start, source: selected.isEmpty ? .none : .selection)
-            guard let placement = indicatorPlacement(target.indicator, session: session) else { return }
-            compose.show(at: placement.point, direction: placement.direction, context: context, fromIndicator: true)
+            guard let placement = indicatorPlacement(target.indicator, session: session) else {
+                reportMissingPlacement(session: session)
+                return
+            }
+            compose.show(at: placement.point, direction: placement.direction, context: context, fromIndicator: true, editorID: session)
             opened = true
             return
         }
@@ -682,20 +735,21 @@ final class BrowserIntegration: ObservableObject {
         let style = WritingStyle.allCases.first { $0.displayName == preferences.selectedWritingStyle } ?? .default
         let preset = StyleTemperaturePreset(rawValue: preferences.styleTemperaturePreset) ?? .balanced
         let vocabulary = CustomVocabulary.shared.allWords().filter { selected.localizedCaseInsensitiveContains($0) }
-        status("Rewriting locally…", session: session)
+        status("Rewriting with \(engine.connection.destination)…", session: session, action: "rewriting")
         let id = toolID
         opened = true
         toolTask = Task { [weak self] in
             guard let self else { return }
             defer { if toolID == id { cancelTool() } }
             do {
-                let rewrite = try await engine.rewriteSelection(selected, style: style, preset: preset, customVocabulary: vocabulary)
+                let rewrite = try await engine.rewriteSelection(selected, style: style, preset: preset, customVocabulary: vocabulary, eligible: { self.isCurrent(target) })
                 try Task.checkCancellation()
                 guard isCurrent(target) else { return }
                 guard rewrite.hasChanges(comparedTo: selected) else { status("No rewrite suggested.", session: session); return }
                 guard await QuickRewriteStatus.shared.confirmReplacement(original: selected, proposed: rewrite.text, reason: rewrite.reason) else {
                     status("Rewrite cancelled.", session: session); return
                 }
+                guard engine.current else { return }
                 await replaceSelection(rewrite.text, target: target)
             } catch {
                 guard !Task.isCancelled else { return }

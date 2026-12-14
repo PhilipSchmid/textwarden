@@ -6,7 +6,7 @@ This document explains the current code boundaries and the safest places to exte
 
 ## System Overview
 
-The main application target supports macOS 14 and later. Grammar checking works locally on that baseline. Style suggestions, text generation, and AI-assisted readability tips require macOS 26, an eligible Apple Silicon Mac, and Apple Intelligence enabled in System Settings.
+The main application target supports macOS 14 and later. Grammar checking works locally on that baseline. With the default Apple provider, style suggestions, text generation, and AI-assisted readability tips require macOS 26, an eligible Apple Silicon Mac, and Apple Intelligence enabled in System Settings.
 
 ```mermaid
 flowchart LR
@@ -323,3 +323,5 @@ make ci-check  # Format checks, lint, Rust tests, Swift tests, and release build
 `make test` includes the Rust suite plus selected Swift unit, contract, and integration test classes. The performance benchmarks under `Tests/Performance/` are not part of that default Swift invocation.
 
 `make build` builds the Rust static library for Intel and Apple Silicon, combines it into a universal library, rebuilds the Help Book with Pandoc, and then builds the Xcode target. See [BUILD.md](BUILD.md) for prerequisites and [CONTRIBUTING.md](CONTRIBUTING.md) for branch, commit, and pull-request rules.
+
+The main app routes writing actions through `WritingEngine`. The default calls Foundation Models. Optional providers use stateless HTTPS requests or a loopback server, with a separate opt-in for debounced paragraph review. The main app owns credentials, request accounting and source validation. [Writing providers](docs/WRITING_PROVIDERS.md)

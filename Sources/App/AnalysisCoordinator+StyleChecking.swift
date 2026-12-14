@@ -23,7 +23,7 @@ extension AnalysisCoordinator {
     func computeStyleCacheKey(text: String) -> String {
         let style = userPreferences.selectedWritingStyle
         let temperaturePreset = userPreferences.styleTemperaturePreset
-        return "\(text.hashValue)_\(style)_fm_\(temperaturePreset)"
+        return "\(text.hashValue)_\(style)_\(WritingSettings.shared.revision)_\(customVocabulary.allWords().hashValue)_\(temperaturePreset)"
     }
 
     /// Evict old style cache entries
@@ -85,21 +85,15 @@ extension AnalysisCoordinator {
             return
         }
 
-        // Check if Apple Intelligence is available (requires macOS 26+)
-        guard #available(macOS 26.0, *) else {
-            Logger.warning("Apple Intelligence: Requires macOS 26 or later", category: Logger.llm)
-            return
-        }
-
+        guard userPreferences.isEnabled, userPreferences.enableStyleChecking, userPreferences.effectivePauseScope(for: context.bundleIdentifier) == nil else { return }
+        guard !isManualStyleCheckActive else { return }
         runManualStyleCheckWithFM(element: element, context: context)
     }
 
     /// Internal implementation of manual style check using Apple Intelligence
-    @available(macOS 26.0, *)
     private func runManualStyleCheckWithFM(element: AXUIElement, context: ApplicationContext) {
         // Create engine on demand
-        let fmEngine = FoundationModelsEngine()
-        fmEngine.checkAvailability()
+        let fmEngine = WritingEngine()
 
         guard fmEngine.status.isAvailable else {
             Logger.warning("Apple Intelligence: Not available - \(fmEngine.status.userMessage)", category: Logger.llm)
@@ -108,7 +102,9 @@ extension AnalysisCoordinator {
 
         // Check for selected text first - if user has text selected, only analyze that
         // Otherwise fall back to analyzing all text
-        let selection = selectedText()
+        let usesMarkers = appRegistry.effectiveConfiguration(for: context.bundleIdentifier).features.usesWebKitMarkerSelection
+        let marker = usesMarkers ? MailContentParser.selectionSnapshot(in: element) : nil
+        let selection = marker?.text ?? selectedText()
         let isSelectionMode = selection != nil
 
         // Always capture full text for invalidation tracking
@@ -119,6 +115,33 @@ extension AnalysisCoordinator {
 
         // Text to analyze is either the selection or the full text
         let text = selection ?? fullText
+        let selectionOffset: Int
+        let originalRange = marker == nil && isSelectionMode ? AccessibilityBridge.getSelectedTextRange(element) : nil
+        if let selection {
+            let indices: Range<String.Index>? = if marker != nil {
+                // WebKit doesn't expose AXSelectedTextRange. Never guess between duplicate passages.
+                ReplacementTextMatcher.uniqueLiteralRange(of: selection, in: fullText)
+            } else if let range = originalRange {
+                Range(NSRange(location: range.location, length: range.length), in: fullText)
+            } else {
+                nil
+            }
+            guard let indices, fullText[indices] == selection else {
+                QuickRewriteStatus.shared.show(DisplayLanguage.text("Select a unique passage to check its style."))
+                return
+            }
+            selectionOffset = fullText.distance(from: fullText.startIndex, to: indices.lowerBound)
+        } else {
+            selectionOffset = 0
+        }
+
+        @MainActor func selectionMatches() -> Bool {
+            if let marker {
+                guard let current = MailContentParser.selectionSnapshot(in: element) else { return false }
+                return marker.matches(current)
+            }
+            return !isSelectionMode || QuickRewriteSelection.rangesMatch(originalRange, AccessibilityBridge.getSelectedTextRange(element))
+        }
 
         if isSelectionMode {
             Logger.debug("Style check: Analyzing selection (\(text.count) chars)", category: Logger.llm)
@@ -130,7 +153,7 @@ extension AnalysisCoordinator {
         // Check cache first - instant results if text hasn't changed
         // Note: Cache is keyed by analyzed text, but we also need full text to match for validity
         let cacheKey = computeStyleCacheKey(text: text)
-        if let cached = styleCache[cacheKey], fullText == styleAnalysisSourceText {
+        if !isSelectionMode, let cached = styleCache[cacheKey], fullText == styleAnalysisSourceText {
             // Get style sensitivity from user preferences
             let sensitivityName = userPreferences.styleSensitivity
             let sensitivity = StyleSensitivity(rawValue: sensitivityName) ?? .balanced
@@ -198,7 +221,7 @@ extension AnalysisCoordinator {
         let vocabulary = customVocabulary.allWords()
 
         // Capture readability settings for simplification
-        let readabilityEnabled = userPreferences.readabilityEnabled
+        let readabilityEnabled = fmEngine.apple && userPreferences.readabilityEnabled
         let targetAudienceName = userPreferences.selectedTargetAudience
         let targetAudience = TargetAudience(fromDisplayName: targetAudienceName) ?? .general
         let readabilityAnalysis = currentReadabilityAnalysis
@@ -218,9 +241,21 @@ extension AnalysisCoordinator {
                     segmentContent,
                     style: style,
                     temperaturePreset: temperaturePreset,
-                    customVocabulary: vocabulary
+                    customVocabulary: vocabulary,
+                    eligible: {
+                        self.currentText() == capturedFullText && self.textMonitor.monitoredElement.map { CFEqual($0, element) } == true &&
+                            self.userPreferences.effectivePauseScope(for: context.bundleIdentifier) == nil && selectionMatches()
+                    }
                 )
 
+                guard fmEngine.current, userPreferences.isEnabled, userPreferences.enableStyleChecking, currentText() == capturedFullText, textMonitor.monitoredElement.map({ CFEqual($0, element) }) == true,
+                      userPreferences.effectivePauseScope(for: context.bundleIdentifier) == nil,
+                      selectionMatches()
+                else {
+                    floatingIndicator.setStyleLoading(false)
+                    isManualStyleCheckActive = false
+                    return
+                }
                 let latencyMs = Int(Date().timeIntervalSince(startTime) * 1000)
 
                 // Get style sensitivity from user preferences
@@ -241,6 +276,9 @@ extension AnalysisCoordinator {
                 }
 
                 // Filter out suggestions that overlap with grammar errors (to avoid duplicating spelling/grammar fixes)
+                if isSelectionMode {
+                    filteredSuggestions = filteredSuggestions.map { $0.shifted(by: selectionOffset) }
+                }
                 let beforeGrammarFilter = filteredSuggestions.count
                 filteredSuggestions = filterStyleSuggestionsNotOverlappingGrammarErrors(filteredSuggestions, grammarErrors: currentErrors)
                 let removedByGrammarFilter = beforeGrammarFilter - filteredSuggestions.count
@@ -251,7 +289,7 @@ extension AnalysisCoordinator {
                 statistics.recordStyleSuggestions(
                     count: filteredSuggestions.count,
                     latencyMs: Double(latencyMs),
-                    modelId: "apple-foundation-models",
+                    modelId: fmEngine.connection.provider.rawValue,
                     preset: temperaturePresetName
                 )
 
@@ -315,7 +353,7 @@ extension AnalysisCoordinator {
                 }
 
                 // Cache the combined results (style + readability) - filtering happens at display time
-                styleCache[cacheKey] = currentStyleSuggestions
+                if !isSelectionMode { styleCache[cacheKey] = currentStyleSuggestions }
                 styleCacheMetadata[cacheKey] = StyleCacheMetadata(
                     lastAccessed: Date(),
                     style: styleName
@@ -339,19 +377,9 @@ extension AnalysisCoordinator {
 
                 Logger.warning("Style check: Failed after \(latencyMs)ms", category: Logger.llm)
 
-                // Error occurred - still show checkmark to indicate completion, then hide
-                currentStyleSuggestions = []
-
-                // Show checkmark even for errors so user knows check completed
-                floatingIndicator.showStyleSuggestionsReady(
-                    count: 0,
-                    styleSuggestions: []
-                )
-
-                // Clear the flag after the checkmark display period
-                DispatchQueue.main.asyncAfter(deadline: .now() + TimingConstants.aiInferenceRetryDelay) { [weak self] in
-                    self?.isManualStyleCheckActive = false
-                }
+                if let error = error as? WritingFailure { QuickRewriteStatus.shared.show(error.localizedDescription) }
+                floatingIndicator.setStyleLoading(false)
+                isManualStyleCheckActive = false
             }
         }
     }
@@ -359,6 +387,12 @@ extension AnalysisCoordinator {
     /// Current text from monitored element
     private func currentText() -> String? {
         guard let element = textMonitor.monitoredElement else { return nil }
+
+        if let context = monitoredContext,
+           appRegistry.effectiveConfiguration(for: context.bundleIdentifier).features.usesWebKitMarkerSelection
+        {
+            return contentParserFactory.parser(for: context.bundleIdentifier).extractText(from: element)
+        }
 
         var valueRef: CFTypeRef?
         let result = AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &valueRef)
@@ -371,13 +405,11 @@ extension AnalysisCoordinator {
     }
 
     /// Regenerate a style suggestion to get an alternative
-    @available(macOS 26.0, *)
     func regenerateStyleSuggestion(_ suggestion: StyleSuggestionModel) async -> StyleSuggestionModel? {
         Logger.debug("AnalysisCoordinator: Regenerating suggestion for text (\(suggestion.originalText.count) chars, readability: \(suggestion.isReadabilitySuggestion))", category: Logger.analysis)
 
         // Create engine on demand
-        let fmEngine = FoundationModelsEngine()
-        fmEngine.checkAvailability()
+        let fmEngine = WritingEngine()
 
         guard fmEngine.status.isAvailable else {
             Logger.warning("Apple Intelligence: Not available for regeneration - \(fmEngine.status.userMessage)", category: Logger.llm)
@@ -414,7 +446,7 @@ extension AnalysisCoordinator {
                         targetAudience: suggestion.targetAudience
                     )
 
-                    Logger.debug("AnalysisCoordinator: Readability regeneration successful - new suggestion: '\(newSuggestion.suggestedText.prefix(30))...'", category: Logger.analysis)
+                    Logger.debug("AnalysisCoordinator: Readability Regeneration completed", category: Logger.analysis)
 
                     // Update the tracking
                     if let index = currentStyleSuggestions.firstIndex(where: { $0.id == suggestion.id }) {
@@ -439,7 +471,7 @@ extension AnalysisCoordinator {
             )
 
             if let newSuggestion {
-                Logger.debug("AnalysisCoordinator: Regeneration successful - new suggestion: '\(newSuggestion.suggestedText.prefix(30))...'", category: Logger.analysis)
+                Logger.debug("AnalysisCoordinator: Regeneration completed", category: Logger.analysis)
 
                 // Update the tracking
                 if let index = currentStyleSuggestions.firstIndex(where: { $0.id == suggestion.id }) {
@@ -638,6 +670,24 @@ extension AnalysisCoordinator {
 
     // MARK: - Text Generation Context
 
+    /// A clean document can have no visible indicator. Anchor Compose to the focused editor instead.
+    func showComposeInFocusedEditor() {
+        guard userPreferences.isEnabled, userPreferences.enableStyleChecking,
+              let context = monitoredContext, let element = textMonitor.monitoredElement,
+              userPreferences.effectivePauseScope(for: context.bundleIdentifier) == nil,
+              NSWorkspace.shared.frontmostApplication?.processIdentifier == context.processID,
+              capabilities(for: context).contains(.safeReplacement),
+              textMonitor.isEditableElement(element),
+              AccessibilityBridge.isFocusedElement(element, in: context) == true ||
+              AccessibilityBridge.isElement(element, inFocusedWebAreaOf: context) == true,
+              let frame = AccessibilityBridge.getElementFrame(element), !frame.isEmpty else { return }
+        let bounds = CoordinateMapper.toCocoaCoordinates(frame)
+        var generation = extractGenerationContext()
+        guard textGenerationInsertionTarget?.stillMatches() == true else { return }
+        generation.editorID = composeEditorID()
+        TextGenerationPopover.shared.show(at: CGPoint(x: bounds.midX, y: bounds.midY), direction: .bottom, context: generation, fromIndicator: true, editorID: generation.editorID)
+    }
+
     /// Extract context for text generation from the current monitored element
     /// Uses windowed extraction for large documents to keep context manageable
     func extractGenerationContext() -> GenerationContext {
@@ -655,13 +705,15 @@ extension AnalysisCoordinator {
 
         let appConfig = appRegistry.effectiveConfiguration(for: context.bundleIdentifier)
         let mailSelection = appConfig.features.usesWebKitMarkerSelection
-            ? MailContentParser.selectionSnapshot(in: element)
+            ? MailContentParser.selectionSnapshot(in: element, includingCaret: true)
             : nil
 
         textGenerationInsertionTarget = TextGenerationInsertionTarget(
             element: element,
             context: context,
-            mailSelection: mailSelection
+            mailSelection: mailSelection,
+            originalRange: AccessibilityBridge.getSelectedTextRange(element),
+            originalValue: currentText()
         )
 
         // Check for selected text first

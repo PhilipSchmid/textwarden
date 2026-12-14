@@ -657,6 +657,7 @@ extension AppDelegate: NSWindowDelegate {
                 let preferences = UserPreferences.shared
                 guard preferences.keyboardShortcutsEnabled else { return }
 
+                if BrowserIntegration.shared.requestTool("style") { return }
                 Logger.debug("Keyboard shortcut: Run style check", category: Logger.ui)
 
                 // Check if Sketch Pad is the key window
@@ -744,7 +745,9 @@ extension AppDelegate: NSWindowDelegate {
                     TextGenerationPopover.shared.hide()
                 } else {
                     Logger.debug("Keyboard shortcut: Show AI Compose", category: Logger.ui)
-                    FloatingErrorIndicator.shared.showAIComposeFromKeyboard()
+                    if !FloatingErrorIndicator.shared.showAIComposeFromKeyboard() {
+                        AnalysisCoordinator.shared.showComposeInFocusedEditor()
+                    }
                 }
             }
         }

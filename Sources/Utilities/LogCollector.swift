@@ -62,17 +62,9 @@ enum LogCollector {
     /// - Parameter line: Original log line
     /// - Returns: Sanitized log line
     private static func sanitizeLogLine(_ line: String) -> String {
-        var sanitized = line
-
-        // Check for sensitive patterns
         let lowerLine = line.lowercased()
-        for pattern in sensitivePatterns {
-            if lowerLine.contains(pattern) {
-                // If we find a sensitive pattern, mark it
-                sanitized = "\(line) [SANITIZED: Contains sensitive pattern '\(pattern)']"
-                break
-            }
-        }
+        if sensitivePatterns.contains(where: lowerLine.contains) { return "[LINE REDACTED - SENSITIVE KEYWORD]" }
+        var sanitized = LogSanitizer.sanitize(line)
 
         // SECURITY: Remove any quoted strings that might contain user text
         // Only in lines that might have text parameters

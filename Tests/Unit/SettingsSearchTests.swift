@@ -28,6 +28,8 @@ final class SettingsSearchTests: XCTestCase {
         func destination(_ query: String) -> String? {
             SettingsSearchItem.matches(items, query: query).first?.destination
         }
+        XCTAssertEqual(destination("OpenRouter"), "Writing provider")
+        XCTAssertEqual(destination("monthly allowance"), "Monthly allowance")
         XCTAssertEqual(destination("UNDERLINE thickness"), "Show error underlines")
         XCTAssertEqual(destination("complexity underlines"), "Enable Readability Analysis")
         XCTAssertEqual(destination("Oxford comma"), "Punctuation")

@@ -238,6 +238,7 @@ final class FoundationModelsEngine: ObservableObject {
         originalText: String,
         previousSuggestion: StyleSuggestionModel,
         style: WritingStyle,
+        temperaturePreset: StyleTemperaturePreset = .balanced,
         customVocabulary: [String] = []
     ) async throws -> StyleSuggestionModel? {
         guard status == .available else {
@@ -263,14 +264,13 @@ final class FoundationModelsEngine: ObservableObject {
         IMPORTANT: You must provide a DIFFERENT suggestion than this previous one:
         Previous suggestion: "\(previousSuggestion.suggestedText)"
 
-        Provide an alternative way to improve the text. Be creative but accurate.
+        Provide an alternative in the requested style. Preserve every fact.
         """
 
         // Create session with modified instructions
         let session = LanguageModelSession(instructions: exclusionInstructions)
 
-        // Use moderate temperature for variety in regeneration
-        var options = GenerationOptions(temperature: TemperatureValues.moderate)
+        var options = GenerationOptions(temperature: temperaturePreset.retryTemperature)
         if #available(macOS 27.0, *) { options.maximumResponseTokens = 1024 }
 
         Logger.debug("Apple Intelligence: Regenerating suggestion for text (\(previousSuggestion.originalText.count) chars), style=\(style.displayName)", category: Logger.llm)
@@ -367,13 +367,14 @@ final class FoundationModelsEngine: ObservableObject {
     ///   - context: Context from the document (selected text, surrounding text, etc.)
     ///   - style: The writing style to use
     ///   - variationSeed: Optional seed for varied outputs. Pass different values (e.g., attempt number) to get different results.
-    ///                    When nil, uses default sampling. When provided, uses random sampling with higher temperature.
+    ///   - preset: Creativity selected for this writing request.
     /// - Returns: The generated text, ready to insert
     /// - Throws: If generation fails
     func generateText(
         instruction: String,
         context: GenerationContext,
         style: WritingStyle,
+        preset: StyleTemperaturePreset = .balanced,
         variationSeed: UInt64? = nil
     ) async throws -> String {
         try GenerationContext.validateSelection(context.selectedText)
@@ -387,8 +388,13 @@ final class FoundationModelsEngine: ObservableObject {
 
         let startTime = CFAbsoluteTimeGetCurrent()
 
-        let prompt = context.composePrompt(instruction: instruction)
-        var instructions = StyleInstructions.compose(for: style, hasSelection: context.hasSelection)
+        var prompt = context.composePrompt(instruction: instruction)
+        var instructions: String
+        if context.hasSelection {
+            instructions = StyleInstructions.appleEdit(for: style)
+        } else {
+            (instructions, prompt) = StyleInstructions.appleDraft(for: style, prompt: prompt)
+        }
         if #available(macOS 27.0, *), let selection = context.selectedText,
            let language = SelectionRewriteResult.confidentLanguage(for: selection)
                .flatMap({ Locale(identifier: "en").localizedString(forLanguageCode: $0.rawValue) })
@@ -400,19 +406,14 @@ final class FoundationModelsEngine: ObservableObject {
 
         // A fresh session avoids accumulating retry history in the model's context.
         // Sampling encourages alternatives; it cannot guarantee variety or quality.
-        // Selected edits favor fidelity; drafting retains the wider creative sampling range.
-        let retryTemperature = context.hasSelection ? TemperatureValues.low : 0.8
         let options = if let seed = variationSeed {
-            GenerationOptions(
-                sampling: .random(top: 40, seed: seed),
-                temperature: retryTemperature
-            )
+            GenerationOptions(sampling: .random(top: 40, seed: seed), temperature: preset.retryTemperature)
+        } else if preset.usesGreedySampling {
+            GenerationOptions(sampling: .greedy)
         } else {
-            // Default: balanced temperature for first generation
-            GenerationOptions(temperature: TemperatureValues.low)
+            GenerationOptions(temperature: preset.temperature)
         }
-
-        let samplingInfo = variationSeed.map { "random(seed:\($0), temp:\(retryTemperature))" } ?? "temp:\(TemperatureValues.low)"
+        let samplingInfo = "preset=\(preset.rawValue), retry=\(variationSeed != nil)"
         Logger.debug("Apple Intelligence: Generating text for instruction (\(instruction.count) chars), style=\(style.displayName), \(samplingInfo)", category: Logger.llm)
 
         do {
@@ -792,6 +793,7 @@ extension FoundationModelsError {
     /// Shared by all AI features; framework descriptions can include private prompts or outputs.
     static func safeMessage(for error: Error) -> String {
         if error is CancellationError { return DisplayLanguage.formatted("Request cancelled") }
+        if let error = error as? WritingFailure { return error.localizedDescription }
         if let error = error as? FoundationModelsError { return error.localizedDescription }
         #if canImport(FoundationModels)
             if #available(macOS 26.0, *), let error = error as? LanguageModelSession.GenerationError {
@@ -837,6 +839,11 @@ enum StyleTemperaturePreset: String, CaseIterable, Identifiable {
         case .balanced: TemperatureValues.low
         case .creative: TemperatureValues.moderate
         }
+    }
+
+    /// An explicit retry needs some randomness for the seed to affect greedy output.
+    var retryTemperature: Double {
+        usesGreedySampling ? 0.1 : temperature
     }
 
     /// Whether this preset uses greedy (deterministic) sampling

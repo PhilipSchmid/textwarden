@@ -335,28 +335,35 @@ export_app() {
     rm -rf "$export_path"
     mkdir -p "$export_path"
 
-    # Copy from archive
-    cp -R "$archive_path/Products/Applications/$APP_NAME.app" "$export_path/"
+    # Xcode selects the installed Developer ID profile authorizing the main app's private Keychain group.
+    local options="$RELEASE_DIR/DeveloperIDExport.plist"
+    /usr/bin/plutil -create xml1 "$options"
+    /usr/bin/plutil -insert method -string developer-id "$options"
+    /usr/bin/plutil -insert teamID -string "$TEAM_ID" "$options"
+    xcodebuild -exportArchive -archivePath "$archive_path" -exportPath "$export_path" \
+        -exportOptionsPlist "$options" >&2 || return 1
+    local app="$export_path/$APP_NAME.app"
+    [[ -f "$app/Contents/embedded.provisionprofile" ]] || { echo "Missing Developer ID provisioning profile" >&2; return 1; }
     if [[ -n "$firefox_xpi" ]]; then
-        cp "$firefox_xpi" "$export_path/$APP_NAME.app/Contents/Resources/TextWarden-Browser-Extension-Firefox.xpi"
+        cp "$firefox_xpi" "$app/Contents/Resources/TextWarden-Browser-Extension-Firefox.xpi" || return 1
+        codesign --force --timestamp --options=runtime --sign "$DEVELOPER_ID" \
+            --preserve-metadata=entitlements "$app" || return 1
     fi
 
-    # Re-sign with Developer ID and entitlements for distribution
-    echo -e "${BLUE}Signing app with Developer ID...${NC}" >&2
-    # Nested code keeps its own permissions; --deep with the app's entitlement file
-    # would remove Safari's sandbox and apply app permissions to every helper.
-    codesign --force --deep --timestamp --options=runtime \
-        --sign "$DEVELOPER_ID" --preserve-metadata=entitlements \
-        "$export_path/$APP_NAME.app" || return 1
-    # Use release entitlements explicitly to strip Xcode's development-only grants.
-    codesign --force --timestamp --options=runtime \
-        --sign "$DEVELOPER_ID" \
-        --entitlements "$PROJECT_ROOT/SafariExtension/TextWardenBrowserExtension.entitlements" \
-        "$export_path/$APP_NAME.app/Contents/PlugIns/TextWardenBrowserExtension.appex" || return 1
-    codesign --force --timestamp --options=runtime \
-        --sign "$DEVELOPER_ID" \
-        --entitlements "$PROJECT_ROOT/$ENTITLEMENTS" \
-        "$export_path/$APP_NAME.app" || return 1
+    python3 - "$app" "$TEAM_ID" <<'PY' || return 1
+import plistlib, subprocess, sys
+from pathlib import Path
+app = Path(sys.argv[1])
+def entitlements(bundle):
+    return plistlib.loads(subprocess.check_output(["codesign", "-d", "--entitlements", "-", "--xml", str(bundle)]))
+main = entitlements(app)
+extension = entitlements(app / "Contents/PlugIns/TextWardenBrowserExtension.appex")
+group = sys.argv[2] + ".io.textwarden.TextWarden"
+if (group not in main.get("keychain-access-groups", []) or extension.get("keychain-access-groups")
+        or not extension.get("com.apple.security.app-sandbox")
+        or any(item.get("com.apple.security.get-task-allow") for item in (main, extension))):
+    sys.exit("Exported app has unexpected Keychain, sandbox or debugging entitlements")
+PY
 
     # Verify signature
     if ! codesign --verify --deep --strict "$export_path/$APP_NAME.app" 2>/dev/null; then

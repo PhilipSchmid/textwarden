@@ -96,7 +96,7 @@
   const suggestions = button(toolbar, "Suggestions", grammar, null, "grammar");
   const toolButtons = [];
   for (const [title, kind] of [["Style & Clarity", "style"], ["AI Compose", "compose"]]) {
-    toolButtons.push([button(toolbar, title, () => kind === "style" ? send("show", { action: "style" }) : requestTool(kind), icons[kind === "style" ? "rewrite" : kind], kind), kind]);
+    toolButtons.push([button(toolbar, title, () => kind === "style" ? requestStyle() : requestTool(kind), icons[kind === "style" ? "rewrite" : kind], kind), kind]);
   }
   toolbar.title = "Drag to reposition · Right-click for TextWarden options";
   toolbar.addEventListener("click", (event) => {
@@ -468,6 +468,12 @@
     return { start: offset(selected.startContainer, selected.startOffset), end: offset(selected.endContainer, selected.endOffset) };
   }
 
+  function requestStyle() {
+    const selection = selectionRange();
+    if (!selection) { setStatus("Click a supported text field first."); return; }
+    send("show", { action: "style", ...selection });
+  }
+
   function requestTool(kind) {
     if (!field?.isConnected || eligible(field) !== field || document.hidden) {
       setStatus("Click a supported text field first."); return;
@@ -595,11 +601,11 @@
       else setStatus("No suggestions are available yet.");
       return;
     }
-    if (message.kind === "request" && message.action === "style") { send("show", { action: "style" }); return; }
+    if (message.kind === "request" && message.action === "style") { requestStyle(); return; }
     if (message.kind === "request" && ["compose", "rewrite", "readability"].includes(message.action)) { requestTool(message.action); return; }
     if (message.kind === "status") {
       if (message.action === "editFailed") editFailure = message.status;
-      setStatus(message.status); rewriting = message.status === "Rewriting locally…";
+      setStatus(message.status); rewriting = message.action === "rewriting";
       if (message.action === "disconnected") {
         reconnectNeeded = true; checkingEnabled = false; issues = []; marks.replaceChildren();
       } else if (!rewriting && !message.status?.startsWith("Readability:") && field && document.hasFocus()) { menu.hidden = false; scheduleRender(); }

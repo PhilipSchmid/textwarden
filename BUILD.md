@@ -135,6 +135,21 @@ Run `make harper-memory` on macOS to isolate Harper. It measures the library alo
 
 With the Homebrew LanguageTool service listening on localhost:8081, run `TEST_RUNNER_TEXTWARDEN_TEST_LANGUAGETOOL=1 make test-swift` to check Automatic and explicit language choices against misspelled and corrected passages in nine non-English languages. The live tests cover replacement ranges after emoji, Swiss and German spelling, Portuguese regional spelling, and English dialect and dictionary settings. The suite also starts a temporary HTTP server to test timeouts, cancellations, redirects and invalid or oversized replies.
 
+### Testing writing providers
+
+TextWarden Dev uses a separate usage file and keeps API keys in memory until quit. It needs no provisioning profile for writing providers. The release app uses a private Keychain group. Developer ID exports need the matching Developer ID distribution profile installed on the release Mac. If it is missing, an authorized maintainer can export the production archive once in Xcode Organizer with automatic signing enabled. Subsequent local exports use the installed profile. The unsigned CI configuration can exercise provider behavior with synthetic inputs. Set `TEST_RUNNER_TEXTWARDEN_TEST_KEYCHAIN=1` when running the Swift tests under the provisioned release identity to exercise Keychain save, replacement and removal.
+
+To exercise the local writing provider, start Ollama with a downloaded text model and run the opt-in test. This uses synthetic passages, temporary settings and a separate usage file. The example tag is a local alias for the text weights from [Google’s Gemma 4 E4B release](https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf). Replace the tag and port to match the local server.
+
+```sh
+TEST_RUNNER_TEXTWARDEN_TEST_OLLAMA_PORT=11434 \
+TEST_RUNNER_TEXTWARDEN_TEST_OLLAMA_MODEL=google/gemma4:e4b-qat \
+xcodebuild test -scheme TextWarden -destination 'platform=macOS' \
+  -only-testing:TextWardenTests/WritingProviderTests/testLiveLoopbackWriting
+```
+
+The test exercises model discovery, generation, structured review, Quick Rewrite, both Compose modes, token accounting and the automatic review cooldown. Inspect the synthetic outputs in the test attachment for changes in meaning.
+
 ## Clean Builds
 
 ```bash
