@@ -163,8 +163,19 @@ jobs:
         with:
           persist-credentials: false
 
+      # Homebrew builds Pandoc and its Haskell dependencies from source on Intel.
       - name: Install Help Book tools
-        run: brew install pandoc
+        working-directory: ${{ runner.temp }}
+        run: |
+          version=3.14
+          sha256=891708579061e7b1c1a6ce0df30ebb3cb2b6d0ca045ed3c8554ab830c1e0c270
+          curl --fail --silent --show-error --location --retry 3 --output pandoc.zip \
+            "https://github.com/jgm/pandoc/releases/download/${version}/pandoc-${version}-x86_64-macOS.zip"
+          echo "${sha256}  pandoc.zip" | shasum -a 256 --check
+          bin="pandoc-${version}-x86_64/bin"
+          unzip -q pandoc.zip "$bin/pandoc"
+          "$bin/pandoc" --version
+          echo "$PWD/$bin" >> "$GITHUB_PATH"
 
       - name: Select Xcode 16.2
         run: sudo xcode-select --switch /Applications/Xcode_16.2.app
