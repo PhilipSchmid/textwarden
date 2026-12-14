@@ -24,16 +24,31 @@ function selectExample(index) {
   });
 }
 
-function showLinkedExample() {
+function showLinkedSection() {
   const target = document.getElementById(location.hash.slice(1));
-  if (target?.matches(".control-list details")) target.open = true;
+  if (target?.matches(".control-list details") && !target.open) {
+    target.open = true;
+    // Expanding the instructions can move their heading in the grid.
+    target.scrollIntoView();
+  }
   const linked = panels.indexOf(target?.closest(".gallery figure"));
-  if (linked !== -1) selectExample(linked);
+  if (linked !== -1 && panels[linked].hidden) {
+    // The browser cannot scroll to a fragment inside a hidden tab.
+    selectExample(linked);
+    tabList.scrollIntoView();
+  }
 }
 tabList.setAttribute("role", "tablist");
 selectExample(0);
-showLinkedExample();
-window.addEventListener("hashchange", showLinkedExample);
+showLinkedSection();
+window.addEventListener("hashchange", showLinkedSection);
+// Following the same link again after closing a question won't fire hashchange.
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener("click", event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (link.hash === location.hash) showLinkedSection();
+  });
+});
 
 const viewer = document.querySelector(".viewer");
 const viewerImage = viewer.querySelector(".viewer-image");

@@ -43,7 +43,7 @@
         "@id": "https://textwarden.io/#app",
         "name": "TextWarden",
         "url": "https://textwarden.io/",
-        "description": "Open-source grammar and spelling checker for Mac. Harper checks English offline. An optional local LanguageTool server adds multilingual proofreading.",
+        "description": "Open-source grammar and spelling checker for Mac. Harper checks English offline. An optional local LanguageTool server adds multilingual proofreading. Writing tools support Apple Intelligence, Ollama, hosted providers and OpenAI-compatible servers.",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "macOS 14 or later",
         "processorRequirements": "Intel or Apple silicon",
@@ -51,7 +51,7 @@
         "offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD" },
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "sameAs": "https://github.com/PhilipSchmid/textwarden",
-        "softwareHelp": { "@type": "WebPage", "url": "https://textwarden.io/get-started/" },
+        "softwareHelp": { "@type": "WebPage", "url": "https://textwarden.io/#install" },
         "downloadUrl": "https://github.com/PhilipSchmid/textwarden/releases/latest",
         "screenshot": "https://textwarden.io/screenshots/mail-underline.webp"
       }
@@ -82,6 +82,8 @@
       <nav aria-label="Main navigation">
         <a href="#features">Features</a>
         <a href="#privacy">Privacy</a>
+        <a href="#faq">FAQ</a>
+        <a href="#download">Getting started</a>
         <a class="github" href="https://github.com/PhilipSchmid/textwarden"><svg aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
       </nav>
     </div>
@@ -99,7 +101,7 @@
             <a class="download" href="https://github.com/PhilipSchmid/textwarden/releases/latest"><img src="site/download-macos-button.png" width="388" height="131" alt="Download TextWarden for macOS"></a>
             <a class="explore" href="#features"><svg aria-hidden="true"><use href="#i-play"/></svg>See it in action</a>
           </div>
-          <p class="compatibility">macOS 14+ <span>·</span> Intel &amp; Apple silicon <span>·</span> <a href="get-started/">Setup guide</a></p>
+          <p class="compatibility">macOS 14+ <span>·</span> Intel &amp; Apple silicon</p>
         </div>
 
         <figure class="hero-example">
@@ -116,7 +118,7 @@
       <ul class="wrap" role="list" aria-label="TextWarden at a glance">
         <li>
           <svg aria-hidden="true"><use href="#i-shield"/></svg>
-          <div><strong>Private proofreading</strong><p>Harper and a local LanguageTool server both check your draft on your Mac, even without internet access.</p></div>
+          <div><strong>Private proofreading</strong><p>English checks run offline. <a href="#privacy">See what leaves your Mac</a> if you choose a remote service.</p></div>
         </li>
         <li>
           <svg aria-hidden="true"><use href="#i-code"/></svg>
@@ -132,7 +134,7 @@
     <section class="wrap showcase section" id="features" aria-labelledby="showcase-title">
       <div class="section-heading reveal">
         <div><p class="eyebrow"><span></span> Writing tools</p><h2 id="showcase-title">Proofread and <em>rewrite.</em></h2></div>
-        <p>Proofread and revise in <a href="#supported-apps">supported Mac apps</a>.</p>
+        <p>See how edits work in <a href="#supported-apps">supported Mac apps</a> and choose a <a href="#writing-providers">writing provider</a>.</p>
       </div>
       <div class="gallery reveal">
         <div id="examples" aria-label="TextWarden features"></div>
@@ -211,7 +213,7 @@
           <div class="gallery-caption">
             <h3>Turn an instruction into a draft.</h3>
             <p>Open AI Compose from the floating pill or press <kbd>Control–Option–W</kbd>. Describe what you want to write, or select a passage first and ask for a specific change.</p>
-            <p>For the ridge-walk invitation shown here, choose <strong>Casual</strong> under Style and click <strong>Generate</strong>. Apple Intelligence drafts the invitation on your Mac. Review it before inserting or copying it.</p>
+            <p>For the ridge-walk invitation shown here, choose <strong>Casual</strong> under Style and click <strong>Generate</strong>. Review the draft before inserting or copying it.</p>
           </div>
           <fieldset class="capture-choices">
             <legend>Compose step</legend>
@@ -249,6 +251,66 @@
         <article class="reveal" id="word-lists"><svg aria-hidden="true"><use href="#i-book"/></svg><h3>A dictionary that fits</h3><p>Six built-in word lists cover IT terminology, brand and company names, first names, surnames, internet abbreviations, and Gen Z slang. Switch each list on or off in Settings → Dictionary and add your own words.</p></article>
         <article class="reveal"><svg aria-hidden="true"><use href="#i-feather"/></svg><h3>Readability feedback</h3><p>Once you’ve written 30 words in English, TextWarden can score how easy the passage is to read and flag sentences that may be too complex for your audience.</p></article>
         <article class="reveal"><svg aria-hidden="true"><use href="#i-tune"/></svg><h3>Control by app and site</h3><p>Pause checks in one app, hide its underlines, or exclude a website. TextWarden keeps checking your writing elsewhere.</p></article>
+      </div>
+    </section>
+
+    <section class="wrap providers" id="writing-providers" aria-labelledby="providers-title">
+      <div class="reveal">
+        <p class="eyebrow"><span></span> AI writing tools</p>
+        <h2 id="providers-title">Choose your<br> <em>writing provider.</em></h2>
+        <p class="intro">Switch models for style suggestions, Quick Rewrite and AI Compose. TextWarden keeps your preferred writing style.</p>
+      </div>
+      <fieldset class="capture-choices reveal">
+        <legend>Writing Providers in Settings</legend>
+        <label><input type="radio" name="provider-step" value="settings" checked> Settings</label>
+        <label><input type="radio" name="provider-step" value="choose"> Provider list</label>
+        <label><input type="radio" name="provider-step" value="connection"> Review</label>
+        <div class="capture-variants">
+          <figure data-stage="settings">
+            <a class="capture" href="site/provider-settings.webp" title="Enlarge Active connection in Settings">
+              <span class="capture-bar"><span>Settings</span><span>Active connection</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+              <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/provider-settings-dark.webp"><img src="site/provider-settings.webp" width="1840" height="1456" loading="lazy" alt="Writing Providers in Settings shows a local Ollama model and its monthly request and token counts."></picture></span>
+            </a>
+            <figcaption>In <strong>Settings → Integrations → Writing Providers</strong>, click <strong>Change…</strong> to see the available providers.</figcaption>
+          </figure>
+          <figure data-stage="choose">
+            <a class="capture" href="site/writing-providers.webp" title="Enlarge Provider list in Settings">
+              <span class="capture-bar"><span>Settings</span><span>Provider list</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+              <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/writing-providers-dark.webp"><img src="site/writing-providers.webp" width="1840" height="1456" loading="lazy" alt="The provider list opens over the dimmed Writing Providers settings. Ollama is selected under Your server."></picture></span>
+            </a>
+            <figcaption>In Settings, <strong>Change…</strong> opens this sheet. Click a provider’s row to set it up, such as <strong>Ollama</strong> under <strong>Your server</strong>.</figcaption>
+          </figure>
+          <figure data-stage="connection">
+            <a class="capture" href="site/ollama-review.webp" title="Enlarge Review connection in Settings">
+              <span class="capture-bar"><span>Settings</span><span>Review connection</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+              <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/ollama-review-dark.webp"><img src="site/ollama-review.webp" width="1840" height="1456" loading="lazy" alt="The Ollama review sheet over Settings shows Gemma 4 E4B on this Mac and the Use provider button at the bottom right."></picture></span>
+            </a>
+            <figcaption>After choosing a model, check the server address and click <strong>Use provider</strong> to confirm the connection.</figcaption>
+          </figure>
+        </div>
+      </fieldset>
+      <div class="reveal">
+        <dl class="provider-options">
+          <div>
+            <dt>On your Mac</dt>
+            <dd>Use Apple Intelligence on a compatible Mac or run a local model like Gemma with Ollama. <a href="https://github.com/PhilipSchmid/textwarden/blob/main/docs/WRITING_PROVIDER_MODELS.md">Compare local models</a></dd>
+          </div>
+          <div>
+            <dt>With a hosted service</dt>
+            <dd>Use your API key for OpenAI, Anthropic, xAI or OpenRouter, even on an Intel Mac. The service may charge for requests.</dd>
+          </div>
+          <div>
+            <dt>On your own server</dt>
+            <dd>Enter the address of an OpenAI-compatible server such as vLLM, then choose a model.</dd>
+          </div>
+        </dl>
+        <div class="control-list provider-setup">
+          <details id="provider-setup">
+            <summary>Set up a provider</summary>
+            <p>Open <strong>Settings → Integrations → Writing Providers → Change…</strong> and choose a service. For Ollama, install a model on your Mac, start Ollama and choose <strong>Browse models</strong>. For a hosted service, enter your API key.</p>
+            <p>Select a model, review where your text will go and click <strong>Use provider</strong>. For style suggestions, run <strong>Test style review</strong>, then enable suggestions in <strong>Style &amp; Readability</strong>. Hosted services may charge for tests. <a href="https://github.com/PhilipSchmid/textwarden/blob/main/docs/WRITING_PROVIDERS.md">Provider guide</a></p>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -293,9 +355,9 @@
             </a>
           </div>
         </details>
-        <details name="tool-controls">
+        <details name="tool-controls" id="display-language">
           <summary>Display language</summary>
-          <div class="control-detail" id="display-language">
+          <div class="control-detail">
             <p>Choose from 28 interface languages during setup or in <strong>Settings → General → Display language</strong>. The menus, Sketch Pad, Help and browser extension follow your choice. You can select a different language for proofreading.</p>
             <p>Arabic, Bengali, Brazilian Portuguese, Dutch, Egyptian Arabic, English, European Portuguese, Filipino, French, German, Hausa, Hindi, Indonesian, Italian, Japanese, Malay, Marathi, Nigerian Pidgin, Persian, Russian, Simplified Chinese, Spanish, Swahili, Telugu, Thai, Ukrainian, Urdu, and Vietnamese.</p>
           </div>
@@ -359,41 +421,79 @@
     </section>
 
     <section class="privacy section" id="privacy" aria-labelledby="privacy-title">
-      <div class="wrap privacy-layout">
-        <div class="reveal"><p class="eyebrow"><span></span> Privacy by design</p><h2 id="privacy-title">Your words stay<br><em>on your Mac.</em></h2><p class="privacy-intro">Harper, a local LanguageTool server and Apple Intelligence process your writing on-device. You can keep proofreading with Wi-Fi switched off.</p></div>
-        <dl class="privacy-details">
-          <div class="reveal"><dt>Where does my text go?</dt><dd>Harper checks text inside TextWarden. With LanguageTool, the server you choose receives the text. Use localhost to keep checks on your Mac. Choosing a remote server sends the text to that server.</dd></div>
-          <div class="reveal"><dt>Optional AI stays local too</dt><dd>Style suggestions, rewrites, and composition use Apple Intelligence on a compatible M-series Mac with macOS 26 or later. These tools are off by default.</dd></div>
-          <div class="reveal" id="support">
-            <dt>Open code, no tracking</dt>
-            <dd>No account, subscription, or telemetry. Your dictionary and writing statistics stay on your device. Read the <a href="https://github.com/PhilipSchmid/textwarden">source code on GitHub</a> under the Apache 2.0 license.</dd>
-            <dd class="project-support">
-              <p>If TextWarden helps you write, you can support its development.</p>
-              <a class="coffee" href="https://buymeacoffee.com/textwarden"><img src="site/bmc-button-black.png" width="1090" height="306" loading="lazy" alt="Support TextWarden on Buy Me a Coffee"></a>
-            </dd>
+      <div class="wrap help-layout">
+        <div class="reveal">
+          <p class="eyebrow"><span></span> Privacy</p>
+          <h2 id="privacy-title">Private <em>by default.</em></h2>
+          <p class="intro">Your writing stays on your Mac unless you choose a remote service. That service receives the text it checks.</p>
+          <p>TextWarden is <a href="https://github.com/PhilipSchmid/textwarden">open source</a>. It sends no telemetry, usage statistics or automatic crash reports.</p>
+        </div>
+        <dl class="privacy-options reveal">
+          <div>
+            <dt>Grammar and spelling</dt>
+            <dd>Harper checks English offline. LanguageTool can also run on your Mac. If you choose a remote LanguageTool server in <strong>Settings → Grammar</strong>, it receives the text being checked as you type.</dd>
+          </div>
+          <div>
+            <dt>AI writing tools</dt>
+            <dd>Apple Intelligence and local Ollama models run on your Mac. With a cloud provider like OpenAI, Quick Rewrite sends your selection. AI Compose sends your instructions and any selected text.</dd>
+            <dd>A style check without a selection can send the <strong>whole document</strong>. Automatic review sends edited paragraphs to your provider only if you turn it on. The provider decides how long it keeps your text.</dd>
+          </div>
+          <div>
+            <dt>Updates and diagnostics</dt>
+            <dd>Update checks contact GitHub without sending your writing. Logs can include text you typed. They stay on your Mac unless you share them.</dd>
           </div>
         </dl>
       </div>
     </section>
 
+    <section class="wrap help-layout section" id="faq" aria-labelledby="faq-title">
+      <h2 class="reveal" id="faq-title">Common <em>questions.</em></h2>
+      <div class="control-list faq-list reveal">
+        <details id="writing-cost">
+          <summary>Is TextWarden free?</summary>
+          <p>Yes. You can proofread without an account or subscription. Apple Intelligence and local Ollama models have no per-request fees. Hosted providers may <a href="https://github.com/PhilipSchmid/textwarden/blob/main/docs/WRITING_PROVIDERS.md">charge for AI requests</a>.</p>
+        </details>
+        <details id="ai-requirements">
+          <summary>Do I need Apple Intelligence?</summary>
+          <p>No. Grammar and spelling work without AI. For rewrites, drafting and style suggestions, you can <a href="#provider-setup">set up another provider</a> on Intel and Apple silicon Macs. Apple Intelligence requires a compatible Mac running macOS 26 or later.</p>
+        </details>
+        <details id="languages">
+          <summary>Can I check other languages?</summary>
+          <p>Yes. <a href="#grammar-engine">Set up LanguageTool</a> for German, French, Spanish and more. Choose your writing language in <strong>Settings → Grammar</strong>. The app’s display language is a separate setting.</p>
+        </details>
+        <details id="browsers">
+          <summary>How do I check text in my browser?</summary>
+          <p>Open <strong>Settings → Browser Extensions</strong>, install the <a href="https://github.com/PhilipSchmid/textwarden/blob/main/BrowserExtension/README.md">extension for your browser</a> and click the feather in the toolbar. It works in ordinary text fields and simple editors. Google Docs isn’t supported.</p>
+        </details>
+        <details id="missing-suggestions">
+          <summary>Why don’t I see suggestions?</summary>
+          <p>Check that TextWarden is running in the menu bar and the app isn’t paused in <strong>Settings → Applications</strong>. Some editors only show suggestions in the floating pill. If it’s missing too, <a href="https://github.com/PhilipSchmid/textwarden/blob/main/TROUBLESHOOTING.md">check permissions and app support</a>.</p>
+        </details>
+      </div>
+    </section>
+
     <section class="install wrap section" id="download" aria-labelledby="download-title">
       <img class="install-mascot" src="site/mascot.svg" width="80" height="80" loading="lazy" alt="">
-      <h2 id="download-title">Download <em>TextWarden.</em></h2>
-      <p>Check English for free with Harper, or <a href="#grammar-engine">choose LanguageTool</a> for multilingual proofreading on your Mac.</p>
+      <h2 id="download-title">Get started with <em>TextWarden.</em></h2>
       <a class="download" href="https://github.com/PhilipSchmid/textwarden/releases/latest"><img src="site/download-macos-button.png" width="388" height="131" alt="Download TextWarden for macOS"></a>
-      <p class="compatibility">Exclusively for macOS 14 or later</p>
-      <p class="install-help"><a href="get-started/">Follow the Mac installation guide</a> to grant Accessibility permission and try your first correction. In Settings → About, check for updates manually or turn on automatic daily checks.</p>
+      <p class="compatibility">macOS 14+ <span>·</span> Intel &amp; Apple silicon</p>
+      <ol class="install-steps" id="install" role="list">
+        <li><strong>Install the app</strong><p>Download the <code>.dmg</code> from the latest release. Open it, drag TextWarden to Applications and launch it.</p></li>
+        <li><strong>Allow Accessibility access</strong><p>In System Settings → Privacy &amp; Security → Accessibility, enable TextWarden so it can read and correct text in other apps.</p></li>
+        <li id="first-correction"><strong>Try a correction</strong><p>In Mail, type “We should of sent the update.” Hover over the underline and choose <strong>should have</strong>.</p></li>
+      </ol>
     </section>
   </main>
 
   <footer class="wrap footer">
     <a class="brand" href="#top"><img src="site/mascot.svg" width="32" height="32" loading="lazy" alt="">TextWarden</a>
     <nav aria-label="Project links">
-      <a href="get-started/">Getting started</a>
+      <a href="#download">Getting started</a>
       <a href="#supported-apps">Supported apps</a>
       <a href="https://github.com/PhilipSchmid/textwarden/releases">Releases</a>
       <a href="https://github.com/PhilipSchmid/textwarden/discussions">Community</a>
     </nav>
+    <a id="support" class="coffee" href="https://buymeacoffee.com/textwarden"><img src="site/bmc-button-black.png" width="1090" height="306" loading="lazy" alt="Support TextWarden on Buy Me a Coffee"></a>
   </footer>
 </body>
 </html>
