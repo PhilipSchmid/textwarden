@@ -17,6 +17,19 @@ An explicit style check reviews the selection in a supported editor or the whole
 
 External background review is off by default. Enabling it authorizes sending an edited paragraph from eligible apps and sites after 15 seconds idle and 20 changed words. Automatic requests are at least five minutes apart, with a maximum of five per day. The initial monthly allowance is US$10 across manual and automatic calls. A paid manual request needs confirmation if it exceeds the allowance, its model price is unknown, or earlier unpriced usage leaves the remaining balance uncertain. Automatic requests stop when their estimated maximum cannot fit. Usage is stored locally as aggregate counts and costs. Interrupted requests can still be charged and retain their reserved estimate. The provider’s invoice determines actual charges. **Check OpenRouter key limit** retrieves the remaining per-key credit directly from OpenRouter without sending writing or generating tokens. [OpenRouter credit limits](https://openrouter.ai/docs/api/reference/limits)
 
+## What the usage numbers mean
+
+**Settings → Integrations → Writing Providers → Monthly usage** shows this Mac’s activity for the current month. Expand **Usage by model** to see manual and automatic requests and the input and output tokens the provider returned. A request counts as soon as TextWarden reserves it. A missing token count adds nothing to the total, even if the provider processed the request.
+
+| Connection | How TextWarden accounts for it |
+| --- | --- |
+| Ollama on this Mac | Local requests cost $0. The allowance controls stay hidden. Switching to a local model keeps the saved limit and this month’s charges from other providers. |
+| OpenRouter | TextWarden uses the cost from the generation response when available. With your own upstream key it also needs the upstream inference cost. If the cost is incomplete, TextWarden estimates using the routing price ceilings. |
+| OpenAI, Anthropic and xAI | For models with rates built into TextWarden, the estimate is input tokens times the input rate plus output tokens times the output rate. Rates are in dollars per million tokens, so the sum is divided by one million. |
+| Unpriced models and servers | TextWarden marks the cost as unpriced. A request requires confirmation and automatic review is unavailable. |
+
+TextWarden reserves an estimated maximum before sending a priced request. A reported cost replaces the estimate. If a response lacks both a usable cost and the counts needed for an estimate, the reservation remains. This can also happen on a timeout. TextWarden doesn’t download invoices or refresh its built-in prices from billing APIs. Discounts, caching and price changes can affect the actual bill.
+
 ## Style and creativity
 
 Compose starts with the saved style. Choosing another style in the panel affects that request. An explicit instruction such as “write casually” takes priority over the default. Quick Rewrite and style review use the saved style. Review the result, especially when it contains promises, conditions or deadlines.

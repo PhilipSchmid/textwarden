@@ -275,7 +275,7 @@ struct WritingProviderSetup: View {
                 Text(draft.provider == .apple ? DisplayLanguage.text("Apple Intelligence uses the system model for style review, Quick Rewrite and AI Compose.") :
                     DisplayLanguage.text("Quick Rewrite sends your selection. Compose sends the instruction and any selection. A style review can send the current editor text. Your provider may retain requests."))
                 if draft.isLocalOllama {
-                    Text("Local Ollama requests count toward usage and cost $0. The allowance applies to paid providers.")
+                    Text("Local Ollama requests count toward usage and cost $0.")
                 } else if draft.provider != .apple {
                     Text("Monthly allowance: \(settings.limit.formatted(.currency(code: "USD")))").font(.headline)
                 }

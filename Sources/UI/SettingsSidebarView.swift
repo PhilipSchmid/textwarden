@@ -15,7 +15,7 @@ struct PreferencesView: View {
 
     private var resultGroups: [(page: SettingsTab, items: [SettingsSearchItem])] {
         guard searching else { return [] }
-        let entries = SettingsSearchItem.catalog(preferences: preferences, words: vocabulary.dictionaryWords(including: preferences))
+        let entries = SettingsSearchItem.catalog(preferences: preferences, words: vocabulary.dictionaryWords(including: preferences), writing: WritingSettings.shared.connection)
         let matches = SettingsSearchItem.matches(entries + installedApps, query: controller.query, locale: locale)
         let grouped = Dictionary(grouping: matches, by: \.page)
         var seen = Set<SettingsTab>()

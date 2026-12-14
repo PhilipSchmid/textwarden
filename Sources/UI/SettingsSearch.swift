@@ -71,7 +71,7 @@ struct SettingsSearchItem: Identifiable, Hashable {
     }
 
     @MainActor
-    static func catalog(preferences: UserPreferences, words: Set<String>) -> [Self] {
+    static func catalog(preferences: UserPreferences, words: Set<String>, writing: WritingConnection) -> [Self] {
         let languageTool = preferences.selectedGrammarEngine == .languageTool
         let engineRequired = languageTool ? nil : "Grammar engine"
         let punctuationRequired = languageTool ? "Grammar engine" : (preferences.enabledCategories.contains("Punctuation") ? nil : "Punctuation")
@@ -137,7 +137,7 @@ struct SettingsSearchItem: Identifiable, Hashable {
             .init(.style, "Readability", "Target Audience", UserPreferences.targetAudienceOptions.joined(separator: " "), prerequisite: readabilityRequired),
             .init(.style, "Readability", "Show complexity underlines", "violet dashed sentences", prerequisite: readabilityRequired),
             .init(.writingProviders, "Connection", "Writing provider", "Apple Intelligence Foundation Models status OpenAI Anthropic Claude xAI Grok OpenRouter Ollama vLLM local server API key model"),
-            .init(.writingProviders, "Usage", "Monthly allowance", "budget cost spending tokens automatic review"),
+            .init(.writingProviders, "Usage", writing.isLocalOllama ? "Monthly usage" : "Monthly allowance", "budget cost spending tokens automatic review"),
             .init(.style, "AI Style Suggestions", "Enable AI Style Suggestions", "Apple Intelligence AI Compose"),
             .init(.style, "AI Style Suggestions", "Writing style", UserPreferences.writingStyles.joined(separator: " "), prerequisite: styleRequired),
             .init(.style, "AI Style Suggestions", "Creativity", "Consistent Balanced Creative temperature", prerequisite: styleRequired),

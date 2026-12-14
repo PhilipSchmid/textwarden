@@ -12,6 +12,11 @@ struct WritingUsage: Codable {
     var reported = 0.0
     var estimated = 0.0
     var unknown = 0
+
+    /// A remote Ollama server can share a model name with a local installation.
+    var showsCostDetails: Bool {
+        provider != .ollama || reported > 0 || estimated > 0 || unknown > 0
+    }
 }
 
 struct WritingMeter {

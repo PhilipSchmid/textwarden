@@ -149,48 +149,61 @@ struct WritingProviderSettings: View {
 
     private var monthlyUsage: some View {
         Section {
-            HStack(alignment: .firstTextBaseline) {
-                Text(spent.formatted(.currency(code: "USD"))).font(.title2.weight(.semibold)).monospacedDigit()
-                if current.provider != .apple {
-                    Text("of \(settings.limit.formatted(.currency(code: "USD")))").foregroundStyle(.secondary)
+            if current.isLocalOllama {
+                if spent > 0 {
+                    LabeledContent("Other providers this month", value: spent.formatted(.currency(code: "USD").precision(.fractionLength(4))))
                 }
-                Spacer()
-            }
-            if current.provider != .apple {
-                ProgressView(value: settings.limit > 0 ? min(1, spent / settings.limit) : (spent > 0 ? 1 : 0))
-                    .accessibilityLabel("Monthly allowance used")
-                LabeledContent("Monthly allowance (USD)") {
-                    TextField("Allowance", value: Binding(get: { settings.limit }, set: settings.setLimit), format: .currency(code: "USD"))
-                        .labelsHidden().textFieldStyle(.roundedBorder)
-                        .multilineTextAlignment(.trailing).monospacedDigit().frame(width: 112)
-                        .accessibilityLabel("Monthly allowance in US dollars")
-                }.settingAnchor("Monthly allowance")
-            }
-            if settings.usage.isEmpty {
-                Text("No writing requests recorded this month.").foregroundStyle(.secondary).font(.callout)
             } else {
-                DisclosureGroup("Usage by model", isExpanded: $details) {
-                    ForEach(Array(settings.usage.enumerated()), id: \.offset) { _, row in
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text("\(row.provider.title) · \(row.model)").font(.headline)
-                            if row.automatic {
-                                Text("\(row.calls) automatic requests · \(row.inputTokens) input / \(row.outputTokens) output tokens")
-                            } else {
-                                Text("\(row.calls) manual requests · \(row.inputTokens) input / \(row.outputTokens) output tokens")
-                            }
-                            Text("\(row.reported.formatted(.currency(code: "USD").precision(.fractionLength(4)))) reported · \(row.estimated.formatted(.currency(code: "USD").precision(.fractionLength(4)))) estimated · \(row.unknown) unpriced")
-                        }.font(.callout).monospacedDigit().padding(.vertical, 3)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(spent.formatted(.currency(code: "USD"))).font(.title2.weight(.semibold)).monospacedDigit()
+                    if current.provider != .apple {
+                        Text("of \(settings.limit.formatted(.currency(code: "USD")))").foregroundStyle(.secondary)
                     }
+                    Spacer()
+                }
+                if current.provider != .apple {
+                    ProgressView(value: settings.limit > 0 ? min(1, spent / settings.limit) : (spent > 0 ? 1 : 0))
+                        .accessibilityLabel("Monthly allowance used")
+                    LabeledContent("Monthly allowance (USD)") {
+                        TextField("Allowance", value: Binding(get: { settings.limit }, set: settings.setLimit), format: .currency(code: "USD"))
+                            .labelsHidden().textFieldStyle(.roundedBorder)
+                            .multilineTextAlignment(.trailing).monospacedDigit().frame(width: 112)
+                            .accessibilityLabel("Monthly allowance in US dollars")
+                    }.settingAnchor("Monthly allowance")
                 }
             }
+            usageByModel.settingAnchor("Monthly usage")
             if !settings.status.isEmpty { Text(settings.status).font(.callout) }
         } header: {
             Text(current.provider == .apple ? DisplayLanguage.text("Other providers this month") : DisplayLanguage.text("Monthly usage"))
         } footer: {
             if current.isLocalOllama {
-                Text("Local Ollama requests count toward usage and cost $0. The allowance applies to paid providers.")
+                Text("Local Ollama requests count toward usage and cost $0.")
             } else {
                 Text("Includes reported and estimated charges. Unpriced requests can increase your provider bill.")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var usageByModel: some View {
+        if settings.usage.isEmpty {
+            Text("No writing requests recorded this month.").foregroundStyle(.secondary).font(.callout)
+        } else {
+            DisclosureGroup("Usage by model", isExpanded: $details) {
+                ForEach(Array(settings.usage.enumerated()), id: \.offset) { _, row in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("\(row.provider.title) · \(row.model)").font(.headline)
+                        if row.automatic {
+                            Text("\(row.calls) automatic requests · \(row.inputTokens) input / \(row.outputTokens) output tokens")
+                        } else {
+                            Text("\(row.calls) manual requests · \(row.inputTokens) input / \(row.outputTokens) output tokens")
+                        }
+                        if row.showsCostDetails {
+                            Text("\(row.reported.formatted(.currency(code: "USD").precision(.fractionLength(4)))) reported · \(row.estimated.formatted(.currency(code: "USD").precision(.fractionLength(4)))) estimated · \(row.unknown) unpriced")
+                        }
+                    }.font(.callout).monospacedDigit().padding(.vertical, 3)
+                }
             }
         }
     }
