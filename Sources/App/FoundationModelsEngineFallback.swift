@@ -1,5 +1,5 @@
 // FoundationModelsEngineFallback.swift
-// Builds the non-AI app features when the Foundation Models SDK is unavailable.
+// Keep external writing providers available without the Foundation Models SDK.
 
 import Combine
 import Foundation
@@ -34,6 +34,7 @@ import Foundation
             originalText _: String,
             previousSuggestion _: StyleSuggestionModel,
             style _: WritingStyle,
+            temperaturePreset _: StyleTemperaturePreset = .balanced,
             customVocabulary _: [String] = []
         ) async throws -> StyleSuggestionModel? {
             throw FoundationModelsError.notAvailable(status)
@@ -43,6 +44,7 @@ import Foundation
             instruction _: String,
             context _: GenerationContext,
             style _: WritingStyle,
+            preset _: StyleTemperaturePreset = .balanced,
             variationSeed _: UInt64? = nil
         ) async throws -> String {
             throw FoundationModelsError.notAvailable(status)
