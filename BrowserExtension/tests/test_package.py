@@ -171,6 +171,7 @@ class PackageTests(unittest.TestCase):
             info = plistlib.loads((root / 'SafariInfo.plist').read_bytes())
             self.assertEqual({p.relative_to(root / 'resources').as_posix() for p in (root / 'resources').rglob('*') if p.is_file()}, set(extension.FILES))
             self.assertEqual(manifest['version'], '0.6.0.40')
+            self.assertEqual(info['CFBundleIdentifier'], '$(PRODUCT_BUNDLE_IDENTIFIER)')
             self.assertEqual(info['CFBundleShortVersionString'], '0.6.0')
             self.assertEqual(info['CFBundleVersion'], '40')
             self.assertEqual(manifest['name'], 'TextWarden')

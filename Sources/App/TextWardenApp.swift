@@ -52,6 +52,7 @@ struct TextWardenApp: App {
                 Button(DisplayLanguage.formatted("Check for Updates...")) {
                     UpdaterViewModel.shared.checkForUpdates()
                 }
+                .disabled(BuildInfo.isDevelopment)
             }
 
             CommandGroup(replacing: .help) {

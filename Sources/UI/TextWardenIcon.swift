@@ -6,8 +6,14 @@
 //
 
 import Cocoa
+import SwiftUI
 
 enum TextWardenIcon {
+    /// Use the bundle icon in Dev so the ribbon matches Finder and System Settings.
+    @MainActor static let logo = BuildInfo.isDevelopment
+        ? Image(nsImage: NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath))
+        : Image("TextWardenLogo")
+
     /// A template lets macOS supply the right contrast, including when the menu is open.
     static func create(size: NSSize = NSSize(width: 22, height: 22)) -> NSImage {
         create(size: size, paused: false)

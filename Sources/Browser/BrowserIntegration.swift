@@ -111,7 +111,8 @@ final class BrowserIntegration: ObservableObject {
     }()
 
     func start() {
-        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        // Browser manifests and sockets belong to the installed release.
+        guard !BuildInfo.isDevelopment, ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         if browserDiscovery == nil {
             let center = NSWorkspace.shared.notificationCenter
             browserDiscovery = center.publisher(for: NSWorkspace.didLaunchApplicationNotification)

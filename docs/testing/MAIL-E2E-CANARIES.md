@@ -10,7 +10,7 @@ The oracle is dormant unless the environment flag is present when TextWarden lau
 make build
 make install
 make kill
-open --env TEXTWARDEN_E2E_STATE=1 /Applications/TextWarden.app
+open --env TEXTWARDEN_E2E_STATE=1 "/Applications/TextWarden Dev.app"
 
 python3 Scripts/e2e-state.py check
 python3 Scripts/e2e-state.py show

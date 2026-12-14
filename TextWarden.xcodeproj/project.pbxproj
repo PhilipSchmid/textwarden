@@ -446,7 +446,7 @@
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TextWarden.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TextWarden";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/$(TW_APP_NAME).app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/$(TW_APP_NAME)";
 			};
 			name = Debug;
 		};
@@ -470,7 +470,7 @@
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/TextWarden.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/TextWarden";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/$(TW_APP_NAME).app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/$(TW_APP_NAME)";
 			};
 			name = Release;
 		};
@@ -481,6 +481,9 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				TW_APP_ID = io.textwarden.TextWarden.Dev;
+				TW_APP_NAME = "TextWarden Dev";
+				TW_APP_ICON = textwarden_dev;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
@@ -545,6 +548,9 @@
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				TW_APP_ID = io.textwarden.TextWarden.Dev;
+				TW_APP_NAME = "TextWarden Dev";
+				TW_APP_ICON = textwarden_dev;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
@@ -597,7 +603,9 @@
 		E8AC08262EC11FBD008E37E6 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = textwarden_logo;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "$(TW_APP_ICON)";
+				EXCLUDED_SOURCE_FILE_NAMES = "$(inherited) $(TW_EXCLUDED_ICON)";
+				TW_EXCLUDED_ICON = textwarden_logo.icon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_ENTITLEMENTS = TextWarden.entitlements;
@@ -633,8 +641,9 @@
 					"-framework",
 					SystemConfiguration,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = io.textwarden.TextWarden;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TW_APP_ID)";
+				PRODUCT_MODULE_NAME = TextWarden;
+				PRODUCT_NAME = "$(TW_APP_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -653,7 +662,9 @@
 		E8AC08272EC11FBD008E37E6 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = textwarden_logo;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "$(TW_APP_ICON)";
+				EXCLUDED_SOURCE_FILE_NAMES = "$(inherited) $(TW_EXCLUDED_ICON)";
+				TW_EXCLUDED_ICON = textwarden_logo.icon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_ENTITLEMENTS = TextWarden.entitlements;
@@ -689,8 +700,9 @@
 					"-framework",
 					SystemConfiguration,
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = io.textwarden.TextWarden;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TW_APP_ID)";
+				PRODUCT_MODULE_NAME = TextWarden;
+				PRODUCT_NAME = "$(TW_APP_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
@@ -706,8 +718,8 @@
 			};
 			name = Release;
 		};
-		AABBCCDDEEFF001122330028 = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_ENTITLEMENTS = SafariExtension/TextWardenBrowserExtension.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = KSW8RTNTKJ; ENABLE_APP_SANDBOX = YES; ENABLE_HARDENED_RUNTIME = YES; ENABLE_USER_SCRIPT_SANDBOXING = NO; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = "$(DERIVED_FILE_DIR)/SafariInfo.plist"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"; MACOSX_DEPLOYMENT_TARGET = 14.0; PRODUCT_BUNDLE_IDENTIFIER = io.textwarden.TextWarden.BrowserExtension; PRODUCT_NAME = TextWardenBrowserExtension; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; SWIFT_EMIT_LOC_STRINGS = NO;}; name = Debug; };
-		AABBCCDDEEFF001122330029 = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_ENTITLEMENTS = SafariExtension/TextWardenBrowserExtension.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = KSW8RTNTKJ; ENABLE_APP_SANDBOX = YES; ENABLE_HARDENED_RUNTIME = YES; ENABLE_USER_SCRIPT_SANDBOXING = NO; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = "$(DERIVED_FILE_DIR)/SafariInfo.plist"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"; MACOSX_DEPLOYMENT_TARGET = 14.0; PRODUCT_BUNDLE_IDENTIFIER = io.textwarden.TextWarden.BrowserExtension; PRODUCT_NAME = TextWardenBrowserExtension; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; SWIFT_EMIT_LOC_STRINGS = NO;}; name = Release; };
+		AABBCCDDEEFF001122330028 = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_ENTITLEMENTS = SafariExtension/TextWardenBrowserExtension.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = KSW8RTNTKJ; ENABLE_APP_SANDBOX = YES; ENABLE_HARDENED_RUNTIME = YES; ENABLE_USER_SCRIPT_SANDBOXING = NO; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = "$(DERIVED_FILE_DIR)/SafariInfo.plist"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"; MACOSX_DEPLOYMENT_TARGET = 14.0; PRODUCT_BUNDLE_IDENTIFIER = "$(TW_APP_ID).BrowserExtension"; PRODUCT_NAME = TextWardenBrowserExtension; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; SWIFT_EMIT_LOC_STRINGS = NO;}; name = Debug; };
+		AABBCCDDEEFF001122330029 = {isa = XCBuildConfiguration; buildSettings = {APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_ENTITLEMENTS = SafariExtension/TextWardenBrowserExtension.entitlements; CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = KSW8RTNTKJ; ENABLE_APP_SANDBOX = YES; ENABLE_HARDENED_RUNTIME = YES; ENABLE_USER_SCRIPT_SANDBOXING = NO; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = "$(DERIVED_FILE_DIR)/SafariInfo.plist"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"; MACOSX_DEPLOYMENT_TARGET = 14.0; PRODUCT_BUNDLE_IDENTIFIER = "$(TW_APP_ID).BrowserExtension"; PRODUCT_NAME = TextWardenBrowserExtension; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; SWIFT_EMIT_LOC_STRINGS = NO;}; name = Release; };
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */

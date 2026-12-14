@@ -67,6 +67,7 @@ final class UpdaterViewModel: ObservableObject {
     /// User preference for automatic update checks (synced with Sparkle)
     @Published var automaticallyChecksForUpdates: Bool = false {
         didSet {
+            guard !BuildInfo.isDevelopment else { return }
             // Sync with Sparkle - this enables/disables the 24h automatic checks
             updaterController.updater.automaticallyChecksForUpdates = automaticallyChecksForUpdates
             Logger.info("Auto update check preference changed to: \(automaticallyChecksForUpdates)", category: Logger.lifecycle)
@@ -74,7 +75,7 @@ final class UpdaterViewModel: ObservableObject {
     }
 
     /// User preference for receiving experimental updates
-    @Published var includeExperimentalUpdates: Bool {
+    @Published var includeExperimentalUpdates: Bool = false {
         didSet {
             updaterDelegate.includeExperimentalUpdates = includeExperimentalUpdates
             UserDefaults.standard.set(includeExperimentalUpdates, forKey: "TWIncludeExperimentalUpdates")
@@ -126,14 +127,14 @@ final class UpdaterViewModel: ObservableObject {
         let delegate = UpdaterDelegate()
         updaterDelegate = delegate
 
-        // Initialize updater with startingUpdater: true
-        // This lets Sparkle manage its own lifecycle and prevents multiple window issues
-        // Only pass updaterDelegate for experimental channel; no userDriverDelegate needed
+        // Only distribution builds may consume the production appcast.
         updaterController = SPUStandardUpdaterController(
-            startingUpdater: true,
+            startingUpdater: !BuildInfo.isDevelopment,
             updaterDelegate: delegate,
             userDriverDelegate: nil
         )
+
+        guard !BuildInfo.isDevelopment else { return }
 
         // Check if this is first launch - default to disabled
         // Sparkle persists this in SUEnableAutomaticChecks
@@ -195,6 +196,7 @@ final class UpdaterViewModel: ObservableObject {
 
     /// Check for updates manually (shows UI)
     func checkForUpdates() {
+        guard !BuildInfo.isDevelopment else { return }
         // Prevent duplicate checks if one is already in progress
         guard !isUpdateCheckInProgress else {
             Logger.debug("Skipping manual update check - check already in progress", category: Logger.lifecycle)
@@ -212,6 +214,7 @@ final class UpdaterViewModel: ObservableObject {
     /// Only shows UI if an update is found
     /// Note: Prefer letting Sparkle handle automatic checks via automaticallyChecksForUpdates
     func checkForUpdatesInBackground() {
+        guard !BuildInfo.isDevelopment else { return }
         // Prevent duplicate checks if one is already in progress
         // Note: Sparkle also checks sessionInProgress internally
         guard !isUpdateCheckInProgress else {

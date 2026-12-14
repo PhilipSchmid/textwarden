@@ -32,7 +32,7 @@ class CustomVocabulary: ObservableObject {
             baseURL = FileManager.default.temporaryDirectory
         }
 
-        let textWardenDir = baseURL.appendingPathComponent("TextWarden")
+        let textWardenDir = baseURL.appendingPathComponent(BuildInfo.appName)
 
         try? FileManager.default.createDirectory(
             at: textWardenDir,

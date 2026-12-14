@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <g transform="translate(763 833) rotate(-31) scale(1.17)">
+    <path fill="#A43E22" d="M-570-80H570V80H-570Z"/>
+    <path fill="#FFF9EB" fill-rule="evenodd" d="
+      M-159-52H-117C-82-52-62-33-62 0S-82 52-117 52H-159Z
+      M-131-29V29H-118C-99 29-91 18-91 0S-99-29-118-29Z
+      M-45-52H32V-29H-17V-12H27V10H-17V29H33V52H-45Z
+      M45-52H76L101 22L126-52H157L119 52H83Z"/>
+  </g>
+</svg>

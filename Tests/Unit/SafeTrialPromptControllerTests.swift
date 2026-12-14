@@ -9,16 +9,19 @@ import XCTest
 
 @MainActor
 final class SafeTrialPromptControllerTests: XCTestCase {
-    private let textWardenBundleID = "io.textwarden.TextWarden"
     private let screenFrame = NSRect(x: 0, y: 0, width: 1512, height: 982)
     private let visibleFrame = NSRect(x: 0, y: 0, width: 1512, height: 956)
 
     func testTextWardenIsKnownButDisabledForExternalMonitoring() {
         let registry = AppRegistry.shared
 
-        XCTAssertTrue(registry.hasConfiguration(for: textWardenBundleID))
-        XCTAssertFalse(registry.configuration(for: textWardenBundleID).features.visualUnderlinesEnabled)
-        XCTAssertFalse(UserPreferences.shared.isEnabled(for: textWardenBundleID))
+        for id in ["io.textwarden.TextWarden", "io.textwarden.TextWarden.Dev"] {
+            XCTAssertTrue(BuildInfo.isTextWarden(id))
+            XCTAssertTrue(registry.hasConfiguration(for: id))
+            XCTAssertFalse(registry.configuration(for: id).features.visualUnderlinesEnabled)
+            XCTAssertFalse(UserPreferences.shared.isEnabled(for: id))
+        }
+        XCTAssertFalse(BuildInfo.isTextWarden("io.textwarden.TextWarden.Other"))
     }
 
     func testKnownExcludedAppsNeverRequireSafeTrial() {

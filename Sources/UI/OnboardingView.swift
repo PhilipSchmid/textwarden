@@ -60,7 +60,7 @@ struct OnboardingView: View {
                         if currentStep != .languageDetection {
                             // Header - larger on overview and sponsoring, compact on other steps
                             VStack(spacing: isLargeHeaderStep ? 12 : 8) {
-                                Image("TextWardenLogo")
+                                TextWardenIcon.logo
                                     .resizable()
                                     .scaledToFit()
                                     .frame(width: isLargeHeaderStep ? 100 : 80,
@@ -305,19 +305,22 @@ struct OnboardingView: View {
                     }
                     Spacer()
                     Toggle("", isOn: $enableAutoUpdates)
+                        .disabled(BuildInfo.isDevelopment)
                         .toggleStyle(.switch)
                         .labelsHidden()
                 }
 
-                Text("You can always check for updates manually in Settings → About.")
-                    .font(.body)
-                    .foregroundColor(.secondary)
+                if !BuildInfo.isDevelopment {
+                    Text("You can always check for updates manually in Settings → About.")
+                        .font(.body)
+                        .foregroundColor(.secondary)
+                }
             }
         }
     }
 
     @State private var enableLaunchAtLogin: Bool = false
-    @State private var enableAutoUpdates: Bool = true
+    @State private var enableAutoUpdates: Bool = !BuildInfo.isDevelopment
     @State private var enableStyleChecking: Bool = true
     @State private var enableReadability: Bool = true
 

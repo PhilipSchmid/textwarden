@@ -36,7 +36,7 @@ enum LogLevel: String, Codable, CaseIterable, Comparable {
 
 /// Centralized logging system for TextWarden
 enum Logger {
-    private static let subsystem = "io.textwarden.TextWarden"
+    private static let subsystem = Bundle.main.bundleIdentifier ?? BuildInfo.releaseID
     private static let logFileName = "textwarden.log"
     private static let maxLogFileSize = 10 * 1024 * 1024 // 10MB
     private static let maxLogFiles = 5
@@ -83,13 +83,13 @@ enum Logger {
     // MARK: - Configuration
 
     /// Default log directory following macOS best practices
-    private static var defaultLogDirectory: String {
+    static var defaultLogDirectory: String {
         let homeDir = FileManager.default.homeDirectoryForCurrentUser.path
-        return "\(homeDir)/Library/Logs/TextWarden"
+        return "\(homeDir)/Library/Logs/\(BuildInfo.appName)"
     }
 
     /// Default log file path
-    private static var defaultLogFilePath: String {
+    static var defaultLogFilePath: String {
         "\(defaultLogDirectory)/\(logFileName)"
     }
 

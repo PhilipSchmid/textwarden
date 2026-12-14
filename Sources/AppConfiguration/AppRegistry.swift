@@ -226,7 +226,7 @@ extension AppConfiguration {
     static let textWarden = AppConfiguration(
         identifier: "textwarden",
         displayName: "TextWarden",
-        bundleIDs: ["io.textwarden.TextWarden"],
+        bundleIDs: [BuildInfo.releaseID, BuildInfo.developmentID],
         category: .native,
         parserType: .generic,
         preferredStrategies: [],

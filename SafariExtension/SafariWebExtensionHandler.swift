@@ -4,7 +4,8 @@ import SafariServices
 
 final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     func beginRequest(with context: NSExtensionContext) {
-        guard let item = context.inputItems.first as? NSExtensionItem,
+        guard Bundle.main.bundleIdentifier == BrowserWire.safariExtensionID,
+              let item = context.inputItems.first as? NSExtensionItem,
               let request = item.userInfo?[SFExtensionMessageKey] as? [String: Any],
               let client = request["client"] as? String, UUID(uuidString: client) != nil
         else { context.completeRequest(returningItems: nil); return }

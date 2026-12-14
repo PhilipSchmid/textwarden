@@ -37,7 +37,7 @@ struct MilestoneCardView: View {
                     .padding(.top, 12)
 
                 // TextWarden logo
-                Image("TextWardenLogo")
+                TextWardenIcon.logo
                     .resizable()
                     .scaledToFit()
                     .frame(width: 56, height: 56)

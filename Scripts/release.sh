@@ -250,6 +250,7 @@ build_archive() {
     if ! (
         cd "$PROJECT_ROOT"
         xcodebuild archive \
+            TW_APP_NAME="$APP_NAME" TW_APP_ID="$BUNDLE_ID" TW_APP_ICON=textwarden_logo TW_EXCLUDED_ICON=textwarden_dev.icon \
             -project "$PROJECT" \
             -scheme "$SCHEME" \
             -configuration Release \
@@ -275,6 +276,14 @@ build_archive() {
 
     # Confirm the archive is the release requested in this run.
     local archived_info="$archive_path/Products/Applications/$APP_NAME.app/Contents/Info.plist"
+    local safari_info="$archive_path/Products/Applications/$APP_NAME.app/Contents/PlugIns/TextWardenBrowserExtension.appex/Contents/Info.plist"
+    if [[ "$(plutil -extract CFBundleIdentifier raw "$archived_info")" != "$BUNDLE_ID" ||
+          "$(plutil -extract CFBundleIdentifier raw "$safari_info")" != "$BUNDLE_ID.BrowserExtension" ||
+          "$(plutil -extract CFBundleIconName raw "$archived_info")" != "textwarden_logo" ||
+          -e "$(dirname "$archived_info")/Resources/textwarden_dev.icns" ]]; then
+        echo "Archive has an unexpected app ID, Safari extension ID or icon" >&2
+        exit 1
+    fi
     local archived_version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$archived_info")
     local archived_build=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$archived_info")
     if [[ "$archived_version" != "$(get_version)" || "$archived_build" != "$(get_build)" ]]; then

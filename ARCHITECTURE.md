@@ -315,7 +315,7 @@ For host-app testing, the README support table, and the indexed app guide, follo
 ## Testing and Build Flow
 
 ```bash
-make run       # Build, install in /Applications, and launch
+make run       # Build, install and launch /Applications/TextWarden Dev.app
 make test      # Run Rust tests and the selected Swift test suite
 make ci-check  # Format checks, lint, Rust tests, Swift tests, and release build
 ```

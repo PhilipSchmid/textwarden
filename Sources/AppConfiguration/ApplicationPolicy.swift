@@ -256,7 +256,8 @@ enum ApplicationPolicy: Equatable {
         "com.google.chrome.for.testing": .pausedByDefault, // Browser automation and manual web testing
 
         // Self-monitoring and the existing window-management exclusion.
-        "io.textwarden.TextWarden": .ignored,
+        BuildInfo.releaseID: .ignored,
+        BuildInfo.developmentID: .ignored,
         "com.knollsoft.Rectangle": .ignored,
 
         // Terminals can contain prose: keep an explicit opt-in instead of a hard exclusion.

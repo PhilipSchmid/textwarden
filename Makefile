@@ -23,7 +23,9 @@ NC := \033[0m # No Color
 PROJECT := TextWarden.xcodeproj
 SCHEME := TextWarden
 CONFIGURATION := Release
-APP_NAME := TextWarden.app
+override DEV_PROCESS := TextWarden Dev
+override APP_NAME := $(DEV_PROCESS).app
+override APP_ID := io.textwarden.TextWarden.Dev
 RUST_DIR := GrammarEngine
 
 ##@ Help
@@ -39,7 +41,7 @@ build: build-rust build-swift ## Build the project
 
 build-rust: ## Build Rust library
 	@echo "$(BLUE)🦀 Building Rust grammar engine...$(NC)"
-	@./Scripts/build-rust.sh
+	@CONFIGURATION="$(CONFIGURATION)" ./Scripts/build-rust.sh
 	@echo "$(GREEN)✅ Rust build complete$(NC)"
 
 build-swift: ## Build Swift app
@@ -49,34 +51,33 @@ build-swift: ## Build Swift app
 
 ##@ Running
 
-run: build install run-only ## Build, install, and run
+run: build ## Build, install, and run TextWarden Dev
+	@$(MAKE) install
+	@$(MAKE) run-only
 
-run-only: ## Run from /Applications (no build)
-	@if pgrep -x "TextWarden" > /dev/null; then \
-		killall TextWarden && sleep 1; \
-	fi
-	@open /Applications/TextWarden.app
-	@echo "$(GREEN)✅ TextWarden launched$(NC)"
+run-only: kill ## Restart the installed Dev app
+	@open "/Applications/$(APP_NAME)"
+	@echo "$(GREEN)✅ TextWarden Dev launched$(NC)"
 
-kill: ## Stop TextWarden
-	@if pgrep -x "TextWarden" > /dev/null; then \
-		killall TextWarden; \
+kill: ## Stop TextWarden Dev
+	@if pgrep -x "$(DEV_PROCESS)" > /dev/null; then \
+		killall "$(DEV_PROCESS)" && sleep 1 || exit 1; \
 		echo "$(GREEN)✅ Stopped$(NC)"; \
 	else \
 		echo "$(BLUE)Not running$(NC)"; \
 	fi
 
 status: ## Show app status
-	@if pgrep -x "TextWarden" > /dev/null; then \
-		echo "$(GREEN)✅ Running$(NC) (PID: $$(pgrep -x TextWarden))"; \
+	@if pgrep -x "$(DEV_PROCESS)" > /dev/null; then \
+		echo "$(GREEN)✅ Running$(NC) (PID: $$(pgrep -x "$(DEV_PROCESS)"))"; \
 	else \
 		echo "$(RED)Not running$(NC)"; \
 	fi
 
 logs: ## Watch app logs
 	@echo "$(BLUE)Watching logs (Ctrl+C to stop)...$(NC)"
-	@log stream --predicate 'subsystem == "io.textwarden.TextWarden"' --style compact --color always 2>/dev/null || \
-	 log stream --predicate 'subsystem == "io.textwarden.TextWarden"' --style compact
+	@log stream --predicate 'subsystem == "$(APP_ID)"' --style compact --color always 2>/dev/null || \
+	 log stream --predicate 'subsystem == "$(APP_ID)"' --style compact
 
 ##@ Testing
 
@@ -147,7 +148,7 @@ cpu-check: ## Compare local CPU evidence (CPU_BASELINE=dir CPU_CANDIDATE=dir CPU
 
 ##@ Installation
 
-install: ## Install to /Applications (requires build first)
+install: ## Install TextWarden Dev in /Applications (requires build first)
 	@echo "$(BLUE)📦 Installing...$(NC)"
 	@set -e; APP=$$(xcodebuild -project "$(PROJECT)" -scheme "$(SCHEME)" -configuration "$(CONFIGURATION)" -showBuildSettings -json | \
 		python3 -c 'import json, os, sys; settings = next(item["buildSettings"] for item in json.load(sys.stdin) if item["target"] == "$(SCHEME)"); print(os.path.join(settings["TARGET_BUILD_DIR"], settings["FULL_PRODUCT_NAME"]))'); \
@@ -155,17 +156,20 @@ install: ## Install to /Applications (requires build first)
 		echo "$(RED)❌ Build first: make build$(NC)"; \
 		exit 1; \
 	fi; \
+	if [ "$$(basename "$$APP")" != "$(APP_NAME)" ] || [ "$$(plutil -extract CFBundleIdentifier raw "$$APP/Contents/Info.plist")" != "$(APP_ID)" ]; then \
+		echo "Refusing to install a non-Dev build"; exit 1; \
+	fi; \
 	for BUILT_APP in "$$(dirname "$$(dirname "$$APP")")"/*/"$(APP_NAME)"; do \
 		if [ -d "$$BUILT_APP/Contents/PlugIns/TextWardenBrowserExtension.appex" ]; then \
 			/System/Library/Frameworks/CoreServices.framework/Versions/Current/Frameworks/LaunchServices.framework/Versions/Current/Support/lsregister -u "$$BUILT_APP" >/dev/null 2>&1 || true; \
 		fi; \
 	done; \
-	rm -rf "/Applications/$(APP_NAME)" 2>/dev/null || true; \
-	cp -R "$$APP" /Applications/; \
+	rm -rf "/Applications/$(APP_NAME)"; \
+	cp -R "$$APP" "/Applications/$(APP_NAME)"; \
 	echo "$(GREEN)✅ Installed$(NC)"
 
-uninstall: ## Remove from /Applications
-	@rm -rf "/Applications/$(APP_NAME)" 2>/dev/null || true
+uninstall: kill ## Remove TextWarden Dev from /Applications
+	@rm -rf "/Applications/$(APP_NAME)"
 	@echo "$(GREEN)✅ Uninstalled$(NC)"
 
 ##@ Cleaning
@@ -253,13 +257,13 @@ lint-swift: ## Run SwiftLint on Swift code
 xcode: ## Open in Xcode
 	@open $(PROJECT)
 
-reset: ## Reset app state (clear preferences)
+reset: ## Clear TextWarden Dev preferences and local data
 	@./Scripts/test-reset.sh
 	@echo "$(GREEN)✅ Reset complete$(NC)"
 
 reset-onboarding: ## Reset onboarding flag (for testing first-run experience)
-	@defaults delete io.textwarden.TextWarden hasCompletedOnboarding 2>/dev/null || true
-	@echo "$(GREEN)✅ Onboarding reset - restart TextWarden to see onboarding$(NC)"
+	@defaults delete $(APP_ID) hasCompletedOnboarding 2>/dev/null || true
+	@echo "$(GREEN)✅ Onboarding reset - restart TextWarden Dev to see onboarding$(NC)"
 
 version: ## Show version info
 	@echo "$(BLUE)Versions:$(NC)"

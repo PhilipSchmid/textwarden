@@ -4,7 +4,7 @@ Adds browser underlines and TextWarden’s native writing tools to Chrome, Brave
 
 ## Install
 
-Install TextWarden or build it from source with `make run`. Open **Settings → Browser Extensions** and choose **Install Extension…** next to your browser. Connected browsers show **Manage Extension…**. The local connection is configured automatically.
+Install the TextWarden release. TextWarden Dev does not register browser hosts or use the release’s browser connections. Open **Settings → Browser Extensions** and choose **Install Extension…** next to your browser. Connected browsers show **Manage Extension…**. The local connection is configured automatically.
 
 | Browser | Installation | Updates |
 | --- | --- | --- |

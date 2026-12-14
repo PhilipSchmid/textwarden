@@ -85,7 +85,7 @@ Never commit directly to `main`.
 
 1. Fetch `upstream` and branch from `upstream/main`. Use `<type>/<short-description>`, such as `fix/outlook-positioning` or `feat/app-support`. Use `origin/main` if you cloned the upstream repository directly.
 2. Make one focused change at a time.
-3. Run `make run` after a code change so you test the installed app, not a stale build.
+3. Run `make run` after a code change so you test the installed TextWarden Dev build.
 4. Test the affected host apps manually when Accessibility behavior changes.
 5. Run `make ci-check` before committing. App/runtime and dependency changes also
    require the [local CPU gate](docs/CPU_PROFILING.md#local-regression-gate); use its
@@ -108,7 +108,7 @@ counter captures, Instruments flame graphs, and repeatable Mail comparisons.
 
 ## Accessibility Permission
 
-TextWarden needs Accessibility permission to inspect and update text in other apps. Enable the exact build you are testing under **System Settings → Privacy & Security → Accessibility**. A build at a different path or with a different signature may need permission again.
+TextWarden needs Accessibility permission to inspect and update text in other apps. For local runs, enable **TextWarden Dev** and leave the production **TextWarden** entry in place under **System Settings → Privacy & Security → Accessibility**. A build at a different path or with a different signature may need permission again.
 
 ## Adding or Fixing App Support
 
