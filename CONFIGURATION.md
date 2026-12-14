@@ -12,7 +12,7 @@ Use the toolbar arrows, **⌘[** / **⌘]**, or your mouse’s Back and Forward 
 
 ### Display language
 
-Choose **Settings → General → Display language**, or choose your language on the first onboarding screen. **Follow macOS** uses the first supported app language in your Mac’s preferences, with English as the fallback. Language choices show the English name followed by the native name in parentheses.
+Choose **Settings → General → Display language**, or choose your language during setup. **Follow macOS** uses the first supported app language in your Mac’s preferences, with English as the fallback. Language choices show the English name followed by the native name in parentheses.
 
 `Arabic (العربية)`, `Bengali (বাংলা)`, `Brazilian Portuguese (Português do Brasil)`, `Dutch (Nederlands)`, `Egyptian Arabic (العربية المصرية)`, `English`, `European Portuguese (Português de Portugal)`, `Filipino`, `French (Français)`, `German (Deutsch)`, `Hausa`, `Hindi (हिन्दी)`, `Indonesian (Bahasa Indonesia)`, `Italian (Italiano)`, `Japanese (日本語)`, `Malay (Bahasa Melayu)`, `Marathi (मराठी)`, `Nigerian Pidgin (Naijá)`, `Persian (فارسی)`, `Russian (Русский)`, `Simplified Chinese (简体中文)`, `Spanish (Español)`, `Swahili (Kiswahili)`, `Telugu (తెలుగు)`, `Thai (ไทย)`, `Ukrainian (Українська)`, `Urdu (اردو)`, `Vietnamese (Tiếng Việt)`.
 

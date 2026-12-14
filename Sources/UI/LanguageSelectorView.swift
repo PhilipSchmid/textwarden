@@ -6,7 +6,7 @@ import SwiftUI
 struct LanguageSelectorView: View {
     @Environment(\.locale) private var locale
     @Binding var selectedLanguageCodes: Set<String>
-    var maxHeight: CGFloat? = 300
+    var maxHeight: CGFloat = 300
     var dismissEditor: (() -> Void)?
     @State private var searchText = ""
 
@@ -24,27 +24,8 @@ struct LanguageSelectorView: View {
                 return true
             }
             .accessibilityLabel("Search languages")
-            if let maxHeight {
-                languageList.frame(height: maxHeight)
-                selectionSummary
-            } else {
-                selectionSummary
-                if matches.isEmpty {
-                    ContentUnavailableView.search(text: searchText)
-                } else {
-                    ViewThatFits(in: .vertical) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(matches) { language in
-                                languageToggle(language)
-                                Divider()
-                            }
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                        languageList.frame(height: 260)
-                    }
-                    .frame(maxHeight: 260)
-                }
-            }
+            languageList.frame(height: maxHeight)
+            selectionSummary
         }
     }
 
