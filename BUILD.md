@@ -53,27 +53,39 @@ The first build also resolves Cargo and Swift Package Manager dependencies.
 
 ## Build and Run
 
-To build the app, copy it to `/Applications`, stop an existing TextWarden process, and launch the new build:
+Local Debug and Release builds both use **TextWarden Dev**. Look for the diagonal **DEV** ribbon on the app icon. Quit the release before
+live testing so only one copy monitors typing. Run the following command to build, install, and launch Dev.
 
 ```bash
 make run
 ```
 
-This command replaces `/Applications/TextWarden.app`. Use it only when that is the installation you intend to test.
+On the first run, grant **TextWarden Dev** access under **System Settings → Privacy
+& Security → Accessibility**. Choose `/Applications/TextWarden Dev.app` if you need
+to add it. Leave the TextWarden release entry enabled. Use the same Apple
+Development signing identity for subsequent builds. A different certificate or
+ad hoc signing can require another grant.
+
+Xcode Run uses the same Dev identity from DerivedData. Local installs replace
+only `/Applications/TextWarden Dev.app`. Dev uses the `io.textwarden.TextWarden.Dev`
+preferences domain and separate TextWarden Dev folders in Application Support
+and Logs. It leaves automatic updates and browser registration to the release.
+The maintainer release script explicitly selects the production name and ID for
+the archive. A local Release build still uses the Dev identity.
 
 Other useful targets:
 
 | Command | Purpose |
 | --- | --- |
-| `make run-only` | Launch the existing app in `/Applications` without rebuilding |
-| `make install` | Copy the latest Release build to `/Applications` |
-| `make kill` | Stop TextWarden |
-| `make status` | Show whether TextWarden is running |
+| `make run-only` | Launch the installed Dev app without rebuilding |
+| `make install` | Install the local Dev build in `/Applications` |
+| `make kill` | Stop TextWarden Dev |
+| `make status` | Show whether TextWarden Dev is running |
 | `make xcode` | Open `TextWarden.xcodeproj` |
 
 ## Browser Extension
 
-The app build includes the shared extension files, native messaging helper, and Safari app extension. Run `make run`, then open **Settings → Browser Extensions** and choose **Install Extension…** beside your browser. Chrome, Brave, and Vivaldi use Developer mode, and Firefox/Zen development builds use temporary add-ons. Release builds include a Mozilla-signed Firefox/Zen XPI. Safari development builds require an appropriate signing identity; unsigned builds additionally require Safari’s development setting for unsigned extensions. See the [extension guide](BrowserExtension/README.md).
+The app build includes the shared extension files, native messaging helper, and Safari app extension. Use the installed release for live browser connections. Open **Settings → Browser Extensions** and choose **Install Extension…** beside your browser. Chrome, Brave, and Vivaldi use Developer mode, and Firefox/Zen development builds use temporary add-ons. Release builds include a Mozilla-signed Firefox/Zen XPI. Safari development builds require an appropriate signing identity; unsigned builds additionally require Safari’s development setting for unsigned extensions. See the [extension guide](BrowserExtension/README.md).
 
 `make test-browser` checks the browser runtime and packaging with Node.js and Python 3.
 
@@ -173,6 +185,6 @@ make help-book
 
 ### Accessibility permission does not update
 
-Development builds can appear as a new app identity after signing or location changes. Remove stale TextWarden entries in **System Settings → Privacy & Security → Accessibility**, run the app again, and grant permission to the copy you are testing.
+Development builds can appear as a new app identity after signing or location changes. Check that **TextWarden Dev** is enabled in **System Settings → Privacy & Security → Accessibility** and matches the copy you launched. Leave the release entry alone.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow and [ARCHITECTURE.md](ARCHITECTURE.md) for the Swift, Rust, and Accessibility design.

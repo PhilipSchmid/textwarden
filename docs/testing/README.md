@@ -39,7 +39,7 @@ On macOS with LanguageTool 6.8, the installed candidate applied German, French, 
 make build
 make install
 make kill
-open --env TEXTWARDEN_E2E_STATE=1 /Applications/TextWarden.app
+open --env TEXTWARDEN_E2E_STATE=1 "/Applications/TextWarden Dev.app"
 
 python3 Scripts/e2e-state.py check
 python3 Scripts/e2e-state.py wait \
@@ -52,7 +52,7 @@ python3 Scripts/e2e-state.py wait \
 
 The example uses Creator Studio Pages. For the earlier Pages edition, use `com.apple.iWork.Pages` in the bundle identifier check.
 
-`make run` restarts TextWarden without `TEXTWARDEN_E2E_STATE`. After every rebuild, stop that instance and repeat the final `open --env` command before making oracle assertions.
+`make run` restarts TextWarden Dev without `TEXTWARDEN_E2E_STATE`. After every rebuild, stop that instance and repeat the final `open --env` command before making oracle assertions.
 
 The snapshot contains bundle identifiers, AX role and identity, UTF-16 lengths and ranges, counts, visibility, overlay and indicator frames in Quartz coordinates, geometry strategy, replacement timestamps, runtime health, and recent event names. It excludes captured text, messages, suggestions, lint identifiers, clipboard contents, and account data. `check` rejects unexpected permissions, ownership, schema, or text-bearing keys.
 

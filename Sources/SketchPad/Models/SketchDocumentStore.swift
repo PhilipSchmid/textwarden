@@ -20,7 +20,7 @@ class SketchDocumentStore {
     /// Directory where sketches are stored
     private var sketchesDirectory: URL {
         let appSupport = fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        let textWardenDir = appSupport.appendingPathComponent("TextWarden", isDirectory: true)
+        let textWardenDir = appSupport.appendingPathComponent(BuildInfo.appName, isDirectory: true)
         return textWardenDir.appendingPathComponent("Sketches", isDirectory: true)
     }
 

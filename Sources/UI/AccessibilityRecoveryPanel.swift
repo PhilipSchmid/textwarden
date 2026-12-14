@@ -106,7 +106,7 @@ private struct AccessibilityRecoveryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Image("TextWardenLogo")
+            TextWardenIcon.logo
                 .resizable()
                 .scaledToFit()
                 .frame(width: 64, height: 64)

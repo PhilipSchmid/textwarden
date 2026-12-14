@@ -13,6 +13,14 @@ struct BrowserSettingsView: View {
     @State private var vivaldiURL: URL?
 
     var body: some View {
+        if BuildInfo.isDevelopment {
+            Text(verbatim: "TextWarden Dev leaves browser extensions connected to the installed release.")
+        } else {
+            browserSettings
+        }
+    }
+
+    private var browserSettings: some View {
         Form {
             Section {
                 browserRow("com.google.Chrome", name: "Google Chrome", browserURL: chromeURL)

@@ -780,7 +780,7 @@ struct LoggingConfigurationView: View {
                                         resetLogFilePathToDefault()
                                     }
                                     .buttonStyle(.bordered)
-                                    .help("Use default location: ~/Library/Logs/TextWarden/")
+                                    .help(BuildInfo.isDevelopment ? Text(verbatim: Logger.defaultLogDirectory) : Text("Use default location: ~/Library/Logs/TextWarden/"))
                                 }
 
                                 Button("Open in Finder") {
@@ -790,7 +790,7 @@ struct LoggingConfigurationView: View {
                                 .help("Show log file in Finder")
                             }
 
-                            Text("Default: ~/Library/Logs/TextWarden/textwarden.log")
+                            (BuildInfo.isDevelopment ? Text(verbatim: Logger.defaultLogFilePath) : Text("Default: ~/Library/Logs/TextWarden/textwarden.log"))
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -840,10 +840,7 @@ struct LoggingConfigurationView: View {
         savePanel.canCreateDirectories = true
         savePanel.showsTagField = false
 
-        // Set default directory to ~/Library/Logs/TextWarden
-        let defaultLogDir = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Logs/TextWarden")
-        savePanel.directoryURL = defaultLogDir
+        savePanel.directoryURL = URL(fileURLWithPath: Logger.defaultLogDirectory, isDirectory: true)
 
         savePanel.begin { response in
             guard response == .OK, let url = savePanel.url else { return }

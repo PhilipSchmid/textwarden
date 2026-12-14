@@ -4,7 +4,7 @@ Developer-only tools: no new settings, background recorder, or uploads.
 
 ## Capture CPU and wakeups
 
-Find TextWarden's PID with `pgrep -x TextWarden`, then run:
+Find TextWarden's PID with `pgrep -x "TextWarden Dev"`, then run:
 
 ```sh
 swift Scripts/profile-cpu.swift counters 12345 30

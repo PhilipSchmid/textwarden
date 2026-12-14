@@ -39,7 +39,7 @@ struct MenuBarTooltipView: View {
             // Main content
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    Image("TextWardenLogo")
+                    TextWardenIcon.logo
                         .resizable()
                         .scaledToFit()
                         .frame(width: 36, height: 36)

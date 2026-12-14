@@ -1791,7 +1791,7 @@ class AnalysisCoordinator: ObservableObject {
         }
 
         // TextWarden's own windows use the independent Sketch Pad pipeline.
-        guard context.bundleIdentifier != "io.textwarden.TextWarden" else {
+        guard !BuildInfo.isTextWarden(context.bundleIdentifier) else {
             MenuBarController.shared?.updateMenu()
             return
         }

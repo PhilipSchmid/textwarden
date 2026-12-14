@@ -45,13 +45,13 @@ struct AboutView: View {
 
             Section {
                 HStack(spacing: 16) {
-                    Image("TextWardenLogo")
+                    TextWardenIcon.logo
                         .resizable()
                         .scaledToFit()
                         .frame(width: 88, height: 88)
 
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("TextWarden")
+                        Text(verbatim: BuildInfo.appName)
                             .font(.system(size: 26, weight: .bold))
                         Text("Grammar and Style Checking for macOS")
                             .font(.title3)
@@ -84,10 +84,12 @@ struct AboutView: View {
                 .settingAnchor("Version")
 
                 Toggle("Automatically check for updates on launch", isOn: $updaterViewModel.automaticallyChecksForUpdates)
+                    .disabled(BuildInfo.isDevelopment)
                     .settingAnchor("Automatically check for updates on launch")
 
                 Toggle("Include experimental releases", isOn: $updaterViewModel.includeExperimentalUpdates)
                     .help("Opt-in to receive experimental pre-release versions with new features")
+                    .disabled(BuildInfo.isDevelopment)
                     .settingAnchor("Include experimental releases")
 
                 HStack(spacing: 12) {
@@ -108,7 +110,7 @@ struct AboutView: View {
                     .buttonStyle(.borderedProminent)
                     // Only disable based on our own isChecking state, not Sparkle's canCheckForUpdates
                     // canCheckForUpdates flickers during Sparkle's automatic background checks
-                    .disabled(updaterViewModel.isChecking)
+                    .disabled(BuildInfo.isDevelopment || updaterViewModel.isChecking)
                     .settingAnchor("Check for updates")
 
                     Spacer()

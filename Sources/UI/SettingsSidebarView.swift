@@ -49,7 +49,7 @@ struct PreferencesView: View {
                 .padding(.horizontal, 10)
                 .padding(.bottom, 10)
                 HStack(spacing: 6) {
-                    Image("TextWardenLogo").renderingMode(.original)
+                    TextWardenIcon.logo.renderingMode(.original)
                         .resizable().scaledToFit()
                         // The mascot occupies the center two-thirds of its canvas.
                         .frame(width: 54, height: 54)

@@ -4,6 +4,30 @@ import UniformTypeIdentifiers
 import XCTest
 
 final class StartupSetupTests: XCTestCase {
+    func testLocalBuildUsesAnIndependentDevelopmentIdentity() throws {
+        XCTAssertEqual(Bundle.main.bundleIdentifier, "io.textwarden.TextWarden.Dev")
+        XCTAssertEqual(Bundle.main.bundleURL.lastPathComponent, "TextWarden Dev.app")
+        #if compiler(>=6.2)
+            XCTAssertEqual(Bundle.main.object(forInfoDictionaryKey: "CFBundleIconName") as? String, "textwarden_dev")
+        #endif
+        XCTAssertTrue(BuildInfo.isDevelopment)
+        XCTAssertEqual(BuildInfo.appName, "TextWarden Dev")
+        XCTAssertTrue(Logger.defaultLogDirectory.hasSuffix("/Library/Logs/TextWarden Dev"))
+        let plugins = try XCTUnwrap(Bundle.main.builtInPlugInsURL)
+        let safari = try XCTUnwrap(Bundle(url: plugins.appendingPathComponent("TextWardenBrowserExtension.appex")))
+        XCTAssertEqual(safari.bundleIdentifier, "io.textwarden.TextWarden.Dev.BrowserExtension")
+    }
+
+    @MainActor
+    func testLocalBuildDoesNotStartProductionServices() {
+        let updater = UpdaterViewModel.shared
+        updater.checkForUpdates()
+        updater.checkForUpdatesInBackground()
+        XCTAssertFalse(updater.isChecking)
+        XCTAssertFalse(updater.automaticallyChecksForUpdates)
+        XCTAssertFalse(BrowserIntegration.shared.isListening)
+    }
+
     func testFirstInstallAlwaysUsesFullOnboarding() {
         for hasPermission in [false, true] {
             XCTAssertEqual(StartupSetup.required(hasCompletedOnboarding: false, hasPermission: hasPermission), .onboarding)

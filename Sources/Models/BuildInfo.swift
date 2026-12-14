@@ -9,6 +9,15 @@ import Foundation
 
 /// Build information captured at compile time
 enum BuildInfo {
+    static let releaseID = "io.textwarden.TextWarden"
+    static let developmentID = "io.textwarden.TextWarden.Dev"
+    static let isDevelopment = Bundle.main.bundleIdentifier == developmentID
+    static let appName = isDevelopment ? "TextWarden Dev" : "TextWarden"
+
+    static func isTextWarden(_ bundleID: String) -> Bool {
+        bundleID == releaseID || bundleID == developmentID
+    }
+
     /// Date when the app was launched
     static let launchDate: Date = .init()
 

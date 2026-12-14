@@ -83,7 +83,7 @@ def prepare_safari(plist, destination, info_path):
     manifest.write_text(json.dumps(data, indent=2) + '\n')
     app = plistlib.loads(Path(plist).read_bytes())
     info = {
-        'CFBundleIdentifier': 'io.textwarden.TextWarden.BrowserExtension',
+        'CFBundleIdentifier': '$(PRODUCT_BUNDLE_IDENTIFIER)',
         'CFBundleExecutable': 'TextWardenBrowserExtension',
         'CFBundleName': data['name'],
         'CFBundleDisplayName': data['name'],
