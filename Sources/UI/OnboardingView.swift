@@ -30,9 +30,13 @@ struct OnboardingView: View {
     /// Access the singleton updater for auto-update settings
     @ObservedObject private var updaterViewModel = UpdaterViewModel.shared
 
-    @State private var currentStep: OnboardingStep = .overview
+    @State private var currentStep: OnboardingStep
     @State private var permissionGuide: AccessibilityRecoveryPanel?
     @State private var appleIntelligenceStatus: AppleIntelligenceStatus = .checking
+
+    init(initialStep: OnboardingStep = .overview) {
+        _currentStep = State(initialValue: initialStep)
+    }
 
     /// Steps that show the large header (logo and titles)
     private var isLargeHeaderStep: Bool {
@@ -155,20 +159,11 @@ struct OnboardingView: View {
 
     private var overviewStep: some View {
         VStack(alignment: .leading, spacing: 16) {
-            DisplayLanguagePicker()
-            Text(DisplayLanguagePicker.proofreadingHint)
-                .font(.callout)
-                .foregroundStyle(.secondary)
-
-            Text("Write with confidence, everywhere.")
-                .font(.title2)
-                .fontWeight(.semibold)
-
             Text("TextWarden checks spelling and grammar as you type in supported Mac apps. Your writing stays on this Mac with Harper or a local LanguageTool server.")
                 .font(.body)
                 .foregroundColor(.secondary)
 
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 16) {
                 FeatureRow(icon: "checkmark.circle.fill", title: "Grammar & Spelling", description: "Instant detection of typos, grammar errors, and punctuation issues")
                 FeatureRow(icon: "sparkles", title: "AI Style Suggestions", description: "Apple Intelligence rewrites for clarity, tone, and readability")
                 FeatureRow(icon: "pencil.and.outline", title: "AI Compose", description: "Generate text from natural language instructions")
@@ -177,11 +172,6 @@ struct OnboardingView: View {
                 FeatureRow(icon: "lock.shield.fill", title: "On-device by default", description: "Harper is built in. For more languages, run LanguageTool on this Mac.")
                 FeatureRow(icon: "macwindow.on.rectangle", title: "Works Everywhere", description: "Slack, Mail, Notes, browsers, and many more")
             }
-            .padding(.vertical, 8)
-
-            Text("Let's get you set up in just a few steps.")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
         }
     }
 
@@ -433,90 +423,68 @@ struct OnboardingView: View {
         }
     }
 
+    @State private var selectedDialect: String = UserPreferences.shared.selectedDialect
+    @State private var selectedLanguages: Set<String> = UserPreferences.shared.excludedLanguages
+
     private var languageDetectionStep: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 12) {
+            Label {
+                Text("Language preferences")
+            } icon: {
                 Image(systemName: "globe")
-                    .font(.system(size: 40))
-                    .foregroundColor(.accentColor)
+                    .foregroundStyle(Color.accentColor)
+            }
+            .font(.title.bold())
+            .accessibilityAddTraits(.isHeader)
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Proofreading preferences")
-                        .font(.title3)
+            Divider()
+
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("Display language")
                         .fontWeight(.semibold)
-
-                    Text("Choose your English dialect and any languages to skip")
-                        .font(.body)
-                        .foregroundColor(.secondary)
+                    Spacer()
+                    DisplayLanguagePicker()
+                        .labelsHidden()
+                        .frame(maxWidth: 320, alignment: .trailing)
                 }
+                Text("Changes menus and buttons without changing how your writing is checked.")
+                    .foregroundStyle(.secondary)
             }
 
             Divider()
 
-            VStack(alignment: .leading, spacing: 16) {
-                // Dialect Selection
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("English Dialect")
-                        .font(.body)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text("English dialect")
                         .fontWeight(.semibold)
-
-                    Text("Choose your preferred spelling style (e.g., \"color\" vs \"colour\").")
-                        .font(.body)
-                        .foregroundColor(.secondary)
-
-                    dialectSelectionPicker
-                }
-
-                Divider()
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Languages to ignore")
-                        .font(.body)
-                        .fontWeight(.semibold)
-
-                    Text("Select languages whose suggestions you want to hide. TextWarden skips passages it can identify confidently.")
-                        .font(.body)
-                        .foregroundColor(.secondary)
-
-                    languageSelector
-                }
-            }
-        }
-    }
-
-    @State private var selectedDialect: String = UserPreferences.shared.selectedDialect
-
-    private var dialectSelectionPicker: some View {
-        HStack(spacing: 12) {
-            ForEach(UserPreferences.availableDialects, id: \.self) { dialect in
-                Button {
-                    selectedDialect = dialect
-                } label: {
-                    HStack {
-                        Image(systemName: selectedDialect == dialect ? "checkmark.circle.fill" : "circle")
-                            .foregroundColor(selectedDialect == dialect ? .accentColor : .secondary)
-                        Text(LocalizedStringKey(dialect))
-                            .font(.body)
-                            .lineLimit(1)
+                    Spacer()
+                    Picker("English dialect", selection: $selectedDialect) {
+                        ForEach(UserPreferences.availableDialects, id: \.self) { dialect in
+                            Text(LocalizedStringKey(dialect)).tag(dialect)
+                        }
                     }
-                    .fixedSize()
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .background(selectedDialect == dialect ? Color.accentColor.opacity(0.1) : Color.secondary.opacity(0.1))
-                    .cornerRadius(8)
+                    .labelsHidden()
                 }
-                .buttonStyle(.plain)
+                Text("Choose your preferred spelling style (e.g., \"color\" vs \"colour\").")
+                    .foregroundStyle(.secondary)
             }
+
+            Divider()
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Languages to ignore")
+                    .fontWeight(.semibold)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Hide suggestions in passages confidently detected as one of these languages.")
+                    .foregroundStyle(.secondary)
+                LanguageSelectorView(selectedLanguageCodes: $selectedLanguages, maxHeight: 220)
+            }
+
+            Text(DisplayLanguagePicker.proofreadingHint)
+                .font(.callout)
+                .foregroundStyle(.secondary)
         }
-    }
-
-    @State private var selectedLanguages: Set<String> = UserPreferences.shared.excludedLanguages
-
-    private var languageSelector: some View {
-        LanguageSelectorView(
-            selectedLanguageCodes: $selectedLanguages,
-            maxHeight: nil
-        )
     }
 
     @State private var websiteToExclude: String = ""
@@ -1037,7 +1005,7 @@ private struct FeatureCard: View {
 
 // MARK: - Onboarding Steps
 
-private enum OnboardingStep {
+enum OnboardingStep {
     case overview
     case welcome
     case permissionRequest

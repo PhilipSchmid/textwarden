@@ -40628,6 +40628,172 @@
         }
       }
     },
+    "Changes menus and buttons without changing how your writing is checked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändert die Sprache der Menüs und Tasten. Die Textprüfung bleibt unverändert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifie la langue des menus et des boutons sans changer la correction de vos textes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia el idioma de los menús y botones sin afectar a la revisión de tus textos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altera o idioma dos menus e botões sem afetar a revisão dos seus textos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メニューとボタンの言語を変更します。文章の校正方法は変わりません。"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia la lingua dei menu e dei pulsanti senza modificare la correzione dei testi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更改菜单和按钮的语言，不影响文本校对方式。"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Binabago ang wika ng mga menu at button nang hindi binabago ang paraan ng pagsusuri sa iyong isinusulat."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menukar bahasa menu dan butang tanpa mengubah cara tulisan anda disemak."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Меняет язык меню и кнопок. Правила проверки текста остаются прежними."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Змінює мову меню й кнопок. Правила перевірки тексту залишаються тими самими."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wijzigt de taal van menu’s en knoppen. De tekstcontrole blijft hetzelfde."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "زبان منوها و دکمه‌ها را تغییر می‌دهد. شیوهٔ بررسی نوشته‌هایتان تغییر نمی‌کند."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปลี่ยนภาษาของเมนูและปุ่มโดยไม่กระทบวิธีตรวจงานเขียนของคุณ"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يغيّر لغة القوائم والأزرار دون تغيير طريقة تدقيق نصوصك."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मेन्यू और बटन की भाषा बदलती है। आपके लेखन की जाँच का तरीका वही रहता है।"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "মেনু ও বোতামের ভাষা বদলায়। আপনার লেখা যাচাইয়ের পদ্ধতি একই থাকে।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengubah bahasa menu dan tombol tanpa mengubah cara tulisan Anda diperiksa."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مینو اور بٹنوں کی زبان بدلتی ہے۔ آپ کی تحریر جانچنے کا طریقہ وہی رہتا ہے۔"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E dey change di language for menu and button without changing how TextWarden dey check wetin you write."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيغيّر لغة القوايم والأزرار من غير ما يغيّر طريقة مراجعة كتابتك."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मेनू आणि बटणांची भाषा बदलते. तुमचा मजकूर तपासण्याची पद्धत तशीच राहते."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thay đổi ngôn ngữ của menu và nút mà không ảnh hưởng đến cách kiểm tra bài viết của bạn."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మెనూలు, బటన్‌ల భాషను మారుస్తుంది. మీ రచనను తనిఖీ చేసే విధానం మారదు."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hubadilisha lugha ya menyu na vitufe bila kubadilisha jinsi maandishi yako yanavyokaguliwa."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yana sauya harshen jerin zaɓuɓɓuka da maɓallai ba tare da sauya yadda ake duba rubutunka ba."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altera o idioma dos menus e botões sem afetar a revisão dos seus textos."
+          }
+        }
+      }
+    },
     "Character limit": {
       "localizations": {
         "de": {

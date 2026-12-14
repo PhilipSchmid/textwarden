@@ -104,4 +104,31 @@ final class LanguagePreferencesTests: XCTestCase {
         XCTAssertTrue(latvian.matches("lav"))
         XCTAssertFalse(latvian.matches("Lithuanian"))
     }
+
+    func testOnboardingPagesFitWithoutScrollingInEveryDisplayLanguage() throws {
+        func firstScrollView(in view: NSView) -> NSScrollView? {
+            (view as? NSScrollView) ?? view.subviews.compactMap { firstScrollView(in: $0) }.first
+        }
+
+        for step in [OnboardingStep.overview, .languageDetection] {
+            for language in DisplayLanguage.languages {
+                let context = "\(step) in \(language.code)"
+                let page = OnboardingView(initialStep: step)
+                    .environment(\.locale, Locale(identifier: language.code))
+                    .environment(\.layoutDirection, DisplayLanguage.direction(for: language.code))
+                let host = NSHostingController(rootView: page)
+                let window = NSWindow(contentViewController: host)
+                window.isReleasedWhenClosed = false
+                defer { window.close() }
+                window.setContentSize(NSSize(width: 640, height: 760))
+                host.view.layoutSubtreeIfNeeded()
+
+                // The ignored-language list scrolls independently of the page.
+                let pageScroll = try XCTUnwrap(firstScrollView(in: host.view), context)
+                let document = try XCTUnwrap(pageScroll.documentView, context)
+                XCTAssertGreaterThan(document.frame.height, 0, context)
+                XCTAssertLessThanOrEqual(document.frame.height, pageScroll.contentSize.height + 1, context)
+            }
+        }
+    }
 }
