@@ -61,6 +61,65 @@ final class WritingProviderTests: XCTestCase {
         }
     }
 
+    func testProviderTokenCountsAndReportedCost() throws {
+        let chat = Data(#"{"choices":[{"message":{"content":"Edited"},"finish_reason":"stop"}],"usage":{"prompt_tokens":120,"completion_tokens":45,"cost":0.012}}"#.utf8)
+        for provider in [WritingProvider.openAI, .xAI, .compatible, .ollama, .openRouter] {
+            let reply = try WritingTransport.decode(chat, provider: provider)
+            XCTAssertEqual(reply.input, 120)
+            XCTAssertEqual(reply.output, 45)
+            XCTAssertEqual(reply.cost, provider == .openRouter ? 0.012 : nil)
+        }
+        let messages = Data(#"{"content":[{"type":"text","text":"Edited"}],"stop_reason":"end_turn","usage":{"input_tokens":100,"output_tokens":24}}"#.utf8)
+        let reply = try WritingTransport.decode(messages, provider: .anthropic)
+        XCTAssertEqual(reply.input, 100)
+        XCTAssertEqual(reply.output, 24)
+        XCTAssertNil(reply.cost)
+        XCTAssertNil(connection(.openAI).rates)
+    }
+
+    @MainActor func testLocalOllamaKeepsPaidAndUnpricedHistoryWithoutSpendingAllowance() throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let url = dir.appendingPathComponent("usage.json")
+        let settings = WritingSettings(defaults: defaults, usageURL: url)
+        let now = Date()
+        let paid = WritingConnection(.openAI)
+        try settings.select(paid)
+        let ticket = try settings.reserve(paid, automatic: false, maximum: 0.25) {}
+        try settings.meter.settle(ticket, input: 100, output: 25, reported: 0.02, estimated: 0.03, now: now)
+        // An interrupted request keeps its reservation until its cost is known.
+        _ = try settings.reserve(paid, automatic: false, maximum: 0.05) {}
+        settings.setLimit(0)
+        let local = connection(.ollama)
+        try settings.select(local)
+        let free = try settings.reserve(local, automatic: false, maximum: 0) {}
+        try settings.meter.settle(free, input: 199, output: 75, reported: nil, estimated: 0, now: now)
+        let restored = WritingSettings(defaults: defaults, usageURL: url)
+        XCTAssertEqual(restored.limit, 0)
+        XCTAssertTrue(restored.connection.isLocalOllama)
+        let usage = try XCTUnwrap(restored.usage.first { $0.provider == .ollama })
+        XCTAssertEqual(usage.calls, 1)
+        XCTAssertEqual(usage.inputTokens, 199)
+        XCTAssertEqual(usage.outputTokens, 75)
+        XCTAssertFalse(usage.showsCostDetails)
+        let earlier = try XCTUnwrap(restored.usage.first { $0.provider == .openAI })
+        XCTAssertTrue(earlier.showsCostDetails)
+        XCTAssertEqual(earlier.reported, 0.02)
+        XCTAssertEqual(earlier.estimated, 0.05, accuracy: 0.000001)
+        var remote = local
+        remote.address = "https://example.org/v1"
+        XCTAssertFalse(remote.isLocalOllama)
+        _ = try restored.meter.reserve(connection: remote, automatic: false, maximum: nil, limit: 0, now: now, confirmed: true)
+        try restored.select(paid)
+        restored.refresh()
+        XCTAssertTrue(try XCTUnwrap(restored.usage.first { $0.provider == .ollama }).showsCostDetails)
+        XCTAssertEqual(try restored.meter.read(now: now).total, 0.07, accuracy: 0.000001)
+        XCTAssertEqual(restored.limit, 0)
+    }
+
     func testCatalogsSendOnlyMetadataAndUseTheRightCredential() async throws {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [StubURLProtocol.self]

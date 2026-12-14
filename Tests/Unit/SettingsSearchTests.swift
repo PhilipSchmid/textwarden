@@ -16,7 +16,7 @@ final class SettingsSearchTests: XCTestCase {
         prefs.enabledCategories.remove("Punctuation")
         prefs.disabledWebsites = ["*.example.test"]
         prefs.ignoredErrorTexts = ["Sample"]
-        let items = SettingsSearchItem.catalog(preferences: prefs, words: ["Sample", "sample"])
+        let items = SettingsSearchItem.catalog(preferences: prefs, words: ["Sample", "sample"], writing: WritingConnection(.openAI))
         XCTAssertEqual(Set(items.map(\.id)).count, items.count)
         XCTAssertEqual(Set(items.map(\.page)), Set(SettingsTab.allCases))
         XCTAssertEqual(SettingsTab.groups.flatMap(\.pages).count, SettingsTab.allCases.count)
@@ -30,6 +30,9 @@ final class SettingsSearchTests: XCTestCase {
         }
         XCTAssertEqual(destination("OpenRouter"), "Writing provider")
         XCTAssertEqual(destination("monthly allowance"), "Monthly allowance")
+        let local = SettingsSearchItem.catalog(preferences: prefs, words: [], writing: WritingConnection(.ollama))
+        XCTAssertFalse(local.contains { $0.title == "Monthly allowance" })
+        XCTAssertEqual(SettingsSearchItem.matches(local, query: "monthly usage").first?.destination, "Monthly usage")
         XCTAssertEqual(destination("UNDERLINE thickness"), "Show error underlines")
         XCTAssertEqual(destination("complexity underlines"), "Enable Readability Analysis")
         XCTAssertEqual(destination("Oxford comma"), "Punctuation")
@@ -44,7 +47,7 @@ final class SettingsSearchTests: XCTestCase {
         XCTAssertFalse(prefs.showUnderlines)
 
         prefs.showUnderlines = true
-        let enabled = SettingsSearchItem.catalog(preferences: prefs, words: [])
+        let enabled = SettingsSearchItem.catalog(preferences: prefs, words: [], writing: WritingConnection(.apple))
         XCTAssertEqual(SettingsSearchItem.matches(enabled, query: "underline thickness").first?.destination, "Thickness")
     }
 

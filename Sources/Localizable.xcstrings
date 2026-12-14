@@ -125738,168 +125738,168 @@
         }
       }
     },
-    "Local Ollama requests count toward usage and cost $0. The allowance applies to paid providers.": {
+    "Local Ollama requests count toward usage and cost $0.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تُحتسب طلبات Ollama المحلية ضمن الاستخدام وتكلف $0. تنطبق الميزانية على الخدمات المدفوعة."
+            "value": "تُحتسب طلبات Ollama المحلية ضمن الاستخدام وتكلف $0."
           }
         },
         "arz": {
           "stringUnit": {
             "state": "translated",
-            "value": "طلبات Ollama المحلية بتتحسب ضمن الاستخدام وتكلفتها $0. الميزانية بتنطبق على الخدمات المدفوعة."
+            "value": "طلبات Ollama المحلية بتتحسب ضمن الاستخدام وتكلفتها $0."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "স্থানীয় Ollama অনুরোধগুলি ব্যবহারে গণনা করা হয় এবং $0 খরচ হয়। বরাদ্দটি পেইড প্রদানকারীদের জন্য প্রযোজ্য।"
+            "value": "স্থানীয় Ollama অনুরোধগুলি ব্যবহারে গণনা করা হয় এবং $0 খরচ হয়।"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lokale Ollama-Anfragen zählen zur Nutzung und kosten $0. Das Budget gilt für kostenpflichtige Anbieter."
+            "value": "Lokale Ollama-Anfragen zählen zur Nutzung und kosten $0."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las solicitudes locales de Ollama cuentan para el uso y cuestan $0. El presupuesto se aplica a proveedores de pago."
+            "value": "Las solicitudes locales de Ollama cuentan para el uso y cuestan $0."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "درخواست‌های محلی Ollama در مصرف و هزینه محاسبه می‌شوند و $0 هستند. بودجه برای ارائه‌دهندگان پولی اعمال می‌شود."
+            "value": "درخواست‌های محلی Ollama در مصرف و هزینه محاسبه می‌شوند و $0 هستند."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ang mga lokal na hiling ng Ollama ay kasama sa paggamit at nagkakahalaga ng $0. Ang allowance ay para sa mga bayad na provider."
+            "value": "Ang mga lokal na hiling ng Ollama ay kasama sa paggamit at nagkakahalaga ng $0."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les requêtes Ollama locales sont comptabilisées et coûtent $0. Le budget concerne les services payants."
+            "value": "Les requêtes Ollama locales sont comptabilisées et coûtent $0."
           }
         },
         "ha": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buƙatun Ollama na gida suna cikin amfani kuma suna da farashi $0. Babban yawan amfani yana shafi mai samarwa da an biya."
+            "value": "Buƙatun Ollama na gida suna cikin amfani kuma suna da farashi $0."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "स्थानीय Ollama अनुरोध उपयोग में गिने जाते हैं और $0 का खर्च आता है। भत्ता सशुल्क प्रदाताओं पर लागू होता है।"
+            "value": "स्थानीय Ollama अनुरोध उपयोग में गिने जाते हैं और $0 का खर्च आता है।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permintaan Ollama lokal dihitung dalam penggunaan dan berbiaya $0. Alokasi berlaku untuk penyedia berbayar."
+            "value": "Permintaan Ollama lokal dihitung dalam penggunaan dan berbiaya $0."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le richieste locali di Ollama contano per l'utilizzo e costano $0. Il budget si applica ai fornitori a pagamento."
+            "value": "Le richieste locali di Ollama contano per l'utilizzo e costano $0."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ローカルのOllamaリクエストは利用状況にカウントされ、費用は$0です。利用可能額は有料プロバイダーに適用されます。"
+            "value": "ローカルのOllamaリクエストは利用状況にカウントされ、費用は$0です。"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "स्थानिक Ollama विनंत्या वापरामध्ये मोजल्या जातात आणि $0 खर्च येतात. अनुमती सशुल्क प्रदात्यांना लागू होते."
+            "value": "स्थानिक Ollama विनंत्या वापरामध्ये मोजल्या जातात आणि $0 खर्च येतात."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Permintaan Ollama tempatan dikira untuk penggunaan dan kos $0. Baki terpakai untuk penyedia berbayar."
+            "value": "Permintaan Ollama tempatan dikira untuk penggunaan dan kos $0."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lokale Ollama-verzoeken tellen mee voor het gebruik en kosten $0. Het budget geld voor betaalde providers."
+            "value": "Lokale Ollama-verzoeken tellen mee voor het gebruik en kosten $0."
           }
         },
         "pcm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Local Ollama requests count for usage and cost $0. The spending budget apply to paid providers."
+            "value": "Local Ollama requests count for usage and cost $0."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solicitações locais do Ollama contam para o uso e custam $0. O orçamento se aplica a provedores pagos."
+            "value": "Solicitações locais do Ollama contam para o uso e custam $0."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pedidos locais do Ollama contam para o uso e custam $0. O orçamento aplica-se a provedores pagos."
+            "value": "Pedidos locais do Ollama contam para o uso e custam $0."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Запросы к локальному Ollama учитываются в использовании и стоят $0. Лимит применяется к платным провайдерам."
+            "value": "Запросы к локальному Ollama учитываются в использовании и стоят $0."
           }
         },
         "sw": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ombi la Ollama la ndani linachangia matumizi na gharama $0. Bajeti inatumika kwa watoa huduma walioandaliwa."
+            "value": "Ombi la Ollama la ndani linachangia matumizi na gharama $0."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "స్థానిక Ollama అభ్యర్థనలు వినియోగంలో లెక్కలోకి వస్తాయి మరియు $0 ఖర్చు అవుతాయి. అనుమతి చెల్లింపు ప్రొవైడర్లకు వర్తిస్తుంది."
+            "value": "స్థానిక Ollama అభ్యర్థనలు వినియోగంలో లెక్కలోకి వస్తాయి మరియు $0 ఖర్చు అవుతాయి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "คำขอ Ollama ในเครื่องจะถูกนับเป็นการใช้งานและมีค่าใช้จ่าย $0 งบประมาณใช้กับผู้ให้บริการแบบชำระเงินเท่านั้น"
+            "value": "คำขอ Ollama ในเครื่องจะถูกนับเป็นการใช้งานและมีค่าใช้จ่าย $0"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Локальні запити Ollama зараховуються до використання та коштують $0. Бюджет застосовується до платних провайдерів."
+            "value": "Локальні запити Ollama зараховуються до використання та коштують $0."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "مقامی Ollama درخواستیں استعمال اور $0 کا خرچ شمار کرتی ہیں۔ الاؤنس ادا شدہ فراہم کنندگان پر لاگو ہوتا ہے۔"
+            "value": "مقامی Ollama درخواستیں استعمال اور $0 کا خرچ شمار کرتی ہیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yêu cầu Ollama cục bộ được tính vào mức sử dụng và chi phí $0. Ngân sách áp dụng cho các nhà cung cấp trả phí."
+            "value": "Yêu cầu Ollama cục bộ được tính vào mức sử dụng và chi phí $0."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "本地 Ollama 请求计入使用量，费用为 $0。配额适用于付费提供商。"
+            "value": "本地 Ollama 请求计入使用量，费用为 $0。"
           }
         }
       }
