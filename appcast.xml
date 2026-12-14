@@ -3,6 +3,27 @@
     <channel>
         <title>TextWarden Releases</title>
         <item>
+            <title>0.9.0</title>
+            <pubDate>Mon, 14 Dec 2026 22:28:47 +0100</pubDate>
+            <sparkle:version>54</sparkle:version>
+            <sparkle:shortVersionString>0.9.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description>&lt;h3&gt;What&amp;#x27;s Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;docs: explain writing providers on the homepage (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/56ed771&quot;&gt;&lt;code&gt;56ed771&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix: hide the allowance for local Ollama models (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/83b6eb1&quot;&gt;&lt;code&gt;83b6eb1&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix(browser): remove the halo around the pill (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/d96d152&quot;&gt;&lt;code&gt;d96d152&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix: match writing presets in the older SDK build (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/c7d6b2e&quot;&gt;&lt;code&gt;c7d6b2e&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;ci: use the official Pandoc build on Intel (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/5f096dd&quot;&gt;&lt;code&gt;5f096dd&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;feat: set up writing providers during onboarding (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/7ba93a8&quot;&gt;&lt;code&gt;7ba93a8&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;feat: add local and hosted writing providers (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/a6a2599&quot;&gt;&lt;code&gt;a6a2599&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix: group language settings during onboarding (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/1afe28b&quot;&gt;&lt;code&gt;1afe28b&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;feat: give TextWarden Dev a separate app identity (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/0cc0c01&quot;&gt;&lt;code&gt;0cc0c01&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;deps(rust): Bump the rust-minor-patch group (&lt;a href=&quot;https://github.com/PhilipSchmid/textwarden/commit/c566a82&quot;&gt;&lt;code&gt;c566a82&lt;/code&gt;&lt;/a&gt;) by @dependabot[bot]&lt;/li&gt;
+&lt;/ul&gt;</description>
+            <enclosure url="https://github.com/PhilipSchmid/textwarden/releases/download/v0.9.0/TextWarden-0.9.0-Universal.dmg" length="35432781" type="application/octet-stream" sparkle:edSignature="YXmG2JHy9rAxUoybC66TqXhSX+SrKCrZSWYKa38AIJycot1CPONjdDxPl/LpVsZTixs6zN2JgwEsK+gcPw+BBA=="/>
+        </item>
+        <item>
             <title>0.8.1</title>
             <pubDate>Fri, 11 Dec 2026 10:17:13 +0100</pubDate>
             <sparkle:version>53</sparkle:version>
