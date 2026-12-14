@@ -17,6 +17,8 @@ final class SafeTrialPromptControllerTests: XCTestCase {
 
         for id in ["io.textwarden.TextWarden", "io.textwarden.TextWarden.Dev"] {
             XCTAssertTrue(BuildInfo.isTextWarden(id))
+            XCTAssertTrue(registry.isIntentionallyDisabled(id))
+            XCTAssertEqual(registry.configuration(for: id).identifier, "textwarden")
             XCTAssertTrue(registry.hasConfiguration(for: id))
             XCTAssertFalse(registry.configuration(for: id).features.visualUnderlinesEnabled)
             XCTAssertFalse(UserPreferences.shared.isEnabled(for: id))

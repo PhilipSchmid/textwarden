@@ -68,13 +68,11 @@ struct WritingProviderSetup: View {
             Group {
                 switch step {
                 case .provider:
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 9) {
-                            providerGroup("Built in", [.apple])
-                            providerGroup("Hosted services", [.openAI, .anthropic, .xAI, .openRouter])
-                            providerGroup("Your server", [.ollama, .compatible])
-                        }.padding(.horizontal, 20).padding(.vertical, 14)
-                    }
+                    VStack(alignment: .leading, spacing: 9) {
+                        providerGroup("Built in", [.apple])
+                        providerGroup("Hosted services", [.openAI, .anthropic, .xAI, .openRouter])
+                        providerGroup("Your server", [.ollama, .compatible])
+                    }.padding(.horizontal, 20).padding(.vertical, 14)
                 case .connection: connectionForm
                 case .model, .route: choiceList
                 case .review: reviewForm
@@ -109,7 +107,7 @@ struct WritingProviderSetup: View {
                 }
             }.padding(16)
         }
-        .frame(minWidth: 460, idealWidth: 510, maxWidth: 560, minHeight: 440, idealHeight: 535, maxHeight: 560)
+        .frame(minWidth: 460, idealWidth: 510, maxWidth: 560, minHeight: 440, idealHeight: 600, maxHeight: 640)
         .task(id: draft.credentialID) {
             savedID = nil
             let selected = draft
@@ -242,7 +240,7 @@ struct WritingProviderSetup: View {
                                 if choice.name != choice.id { Text(choice.id).font(.caption).foregroundStyle(.secondary) }
                             }.padding(.vertical, 3).tag(choice.id)
                         }
-                    }.listStyle(.inset(alternatesRowBackgrounds: true))
+                    }.listStyle(.inset(alternatesRowBackgrounds: false))
                 }
             }
             Button(manual ? DisplayLanguage.text("Back to catalog") : (route ? DisplayLanguage.text("Enter an upstream slug manually…") : DisplayLanguage.text("Enter a model ID manually…"))) {
@@ -276,7 +274,11 @@ struct WritingProviderSetup: View {
             Section {
                 Text(draft.provider == .apple ? DisplayLanguage.text("Apple Intelligence uses the system model for style review, Quick Rewrite and AI Compose.") :
                     DisplayLanguage.text("Quick Rewrite sends your selection. Compose sends the instruction and any selection. A style review can send the current editor text. Your provider may retain requests."))
-                if draft.provider != .apple { Text("Monthly allowance: \(settings.limit.formatted(.currency(code: "USD")))").font(.headline) }
+                if draft.isLocalOllama {
+                    Text("Local Ollama requests count toward usage and cost $0. The allowance applies to paid providers.")
+                } else if draft.provider != .apple {
+                    Text("Monthly allowance: \(settings.limit.formatted(.currency(code: "USD")))").font(.headline)
+                }
             }.font(.callout)
         }.formStyle(.grouped)
     }

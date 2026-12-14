@@ -2,7 +2,9 @@
 
 [Compare local Ollama models with Apple Intelligence](WRITING_PROVIDER_MODELS.md) for ratings, response times and setup instructions.
 
-Open **Settings → Integrations → Writing Providers → Change…**. Choose a service, enter its key or server address, then browse and search the live model catalog. OpenRouter also lists the upstream routes for the selected model. Browsing fetches metadata without sending writing. Review the destination and choose **Use provider** to activate it and save any entered key in this Mac’s private Keychain. TextWarden Dev keeps keys in memory only until you quit and uses a separate usage file. Cancel leaves the active connection in place. Apple Intelligence is the default and macOS manages its model. Writing style and feature controls are in **Style & Readability**.
+During setup, choose **Change…** on the **AI Writing Assistant** page. Select a provider and model, review the destination, then choose **Use provider**. For an external model, run **Test style review** to enable suggestions. Choose a writing style and continue. Automatic review stays off unless you enable it separately in Settings.
+
+To change providers later, open **Settings → Integrations → Writing Providers → Change…**. Choose a service, enter its key or server address, then browse and search the live model catalog. OpenRouter also lists the upstream routes for the selected model. Browsing fetches metadata without sending writing. Review the destination and choose **Use provider** to activate it and save any entered key in this Mac’s private Keychain. TextWarden Dev keeps keys in memory only until you quit and uses a separate usage file. Cancel leaves the active connection in place. Apple Intelligence is the default and macOS manages its model. Writing style and feature controls are in **Style & Readability**.
 
 | Provider | Setup |
 | --- | --- |
