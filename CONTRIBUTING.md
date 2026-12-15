@@ -257,7 +257,9 @@ git push --tags
 gh pr create --title "Release vX.Y.Z" --body "Release vX.Y.Z"
 ```
 
-After the release pull request is merged:
+The release script signs the DMG with Developer ID before submitting it to Apple. It validates the stapled ticket and checks the image and the app inside it with Gatekeeper before signing the final download with Sparkle. Prereleases can skip notarization if the Keychain profile is missing. A failed submission or verification stops the release.
+
+After the release pull request is merged, upload on the signing Mac. The script checks the DMG against the tagged Sparkle feed before publishing.
 
 ```bash
 make release-upload VERSION=X.Y.Z

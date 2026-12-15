@@ -136,6 +136,7 @@ test-e2e-tools: ## Run E2E developer-tool tests
 	@swift Scripts/profile-cpu.swift self-test
 	@python3 -B Scripts/test_cpu_check.py
 	@python3 -B Scripts/test_score_writing.py
+	@bash Scripts/test-release.sh
 
 CPU_SUITE ?= smoke
 
@@ -209,6 +210,7 @@ ci-check: ## Run CI checks locally (use before pushing)
 	@python3 -B Scripts/check-localizations.py
 	@python3 -B Scripts/test_cpu_check.py
 	@python3 -B Scripts/test_score_writing.py
+	@bash Scripts/test-release.sh
 	@echo "$(GREEN)✅ OK$(NC)"
 	@echo ""
 	@echo "$(YELLOW)[5/7] Running Rust tests...$(NC)"
