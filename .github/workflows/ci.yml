@@ -121,6 +121,9 @@ jobs:
       - name: Test writing model scoring
         run: python3 -B Scripts/test_score_writing.py
 
+      - name: Test release packaging
+        run: bash Scripts/test-release.sh
+
       - name: Test browser extension
         run: make test-browser
 

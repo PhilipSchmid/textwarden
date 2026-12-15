@@ -26,7 +26,7 @@ APPLE_ID="${APPLE_ID:-}"  # Set via environment or keychain
 TEAM_ID="KSW8RTNTKJ"
 
 # Directories
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
 RELEASE_DIR="$PROJECT_ROOT/releases"
 SPARKLE_BIN="$HOME/Library/Developer/Xcode/DerivedData/TextWarden-*/SourcePackages/artifacts/sparkle/Sparkle/bin"
@@ -37,7 +37,7 @@ validate_environment() {
     local errors=0
 
     # Check required commands
-    local required_cmds=("xcodebuild" "codesign" "hdiutil" "git" "gh" "python3" "cargo" "rustc" "web-ext")
+    local required_cmds=("xcodebuild" "codesign" "hdiutil" "spctl" "xcrun" "ditto" "git" "gh" "python3" "cargo" "rustc" "web-ext")
     for cmd in "${required_cmds[@]}"; do
         if ! command -v "$cmd" &>/dev/null; then
             echo -e "${RED}Error: Required command '$cmd' not found${NC}" >&2
@@ -375,12 +375,27 @@ PY
     echo "$export_path/$APP_NAME.app"
 }
 
-# Notarize the app
-notarize_app() {
+# Check the actual download and its contents before Sparkle signs the final bytes.
+verify_notarized_dmg() (
+    local dmg_path="$1"
+    xcrun stapler validate "$dmg_path"
+    spctl --assess --type open --context context:primary-signature --verbose "$dmg_path"
+
+    local mount
+    mount=$(mktemp -d)
+    trap 'rmdir "$mount"' EXIT
+    hdiutil attach -readonly -nobrowse -mountpoint "$mount" "$dmg_path" >/dev/null
+    trap 'hdiutil detach "$mount" >/dev/null && rmdir "$mount" || exit 1' EXIT
+    codesign --verify --deep --strict "$mount/$APP_NAME.app"
+    spctl --assess --type execute --verbose "$mount/$APP_NAME.app"
+)
+
+# Notarize the signed image. Prereleases may skip this if credentials are absent.
+notarize_dmg() {
     local dmg_path="$1"
     local required="${2:-false}"
 
-    echo -e "${BLUE}Notarizing app...${NC}"
+    echo -e "${BLUE}Notarizing DMG...${NC}"
 
     # Check for Apple ID credentials
     if [[ -z "$APPLE_ID" ]]; then
@@ -399,43 +414,32 @@ notarize_app() {
             fi
             return 0
         fi
-        local auth_args="--keychain-profile TextWarden"
+        local auth_args=(--keychain-profile TextWarden)
     else
-        local auth_args="--apple-id $APPLE_ID --team-id $TEAM_ID --password @keychain:AC_PASSWORD"
+        local auth_args=(--apple-id "$APPLE_ID" --team-id "$TEAM_ID" --password @keychain:AC_PASSWORD)
     fi
 
     # Submit for notarization
     echo -e "${BLUE}Submitting to Apple notary service...${NC}"
     local result
-    result=$(xcrun notarytool submit "$dmg_path" $auth_args --wait 2>&1)
-
-    if echo "$result" | grep -q "status: Accepted"; then
-        echo -e "${GREEN}Notarization successful${NC}"
-
-        # Staple the ticket to the DMG
-        echo -e "${BLUE}Stapling notarization ticket...${NC}"
-        xcrun stapler staple "$dmg_path"
-        echo -e "${GREEN}Stapling complete${NC}"
-    else
-        echo -e "${RED}Notarization failed:${NC}"
-        echo "$result"
-        if [[ "$required" == "true" ]]; then
-            return 1
-        fi
-        echo -e "${YELLOW}Continuing prerelease without notarization...${NC}"
+    if ! result=$(xcrun notarytool submit "$dmg_path" "${auth_args[@]}" --wait 2>&1) ||
+        ! grep -q 'status: Accepted' <<< "$result"; then
+        echo -e "${RED}Notarization failed:${NC}" >&2
+        echo "$result" >&2
+        return 1
     fi
+
+    echo -e "${BLUE}Stapling notarization ticket...${NC}"
+    xcrun stapler staple "$dmg_path"
+    verify_notarized_dmg "$dmg_path"
 }
 
 # Create DMG
 create_dmg() {
     local app_path="$1"
-    local version="$2"
-    local dmg_path="$RELEASE_DIR/$APP_NAME-$version-Universal.dmg"
+    local dmg_path="$2"
 
     echo -e "${BLUE}Creating DMG...${NC}" >&2
-
-    # Remove old DMG if exists
-    rm -f "$dmg_path"
 
     # Create temporary DMG folder
     local dmg_temp="$RELEASE_DIR/dmg_temp"
@@ -443,7 +447,7 @@ create_dmg() {
     mkdir -p "$dmg_temp"
 
     # Copy app
-    cp -R "$app_path" "$dmg_temp/"
+    ditto "$app_path" "$dmg_temp/$APP_NAME.app"
 
     # Create symlink to Applications
     ln -s /Applications "$dmg_temp/Applications"
@@ -457,8 +461,9 @@ create_dmg() {
     # Cleanup
     rm -rf "$dmg_temp"
 
-    echo -e "${GREEN}DMG created: $dmg_path${NC}" >&2
-    echo "$dmg_path"
+    # The app's signature does not cover the enclosing disk image.
+    codesign --timestamp --sign "$DEVELOPER_ID" --identifier "$BUNDLE_ID.dmg" "$dmg_path"
+    codesign --verify --strict "$dmg_path"
 }
 
 # Sign update with Sparkle
@@ -771,7 +776,8 @@ do_release() {
     fi
 
     # Find Sparkle tools
-    local sparkle_bin=$(find_sparkle_tools)
+    local sparkle_bin
+    sparkle_bin=$(find_sparkle_tools)
 
     # Create release directory
     mkdir -p "$RELEASE_DIR"
@@ -810,7 +816,8 @@ do_release() {
     python3 "$PROJECT_ROOT/Scripts/browser-extension.py" prepare "$PROJECT_ROOT/Info.plist" "$PROJECT_ROOT/BrowserExtension"
 
     # Build
-    local archive_path=$(build_archive)
+    local archive_path
+    archive_path=$(build_archive)
 
     # Mozilla signs the self-distributed Firefox/Zen extension before it is embedded.
     local firefox_xpi
@@ -822,14 +829,13 @@ do_release() {
 
     python3 "$PROJECT_ROOT/Scripts/browser-extension.py" package "$app_path" "$RELEASE_DIR/TextWarden-Browser-Extension-$version.zip"
 
-    # Create DMG
-    local dmg_path=$(create_dmg "$app_path" "$version")
+    local dmg_path="$RELEASE_DIR/$APP_NAME-$version-Universal.dmg"
+    create_dmg "$app_path" "$dmg_path"
+    notarize_dmg "$dmg_path" "$notarization_required"
 
-    # Notarize the DMG FIRST (stapling modifies the DMG)
-    notarize_app "$dmg_path" "$notarization_required"
-
-    # Sign with Sparkle AFTER stapling (signature must be for final DMG)
-    local signature=$(sign_update "$dmg_path" "$sparkle_bin")
+    # Stapling changes the DMG. Sign only the verified, final bytes.
+    local signature
+    signature=$(sign_update "$dmg_path" "$sparkle_bin")
 
     # Update appcast
     update_appcast "$version" "$new_build" "$dmg_path" "$signature" "$release_notes" "$is_prerelease" "$version_type"
@@ -856,6 +862,36 @@ do_release() {
     echo -e "DMG location: $dmg_path"
 }
 
+# Upload can run much later. Check the file against the signed release tag.
+verify_upload_dmg() {
+    local dmg_path="$1" version="$2" signature sparkle_bin
+    signature=$(git show "v$version:appcast.xml" | python3 -c '
+from pathlib import Path
+import sys
+import xml.etree.ElementTree as ET
+
+dmg, version = Path(sys.argv[1]), sys.argv[2]
+ns = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
+items = ET.parse(sys.stdin).findall("./channel/item")
+matches = [i for i in items if i.findtext(ns + "shortVersionString") == version]
+if len(matches) != 1 or matches[0].find("enclosure") is None:
+    sys.exit("Expected one download for this version in the tagged appcast")
+enclosure = matches[0].find("enclosure")
+if int(enclosure.attrib["length"]) != dmg.stat().st_size:
+    sys.exit("DMG size differs from the tagged appcast")
+print(enclosure.attrib[ns + "edSignature"])
+' "$dmg_path" "$version")
+    sparkle_bin=$(find_sparkle_tools)
+    if [[ -z "$signature" ]] || ! "$sparkle_bin/sign_update" --verify "$dmg_path" "$signature"; then
+        echo "DMG failed Sparkle verification against the tagged appcast" >&2
+        return 1
+    fi
+    codesign --verify --strict "$dmg_path"
+    if [[ "$(parse_version_type "$version")" == "release" ]]; then
+        verify_notarized_dmg "$dmg_path"
+    fi
+}
+
 # Upload release to GitHub
 do_upload() {
     local version="$1"
@@ -864,6 +900,7 @@ do_upload() {
         version=$(get_version)
     fi
 
+    validate_semver "$version"
     local dmg_path="$RELEASE_DIR/$APP_NAME-$version-Universal.dmg"
 
     if [[ ! -f "$dmg_path" ]]; then
@@ -871,6 +908,8 @@ do_upload() {
         echo -e "Run 'make release VERSION=$version' first"
         exit 1
     fi
+
+    verify_upload_dmg "$dmg_path" "$version"
 
     # Get the previous tag (excluding the one we're releasing) for release notes
     # This finds the most recent tag that isn't the current version
@@ -915,6 +954,9 @@ usage() {
     echo "  $0 release 0.2.0"
     echo "  $0 upload 0.2.0"
 }
+
+# Allow the packaging tests to exercise the release functions without running the CLI.
+if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then return 0; fi
 
 # Main
 case "${1:-}" in
