@@ -16,6 +16,16 @@ For the host-app canaries below, use a dedicated Mac or a macOS VM with its own 
 
 This is intentionally not a scenario framework. The host UI changes between application releases; keep app-specific navigation in Computer Use and promote only repeated, semantic operations to the dependency-free driver. One-off AX probes, screenshots, compiled binaries, and fixtures belong in `/private/tmp`, not the repository.
 
+## Writing provider pricing
+
+`make test-swift` exercises price parsing, allowance checks and failed refreshes with synthetic responses. The optional live test fetches only public OpenAI and Anthropic price tables, the OpenRouter catalog and routes for one listed model. It sends no API key or writing. Substitute a current model ID if the example leaves the catalog.
+
+```bash
+TEST_RUNNER_TEXTWARDEN_TEST_PUBLIC_ROUTER_MODEL=openai/gpt-5.4-mini make test-swift
+```
+
+To replay a capture offline, set `TEST_RUNNER_TW_PRICE_FIXTURES` to an absolute directory and run `make test-swift` without the live variable. Save the unmodified responses as `openai` and `anthropic` for the [official pricing tables](../WRITING_PROVIDERS.md#where-prices-come-from), `router` for OpenRouter’s model catalog and `route` for its `/api/v1/models/{author}/{model}/endpoints` response. Use a model from that same capture. The authenticated xAI catalog uses synthetic fixtures in both modes.
+
 ## Multilingual grammar checks
 
 With a local LanguageTool server listening on port 8081, run `TEST_RUNNER_TEXTWARDEN_TEST_LANGUAGETOOL=1 make test-swift`. The multilingual cases in [GrammarEngineSelectionTests](../../Tests/Unit/GrammarEngineSelectionTests.swift) use the app’s selected engine, bundled word lists, and error filter. They check for a specific correction in Automatic and explicit mode, apply it at the returned range, and submit the corrected sentence again. They also exercise words that are correct in only one of two regional dictionaries.

@@ -45,7 +45,8 @@ struct WritingTransport {
         content: String,
         styleReview: Bool,
         preset: StyleTemperaturePreset,
-        variationSeed: UInt64? = nil
+        variationSeed: UInt64? = nil,
+        rates: WritingRates? = nil
     ) throws -> URLRequest {
         try connection.validate()
         guard let base = connection.baseURL else { throw WritingFailure.invalidConfiguration }
@@ -77,17 +78,18 @@ struct WritingTransport {
             if connection.provider == .openAI || connection.provider == .xAI { body["store"] = false }
             if styleReview { body["response_format"] = ["type": "json_schema", "json_schema": ["name": "style_review", "strict": true, "schema": schema]] }
             if connection.provider == .openRouter {
+                guard let rates, rates.valid else { throw WritingFailure.unknownPrice }
                 let routing: Object = ["only": [connection.upstream],
                                        "allow_fallbacks": false,
                                        "require_parameters": true,
                                        "data_collection": "deny",
-                                       "max_price": ["prompt": 3, "completion": 15, "request": 0]]
+                                       "max_price": ["prompt": rates.input, "completion": rates.output, "request": 0]]
                 body["provider"] = routing
                 body["plugins"] = [["id": "context-compression", "enabled": false]]
                 request.setValue("false", forHTTPHeaderField: "X-OpenRouter-Cache")
             }
         }
-        if connection.provider.customServer || (claude && connection.model == "claude-haiku-4-5") {
+        if connection.provider.customServer {
             body["temperature"] = variationSeed == nil ? preset.temperature : preset.retryTemperature
         }
         request.httpMethod = "POST"
@@ -120,15 +122,27 @@ struct WritingTransport {
         guard let value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               value.utf8.count <= 96000 else { throw WritingFailure.invalidReply }
         func count(_ key: String) -> Int? {
-            guard let value = usage[key] as? Int, (0 ... 10_000_000).contains(value) else { return nil }
+            guard let numeric = usage[key] as? NSNumber, CFGetTypeID(numeric) != CFBooleanGetTypeID(),
+                  let value = numeric as? Int, (1 ... 10_000_000).contains(value) else { return nil }
             return value
         }
         var cost: Double?
-        if provider == .openRouter, let reported = usage["cost"] as? Double, reported.isFinite, reported >= 0 {
+        func charge(_ field: Any?) -> Double? {
+            guard let number = field as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+                  number.doubleValue.isFinite, number.doubleValue >= 0 else { return nil }
+            return number.doubleValue
+        }
+        if provider == .xAI, let ticks = usage["cost_in_usd_ticks"] as? NSNumber,
+           CFGetTypeID(ticks) != CFBooleanGetTypeID(), let amount = ticks as? Int64, amount >= 0
+        {
+            // xAI defines 100 million ticks per US cent.
+            cost = Double(amount) / 10_000_000_000
+        }
+        if provider == .openRouter, let reported = charge(usage["cost"]) {
             cost = reported
             if usage["is_byok"] as? Bool == true {
-                if let details = usage["cost_details"] as? Object, let upstream = details["upstream_inference_cost"] as? Double,
-                   upstream.isFinite, upstream >= 0 { cost = reported + upstream } else { cost = nil }
+                if let details = usage["cost_details"] as? Object, let upstream = charge(details["upstream_inference_cost"]),
+                   (reported + upstream).isFinite { cost = reported + upstream } else { cost = nil }
             }
         }
         return .init(text: value,

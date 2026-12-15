@@ -62,17 +62,35 @@ struct WritingEngine {
         try check(automatic: automatic, probe: probe)
         try settings.checkCooldown()
         guard !review || probe || settings.styleVerified else { throw WritingFailure.unsupported }
-        var request = try WritingTransport.request(connection, instructions: instructions, content: content, styleReview: review, preset: preset, variationSeed: variationSeed)
         let id = try settings.beginRequest()
         defer { settings.endRequest(id) }
         do {
+            let local = connection.isLocalOllama
+            var rates: WritingRates?
+            if connection.requiresManagedBilling {
+                guard settings.userManagedBilling else { throw WritingFailure.billingConsent }
+            } else if !local {
+                guard connection.provider.hasOfficialPricing else { throw WritingFailure.unknownPrice }
+                guard settings.limit > 0 else { throw WritingFailure.monthlyLimit }
+                if let quote = settings.quote, quote.valid(for: connection) {
+                    rates = quote.rates
+                } else {
+                    guard eligible() else { throw CancellationError() }
+                    let quote = try await transport.refreshQuote(for: connection)
+                    try check(automatic: automatic, probe: probe)
+                    try settings.record(quote)
+                    rates = quote.rates
+                }
+            }
+            var request = try WritingTransport.request(connection, instructions: instructions, content: content, styleReview: review, preset: preset, variationSeed: variationSeed, rates: rates)
             if connection.provider == .ollama { try await transport.verifyLocalModel(connection) }
             request = try await WritingCredential.authorized(request, connection: connection)
             try check(automatic: automatic, probe: probe)
+            // A concurrent setup can refresh the same model while the key is being read.
+            guard local || settings.userManagedBilling || settings.quote?.rates == rates else { throw WritingFailure.unknownPrice }
             // UTF-8 bytes overestimate text tokens; include room for the provider's message envelope.
-            let local = connection.isLocalOllama
-            let maximum = local ? 0 : connection.rates.map {
-                (Double((request.httpBody?.count ?? 0) + 512) * $0.input + Double(WritingTransport.outputLimit) * $0.output) / 1_000_000
+            let maximum = local ? 0 : rates.map {
+                $0.cost(inputTokens: (request.httpBody?.count ?? 0) + 512, outputTokens: WritingTransport.outputLimit)
             }
             guard eligible() else { throw CancellationError() }
             let ticket = try settings.reserve(connection, automatic: automatic, maximum: maximum) {
@@ -81,8 +99,8 @@ struct WritingEngine {
             }
             let reply = try await transport.generate(request, provider: connection.provider)
             var estimate: Double? = local ? 0 : nil
-            if let rates = connection.rates, let input = reply.input, let output = reply.output {
-                estimate = (Double(input) * rates.input + Double(output) * rates.output) / 1_000_000
+            if let rates, let input = reply.input, let output = reply.output {
+                estimate = rates.cost(inputTokens: input, outputTokens: output)
             }
             try settings.meter.settle(ticket, input: reply.input, output: reply.output, reported: reply.cost, estimated: estimate, now: Date())
             if current { settings.status = "" }
@@ -93,11 +111,26 @@ struct WritingEngine {
             if current { settings.coolDown(seconds: retryAfter ?? 60) }
             throw WritingFailure.overloaded
         } catch let error as WritingFailure {
+            if current, [.monthlyLimit, .unknownPrice, .unknownSpend, .billingConsent].contains(error) { settings.status = error.localizedDescription }
             throw error
         } catch is CancellationError {
             throw CancellationError()
         } catch {
             throw WritingFailure.unavailable
+        }
+    }
+
+    /// A model may answer a prompt but fail to produce edits the editor can apply.
+    func testConnection() async throws {
+        try await testTextGeneration()
+        do {
+            try await testStyleReview()
+            guard current else { throw CancellationError() }
+            settings.verified(true)
+        } catch let failure as WritingFailure where [.unsupported, .invalidReply, .invalidConfiguration, .ollamaModelMissing].contains(failure) {
+            guard current else { throw CancellationError() }
+            settings.verified(false)
+            throw failure == .invalidReply ? WritingFailure.unsupported : failure
         }
     }
 

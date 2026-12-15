@@ -30,9 +30,15 @@ final class SettingsSearchTests: XCTestCase {
         }
         XCTAssertEqual(destination("OpenRouter"), "Writing provider")
         XCTAssertEqual(destination("monthly allowance"), "Monthly allowance")
+        XCTAssertEqual(destination("daily review limit"), "Daily review limit")
+        XCTAssertEqual(destination("test connection writing"), "Test connection")
         let local = SettingsSearchItem.catalog(preferences: prefs, words: [], writing: WritingConnection(.ollama))
         XCTAssertFalse(local.contains { $0.title == "Monthly allowance" })
         XCTAssertEqual(SettingsSearchItem.matches(local, query: "monthly usage").first?.destination, "Monthly usage")
+        let custom = SettingsSearchItem.catalog(preferences: prefs, words: [], writing: WritingConnection(.compatible))
+        XCTAssertFalse(custom.contains { $0.title == "Monthly allowance" })
+        XCTAssertEqual(SettingsSearchItem.matches(custom, query: "billing").first?.destination, "Monthly usage")
+        XCTAssertEqual(SettingsSearchItem.matches(custom, query: "daily review limit").first?.destination, "Daily review limit")
         XCTAssertEqual(destination("UNDERLINE thickness"), "Show error underlines")
         XCTAssertEqual(destination("complexity underlines"), "Enable Readability Analysis")
         XCTAssertEqual(destination("Oxford comma"), "Punctuation")
@@ -49,6 +55,7 @@ final class SettingsSearchTests: XCTestCase {
         prefs.showUnderlines = true
         let enabled = SettingsSearchItem.catalog(preferences: prefs, words: [], writing: WritingConnection(.apple))
         XCTAssertEqual(SettingsSearchItem.matches(enabled, query: "underline thickness").first?.destination, "Thickness")
+        XCTAssertFalse(enabled.contains { $0.page == .writingProviders && $0.title == "Test connection" })
     }
 
     func testNavigationHistoryRestoresPagesAndSearchWithoutRecordingKeystrokes() {

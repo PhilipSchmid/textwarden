@@ -30,6 +30,8 @@ final class SupportPrivacyTests: XCTestCase {
         try defaults.set(JSONEncoder().encode(connection), forKey: "writingConnection")
         defaults.set("sk-proj-KeyCanary", forKey: "unrelatedPreference")
         let writing = WritingSettings(defaults: defaults, usageURL: usage)
+        try writing.select(connection, userManaged: true)
+        writing.setDailyLimit(50)
         prefs.styleSensitivity = "SensitivityCanary"
         prefs.selectedModelId = "LegacyCanary"
         prefs.sketchPadCopyFormat = "FormatCanary"
@@ -62,6 +64,16 @@ final class SupportPrivacyTests: XCTestCase {
         decoder.dateDecodingStrategy = .iso8601
         let report = try decoder.decode(DiagnosticReport.self, from: data)
         XCTAssertEqual(report.writingProvider.provider, .compatible)
+        XCTAssertEqual(report.writingProvider.billingMode, "userManaged")
+        XCTAssertEqual(report.writingProvider.dailyReviewLimit, 50)
+        XCTAssertFalse(report.writingProvider.priceAvailable)
+        var cloud = WritingConnection(.openAI)
+        cloud.model = "ModelCanary"
+        try writing.select(cloud, quote: WritingQuote(cloud, rates: WritingRates(input: 0.8, output: 4.0)))
+        let next = DiagnosticReport.generate(preferences: prefs, writing: writing)
+        XCTAssertTrue(next.writingProvider.priceAvailable)
+        XCTAssertEqual(next.writingProvider.billingMode, "metered")
+        XCTAssertFalse(try XCTUnwrap(next.toJSON()).contains("Canary"))
         XCTAssertEqual(report.writingProvider.destination, "remote")
         XCTAssertTrue(report.writingProvider.modelSelected)
         XCTAssertEqual(report.settings.languageToolDestination, "remote")

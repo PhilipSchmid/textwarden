@@ -137,7 +137,7 @@ struct SettingsSearchItem: Identifiable, Hashable {
             .init(.style, "Readability", "Target Audience", UserPreferences.targetAudienceOptions.joined(separator: " "), prerequisite: readabilityRequired),
             .init(.style, "Readability", "Show complexity underlines", "violet dashed sentences", prerequisite: readabilityRequired),
             .init(.writingProviders, "Connection", "Writing provider", "Apple Intelligence Foundation Models status OpenAI Anthropic Claude xAI Grok OpenRouter Ollama vLLM local server API key model"),
-            .init(.writingProviders, "Usage", writing.isLocalOllama ? "Monthly usage" : "Monthly allowance", "budget cost spending tokens automatic review"),
+            .init(.writingProviders, "Usage", writing.provider.customServer ? "Monthly usage" : "Monthly allowance", "budget cost spending tokens billing"),
             .init(.style, "AI Style Suggestions", "Enable AI Style Suggestions", "Apple Intelligence AI Compose"),
             .init(.style, "AI Style Suggestions", "Writing style", UserPreferences.writingStyles.joined(separator: " "), prerequisite: styleRequired),
             .init(.style, "AI Style Suggestions", "Creativity", "Consistent Balanced Creative temperature", prerequisite: styleRequired),
@@ -177,6 +177,11 @@ struct SettingsSearchItem: Identifiable, Hashable {
             .init(.browser, "Browser Extensions", "Zen", "install extension setup connection reconnect"),
             .init(.browser, "Browser Extensions", "Safari", "install extension setup connection reconnect"),
         ]
+        if writing.provider != .apple {
+            items.append(Self(.writingProviders, "Connection", "Test connection", "verify generation style review"))
+            items.append(Self(.writingProviders, "Automatic review", "Automatic review", "background paragraphs"))
+            items.append(Self(.writingProviders, "Automatic review", "Daily review limit", "maximum per day"))
+        }
         let categories = [
             ("Spelling", "Spelling"),
             ("Typos", "Typo"),
