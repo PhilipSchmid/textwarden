@@ -4,9 +4,19 @@ import Security
 import XCTest
 
 final class WritingProviderTests: XCTestCase {
+    func testProviderCatalogMatchesOnlyVisibleNamesAndIdentifiers() {
+        let first = WritingModelChoice(id: "vendor/alpha", name: "First model")
+        let second = WritingModelChoice(id: "vendor/beta", name: "Second model")
+        let choices = [first, second]
+        XCTAssertEqual(WritingModelChoice.matching(choices, search: "  "), choices)
+        XCTAssertEqual(WritingModelChoice.matching(choices, search: " beta "), [second])
+        XCTAssertEqual(WritingModelChoice.matching(choices, search: "FIRST"), [first])
+        XCTAssertTrue(WritingModelChoice.matching(choices, search: "absent").isEmpty)
+    }
+
     func testProviderSetupAndRecoveryUseTheDisplayLanguage() {
         for language in DisplayLanguage.languages where language.code != "en" {
-            for key in ["Test style review", "Can’t reach Ollama. Start it on this Mac and retry."] {
+            for key in ["Test connection", "Can’t reach Ollama. Start it on this Mac and retry."] {
                 XCTAssertNotEqual(DisplayLanguage.text(key, in: language.code), key, language.code)
             }
             let step = DisplayLanguage.formatted("Step \(2) of \(5)", in: language.code)
@@ -15,6 +25,83 @@ final class WritingProviderTests: XCTestCase {
         }
         XCTAssertEqual(DisplayLanguage.formatted("Step \(2) of \(5)", in: "de"), "Schritt 2 von 5")
         XCTAssertEqual(DisplayLanguage.formatted("Connect to \("Ollama")", in: "de"), "Verbindung zu Ollama herstellen")
+    }
+
+    @MainActor func testDailyLimitPersistsAndPreservesExistingConsent() throws {
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let settings = WritingSettings(defaults: defaults, usageURL: url)
+        XCTAssertEqual(settings.dailyLimit, 20)
+        XCTAssertFalse(settings.automatic)
+        let server = connection(.ollama)
+        try settings.select(server)
+        settings.verified(true)
+        try defaults.set(JSONEncoder().encode(server), forKey: "writingAutomatic")
+        let existing = WritingSettings(defaults: defaults, usageURL: url)
+        XCTAssertTrue(existing.automatic)
+        XCTAssertEqual(existing.dailyLimit, 5)
+        existing.setDailyLimit(10)
+        existing.setDailyLimit(1234)
+        XCTAssertEqual(WritingSettings(defaults: defaults, usageURL: url).dailyLimit, 10)
+        let start = Calendar.current.startOfDay(for: Date())
+        for index in 0 ..< 10 {
+            _ = try existing.meter.reserve(connection: server, automatic: true, maximum: 0, limit: 0, now: start.addingTimeInterval(Double(index * 300)), dailyLimit: existing.dailyLimit)
+        }
+        let later = start.addingTimeInterval(3100)
+        XCTAssertThrowsError(try existing.meter.reserve(connection: server, automatic: true, maximum: 0, limit: 0, now: later, dailyLimit: existing.dailyLimit)) {
+            XCTAssertEqual($0 as? WritingFailure, .budget)
+        }
+        _ = try existing.meter.reserve(connection: server, automatic: false, maximum: 0, limit: 0, now: later)
+        _ = try existing.meter.reserve(connection: server, automatic: true, maximum: 0, limit: 0, now: later.addingTimeInterval(86400), dailyLimit: existing.dailyLimit)
+    }
+
+    @MainActor func testConnectionRequiresBothWritingAndUsableStyleEdits() async throws {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubURLProtocol.self]
+        let session = URLSession(configuration: config)
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        defer {
+            session.invalidateAndCancel()
+            StubURLProtocol.reset()
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: url)
+        }
+        let settings = WritingSettings(defaults: defaults, usageURL: url)
+        try settings.select(connection(.ollama))
+        let engine = WritingEngine(settings: settings, transport: WritingTransport(session: session))
+        for expected: WritingFailure? in [nil, .unsupported, .ollamaModelMissing] {
+            StubURLProtocol.reset()
+            StubURLProtocol.handler = { request in
+                let url = try XCTUnwrap(request.url)
+                if expected == .ollamaModelMissing, StubURLProtocol.requestCount == 3 {
+                    let missing = try XCTUnwrap(HTTPURLResponse(url: url, statusCode: 404, httpVersion: nil, headerFields: nil))
+                    return (missing, Data())
+                }
+                let response = StubURLProtocol.okResponse(for: url.absoluteString)
+                if url.path == "/api/show" { return (response, Data(#"{"model_info":{"general.architecture":"test"}}"#.utf8)) }
+                let content = StubURLProtocol.requestCount == 2 ? "Hello" : expected == nil ?
+                    #"{"suggestions":[{"original":"Due to the fact that","suggested":"Because","explanation":"More direct."}]}"# : #"{"suggestions":[]}"#
+                return try (response, JSONSerialization.data(withJSONObject: ["choices": [["message": ["content": content], "finish_reason": "stop"]]]))
+            }
+            do {
+                try await engine.testConnection()
+                XCTAssertNil(expected)
+            } catch {
+                XCTAssertNotNil(expected)
+                XCTAssertEqual(error as? WritingFailure, expected)
+            }
+            XCTAssertEqual(settings.styleVerified, expected == nil)
+            XCTAssertFalse(settings.automatic)
+            XCTAssertEqual(StubURLProtocol.requestCount, expected == .ollamaModelMissing ? 3 : 4)
+        }
+        XCTAssertEqual(settings.usage.first?.calls, 5)
+        XCTAssertNotEqual(WritingProviderSettings.amount(0.0012), WritingProviderSettings.amount(0))
+        XCTAssertNotEqual(WritingProviderSettings.amount(0.00001), WritingProviderSettings.amount(0))
     }
 
     func testSelectedEditsPreserveSeparatorsWithoutChangingNewDrafts() {
@@ -74,7 +161,7 @@ final class WritingProviderTests: XCTestCase {
         XCTAssertEqual(reply.input, 100)
         XCTAssertEqual(reply.output, 24)
         XCTAssertNil(reply.cost)
-        XCTAssertNil(connection(.openAI).rates)
+        XCTAssertTrue(WritingConnection(.openAI).model.isEmpty)
     }
 
     @MainActor func testLocalOllamaKeepsPaidAndUnpricedHistoryWithoutSpendingAllowance() throws {
@@ -86,8 +173,8 @@ final class WritingProviderTests: XCTestCase {
         let url = dir.appendingPathComponent("usage.json")
         let settings = WritingSettings(defaults: defaults, usageURL: url)
         let now = Date()
-        let paid = WritingConnection(.openAI)
-        try settings.select(paid)
+        let paid = connection(.openAI)
+        try settings.select(paid, quote: WritingQuote(paid, rates: WritingRates(input: 1, output: 2)))
         let ticket = try settings.reserve(paid, automatic: false, maximum: 0.25) {}
         try settings.meter.settle(ticket, input: 100, output: 25, reported: 0.02, estimated: 0.03, now: now)
         // An interrupted request keeps its reservation until its cost is known.
@@ -112,12 +199,136 @@ final class WritingProviderTests: XCTestCase {
         var remote = local
         remote.address = "https://example.org/v1"
         XCTAssertFalse(remote.isLocalOllama)
-        _ = try restored.meter.reserve(connection: remote, automatic: false, maximum: nil, limit: 0, now: now, confirmed: true)
+        XCTAssertThrowsError(try restored.meter.reserve(connection: remote, automatic: false, maximum: nil, limit: 0, now: now))
+        // An earlier version allowed unpriced manual usage.
+        var legacy = try restored.meter.read(now: now)
+        let index = try XCTUnwrap(legacy.rows.firstIndex { $0.provider == .ollama })
+        legacy.rows[index].unknown = 1
+        try JSONEncoder().encode(legacy).write(to: restored.meter.url)
+        XCTAssertThrowsError(try restored.meter.reserve(connection: paid, automatic: false, maximum: 0.01, limit: 10, now: now)) {
+            XCTAssertEqual($0 as? WritingFailure, .unknownSpend)
+        }
+        _ = try restored.meter.reserve(connection: local, automatic: false, maximum: 0, limit: 0, now: now)
         try restored.select(paid)
         restored.refresh()
         XCTAssertTrue(try XCTUnwrap(restored.usage.first { $0.provider == .ollama }).showsCostDetails)
         XCTAssertEqual(try restored.meter.read(now: now).total, 0.07, accuracy: 0.000001)
         XCTAssertEqual(restored.limit, 0)
+    }
+
+    @MainActor func testHardLimitStopsEveryWritingActionBeforeSending() async throws {
+        guard BuildInfo.isDevelopment else { throw XCTSkip("Never replace a production credential") }
+        let server = connection(.openAI)
+        let quote = try XCTUnwrap(WritingQuote(server, rates: WritingRates(input: 0.75, output: 4.5)))
+        guard !WritingCredential.exists(server) else { throw XCTSkip("Keep the existing session credential") }
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubURLProtocol.self]
+        let session = URLSession(configuration: config)
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        StubURLProtocol.reset()
+        try WritingCredential.save(UUID().uuidString, for: server)
+        defer {
+            try? WritingCredential.remove(server)
+            session.invalidateAndCancel()
+            StubURLProtocol.reset()
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: url)
+        }
+        let settings = WritingSettings(defaults: defaults, usageURL: url)
+        try settings.select(server, quote: quote)
+        settings.verified(true)
+        settings.setAutomatic(true)
+        let prefs = UserPreferences(defaults: defaults)
+        prefs.enableStyleChecking = true
+        XCTAssertTrue(prefs.isEnabled)
+        let transport = WritingTransport(session: session)
+        let engine = WritingEngine(settings: settings, transport: transport, preferences: prefs)
+        let text = "Due to the fact that the meeting is currently underway, we will wait."
+        func blocked(_ failure: WritingFailure, _ action: () async throws -> Void) async {
+            do {
+                try await action()
+                XCTFail("Unexpectedly allowed writing")
+            } catch {
+                XCTAssertEqual(error as? WritingFailure, failure)
+                XCTAssertEqual(FoundationModelsError.safeMessage(for: error), failure.localizedDescription)
+                XCTAssertEqual(QuickRewriteStatus.failureMessage(for: error, cancelled: false), failure.localizedDescription)
+            }
+        }
+        for limit in [0.0, 0.0001] {
+            settings.setLimit(limit)
+            await blocked(.monthlyLimit) { try await engine.testConnection() }
+            await blocked(.monthlyLimit) { try await engine.testStyleReview() }
+            await blocked(.monthlyLimit) { _ = try await engine.generateText(instruction: "Greet Sam", context: .empty, style: .default) }
+            await blocked(.monthlyLimit) { _ = try await engine.rewriteSelection(text, style: .concise, preset: .consistent, customVocabulary: []) }
+            for automatic in [false, true] {
+                await blocked(.monthlyLimit) { _ = try await engine.analyzeStyle(text, style: .concise, automatic: automatic) }
+            }
+            XCTAssertEqual(settings.status, WritingFailure.monthlyLimit.localizedDescription)
+        }
+        XCTAssertEqual(StubURLProtocol.requestCount, 0)
+        XCTAssertTrue(settings.usage.isEmpty)
+        for provider in [WritingProvider.compatible, .ollama] {
+            var unpriced = connection(provider)
+            if provider.customServer { unpriced.address = "https://example.invalid/v1" }
+            try settings.select(unpriced)
+            let other = WritingEngine(settings: settings, transport: transport, preferences: prefs)
+            await blocked(.billingConsent) { try await other.testConnection() }
+        }
+        XCTAssertEqual(StubURLProtocol.requestCount, 0)
+        try settings.select(server, quote: quote)
+        settings.setLimit(0.011)
+        StubURLProtocol.handler = { request in
+            let url = try XCTUnwrap(request.url)
+            let json = #"{"choices":[{"message":{"content":"Hello"},"finish_reason":"stop"}]}"#
+            return (StubURLProtocol.okResponse(for: url.absoluteString), Data(json.utf8))
+        }
+        let fresh = WritingEngine(settings: settings, transport: transport, preferences: prefs)
+        await blocked(.monthlyLimit) { try await fresh.testConnection() }
+        XCTAssertEqual(StubURLProtocol.requestCount, 1, "The first sample used the available reservation")
+        XCTAssertEqual(settings.usage.first?.calls, 1)
+        let restored = WritingSettings(defaults: defaults, usageURL: url)
+        XCTAssertEqual(restored.limit, settings.limit)
+        await blocked(.monthlyLimit) { try await WritingEngine(settings: restored, transport: transport, preferences: prefs).testTextGeneration() }
+        XCTAssertEqual(StubURLProtocol.requestCount, 1)
+    }
+
+    func testProviderCatalogFetchesFreshResultsWithoutFallback() async throws {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubURLProtocol.self]
+        let session = URLSession(configuration: config)
+        defer { session.invalidateAndCancel(); StubURLProtocol.reset() }
+        StubURLProtocol.reset()
+        let transport = WritingTransport(session: session)
+        XCTAssertNil(WritingTransport.shared.session.configuration.urlCache)
+        XCTAssertEqual(WritingTransport.shared.session.configuration.requestCachePolicy, .reloadIgnoringLocalCacheData)
+        let server = WritingConnection(.openAI)
+        let key = UUID().uuidString
+        StubURLProtocol.handler = { request in
+            let url = try XCTUnwrap(request.url)
+            if url.host == "developers.openai.com" {
+                XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+                let table = "Prices per 1M tokens.\n### Standard pricing data\n| Model | Input | Output |\n| writer-\(StubURLProtocol.requestCount - 1) | $1 | $2 |"
+                return (StubURLProtocol.okResponse(for: url.absoluteString), Data(table.utf8))
+            }
+            XCTAssertEqual(url.absoluteString, "https://api.openai.com/v1/models")
+            if StubURLProtocol.requestCount == 5 { throw URLError(.notConnectedToInternet) }
+            let id = "writer-\(StubURLProtocol.requestCount)"
+            return try (StubURLProtocol.okResponse(for: url.absoluteString), JSONSerialization.data(withJSONObject: ["data": [["id": id]]]))
+        }
+        for count in 1 ... 2 {
+            let choices = try await transport.modelChoices(for: server, enteredKey: key)
+            XCTAssertEqual(choices.map(\.id), ["writer-\(count * 2 - 1)"])
+            XCTAssertEqual(choices.first?.rates, WritingRates(input: 1, output: 2))
+        }
+        do {
+            _ = try await transport.modelChoices(for: server, enteredKey: key)
+            XCTFail("Returned a cached model")
+        } catch {
+            XCTAssertEqual(error as? WritingFailure, .offline)
+        }
+        XCTAssertEqual(StubURLProtocol.requestCount, 5)
     }
 
     func testCatalogsSendOnlyMetadataAndUseTheRightCredential() async throws {
@@ -134,6 +345,15 @@ final class WritingProviderTests: XCTestCase {
                 let url = try XCTUnwrap(request.url)
                 XCTAssertEqual(request.httpMethod, "GET")
                 XCTAssertNil(request.httpBody)
+                if url.path.hasSuffix("pricing.md") {
+                    XCTAssertEqual(url, server.priceSource)
+                    XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+                    XCTAssertNil(request.value(forHTTPHeaderField: "x-api-key"))
+                    let table = provider == .openAI
+                        ? "Prices per 1M tokens.\n### Standard pricing data\n| Model | Input | Output |\n| sample | $1 | $2 |"
+                        : "## Model pricing\n| Model | Base input tokens | Output tokens |\n| Readable name | $1 / MTok | $5 / MTok |"
+                    return (StubURLProtocol.okResponse(for: url.absoluteString), Data(table.utf8))
+                }
                 var json: [String: Any]
                 switch provider {
                 case .anthropic:
@@ -145,10 +365,10 @@ final class WritingProviderTests: XCTestCase {
                 case .xAI:
                     XCTAssertEqual(url.path, "/v1/language-models")
                     XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer " + key)
-                    json = ["models": [["id": "sample", "output_modalities": ["text"]], ["id": "image", "output_modalities": ["image"]]]]
+                    json = ["models": [["id": "sample", "output_modalities": ["text"], "prompt_text_token_price": 12500, "completion_text_token_price": 25000], ["id": "image", "output_modalities": ["image"]]]]
                 case .openRouter:
                     XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
-                    json = ["data": [["id": "example/sample", "name": "Readable name", "architecture": ["output_modalities": ["text"]]], ["id": "example/image", "architecture": ["output_modalities": ["image"]]]]]
+                    json = ["data": [["id": "example/sample", "name": "Readable name", "pricing": ["prompt": "0.000001", "completion": "0.000002"], "architecture": ["output_modalities": ["text"]]], ["id": "example/image", "architecture": ["output_modalities": ["image"]]]]]
                 case .ollama:
                     XCTAssertEqual(url.path, "/api/tags")
                     XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
@@ -163,7 +383,7 @@ final class WritingProviderTests: XCTestCase {
             }
             let entries = try await transport.modelChoices(for: server, enteredKey: server.baseURL?.scheme == "https" ? key : nil)
             XCTAssertEqual(entries.map(\.id), provider == .anthropic ? ["sample", "second"] : [provider == .openRouter ? "example/sample" : "sample"])
-            XCTAssertEqual(StubURLProtocol.requestCount, provider == .anthropic ? 2 : 1)
+            XCTAssertEqual(StubURLProtocol.requestCount, provider == .anthropic ? 3 : (provider == .openAI ? 2 : 1))
         }
     }
 
@@ -180,10 +400,10 @@ final class WritingProviderTests: XCTestCase {
             let rows = [["provider_name": "Supplier", "tag": "supplier/fast", "pricing": ["prompt": "0.000001", "completion": "0.000009"]],
                         ["provider_name": "Malformed", "tag": "supplier\n", "pricing": ["prompt": "0"]],
                         ["provider_name": "Expensive", "tag": "expensive", "pricing": ["prompt": "0.001"]]]
-            return try (StubURLProtocol.okResponse(for: url.absoluteString), JSONSerialization.data(withJSONObject: ["data": ["endpoints": rows]]))
+            return try (StubURLProtocol.okResponse(for: url.absoluteString), JSONSerialization.data(withJSONObject: ["data": ["id": "example/writer", "endpoints": rows]]))
         }
         let choices = try await WritingTransport(session: session).routingChoices(for: connection(.openRouter))
-        XCTAssertEqual(choices, [WritingModelChoice(id: "supplier/fast", name: "Supplier")])
+        XCTAssertEqual(choices, [WritingModelChoice(id: "supplier/fast", name: "Supplier", rates: WritingRates(input: 1, output: 9))])
         var unsafe = connection(.openRouter)
         unsafe.model = "provider/.."
         do {
@@ -217,7 +437,7 @@ final class WritingProviderTests: XCTestCase {
                                                        instructions: StyleInstructions.compose(for: .concise, hasSelection: false),
                                                        content: context.composePrompt(instruction: "Write a greeting"),
                                                        styleReview: false,
-                                                       preset: .consistent)
+                                                       preset: .consistent, rates: WritingRates(input: 1.25, output: 7.5))
             let bytes = try XCTUnwrap(request.httpBody)
             let json = try XCTUnwrap(JSONSerialization.jsonObject(with: bytes) as? [String: Any])
             let body = try XCTUnwrap(String(data: bytes, encoding: .utf8))
@@ -233,6 +453,7 @@ final class WritingProviderTests: XCTestCase {
                 let routing = try XCTUnwrap(json["provider"] as? [String: Any])
                 XCTAssertEqual(routing["allow_fallbacks"] as? Bool, false)
                 XCTAssertEqual(routing["only"] as? [String], ["example"])
+                XCTAssertEqual(routing["max_price"] as? [String: Double], ["prompt": 1.25, "completion": 7.5, "request": 0])
             }
         }
         XCTAssertEqual(WritingEngine.vocabulary(["SecretProject", "TextWarden"], in: "I use TextWarden"), ["TextWarden"])
@@ -259,7 +480,7 @@ final class WritingProviderTests: XCTestCase {
                     var variations = Set<String>()
                     for preset in StyleTemperaturePreset.allCases {
                         let request = try WritingTransport.request(connection(provider), instructions: instructions,
-                                                                   content: "Example", styleReview: review, preset: preset)
+                                                                   content: "Example", styleReview: review, preset: preset, rates: WritingRates(input: 1, output: 2))
                         let body = try XCTUnwrap(JSONSerialization.jsonObject(with: XCTUnwrap(request.httpBody)) as? [String: Any])
                         let messages = try XCTUnwrap(body["messages"] as? [[String: String]])
                         let system = try XCTUnwrap(body["system"] as? String ?? messages.first?["content"])
@@ -355,7 +576,7 @@ final class WritingProviderTests: XCTestCase {
             var systems: [String] = []
             for (index, style) in styles.enumerated() {
                 let prompt = StyleInstructions.externalReview(for: style, customVocabulary: [])
-                let request = try WritingTransport.request(connection(provider), instructions: prompt, content: sources[index], styleReview: true, preset: .consistent)
+                let request = try WritingTransport.request(connection(provider), instructions: prompt, content: sources[index], styleReview: true, preset: .consistent, rates: WritingRates(input: 1, output: 2))
                 let body = try XCTUnwrap(request.httpBody)
                 let root = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: Any])
                 let messages = try XCTUnwrap(root["messages"] as? [[String: String]])
@@ -695,18 +916,21 @@ final class WritingProviderTests: XCTestCase {
         let meter = WritingMeter(url: dir.appendingPathComponent("usage.json"))
         let now = Date()
         let cloud = connection(.openAI)
-        let ticket = try meter.reserve(connection: cloud, automatic: true, maximum: 0.8, limit: 1, now: now, confirmed: false)
-        XCTAssertThrowsError(try meter.reserve(connection: cloud, automatic: true, maximum: 0.01, limit: 1, now: now, confirmed: false))
-        XCTAssertThrowsError(try meter.reserve(connection: cloud, automatic: false, maximum: 0.3, limit: 1, now: now, confirmed: false))
+        let ticket = try meter.reserve(connection: cloud, automatic: true, maximum: 0.8, limit: 1, now: now)
+        XCTAssertThrowsError(try meter.reserve(connection: cloud, automatic: true, maximum: 0.01, limit: 1, now: now))
+        XCTAssertThrowsError(try meter.reserve(connection: cloud, automatic: false, maximum: 0.3, limit: 1, now: now))
         XCTAssertEqual(try WritingMeter(url: meter.url).read(now: now).total, 0.8)
         try meter.settle(ticket, input: 300, output: 150, reported: 0.01, estimated: 0.02, now: now)
         XCTAssertEqual(try meter.read(now: now).total, 0.01, accuracy: 0.000001)
-        XCTAssertThrowsError(try meter.reserve(connection: cloud, automatic: true, maximum: nil, limit: 1, now: now.addingTimeInterval(400), confirmed: true))
-        let unpriced = try meter.reserve(connection: cloud, automatic: false, maximum: nil, limit: 1, now: now, confirmed: true)
-        XCTAssertThrowsError(try meter.reserve(connection: cloud, automatic: false, maximum: 0.01, limit: 1, now: now, confirmed: false))
-        XCTAssertThrowsError(try meter.reserve(connection: cloud, automatic: true, maximum: 0.01, limit: 1, now: now.addingTimeInterval(400), confirmed: false))
-        try meter.settle(unpriced, input: nil, output: nil, reported: 0.1, estimated: nil, now: now)
-        _ = try meter.reserve(connection: cloud, automatic: false, maximum: 2, limit: 1, now: now, confirmed: true)
-        XCTAssertThrowsError(try meter.reserve(connection: cloud, automatic: true, maximum: 0.1, limit: 1, now: now.addingTimeInterval(400), confirmed: false))
+        XCTAssertThrowsError(try meter.reserve(connection: cloud, automatic: true, maximum: nil, limit: 1, now: now.addingTimeInterval(400)))
+        for automatic in [false, true] {
+            for amount: Double? in [nil, -1, .nan, .infinity, 0, 1.01] {
+                XCTAssertThrowsError(try meter.reserve(connection: cloud, automatic: automatic, maximum: amount, limit: 1, now: now.addingTimeInterval(400)))
+            }
+        }
+        _ = try meter.reserve(connection: cloud, automatic: false, maximum: 0.99, limit: 1, now: now)
+        XCTAssertEqual(try meter.read(now: now).total, 1, accuracy: 0.000001)
+        XCTAssertThrowsError(try meter.reserve(connection: WritingConnection(.anthropic), automatic: false, maximum: 0.01, limit: 1, now: now))
+        XCTAssertThrowsError(try meter.reserve(connection: cloud, automatic: true, maximum: 0.1, limit: 1, now: now.addingTimeInterval(400)))
     }
 }

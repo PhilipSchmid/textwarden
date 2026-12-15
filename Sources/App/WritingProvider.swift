@@ -38,19 +38,17 @@ enum WritingProvider: String, CaseIterable, Codable, Identifiable {
         self == .ollama || self == .compatible
     }
 
-    var defaultModel: String {
+    var hasOfficialPricing: Bool {
         switch self {
-        case .openAI: "gpt-5.4-mini"
-        case .anthropic: "claude-haiku-4-5"
-        case .xAI: "grok-4.3"
-        case .openRouter: "openai/gpt-5.4-mini"
-        default: ""
+        case .openAI, .anthropic, .xAI, .openRouter: true
+        case .apple, .ollama, .compatible: false
         }
     }
 }
 
 enum WritingFailure: Error, LocalizedError, Equatable {
     case usageUnavailable, inProgress, invalidConfiguration, connection, authentication, keychain, timedOut, tls, offline, redirect
+    case monthlyLimit, unknownPrice, unknownSpend, billingConsent
     case ollamaConnection, ollamaModelMissing, ollamaTimeout
     case unavailable, overloaded, quota, invalidReply, incomplete, unsupported, cooldown, budget, tooLong, localModel
 
@@ -78,7 +76,11 @@ enum WritingFailure: Error, LocalizedError, Equatable {
         case .quota: "The writing provider rejected the request because of an account or billing limit."
         case .invalidReply: "The provider returned an unreadable writing response."
         case .incomplete: "The provider stopped before returning a complete result."
-        case .unsupported: "This model did not pass the style review check. Run Test style review in Settings."
+        case .unsupported: "Run Test connection in Writing Providers to enable style suggestions."
+        case .monthlyLimit: "Not enough monthly allowance. Check Writing Providers in Settings."
+        case .billingConsent: "Choose Change… to confirm billing for this server and model."
+        case .unknownPrice: "Unknown model price. Choose a priced model or local Ollama."
+        case .unknownSpend: "Earlier costs are unknown. Paid requests are blocked until next month."
         case .budget: "Automatic review is paused by the usage limits in Writing settings."
         case .tooLong: "This passage is too long for a writing request. Select a shorter passage."
         case .localModel: "Choose an installed Ollama model with local weights."
@@ -94,12 +96,23 @@ struct WritingConnection: Codable, Equatable {
 
     init(_ provider: WritingProvider = .apple) {
         self.provider = provider
-        model = provider.defaultModel
         address = provider.endpoint
     }
 
     var isLocalOllama: Bool {
         provider == .ollama && baseURL?.host.map(Self.loopback) == true
+    }
+
+    var requiresManagedBilling: Bool {
+        provider.customServer && !isLocalOllama
+    }
+
+    /// A hosted provider entered as a custom URL must still use its own pricing controls.
+    var allowsManagedBilling: Bool {
+        guard requiresManagedBilling, let host = baseURL?.host?.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".")) else { return false }
+        return !WritingProvider.allCases.contains { service in
+            service.hasOfficialPricing && URL(string: service.endpoint)?.host == host
+        }
     }
 
     var destination: String {
@@ -143,17 +156,6 @@ struct WritingConnection: Codable, Equatable {
         guard let baseURL else { return nil }
         return SHA256.hash(data: Data((provider.rawValue + "|" + baseURL.absoluteString).utf8))
             .map { String(format: "%02x", $0) }.joined()
-    }
-
-    /// USD per million tokens for the listed model; unknown models require a manual action.
-    var rates: (input: Double, output: Double)? {
-        switch (provider, model) {
-        case (.openAI, "gpt-5.4-mini"): (0.75, 4.5)
-        case (.anthropic, "claude-haiku-4-5"): (1, 5)
-        case (.xAI, "grok-4.3"): (1.25, 2.5)
-        case (.openRouter, _): (3, 15) // The router also enforces these maximum rates per request.
-        default: nil
-        }
     }
 }
 

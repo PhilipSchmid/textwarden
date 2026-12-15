@@ -13,7 +13,7 @@ The display language setting in onboarding and General settings applies to the i
 - [Official website](https://textwarden.io/): Features, examples and privacy.
 - [Getting started](https://textwarden.io/#download): Install the app, grant Accessibility permission and try a correction.
 - [Privacy](https://textwarden.io/#privacy): Local processing, remote servers, writing providers and diagnostics.
-- [Provider setup](https://textwarden.io/#provider-setup): Choose a model, review the connection and test style suggestions.
+- [Writing providers](https://textwarden.io/#writing-providers) covers local models, hosted services, custom servers and spending controls.
 - [Writing providers](https://textwarden.io/#writing-providers): Local and hosted models for style suggestions, Quick Rewrite and AI Compose.
 - [Frequently asked questions](https://textwarden.io/#faq): Costs, AI requirements, languages, browsers and missing suggestions.
 - [Supported apps](https://textwarden.io/#supported-apps): Mac apps, browser support and limits on inline underlines.

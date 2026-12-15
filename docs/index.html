@@ -59,8 +59,8 @@
   }
   </script>
   <link rel="icon" type="image/svg+xml" href="site/mascot.svg">
-  <link rel="stylesheet" href="site/style.css">
-  <script src="site/site.js" defer></script>
+  <link rel="stylesheet" href="site/style.css?v=8">
+  <script src="site/site.js?v=7" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -69,6 +69,7 @@
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-5.2 8.2-8 9-2.8-.8-8-4-8-9V6z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></symbol>
     <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="12" rx="1.6"/><path d="m4 16.5-2 3h20l-2-3"/></symbol>
     <symbol id="i-code" viewBox="0 0 24 24"><path d="m7.5 7-5 5 5 5m9-10 5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
     <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></symbol>
     <symbol id="i-feather" viewBox="0 0 24 24"><path d="M20.3 3.7c1.8 1.8.7 6.4-2.8 10L12 19l-7 1 1-7 5.3-5.5c3.7-3.6 7.1-5.7 9-3.8ZM3 22 15 10m-5 5h5"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" stroke="none" d="m10 8 6 4-6 4z"/></symbol>
@@ -136,9 +137,9 @@
         <div><p class="eyebrow"><span></span> Writing tools</p><h2 id="showcase-title">Proofread and <em>rewrite.</em></h2></div>
         <p>See how edits work in <a href="#supported-apps">supported Mac apps</a> and choose a <a href="#writing-providers">writing provider</a>.</p>
       </div>
-      <div class="gallery reveal">
-        <div id="examples" aria-label="TextWarden features"></div>
-        <figure data-tab="Inline corrections" id="mail">
+      <div class="gallery reveal" data-carousel="features">
+        <div id="examples" class="slide-controls" aria-label="TextWarden features"></div>
+        <figure data-tab="Corrections" id="mail">
           <div class="gallery-caption">
             <h3>Fix mistakes as you type.</h3>
             <p>Hover over an underline and choose <strong>recommend</strong> to replace <em>reccomend</em> in your draft. For a name or term you want to keep, choose <strong>Add to dictionary</strong>.</p>
@@ -160,7 +161,7 @@
             <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="screenshots/settings-languagetool-dark.webp"><img src="screenshots/settings-languagetool.webp" width="1310" height="746" loading="lazy" alt="LanguageTool settings show the localhost server address, Test Connection, and Homebrew setup commands."></picture></span>
           </a>
         </figure>
-        <figure data-tab="Grammar categories" id="grammar-categories">
+        <figure data-tab="Categories" id="grammar-categories">
           <div class="gallery-caption">
             <h3 id="messengers">Choose what gets flagged.</h3>
             <p>Open <strong>Settings → Grammar → Grammar Categories</strong> to choose what TextWarden checks. Spelling and agreement have their own switches. With Harper, turning on <strong>Punctuation</strong> also lets you choose rules for the Oxford comma, ellipses, and dashes. Your choices apply across supported apps.</p>
@@ -170,7 +171,7 @@
             <span class="capture-body"><img src="site/settings-checks.webp" width="1260" height="806" loading="lazy" alt="Core Checks has separate switches for spelling, typos, grammar, word order, agreement, and punctuation rules."></span>
           </a>
         </figure>
-        <figure data-tab="Browser extension" id="browser">
+        <figure data-tab="Browser" id="browser">
           <div class="gallery-caption">
             <h3>Proofread in your browser.</h3>
             <p>Click the toolbar feather, then focus a text field or simple web editor. In this newsletter draft, the extension underlines <strong>tril</strong> and the pill shows one issue.</p>
@@ -189,7 +190,7 @@
             <span class="capture-body"><img src="site/chrome-walk.webp" width="1604" height="666" loading="lazy" alt="Chrome shows a neighborhood walking group newsletter. TextWarden underlines “tril” in the advice to wear sturdy shoes."></span>
           </a>
         </figure>
-        <figure data-tab="Style suggestions" id="style-suggestions">
+        <figure data-tab="Style" id="style-suggestions">
           <div class="gallery-caption">
             <h3>Find the wording you want.</h3>
             <p>With AI style checking enabled, open the purple style count to review a suggested edit. Here, TextWarden offers <strong>additional bags</strong> for <strong>extra bags</strong>. Accept the change, keep your wording with Reject, or choose Retry for another suggestion.</p>
@@ -215,21 +216,23 @@
             <p>Open AI Compose from the floating pill or press <kbd>Control–Option–W</kbd>. Describe what you want to write, or select a passage first and ask for a specific change.</p>
             <p>For the ridge-walk invitation shown here, choose <strong>Casual</strong> under Style and click <strong>Generate</strong>. Review the draft before inserting or copying it.</p>
           </div>
-          <fieldset class="capture-choices">
-            <legend>Compose step</legend>
-            <label><input type="radio" name="compose-step" value="instructions" checked> Instructions</label>
-            <label><input type="radio" name="compose-step" value="review"> Review draft</label>
+          <div class="capture-choices" data-carousel="compose-step">
+            <div class="slide-controls" aria-label="Compose step"></div>
             <div class="capture-variants">
-              <a class="capture" data-stage="instructions" href="site/ai-compose-instructions.webp" title="Enlarge the AI Compose instruction, style picker, and Generate button">
-                <span class="capture-bar"><span>AI Compose</span><span>Instructions</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
-                <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/ai-compose-instructions-dark.webp"><img src="site/ai-compose-instructions.webp" width="800" height="536" loading="lazy" alt="AI Compose contains an instruction to invite the team on a Saturday ridge walk. Casual is selected and the Generate button is enabled."></picture></span>
-              </a>
-              <a class="capture" data-stage="review" href="site/ai-compose.webp" title="Enlarge the draft ready to insert in AI Compose">
-                <span class="capture-bar"><span>AI Compose</span><span>Review draft</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
-                <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/ai-compose-dark.webp"><img src="site/ai-compose.webp" width="800" height="530" loading="lazy" alt="AI Compose shows a ridge-walk invitation ready to copy, regenerate, edit, or insert."></picture></span>
-              </a>
+              <div id="compose-step-instructions" data-tab="Instructions">
+                <a class="capture" href="site/ai-compose-instructions.webp" title="Enlarge the AI Compose instruction, style picker, and Generate button">
+                  <span class="capture-bar"><span>AI Compose</span><span>Instructions</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+                  <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/ai-compose-instructions-dark.webp"><img src="site/ai-compose-instructions.webp" width="800" height="536" loading="lazy" alt="AI Compose contains an instruction to invite the team on a Saturday ridge walk. Casual is selected and the Generate button is enabled."></picture></span>
+                </a>
+              </div>
+              <div id="compose-step-review" data-tab="Review draft">
+                <a class="capture" href="site/ai-compose.webp" title="Enlarge the draft ready to insert in AI Compose">
+                  <span class="capture-bar"><span>AI Compose</span><span>Review draft</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+                  <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/ai-compose-dark.webp"><img src="site/ai-compose.webp" width="800" height="530" loading="lazy" alt="AI Compose shows a ridge-walk invitation ready to copy, regenerate, edit, or insert."></picture></span>
+                </a>
+              </div>
             </div>
-          </fieldset>
+          </div>
         </figure>
         <figure data-tab="Sketch Pad" id="sketch-pad">
           <div class="gallery-caption">
@@ -244,8 +247,10 @@
         </figure>
       </div>
       <dialog class="viewer" aria-labelledby="viewer-title">
-        <div class="viewer-bar"><h3 id="viewer-title">Screenshot</h3><button class="viewer-zoom" type="button" aria-controls="viewer-image" aria-pressed="false">Actual size</button><button class="viewer-close" type="button" autofocus>Close <span aria-hidden="true">×</span></button></div>
-        <div class="viewer-image" id="viewer-image" role="region" aria-label="Screenshot detail" tabindex="-1"><img src="site/mail-example.webp" loading="lazy" alt=""></div>
+        <div class="viewer-bar"><h3 id="viewer-title" aria-live="polite">Screenshot</h3><button class="viewer-close" type="button" autofocus>Close <span aria-hidden="true">×</span></button></div>
+        <div class="viewer-stage">
+          <div class="viewer-image" role="region" aria-label="Screenshot detail"></div>
+        </div>
       </dialog>
       <div class="feature-notes">
         <article class="reveal" id="word-lists"><svg aria-hidden="true"><use href="#i-book"/></svg><h3>A dictionary that fits</h3><p>Six built-in word lists cover IT terminology, brand and company names, first names, surnames, internet abbreviations, and Gen Z slang. Switch each list on or off in Settings → Dictionary and add your own words.</p></article>
@@ -258,59 +263,49 @@
       <div class="reveal">
         <p class="eyebrow"><span></span> AI writing tools</p>
         <h2 id="providers-title">Choose your<br> <em>writing provider.</em></h2>
-        <p class="intro">Switch models for style suggestions, Quick Rewrite and AI Compose. TextWarden keeps your preferred writing style.</p>
+        <p class="intro">Turn a few notes into an email, shorten a draft or make a reply sound warmer. Keep your writing style when you switch models.</p>
       </div>
-      <fieldset class="capture-choices reveal">
-        <legend>Writing Providers in Settings</legend>
-        <label><input type="radio" name="provider-step" value="settings" checked> Settings</label>
-        <label><input type="radio" name="provider-step" value="choose"> Provider list</label>
-        <label><input type="radio" name="provider-step" value="connection"> Review</label>
+      <div class="capture-choices reveal" data-carousel="provider-step">
+        <div class="slide-controls" aria-label="Writing Providers in Settings"></div>
         <div class="capture-variants">
-          <figure data-stage="settings">
-            <a class="capture" href="site/provider-settings.webp" title="Enlarge Active connection in Settings">
+          <figure id="provider-settings" data-tab="Local writing">
+            <a class="capture" href="site/provider-settings.webp?v=3" title="Enlarge Active connection in Settings">
               <span class="capture-bar"><span>Settings</span><span>Active connection</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
-              <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/provider-settings-dark.webp"><img src="site/provider-settings.webp" width="1840" height="1456" loading="lazy" alt="Writing Providers in Settings shows a local Ollama model and its monthly request and token counts."></picture></span>
+              <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/provider-settings-dark.webp?v=3"><img src="site/provider-settings.webp?v=3" width="2080" height="1540" loading="lazy" alt="Writing Providers in Settings shows a local Ollama model and its monthly request and token counts."></picture></span>
             </a>
-            <figcaption>In <strong>Settings → Integrations → Writing Providers</strong>, click <strong>Change…</strong> to see the available providers.</figcaption>
+            <figcaption>With <strong>Ollama</strong>, your writing stays on your Mac. See how often you use each model without a per-request fee.</figcaption>
           </figure>
-          <figure data-stage="choose">
-            <a class="capture" href="site/writing-providers.webp" title="Enlarge Provider list in Settings">
+          <figure id="provider-choose" data-tab="Providers">
+            <a class="capture" href="site/writing-providers.webp?v=3" title="Enlarge Provider list in Settings">
               <span class="capture-bar"><span>Settings</span><span>Provider list</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
-              <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/writing-providers-dark.webp"><img src="site/writing-providers.webp" width="1840" height="1456" loading="lazy" alt="The provider list opens over the dimmed Writing Providers settings. Ollama is selected under Your server."></picture></span>
+              <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/writing-providers-dark.webp?v=3"><img src="site/writing-providers.webp?v=3" width="2080" height="1540" loading="lazy" alt="The provider list opens over the dimmed Writing Providers settings. Options include Apple Intelligence, Ollama, hosted services and a custom server."></picture></span>
             </a>
-            <figcaption>In Settings, <strong>Change…</strong> opens this sheet. Click a provider’s row to set it up, such as <strong>Ollama</strong> under <strong>Your server</strong>.</figcaption>
+            <figcaption>Use the same writing tools with <strong>Apple Intelligence</strong>, a local model or your preferred cloud provider.</figcaption>
           </figure>
-          <figure data-stage="connection">
-            <a class="capture" href="site/ollama-review.webp" title="Enlarge Review connection in Settings">
-              <span class="capture-bar"><span>Settings</span><span>Review connection</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
-              <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/ollama-review-dark.webp"><img src="site/ollama-review.webp" width="1840" height="1456" loading="lazy" alt="The Ollama review sheet over Settings shows Gemma 4 E4B on this Mac and the Use provider button at the bottom right."></picture></span>
+          <figure id="provider-usage" data-tab="Cloud spending">
+            <a class="capture" href="site/provider-usage.webp" title="Enlarge monthly usage in Settings">
+              <span class="capture-bar"><span>Settings</span><span>Monthly usage</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+              <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/provider-usage-dark.webp"><img src="site/provider-usage.webp" width="2080" height="1700" loading="lazy" alt="Writing Providers shows OpenAI pricing, a monthly allowance and estimated cost by model."></picture></span>
             </a>
-            <figcaption>After choosing a model, check the server address and click <strong>Use provider</strong> to confirm the connection.</figcaption>
+            <figcaption>See <strong>estimated costs by model</strong> for this month or last month. Switching providers keeps your history on this Mac.</figcaption>
           </figure>
         </div>
-      </fieldset>
+      </div>
       <div class="reveal">
         <dl class="provider-options">
           <div>
             <dt>On your Mac</dt>
-            <dd>Use Apple Intelligence on a compatible Mac or run a local model like Gemma with Ollama. <a href="https://github.com/PhilipSchmid/textwarden/blob/main/docs/WRITING_PROVIDER_MODELS.md">Compare local models</a></dd>
+            <dd>Keep your drafts private with Apple Intelligence or run a local model with Ollama, even on an Intel Mac. <a href="https://github.com/PhilipSchmid/textwarden/blob/main/docs/WRITING_PROVIDER_MODELS.md">Compare local models</a></dd>
           </div>
           <div>
             <dt>With a hosted service</dt>
-            <dd>Use your API key for OpenAI, Anthropic, xAI or OpenRouter, even on an Intel Mac. The service may charge for requests.</dd>
+            <dd>Use OpenAI, Anthropic, xAI or OpenRouter with your own API key. Set one monthly allowance across all four. TextWarden checks the estimated cost before each writing request.</dd>
           </div>
           <div>
             <dt>On your own server</dt>
-            <dd>Enter the address of an OpenAI-compatible server such as vLLM, then choose a model.</dd>
+            <dd>Use your team’s models through remote Ollama or an OpenAI-compatible server such as vLLM. You manage billing separately, outside TextWarden’s allowance.</dd>
           </div>
         </dl>
-        <div class="control-list provider-setup">
-          <details id="provider-setup">
-            <summary>Set up a provider</summary>
-            <p>Open <strong>Settings → Integrations → Writing Providers → Change…</strong> and choose a service. For Ollama, install a model on your Mac, start Ollama and choose <strong>Browse models</strong>. For a hosted service, enter your API key.</p>
-            <p>Select a model, review where your text will go and click <strong>Use provider</strong>. For style suggestions, run <strong>Test style review</strong>, then enable suggestions in <strong>Style &amp; Readability</strong>. Hosted services may charge for tests. <a href="https://github.com/PhilipSchmid/textwarden/blob/main/docs/WRITING_PROVIDERS.md">Provider guide</a></p>
-          </details>
-        </div>
       </div>
     </section>
 
@@ -400,21 +395,23 @@
           <summary>Floating pill</summary>
           <div class="control-detail">
             <p>In the browser, drag the pill to the right edge to stack its controls or to the top edge to line them up. The count opens grammar corrections. With AI writing tools enabled, the sparkle opens style suggestions and the pencil starts AI Compose. In native Mac apps, TextWarden remembers your pill position for each app.</p>
-            <fieldset class="capture-choices">
-              <legend>Dock position in Chrome</legend>
-              <label><input type="radio" name="pill-view" value="right" checked> Right edge</label>
-              <label><input type="radio" name="pill-view" value="top"> Top edge</label>
+            <div class="capture-choices" data-carousel="pill-view">
+              <div class="slide-controls" aria-label="Dock position in Chrome"></div>
               <div class="capture-variants">
-                <a class="capture" data-position="right" href="site/pill-right.webp" title="Enlarge the pill on the right edge">
-                  <span class="capture-bar"><span>Floating pill</span><span>Right edge</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
-                  <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/pill-right-dark.webp"><img src="site/pill-right.webp" width="848" height="432" loading="lazy" alt="The writing tools form a vertical pill on the right side of the editor."></picture></span>
-                </a>
-                <a class="capture" data-position="top" href="site/pill-top.webp" title="Enlarge the pill on the top edge">
-                  <span class="capture-bar"><span>Floating pill</span><span>Top edge</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
-                  <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/pill-top-dark.webp"><img src="site/pill-top.webp" width="848" height="432" loading="lazy" alt="After dragging to the top, the same writing tools form a horizontal pill above the editor."></picture></span>
-                </a>
+                <div id="pill-view-right" data-tab="Right edge">
+                  <a class="capture" href="site/pill-right.webp" title="Enlarge the pill on the right edge">
+                    <span class="capture-bar"><span>Floating pill</span><span>Right edge</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+                    <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/pill-right-dark.webp"><img src="site/pill-right.webp" width="848" height="432" loading="lazy" alt="The writing tools form a vertical pill on the right side of the editor."></picture></span>
+                  </a>
+                </div>
+                <div id="pill-view-top" data-tab="Top edge">
+                  <a class="capture" href="site/pill-top.webp" title="Enlarge the pill on the top edge">
+                    <span class="capture-bar"><span>Floating pill</span><span>Top edge</span><svg class="expand-icon" aria-hidden="true"><use href="#i-expand"/></svg></span>
+                    <span class="capture-body"><picture><source media="(prefers-color-scheme: dark)" srcset="site/pill-top-dark.webp"><img src="site/pill-top.webp" width="848" height="432" loading="lazy" alt="After dragging to the top, the same writing tools form a horizontal pill above the editor."></picture></span>
+                  </a>
+                </div>
               </div>
-            </fieldset>
+            </div>
           </div>
         </details>
       </div>
@@ -455,7 +452,7 @@
         </details>
         <details id="ai-requirements">
           <summary>Do I need Apple Intelligence?</summary>
-          <p>No. Grammar and spelling work without AI. For rewrites, drafting and style suggestions, you can <a href="#provider-setup">set up another provider</a> on Intel and Apple silicon Macs. Apple Intelligence requires a compatible Mac running macOS 26 or later.</p>
+          <p>No. Grammar and spelling work without AI. For rewrites, drafting and style suggestions, you can <a href="#writing-providers">choose another provider</a> on Intel and Apple silicon Macs. Apple Intelligence requires a compatible Mac running macOS 26 or later.</p>
         </details>
         <details id="languages">
           <summary>Can I check other languages?</summary>

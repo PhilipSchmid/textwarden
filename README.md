@@ -20,7 +20,9 @@
 </p>
 
 > [!NOTE]
-> TextWarden is under active development. Apps do not all share text with macOS in the same way, so underlines and corrections may work differently from one app to another. If something breaks, please [open a bug report](https://github.com/PhilipSchmid/textwarden/issues/new/choose).
+> TextWarden is in active development. We’re currently focused on stability, so bug fixes and small usability improvements take priority over major new features.
+>
+> [Bug reports](https://github.com/PhilipSchmid/textwarden/issues/new?template=bug_report.yml) are especially helpful. If underlines or corrections behave unexpectedly, please tell us which app you were using. We also welcome [feature requests](https://github.com/PhilipSchmid/textwarden/discussions/categories/ideas).
 
 ## Why TextWarden?
 
@@ -63,7 +65,7 @@ On macOS 26 or later, a compatible Mac with an Apple M-series chip can use Apple
 - Sentence simplification and readability tips
 - Quick actions in Sketch Pad for professional, friendly, concise, or refined rewrites
 
-For style review, Quick Rewrite, and AI Compose you can also choose OpenAI, Anthropic, xAI, OpenRouter, Ollama, or a compatible server such as vLLM. External writing requests use your selected endpoint and billing account. Automatic paragraph review has a separate opt-in. [Writing provider setup and usage controls](docs/WRITING_PROVIDERS.md)
+For style review, Quick Rewrite, and AI Compose you can also choose Ollama, a custom OpenAI-compatible server, or a priced model from OpenAI, Anthropic, xAI or OpenRouter. The four hosted providers share a monthly allowance. Remote Ollama and custom servers require explicit consent to manage billing yourself. Automatic paragraph review has a separate opt-in. [Writing provider setup and usage controls](docs/WRITING_PROVIDERS.md)
 
 These features are off by default. Grammar checking, spell checking, custom dictionaries, language detection, and readability scoring do not require Apple Intelligence.
 

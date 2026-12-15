@@ -6717,6 +6717,172 @@
         }
       }
     },
+    "%lld unpriced": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بلا سعر %lld"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من غير سعر %lld"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lldটির দাম অজানা"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ohne Preis"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sin precio"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld بدون قیمت"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld walang presyo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sans tarif"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ba su da farashi"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld की कीमत अज्ञात"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tanpa harga"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld senza prezzo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "料金不明 %lld件"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld किंमत अज्ञात"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld tanpa harga"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld zonder prijs"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld no get price"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sem preço"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sem preço"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без цены — %lld"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld bila bei"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld ధర తెలియదు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ทราบราคา %lld รายการ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без ціни — %lld"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld کی قیمت نامعلوم"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld chưa có giá"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 次未定价"
+          }
+        }
+      }
+    },
     "%lld websites": {
       "localizations": {
         "en": {
@@ -50591,6 +50757,504 @@
         }
       }
     },
+    "Checks writing and style on this Mac with two short samples.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يختبر الكتابة والأسلوب على هذا الـ Mac بعينتين قصيرتين."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيختبر الكتابة والأسلوب على الماك ده بعينتين قصيرتين."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ম্যাকে দুটি ছোট নমুনায় লেখা ও শৈলী পরীক্ষা করে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüft Schreiben und Stil mit zwei kurzen Beispielen auf diesem Mac."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba la redacción y el estilo con dos ejemplos breves en este Mac."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نگارش و سبک را با دو نمونهٔ کوتاه در این مک می‌آزماید."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinusuri ang pagsulat at estilo sa Mac na ito gamit ang dalawang maikling halimbawa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teste la rédaction et le style avec deux courts exemples sur ce Mac."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana gwada rubutu da salo da gajerun misalai biyu a wannan Mac."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस Mac पर दो छोटे नमूनों से लेखन और शैली की जाँच होती है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menguji penulisan dan gaya di Mac ini dengan dua contoh singkat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica scrittura e stile con due brevi esempi su questo Mac."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMac上で短い例文2件を使い、文章作成と文体をテストします。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या Mac वर दोन छोट्या नमुन्यांवर लेखन व शैली तपासते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menguji penulisan dan gaya pada Mac ini dengan dua contoh ringkas."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test schrijven en stijl met twee korte voorbeelden op deze Mac."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E dey test writing and style with two short samples for dis Mac."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testa a escrita e o estilo com dois exemplos curtos neste Mac."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testa a escrita e o estilo com dois exemplos curtos neste Mac."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверяет письмо и стиль на двух коротких примерах на этом Mac."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hujaribu uandishi na mtindo kwenye Mac hii kwa mifano miwili mifupi."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ Macలో రెండు చిన్న నమూనాలతో రచన, శైలిని పరీక్షిస్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทดสอบการเขียนและสำนวนด้วยสองตัวอย่างสั้น ๆ บน Mac เครื่องนี้"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевіряє письмо та стиль на двох коротких прикладах на цьому Mac."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس Mac پر دو مختصر نمونوں سے تحریر اور انداز کی جانچ ہوتی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra cách viết và văn phong bằng hai mẫu ngắn trên máy Mac này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在这台 Mac 上用两个短示例测试写作和文风。"
+          }
+        }
+      }
+    },
+    "Checks writing and style with two short samples. Your provider may charge for both.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يختبر الكتابة والأسلوب بعينتين قصيرتين. قد يفرض المزوّد رسومًا على كلتيهما."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بيختبر الكتابة والأسلوب بعينتين قصيرتين. المزوّد ممكن يحاسبك على الاتنين."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দুটি ছোট নমুনায় লেখা ও শৈলী পরীক্ষা করে। উভয়ের জন্য খরচ হতে পারে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüft Schreiben und Stil mit zwei kurzen Beispielen. Beide Anfragen können Kosten verursachen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba la redacción y el estilo con dos ejemplos breves. El proveedor puede cobrar por ambos."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نگارش و سبک را با دو نمونهٔ کوتاه می‌آزماید. ممکن است هر دو هزینه داشته باشند."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sinusuri ang pagsulat at estilo gamit ang dalawang maikling halimbawa. Maaaring may bayad ang bawat isa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teste la rédaction et le style avec deux courts exemples. Le fournisseur peut facturer les deux requêtes."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana gwada rubutu da salo da gajerun misalai biyu. Mai ba da sabis na iya cajin kuɗin duka."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दो छोटे नमूनों से लेखन और शैली की जाँच होती है। दोनों का शुल्क लग सकता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menguji penulisan dan gaya dengan dua contoh singkat. Keduanya dapat dikenai biaya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verifica scrittura e stile con due brevi esempi. Il fornitore può addebitare entrambe le richieste."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "短い例文2件で文章作成と文体をテストします。どちらも課金される場合があります。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दोन छोट्या नमुन्यांवर लेखन व शैली तपासते. दोन्हींसाठी शुल्क लागू शकते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menguji penulisan dan gaya dengan dua contoh ringkas. Kedua-duanya mungkin dikenakan bayaran."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test schrijven en stijl met twee korte voorbeelden. De aanbieder kan beide in rekening brengen."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E dey test writing and style with two short samples. Provider fit charge for both."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testa a escrita e o estilo com dois exemplos curtos. O provedor pode cobrar pelos dois."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testa a escrita e o estilo com dois exemplos curtos. O fornecedor pode cobrar por ambos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверяет письмо и стиль на двух коротких примерах. Провайдер может взять плату за оба."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hujaribu uandishi na mtindo kwa mifano miwili mifupi. Mtoa huduma anaweza kutoza kwa yote miwili."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రెండు చిన్న నమూనాలతో రచన, శైలిని పరీక్షిస్తుంది. రెండింటికీ ఛార్జీ పడవచ్చు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทดสอบการเขียนและสำนวนด้วยสองตัวอย่างสั้น ๆ ผู้ให้บริการอาจคิดค่าบริการทั้งสองครั้ง"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перевіряє письмо та стиль на двох коротких прикладах. Постачальник може стягнути плату за обидва."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دو مختصر نمونوں سے تحریر اور انداز کی جانچ ہوتی ہے۔ دونوں کی فیس لگ سکتی ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra cách viết và văn phong bằng hai mẫu ngắn. Nhà cung cấp có thể tính phí cả hai."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用两个短示例测试写作和文风。服务商可能对两次请求都收费。"
+          }
+        }
+      }
+    },
+    "Choose Change… to confirm billing for this server and model.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر «تغيير…» لتأكيد الفوترة لهذا الخادم والنموذج."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختار «تغيير…» لتأكيد الفوترة للخادم والنموذج دول."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই সার্ভার ও মডেলের বিল নিশ্চিত করতে ‘পরিবর্তন…’ বেছে নিন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle „Ändern…“, um die Abrechnung für diesen Server und dieses Modell zu bestätigen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige «Cambiar…» para confirmar la facturación de este servidor y modelo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای تأیید صورتحساب این سرور و مدل، «تغییر…» را انتخاب کنید."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piliin ang “Palitan…” para kumpirmahin ang pagsingil sa server at modelong ito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez « Modifier… » pour confirmer la facturation de ce serveur et de ce modèle."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaɓi “Canza…” don tabbatar da biyan kuɗin wannan sabar da samfurin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस सर्वर और मॉडल की बिलिंग की पुष्टि के लिए “बदलें…” चुनें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih “Ubah…” untuk mengonfirmasi penagihan server dan model ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli “Modifica…” per confermare la fatturazione per questo server e modello."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「変更…」を選び、このサーバとモデルの請求方法を確認してください。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या सर्व्हर आणि मॉडेलच्या बिलिंगची पुष्टी करण्यासाठी “बदला…” निवडा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih “Tukar…” untuk mengesahkan bil pelayan dan model ini."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies ‘Wijzig…’ om de facturering voor deze server en dit model te bevestigen."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose “Change…” to confirm billing for dis server and model."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha “Alterar…” para confirmar a cobrança deste servidor e modelo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha «Alterar…» para confirmar a faturação deste servidor e modelo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите «Изменить…», чтобы подтвердить оплату для этого сервера и модели."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chagua “Badilisha…” ili kuthibitisha malipo ya seva na muundo huu."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ సర్వర్, మోడల్ బిల్లింగ్‌ను నిర్ధారించడానికి “మార్చు…” ఎంచుకోండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เลือก “เปลี่ยน…” เพื่อยืนยันการเรียกเก็บเงินสำหรับเซิร์ฟเวอร์และโมเดลนี้"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виберіть «Змінити…», щоб підтвердити оплату для цього сервера та моделі."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس سرور اور ماڈل کی بلنگ کی تصدیق کے لیے ”تبدیل کریں…“ منتخب کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn “Thay đổi…” để xác nhận thanh toán cho máy chủ và mô hình này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择“更改…”以确认此服务器和模型的计费方式。"
+          }
+        }
+      }
+    },
     "Choose English or Automatic": {
       "extractionState": "manual",
       "localizations": {
@@ -53245,6 +53909,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escolha a posição predefinida para novas aplicações. Arraste o indicador para personalizar as posições por aplicação."
+          }
+        }
+      }
+    },
+    "Choose the official provider to use this address.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر المزوّد الرسمي لاستخدام هذا العنوان."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختار مقدم الخدمة الرسمي لاستخدام العنوان ده."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ঠিকানা ব্যবহারের জন্য অফিসিয়াল পরিষেবা বেছে নিন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle für diese Adresse den offiziellen Anbieter aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige el proveedor oficial para usar esta dirección."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای این نشانی، ارائه‌دهندهٔ رسمی را انتخاب کنید."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piliin ang opisyal na provider para gamitin ang address na ito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez le fournisseur officiel pour utiliser cette adresse."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaɓi mai ba da sabis na hukuma don amfani da wannan adireshin."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस पते के लिए आधिकारिक प्रदाता चुनें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih penyedia resmi untuk menggunakan alamat ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli il fornitore ufficiale per usare questo indirizzo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このアドレスを使用するには公式プロバイダを選んでください。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या पत्त्यासाठी अधिकृत प्रदाता निवडा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pilih penyedia rasmi untuk menggunakan alamat ini."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies de officiële aanbieder om dit adres te gebruiken."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose di official provider to use dis address."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha o provedor oficial para usar este endereço."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escolha o fornecedor oficial para usar este endereço."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для этого адреса выберите официального поставщика."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chagua mtoa huduma rasmi ili kutumia anwani hii."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ చిరునామా కోసం అధికారిక ప్రొవైడర్‌ను ఎంచుకోండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เลือกผู้ให้บริการอย่างเป็นทางการเพื่อใช้ที่อยู่นี้"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для цієї адреси виберіть офіційного постачальника."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس پتے کے لیے آفیشل فراہم کنندہ منتخب کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn nhà cung cấp chính thức để dùng địa chỉ này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请选择官方提供商以使用此地址。"
           }
         }
       }
@@ -67716,6 +68546,172 @@
         }
       }
     },
+    "Cost": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التكلفة"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التكلفة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "খরচ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kosten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coste"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هزینه"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coût"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuɗi"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लागत"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biaya"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Costo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "料金"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "खर्च"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kos"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kosten"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cost"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custo"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Стоимость"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gharama"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఖర్చు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ค่าใช้จ่าย"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вартість"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لاگت"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi phí"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "费用"
+          }
+        }
+      }
+    },
     "Could not configure %@’s connection: %@": {
       "localizations": {
         "de": {
@@ -70868,6 +71864,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dicionário personalizado (%lld)"
+          }
+        }
+      }
+    },
+    "Daily review limit": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حد المراجعات اليومي"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حد المراجعات اليومي"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দৈনিক পর্যালোচনার সীমা"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tageslimit für Prüfungen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Límite diario de revisiones"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سقف بازبینی روزانه"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limitasyon sa pagsusuri bawat araw"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite de révisions par jour"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iyakar dubawa a rana"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दैनिक समीक्षा सीमा"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batas tinjauan harian"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite di revisioni al giorno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1日のレビュー上限"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दैनिक पुनरावलोकन मर्यादा"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Had semakan harian"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daglimiet voor controles"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review limit for one day"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite diário de revisões"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limite diário de revisões"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лимит проверок в день"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kikomo cha ukaguzi kwa siku"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రోజువారీ సమీక్ష పరిమితి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จำนวนการตรวจสูงสุดต่อวัน"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ліміт перевірок на день"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روزانہ جائزوں کی حد"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giới hạn đánh giá mỗi ngày"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日审阅上限"
           }
         }
       }
@@ -82512,6 +83674,172 @@
         }
       }
     },
+    "Earlier costs are unknown. Paid requests are blocked until next month.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التكاليف السابقة غير معروفة. الطلبات المدفوعة محظورة حتى الشهر المقبل."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التكاليف اللي فاتت مش معروفة. الطلبات المدفوعة متوقفة لحد الشهر الجاي."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আগের খরচ অজানা। আগামী মাস পর্যন্ত সশুল্ক অনুরোধ বন্ধ।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frühere Kosten unbekannt. Kostenpflichtige Anfragen sind bis nächsten Monat gesperrt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se desconocen los costes anteriores. Las solicitudes de pago están bloqueadas hasta el próximo mes."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هزینه‌های قبلی نامشخص‌اند. درخواست‌های پولی تا ماه آینده مسدودند."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi alam ang dating gastos. Naka-block ang mga bayad na kahilingan hanggang sa susunod na buwan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coûts antérieurs inconnus. Les requêtes payantes sont bloquées jusqu’au mois prochain."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ba a san kuɗin baya ba. An dakatar da buƙatun kuɗi har wata mai zuwa."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पिछला खर्च अज्ञात है। अगले महीने तक सशुल्क अनुरोध बंद हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biaya sebelumnya tidak diketahui. Permintaan berbayar diblokir sampai bulan depan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Costi precedenti sconosciuti. Le richieste a pagamento sono bloccate fino al prossimo mese."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以前の料金が不明なため、来月まで有料リクエストを停止します。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मागील खर्च अज्ञात आहे. पुढील महिन्यापर्यंत सशुल्क विनंत्या बंद आहेत."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kos terdahulu tidak diketahui. Permintaan berbayar disekat sehingga bulan depan."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eerdere kosten onbekend. Betaalde verzoeken zijn tot volgende maand geblokkeerd."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We no know wetin you spend before. Paid requests go stop till next month."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custos anteriores desconhecidos. Solicitações pagas bloqueadas até o próximo mês."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Custos anteriores desconhecidos. Pedidos pagos bloqueados até ao próximo mês."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предыдущие расходы неизвестны. Платные запросы заблокированы до следующего месяца."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gharama za awali hazijulikani. Maombi ya kulipia yamezuiwa hadi mwezi ujao."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "గత ఖర్చులు తెలియవు. వచ్చే నెల వరకు చెల్లింపు అభ్యర్థనలు నిలిపివేయబడ్డాయి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ทราบค่าใช้จ่ายก่อนหน้า จึงระงับคำขอที่มีค่าใช้จ่ายจนถึงเดือนหน้า"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попередні витрати невідомі. Платні запити заблоковано до наступного місяця."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پچھلے اخراجات نامعلوم ہیں۔ اگلے ماہ تک بامعاوضہ درخواستیں مسدود ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không rõ chi phí trước đó. Yêu cầu trả phí bị chặn đến tháng sau."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先前的费用未知，付费请求已暂停至下月。"
+          }
+        }
+      }
+    },
     "Ease of setup": {
       "extractionState": "manual",
       "localizations": {
@@ -89823,6 +91151,338 @@
           "stringUnit": {
             "state": "translated",
             "value": "Esc"
+          }
+        }
+      }
+    },
+    "Estimated": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقديرية"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقديرية"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আনুমানিক"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschätzt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimado"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخمینی"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tantiya"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimé"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiyasta"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनुमानित"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perkiraan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stimato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推定額"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अंदाजित"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anggaran"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschat"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimate"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimado"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оценка"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makadirio"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "అంచనా"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โดยประมาณ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оцінка"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخمینہ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ước tính"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "估算"
+          }
+        }
+      }
+    },
+    "Estimates can differ from your provider’s bill.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قد تختلف التقديرات عن فاتورة مزوّد الخدمة."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التقديرات ممكن تختلف عن فاتورة مقدم الخدمة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আনুমানিক খরচ ও পরিষেবার বিল আলাদা হতে পারে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schätzungen können von der Rechnung des Anbieters abweichen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las estimaciones pueden diferir de la factura del proveedor."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برآوردها ممکن است با صورتحساب ارائه‌دهنده متفاوت باشند."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maaaring iba ang tantiya sa singil ng provider."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les estimations peuvent différer de la facture du fournisseur."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ƙiyasin kuɗi na iya bambanta da lissafin mai ba da sabis."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनुमान और प्रदाता के बिल में अंतर हो सकता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perkiraan bisa berbeda dari tagihan penyedia."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le stime possono differire dalla fattura del fornitore."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見積額はプロバイダの請求額と異なる場合があります。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अंदाज आणि प्रदात्याचे बिल वेगळे असू शकतात."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anggaran mungkin berbeza daripada bil penyedia."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schattingen kunnen afwijken van de factuur van je aanbieder."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di estimate fit different from wetin di provider charge."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As estimativas podem diferir da fatura do provedor."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As estimativas podem diferir da fatura do fornecedor."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оценка может отличаться от счёта поставщика."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makadirio yanaweza kutofautiana na bili ya mtoa huduma."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "అంచనాలు మరియు ప్రొవైడర్ బిల్లు వేరుగా ఉండవచ్చు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ค่าประมาณอาจแตกต่างจากยอดเรียกเก็บของผู้ให้บริการ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оцінки можуть відрізнятися від рахунку постачальника."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخمینہ فراہم کنندہ کے بل سے مختلف ہو سکتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ước tính có thể khác với hóa đơn của nhà cung cấp."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "估算金额可能与提供商的账单不同。"
           }
         }
       }
@@ -109777,6 +111437,172 @@
         }
       }
     },
+    "I manage billing independently": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أدير الفوترة بنفسي"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أنا بدير الفواتير بنفسي"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আমি নিজেই বিল পরিচালনা করি"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich kümmere mich selbst um die Abrechnung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestiono la facturación por mi cuenta"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صورتحساب را خودم مدیریت می‌کنم"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ako ang namamahala sa pagsingil"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je gère moi-même la facturation"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ina kula da biyan kuɗi da kaina"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मैं बिलिंग खुद संभालता हूँ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saya mengelola tagihan sendiri"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestisco la fatturazione in autonomia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請求は自分で管理します"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मी स्वतः बिलिंग व्यवस्थापित करतो"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saya mengurus bil sendiri"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ik beheer de facturering zelf"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I dey handle my bill myself"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eu gerencio a cobrança por conta própria"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giro a faturação por minha conta"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я самостоятельно контролирую оплату"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninasimamia malipo mwenyewe"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "బిల్లింగ్‌ను నేనే నిర్వహిస్తాను"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ฉันจัดการการเรียกเก็บเงินเอง"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Я самостійно керую оплатою"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "میں بلنگ خود سنبھالتا ہوں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tôi tự quản lý việc thanh toán"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我自行管理账单"
+          }
+        }
+      }
+    },
     "INSIGHTS": {
       "localizations": {
         "de": {
@@ -113937,172 +115763,6 @@
         }
       }
     },
-    "Includes reported and estimated charges. Unpriced requests can increase your provider bill.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يشمل الرسوم المبلغ عنها والمقدرة. يمكن أن تزيد الطلبات غير المسعرة من فاتورة المزود الخاصة بك."
-          }
-        },
-        "arz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يشمل الرسوم المبلغ عنها والمقدرة. الطلبات غير المسعرة يمكن أن تزيد فاتورة المزود الخاصة بك."
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "রিপোর্ট করা এবং আনুমানিক চার্জ অন্তর্ভুক্ত। মূল্যহীন অনুরোধ আপনার প্রদানকারীর বিল বাড়াতে পারে।"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enthält gemeldete und geschätzte Kosten. Anfragen ohne Preisangabe können Ihre Rechnung erhöhen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incluye cargos reportados y estimados. Las solicitudes sin precio pueden aumentar la factura de tu proveedor."
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "شامل هزینه‌های گزارش شده و تخمینی است. درخواست‌های بدون قیمت می‌توانند صورت‌حساب ارائه‌دهنده شما را افزایش دهند."
-          }
-        },
-        "fil": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kasama ang iniulat at tinatayang mga singil. Ang mga hiling na walang presyo ay maaaring magpataas ng iyong singil sa provider."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comprend les frais déclarés et estimés. Les requêtes non tarifées peuvent augmenter votre facture de service."
-          }
-        },
-        "ha": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hanyar da aka rahotawa da ta kudi da aka kiyaye. Buƙatun ba tare da farashi ba na iya ƙara biyan kuɗin mai samarwa."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "इसमें रिपोर्ट किए गए और अनुमानित शुल्क शामिल हैं। बिना मूल्य वाले अनुरोध आपके प्रदाता बिल को बढ़ा सकते हैं।"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Termasuk biaya yang dilaporkan dan diperkirakan. Permintaan tanpa harga dapat meningkatkan tagihan penyedia Anda."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Include addebiti segnalati e stimati. Le richieste non prezzate possono aumentare la bolletta del tuo fornitore."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "報告された料金と推定料金が含まれます。価格設定されていないリクエストはプロバイダーの請求額を増やす可能性があります。"
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "यात कळवलेले आणि अंदाजित शुल्क समाविष्ट आहे. किंमत नसलेल्या विनंत्या तुमच्या प्रदाता बिलात वाढ करू शकतात."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Termasuk caj yang dilaporkan dan anggaran. Permintaan tanpa harga boleh meningkatkan bil penyedia anda."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Omvat gerapporteerde en geschatte kosten. Ongeprijsde verzoeken kunnen uw providerfactuur verhogen."
-          }
-        },
-        "pcm": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Includes reported and estimated charges. Unpriced requests fit increase your provider bill."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inclui cobranças relatadas e estimadas. Solicitações sem preço podem aumentar sua fatura do provedor."
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inclui custos reportados e estimados. Pedidos sem preço podem aumentar a fatura do seu provedor."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Включает заявленные и оценочные расходы. Запросы без указания цены могут увеличить счет вашего провайдера."
-          }
-        },
-        "sw": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inajumuisha gharama zilizoripotiwa na zinazokadiriwa. Ombi lisilo na bei linaweza kuongeza bili yako ya mtoa huduma."
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "నివేదించబడిన మరియు అంచనా వేయబడిన ఛార్జీలను ఇది కలిగి ఉంటుంది. ధర లేని అభ్యర్థనలు మీ ప్రొవైడర్ బిల్లును పెంచవచ్చు."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "รวมค่าใช้จ่ายที่รายงานและประมาณการ คำขอที่ไม่มีราคาอาจเพิ่มยอดบิลผู้ให้บริการของคุณ"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Включає повідомлені та орієнтовні витрати. Запити без ціни можуть збільшити рахунок вашого провайдера."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اس میں رپورٹ شدہ اور تخمینہ شدہ چارج شامل ہیں۔ غیر قیمت والے درخواستیں آپ کے فراہم کنندہ کے بل کو بڑھا سکتی ہیں۔"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bao gồm các khoản phí đã báo cáo và ước tính. Các yêu cầu không có giá có thể làm tăng hóa đơn nhà cung cấp của bạn."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "包括报告和预估费用。未定价的请求可能会增加您的提供商账单。"
-          }
-        }
-      }
-    },
     "Indian": {
       "extractionState": "manual",
       "localizations": {
@@ -115265,6 +116925,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "Informação"
+          }
+        }
+      }
+    },
+    "Input tokens": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رموز الإدخال"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رموز الإدخال"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ইনপুট টোকেন"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingabetokens"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens de entrada"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توکن ورودی"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Input token"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetons en entrée"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alamomin shigarwa"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इनपुट टोकन"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token masukan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token in ingresso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "入力トークン"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इनपुट टोकन"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token input"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invoertokens"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Input tokens"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens de entrada"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens de entrada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Входные токены"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokeni za ingizo"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఇన్‌పుట్ టోకెన్లు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โทเค็นเข้า"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вхідні токени"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ان پٹ ٹوکن"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token đầu vào"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入令牌"
           }
         }
       }
@@ -129394,6 +131220,172 @@
         }
       }
     },
+    "Manual": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يدوي"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يدوي"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ম্যানুয়াল"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manuell"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دستی"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manwal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manuel"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da hannu"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मैन्युअल"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manuale"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मॅन्युअल"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handmatig"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By hand"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вручную"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kwa mkono"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మాన్యువల్"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ด้วยตนเอง"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вручну"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دستی"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thủ công"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手动"
+          }
+        }
+      }
+    },
     "Max": {
       "localizations": {
         "de": {
@@ -142016,6 +144008,172 @@
         }
       }
     },
+    "Not enough monthly allowance. Check Writing Providers in Settings.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المخصص الشهري غير كافٍ. راجع موفري الكتابة في الإعدادات."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المبلغ الشهري مش كفاية. راجع مزوّدي الكتابة في الإعدادات."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "মাসিক বরাদ্দ যথেষ্ট নয়। সেটিংসে লেখার পরিষেবা দেখুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatsbudget reicht nicht aus. Prüfe die Schreibanbieter in den Einstellungen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Presupuesto mensual insuficiente. Revisa los proveedores de escritura en Ajustes."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بودجهٔ ماهانه کافی نیست. ارائه‌دهندگان نوشتن را در تنظیمات بررسی کنید."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kulang ang buwanang badyet. Tingnan ang mga provider ng pagsulat sa Mga Setting."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget mensuel insuffisant. Vérifiez les fournisseurs de rédaction dans Réglages."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kasafin wata bai isa ba. Duba masu ba da sabis na rubutu a saituna."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मासिक बजट अपर्याप्त है। सेटिंग्स में लेखन प्रदाता देखें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anggaran bulanan tidak cukup. Periksa penyedia penulisan di Pengaturan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Budget mensile insufficiente. Controlla i fornitori di scrittura nelle Impostazioni."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月間予算が不足しています。設定で文章作成プロバイダを確認してください。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मासिक बजेट अपुरे आहे. सेटिंग्जमध्ये लेखन प्रदाते तपासा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bajet bulanan tidak mencukupi. Semak penyedia penulisan dalam Tetapan."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onvoldoende maandbudget. Controleer de schrijfproviders in Instellingen."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Money wey remain for dis month no reach. Check writing providers for Settings."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orçamento mensal insuficiente. Confira os provedores de escrita nos Ajustes."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orçamento mensal insuficiente. Verifique os fornecedores de escrita nas Definições."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недостаточно средств в месячном бюджете. Проверьте сервисы письма в настройках."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bajeti ya mwezi haitoshi. Angalia watoa huduma za uandishi katika Mipangilio."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "నెలవారీ బడ్జెట్ సరిపోదు. సెట్టింగ్‌లలో రచన ప్రదాతలను చూడండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "งบรายเดือนไม่พอ ตรวจสอบผู้ให้บริการเขียนในการตั้งค่า"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недостатньо місячного бюджету. Перевірте постачальників письма в параметрах."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماہانہ بجٹ ناکافی ہے۔ ترتیبات میں تحریری خدمات دیکھیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đủ ngân sách tháng. Kiểm tra nhà cung cấp viết trong Cài đặt."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月额度不足。请在设置中检查写作提供商。"
+          }
+        }
+      }
+    },
     "Not used in this app": {
       "localizations": {
         "de": {
@@ -144009,168 +146167,168 @@
         }
       }
     },
-    "Only the selected upstream receives requests. Routes above TextWarden’s price ceilings are excluded.": {
+    "Only models with published prices are shown.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يستقبل المزود الأساسي المحدد الطلبات فقط. يتم استبعاد المسارات التي تتجاوز حدود الأسعار الخاصة بـ TextWarden."
+            "value": "تظهر فقط النماذج ذات الأسعار المنشورة."
           }
         },
         "arz": {
           "stringUnit": {
             "state": "translated",
-            "value": "النموذج الأساسي المختار هو اللي بيستقبل الطلبات. المسارات اللي فوق حدود سعر TextWarden مستثناة."
+            "value": "هتظهر بس النماذج اللي أسعارها منشورة."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "শুধুমাত্র নির্বাচিত অন্তর্নিহিত প্রদানকারী অনুরোধগুলি গ্রহণ করে। TextWarden-এর মূল্য সীমার উপরের রুটগুলি বাদ দেওয়া হয়।"
+            "value": "শুধু প্রকাশিত মূল্যসহ মডেলগুলো দেখানো হয়।"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur der gewählte Anbieter erhält Anfragen. TextWarden schließt Routen oberhalb der Preisgrenzen aus."
+            "value": "Nur Modelle mit veröffentlichten Preisen werden angezeigt."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo el proveedor subyacente seleccionado recibe las solicitudes. Las rutas por encima de los topes de precios de TextWarden están excluidas."
+            "value": "Solo se muestran modelos con precios publicados."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "فقط ارائه‌دهنده زیربنای انتخاب شده درخواست‌ها را دریافت می‌کند. مسیرهایی که بالاتر از سقف قیمت TextWarden هستند، مستثنی می‌شوند."
+            "value": "فقط مدل‌هایی با قیمت منتشرشده نمایش داده می‌شوند."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tanging ang napiling underlying model provider ang tumatanggap ng mga kahilingan. Ang mga ruta na higit sa mga limitasyon ng presyo ng TextWarden ay hindi kasama."
+            "value": "Mga modelong may nakapaskil na presyo lang ang ipinapakita."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seul le fournisseur sous-jacent sélectionné reçoit les requêtes. Les routes au-delà des plafonds de prix de TextWarden sont exclues."
+            "value": "Seuls les modèles dont les tarifs sont publiés sont affichés."
           }
         },
         "ha": {
           "stringUnit": {
             "state": "translated",
-            "value": "Idan aka zaɓi mai samar da asali, shi ne ke karɓar buƙatun. Zaɓin da ke sama da iyakar farashin TextWarden an cire su."
+            "value": "Ana nuna samfuran da aka wallafa farashinsu kawai."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "केवल चयनित अंतर्निहित मॉडल को अनुरोध प्राप्त होते हैं। TextWarden की मूल्य सीमा से ऊपर के रूट को बाहर रखा गया है।"
+            "value": "सिर्फ़ प्रकाशित कीमतों वाले मॉडल दिखाए जाते हैं।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hanya penyedia model dasar yang dipilih yang menerima permintaan. Rute di atas batas harga TextWarden dikecualikan."
+            "value": "Hanya model dengan harga yang dipublikasikan yang ditampilkan."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo il provider sottostante selezionato riceve le richieste. Le rotte superiori ai tetti di prezzo di TextWarden sono escluse."
+            "value": "Sono mostrati solo i modelli con prezzi pubblicati."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "選択された基盤となるモデルプロバイダーのみがリクエストを受け取ります。TextWardenの価格上限を超えるルートは除外されます。"
+            "value": "料金が公開されているモデルのみ表示します。"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "फक्त निवडलेला मूलभूत मॉडेल प्रदाता विनंत्या प्राप्त करतो. TextWarden च्या किंमत मर्यादांवरील मार्ग वगळले जातात."
+            "value": "फक्त प्रकाशित किमती असलेली मॉडेल दाखवली जातात."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hanya penyedia model asas yang dipilih yang menerima permintaan. Laluan melebihi had harga TextWarden dikecualikan."
+            "value": "Hanya model dengan harga yang diterbitkan ditunjukkan."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alleen de geselecteerde onderliggende provider ontvangt verzoeken. Routes boven de prijsplafonds van TextWarden zijn uitgesloten."
+            "value": "Alleen modellen met gepubliceerde prijzen worden getoond."
           }
         },
         "pcm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only the selected underlying model provider dey get requests. Routes above TextWarden’s price ceilings dey excluded."
+            "value": "Na only models wey dem publish dia prices go show."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apenas o modelo subjacente selecionado recebe as solicitações. Rotas acima dos limites de preço do TextWarden são excluídas."
+            "value": "Só aparecem modelos com preços publicados."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apenas o provedor subjacente selecionado recebe as solicitações. Rotas acima dos limites de preço do TextWarden são excluídas."
+            "value": "Só são apresentados modelos com preços publicados."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Запросы направляются только выбранному базовому AI сервис-провайдеру. Маршруты выше ценовых лимитов TextWarden исключены."
+            "value": "Показаны только модели с опубликованными ценами."
           }
         },
         "sw": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu mtoa huduma wa msingi aliyechaguliwa anapokea maombi. Njia zinazopita viwango vya bei vya TextWarden zimeondolewa."
+            "value": "Ni miundo yenye bei zilizochapishwa pekee inayoonyeshwa."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఎంచుకున్న అండర్‌లైయింగ్ మోడల్ మాత్రమే అభ్యర్థనలను అందుకుంటుంది. TextWarden ధర పరిమితుల కంటే ఎక్కువ ఉన్న మార్గాలు మినహాయించబడతాయి."
+            "value": "ధరలు ప్రచురించిన మోడల్‌లు మాత్రమే కనిపిస్తాయి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เฉพาะ ผู้ให้บริการ AI ต้นทางที่เลือกเท่านั้นที่จะได้รับคำขอ เส้นทางที่เกินเพดานราคาของ TextWarden จะถูกยกเว้น"
+            "value": "แสดงเฉพาะโมเดลที่ประกาศราคาแล้ว"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Лише обраний постачальник послуг ШІ (upstream) отримує запити. Маршрути вище цінових лімітів TextWarden виключені."
+            "value": "Показано лише моделі з опублікованими цінами."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "صرف منتخب بنیادی ماڈل کو درخواستیں موصول ہوتی ہیں۔ TextWarden کی قیمت کی حد سے زیادہ رُوٹنگ خارج کر دی جاتی ہے۔"
+            "value": "صرف شائع شدہ قیمتوں والے ماڈل دکھائے جاتے ہیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chỉ nhà cung cấp mô hình nền được chọn mới nhận các yêu cầu. Các tuyến vượt quá giới hạn giá của TextWarden sẽ bị loại trừ."
+            "value": "Chỉ hiển thị các mô hình có giá công khai."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "只有所选的底层模型会接收请求。超过 TextWarden 定价上限的路由将被排除。"
+            "value": "仅显示已公布价格的模型。"
           }
         }
       }
@@ -147329,6 +149487,172 @@
         }
       }
     },
+    "OpenRouter uses only this route and caps its token prices at the rates shown.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم OpenRouter هذا المسار فقط ولا يتجاوز الأسعار المعروضة للرموز."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter بيستخدم المسار ده بس ومش بيتخطى أسعار الرموز المعروضة."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter শুধু এই পথ ব্যবহার করে এবং দেখানো টোকেনের দামের সীমা মানে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter nutzt nur diese Route und begrenzt die Tokenpreise auf die angezeigten Werte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter solo usa esta ruta y limita el precio de los tokens a las tarifas indicadas."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter فقط از این مسیر استفاده می‌کند و قیمت توکن‌ها را به نرخ‌های نمایش‌داده‌شده محدود می‌کند."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ang rutang ito lang ang gagamitin ng OpenRouter at lilimitahan nito ang presyo ng token sa mga presyong nakasaad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter utilise uniquement cette route et plafonne les prix des jetons aux tarifs affichés."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter yana amfani da wannan hanya kawai kuma yana iyakance farashin alamomi zuwa farashin da aka nuna."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter केवल इस रूट का उपयोग करता है और टोकन की कीमत दिखाई गई दरों तक सीमित रखता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter hanya menggunakan rute ini dan membatasi harga token sesuai tarif yang ditampilkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter usa solo questo percorso e limita i prezzi dei token alle tariffe mostrate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter はこの経路のみを使用し、表示された料金をトークン単価の上限とします。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter फक्त हा मार्ग वापरतो आणि टोकनची किंमत दाखवलेल्या दरांपर्यंत मर्यादित ठेवतो."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter hanya menggunakan laluan ini dan mengehadkan harga token kepada kadar yang dipaparkan."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter gebruikt alleen deze route en begrenst de tokenprijzen op de getoonde tarieven."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter go use only dis route and e no go pass di token prices wey show here."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O OpenRouter usa apenas esta rota e limita os preços dos tokens às tarifas exibidas."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O OpenRouter utiliza apenas esta rota e limita os preços dos tokens às tarifas apresentadas."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter использует только этот маршрут и ограничивает цены токенов указанными тарифами."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter hutumia njia hii pekee na huweka kikomo cha bei za tokeni kulingana na viwango vilivyoonyeshwa."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter ఈ మార్గాన్ని మాత్రమే ఉపయోగించి టోకెన్ల ధరలను చూపిన రేట్లకు పరిమితం చేస్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter ใช้เส้นทางนี้เท่านั้นและจำกัดราคาโทเค็นไม่ให้เกินอัตราที่แสดง"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter використовує лише цей маршрут і обмежує ціни токенів указаними тарифами."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter صرف یہی راستہ استعمال کرتا ہے اور ٹوکن کی قیمتیں دکھائی گئی شرح تک محدود رکھتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter chỉ dùng tuyến này và giới hạn giá token ở mức hiển thị."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OpenRouter 仅使用此路线，并将显示的费率设为词元价格上限。"
+          }
+        }
+      }
+    },
     "Opens a link to support TextWarden development": {
       "localizations": {
         "de": {
@@ -148654,6 +150978,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "Outra razão"
+          }
+        }
+      }
+    },
+    "Output tokens": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رموز الإخراج"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رموز الإخراج"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আউটপুট টোকেন"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgabetokens"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens de salida"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "توکن خروجی"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output token"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetons en sortie"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alamomin fitarwa"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आउटपुट टोकन"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token keluaran"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token in uscita"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出力トークン"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आउटपुट टोकन"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token output"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uitvoertokens"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output tokens"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens de saída"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokens de saída"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выходные токены"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tokeni za towe"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "అవుట్‌పుట్ టోకెన్లు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โทเค็นออก"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вихідні токени"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آؤٹ پٹ ٹوکن"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Token đầu ra"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输出令牌"
           }
         }
       }
@@ -155301,6 +157791,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sugestão anterior:"
+          }
+        }
+      }
+    },
+    "Previous month": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشهر السابق"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشهر اللي فات"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "গত মাস"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vormonat"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mes anterior"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماه قبل"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nakaraang buwan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mois précédent"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watan da ya gabata"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पिछला महीना"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulan lalu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mese precedente"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先月"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मागील महिना"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulan lalu"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorige maand"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last month"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mês anterior"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mês anterior"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прошлый месяц"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mwezi uliopita"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "గత నెల"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เดือนก่อน"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Попередній місяць"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پچھلا مہینہ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tháng trước"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上个月"
           }
         }
       }
@@ -167100,6 +169756,172 @@
         }
       }
     },
+    "Reported": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مُبلّغ عنها"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متبلّغ عنها"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রদানকারীর হিসাব"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemeldet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comunicado"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گزارش‌شده"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniulat"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déclaré"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An bayar da rahoto"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रिपोर्ट की गई"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dilaporkan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segnalato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "報告額"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "नोंदवलेला"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dilaporkan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemeld"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As dem report am"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informado"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comunicado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По отчёту"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imeripotiwa"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "నివేదించినది"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตามรายงาน"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "За звітом"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رپورٹ کردہ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã báo cáo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务商报告"
+          }
+        }
+      }
+    },
     "Request App Support…": {
       "localizations": {
         "de": {
@@ -167594,6 +170416,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pedido cancelado"
+          }
+        }
+      }
+    },
+    "Requests": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الطلبات"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الطلبات"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "অনুরোধ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anfragen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitudes"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "درخواست‌ها"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mga kahilingan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requêtes"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buƙatu"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनुरोध"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richieste"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リクエスト"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "विनंत्या"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permintaan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verzoeken"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requests"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solicitações"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pedidos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запросы"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maombi"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "అభ్యర్థనలు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คำขอ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запити"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "درخواستیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yêu cầu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求数"
           }
         }
       }
@@ -174407,6 +177395,172 @@
         }
       }
     },
+    "Revoke consent": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سحب الموافقة"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سحب الموافقة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সম্মতি প্রত্যাহার করুন"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zustimmung widerrufen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirar consentimiento"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لغو رضایت"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bawiin ang pahintulot"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer mon accord"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Janye izini"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सहमति वापस लें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabut persetujuan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoca consenso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同意を取り消す"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "संमती मागे घ्या"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarik balik persetujuan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toestemming intrekken"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel consent"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revogar consentimento"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirar consentimento"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отозвать согласие"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ondoa idhini"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సమ్మతి రద్దు చేయి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ถอนความยินยอม"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкликати згоду"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رضامندی واپس لیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rút lại sự đồng ý"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销同意"
+          }
+        }
+      }
+    },
     "Rewards correct suggestions and accounts for missed errors and extra alerts.": {
       "extractionState": "manual",
       "localizations": {
@@ -177063,6 +180217,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "Executar Verificação de Estilo:"
+          }
+        }
+      }
+    },
+    "Run Test connection in Writing Providers to enable style suggestions.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختبر الاتصال في مزوّدي الكتابة لتفعيل اقتراحات الأسلوب."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختبر الاتصال في مزوّدي الكتابة عشان تفعّل اقتراحات الأسلوب."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "শৈলীর পরামর্শ পেতে লেখার প্রদানকারী অংশে সংযোগ পরীক্ষা করুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teste die Verbindung unter „Schreibanbieter“, um Stilvorschläge zu aktivieren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba la conexión en Proveedores de escritura para activar las sugerencias de estilo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای فعال‌سازی پیشنهادهای سبک، اتصال را در ارائه‌دهندگان نگارش بیازمایید."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subukan ang koneksyon sa mga provider ng pagsulat para sa mga mungkahi sa estilo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testez la connexion dans les fournisseurs de rédaction pour activer les suggestions de style."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gwada haɗin mai ba da sabis na rubutu don kunna shawarwarin salo."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शैली के सुझाव चालू करने के लिए लेखन प्रदाता में कनेक्शन जाँचें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uji koneksi di Penyedia Penulisan untuk mengaktifkan saran gaya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova la connessione nei fornitori di scrittura per attivare i suggerimenti di stile."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文体の提案を有効にするには、文章作成プロバイダで接続をテストしてください。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शैलीच्या सूचना सुरू करण्यासाठी लेखन प्रदात्यांमध्ये जोडणी तपासा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uji sambungan dalam Penyedia Penulisan untuk mengaktifkan cadangan gaya."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test de verbinding bij Schrijfproviders om stijlsuggesties in te schakelen."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test connection for Writing Providers to turn on style suggestions."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teste a conexão em Provedores de escrita para ativar sugestões de estilo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teste a ligação em Fornecedores de escrita para ativar sugestões de estilo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверьте подключение в разделе поставщиков письма, чтобы включить подсказки по стилю."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaribu muunganisho kwenye Watoa huduma za uandishi ili kuwezesha mapendekezo ya mtindo."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "శైలి సూచనల కోసం రచన ప్రదాతలలో కనెక్షన్‌ను పరీక్షించండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทดสอบการเชื่อมต่อในผู้ให้บริการเขียนเพื่อเปิดคำแนะนำด้านสำนวน"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Протестуйте з’єднання в розділі постачальників письма, щоб увімкнути поради щодо стилю."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انداز کی تجاویز کے لیے تحریر فراہم کرنے والوں میں کنکشن آزمائیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra kết nối trong Nhà cung cấp dịch vụ viết để bật gợi ý văn phong."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在写作服务商中测试连接以启用文风建议。"
           }
         }
       }
@@ -184210,6 +187530,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 15 秒不活动和 20 个更改词后发送编辑后的段落。每天最多五次审查，间隔五分钟。"
+          }
+        }
+      }
+    },
+    "Sends the edited paragraph after 20 changed words and a 15-second pause. Reviews are at least five minutes apart.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُرسل الفقرة بعد تعديل 20 كلمة والتوقف 15 ثانية. يفصل بين المراجعات خمس دقائق على الأقل."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفقرة بتتبعت بعد تغيير 20 كلمة والتوقف 15 ثانية. بين كل مراجعتين خمس دقايق على الأقل."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "২০টি শব্দ বদলে ১৫ সেকেন্ড থামলে অনুচ্ছেদ পাঠায়। পর্যালোচনার মাঝে অন্তত পাঁচ মিনিট বিরতি থাকে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sendet den Absatz nach 20 geänderten Wörtern und 15 Sekunden Pause. Zwischen Prüfungen liegen mindestens fünf Minuten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envía el párrafo tras cambiar 20 palabras y hacer una pausa de 15 segundos. Las revisiones se separan al menos cinco minutos."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پس از تغییر ۲۰ واژه و مکث ۱۵ ثانیه‌ای بند را می‌فرستد. بین بازبینی‌ها دست‌کم پنج دقیقه فاصله است."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ipinapadala ang talata matapos baguhin ang 20 salita at huminto nang 15 segundo. Hindi bababa sa limang minuto ang pagitan ng pagsusuri."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoie le paragraphe après 20 mots modifiés et 15 secondes de pause. Les révisions sont espacées d’au moins cinq minutes."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ana aika sakin layin bayan an canza kalmomi 20 kuma an dakata na daƙiƙa 15. Aƙalla minti biyar tsakanin dubawa."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20 शब्द बदलने और 15 सेकंड रुकने पर अनुच्छेद भेजता है। समीक्षाओं में कम से कम पाँच मिनट का अंतर है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengirim paragraf setelah 20 kata diubah dan jeda 15 detik. Jarak antartinjauan minimal lima menit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invia il paragrafo dopo 20 parole modificate e una pausa di 15 secondi. Tra le revisioni passano almeno cinque minuti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20語を変更し、15秒間入力を止めると段落を送信します。レビュー間隔は最短5分です。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "२० शब्द बदलल्यावर आणि १५ सेकंद थांबल्यावर परिच्छेद पाठवला जातो. दोन तपासण्यांत किमान पाच मिनिटांचे अंतर असते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menghantar perenggan selepas 20 perkataan diubah dan jeda 15 saat. Selang semakan sekurang-kurangnya lima minit."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verstuurt de alinea na 20 gewijzigde woorden en 15 seconden pauze. Tussen controles zit minstens vijf minuten."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E go send di paragraph after you change 20 words and pause for 15 seconds. At least five minutes dey between checks."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envia o parágrafo após alterar 20 palavras e pausar por 15 segundos. Há pelo menos cinco minutos entre revisões."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envia o parágrafo após alterar 20 palavras e fazer uma pausa de 15 segundos. As revisões têm um intervalo mínimo de cinco minutos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отправляет абзац после изменения 20 слов и паузы в 15 секунд. Между проверками проходит не менее пяти минут."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hutuma aya baada ya kubadilisha maneno 20 na kusita kwa sekunde 15. Kuna angalau dakika tano kati ya ukaguzi."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "20 పదాలు మార్చి 15 సెకన్లు ఆగితే పేరాను పంపుతుంది. సమీక్షల మధ్య కనీసం ఐదు నిమిషాల విరామం ఉంటుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่งย่อหน้าเมื่อเปลี่ยน 20 คำและหยุด 15 วินาที เว้นช่วงอย่างน้อยห้านาทีระหว่างการตรวจ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надсилає абзац після зміни 20 слів і паузи на 15 секунд. Інтервал між перевірками становить щонайменше п’ять хвилин."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "۲۰ الفاظ بدلنے اور ۱۵ سیکنڈ رکنے پر پیراگراف بھیجتا ہے۔ جائزوں کے درمیان کم از کم پانچ منٹ ہوتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gửi đoạn văn sau khi sửa 20 từ và dừng 15 giây. Các lần đánh giá cách nhau ít nhất năm phút."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "修改 20 个词并暂停 15 秒后发送该段落。两次审阅至少间隔五分钟。"
           }
         }
       }
@@ -196684,6 +200170,172 @@
         }
       }
     },
+    "Step 1": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطوة ١"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الخطوة ١"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ধাপ ১"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt 1"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso 1"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "گام ۱"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hakbang 1"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape 1"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mataki na 1"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चरण 1"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langkah 1"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passaggio 1"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ステップ1"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पायरी १"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langkah 1"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stap 1"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step 1"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etapa 1"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passo 1"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шаг 1"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hatua ya 1"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "దశ 1"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ขั้นตอนที่ 1"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Крок 1"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرحلہ 1"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bước 1"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 1 步"
+          }
+        }
+      }
+    },
     "Stop ignoring %@": {
       "localizations": {
         "de": {
@@ -204612,7 +208264,7 @@
         "pcm": {
           "stringUnit": {
             "state": "translated",
-            "value": "Test connection"
+            "value": "Test di connection"
           }
         },
         "arz": {
@@ -214789,6 +218441,172 @@
         }
       }
     },
+    "TextWarden tracks requests and tokens. The monthly allowance does not apply to this server and model.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتتبّع TextWarden الطلبات والرموز. لا ينطبق الحد الشهري على هذا الخادم والنموذج."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden بيتابع الطلبات والرموز. الحد الشهري مش بينطبق على الخادم والنموذج دول."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden অনুরোধ ও টোকেন গোনে। এই সার্ভার ও মডেলে মাসিক সীমা প্রযোজ্য নয়।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden zählt Anfragen und Token. Das Monatslimit gilt für diesen Server und dieses Modell nicht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden cuenta solicitudes y tokens. El límite mensual no se aplica a este servidor y modelo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden درخواست‌ها و توکن‌ها را می‌شمارد. سقف ماهانه برای این سرور و مدل اعمال نمی‌شود."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Binibilang ng TextWarden ang mga kahilingan at token. Hindi sakop ng buwanang limitasyon ang server at modelong ito."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden compte les requêtes et les jetons. Le plafond mensuel ne s’applique pas à ce serveur et à ce modèle."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden yana ƙirga buƙatu da alamomi. Iyakar wata ba ta shafi wannan sabar da samfurin ba."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden अनुरोध और टोकन गिनता है। इस सर्वर और मॉडल पर मासिक सीमा लागू नहीं होती।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden menghitung permintaan dan token. Batas bulanan tidak berlaku untuk server dan model ini."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden conta richieste e token. Il limite mensile non si applica a questo server e modello."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden はリクエスト数とトークン数を記録します。このサーバとモデルには月額上限が適用されません。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden विनंत्या आणि टोकन मोजते. या सर्व्हर आणि मॉडेलला मासिक मर्यादा लागू होत नाही."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden mengira permintaan dan token. Had bulanan tidak terpakai untuk pelayan dan model ini."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden telt verzoeken en tokens. De maandlimiet geldt niet voor deze server en dit model."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden dey count requests and tokens. Di monthly limit no apply to dis server and model."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O TextWarden conta solicitações e tokens. O limite mensal não se aplica a este servidor e modelo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O TextWarden conta pedidos e tokens. O limite mensal não se aplica a este servidor e modelo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden считает запросы и токены. Месячный лимит не действует для этого сервера и модели."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden huhesabu maombi na tokeni. Kikomo cha mwezi hakitumiki kwa seva na muundo huu."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden అభ్యర్థనలు, టోకెన్లను లెక్కిస్తుంది. ఈ సర్వర్, మోడల్‌కు నెలవారీ పరిమితి వర్తించదు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden นับคำขอและโทเค็น วงเงินรายเดือนไม่มีผลกับเซิร์ฟเวอร์และโมเดลนี้"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden рахує запити й токени. Місячний ліміт не діє для цього сервера та моделі."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden درخواستیں اور ٹوکن شمار کرتا ہے۔ اس سرور اور ماڈل پر ماہانہ حد لاگو نہیں ہوتی۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden đếm yêu cầu và token. Hạn mức tháng không áp dụng cho máy chủ và mô hình này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TextWarden 会统计请求和词元数量。每月限额不适用于此服务器和模型。"
+          }
+        }
+      }
+    },
     "TextWarden uses Apple Intelligence to suggest style improvements for your writing. All processing happens on your device.": {
       "extractionState": "manual",
       "localizations": {
@@ -221760,6 +225578,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "此模型未通过风格审查检查。请在设置中运行测试风格审查。"
+          }
+        }
+      }
+    },
+    "This month": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الشهر"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الشهر ده"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই মাসে"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Monat"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mes"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این ماه"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngayong buwan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce mois-ci"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wannan watan"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस महीने"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulan ini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo mese"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今月"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या महिन्यात"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulan ini"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze maand"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dis month"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mês"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este mês"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В этом месяце"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mwezi huu"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ నెల"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เดือนนี้"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цього місяця"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس ماہ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tháng này"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本月"
           }
         }
       }
@@ -231404,6 +235388,172 @@
         }
       }
     },
+    "USD per 1M tokens": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دولار أمريكي لكل مليون رمز"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دولار أمريكي لكل مليون رمز"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্রতি ১০ লক্ষ টোকেনে USD"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD pro 1 Mio. Token"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD por millón de tokens"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "دلار آمریکا به ازای یک میلیون توکن"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD bawat 1M token"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD par million de jetons"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD a kowace alama miliyan 1"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रति 10 लाख टोकन USD"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD per 1 juta token"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD per milione di token"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "100万トークンあたりの米ドル"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्रति १० लाख टोकन USD"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD setiap 1 juta token"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD per miljoen tokens"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD for 1 million tokens"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD por milhão de tokens"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD por milhão de tokens"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD за 1 млн токенов"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD kwa tokeni milioni 1"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10 లక్షల టోకెన్లకు USD"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD ต่อ 1 ล้านโทเค็น"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD за 1 млн токенів"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فی دس لاکھ ٹوکن امریکی ڈالر"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USD trên 1 triệu token"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每百万个词元的美元价格"
+          }
+        }
+      }
+    },
     "Unavailable": {
       "extractionState": "manual",
       "localizations": {
@@ -232897,6 +237047,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "Desfazer (⌘Z)"
+          }
+        }
+      }
+    },
+    "Unknown model price. Choose a priced model or local Ollama.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سعر النموذج غير معروف. اختر نموذجًا معلوم السعر أو Ollama محليًا."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سعر النموذج مش معروف. اختار نموذج بسعر معروف أو Ollama محلي."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "মডেলের দাম অজানা। জানা দামসহ মডেল বা স্থানীয় Ollama বেছে নিন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modellpreis unbekannt. Wähle ein Modell mit bekanntem Preis oder lokales Ollama."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Precio desconocido. Elige un modelo con precio conocido u Ollama local."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قیمت مدل نامشخص است. مدلی با قیمت مشخص یا Ollama محلی انتخاب کنید."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi alam ang presyo. Pumili ng modelong may presyo o lokal na Ollama."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarif inconnu. Choisissez un modèle au tarif connu ou Ollama en local."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ba a san farashin samfurin ba. Zaɓi mai farashi ko Ollama na gida."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मॉडल का मूल्य अज्ञात है। ज्ञात मूल्य वाला मॉडल या स्थानीय Ollama चुनें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harga model tidak diketahui. Pilih model dengan harga yang diketahui atau Ollama lokal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prezzo sconosciuto. Scegli un modello con prezzo noto o Ollama in locale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "料金が不明です。料金が分かるモデルかローカルのOllamaを選択してください。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "मॉडेलची किंमत अज्ञात आहे. किंमत माहीत असलेले मॉडेल किंवा स्थानिक Ollama निवडा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harga model tidak diketahui. Pilih model dengan harga diketahui atau Ollama setempat."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelprijs onbekend. Kies een model met een bekende prijs of lokale Ollama."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We no know dis model price. Choose model wey get price or local Ollama."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preço desconhecido. Escolha um modelo com preço conhecido ou o Ollama local."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preço desconhecido. Escolha um modelo com preço conhecido ou o Ollama local."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цена модели неизвестна. Выберите модель с известной ценой или локальный Ollama."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei ya modeli haijulikani. Chagua modeli yenye bei au Ollama ya ndani."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మోడల్ ధర తెలియదు. ధర తెలిసిన మోడల్ లేదా స్థానిక Ollama ఎంచుకోండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ทราบราคาโมเดล เลือกโมเดลที่ทราบราคาหรือ Ollama ในเครื่อง"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ціна моделі невідома. Виберіть модель із відомою ціною або локальний Ollama."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماڈل کی قیمت نامعلوم ہے۔ معلوم قیمت والا ماڈل یا مقامی Ollama منتخب کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không rõ giá mô hình. Chọn mô hình có giá xác định hoặc Ollama cục bộ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型价格未知。请选择已知价格的模型或本地 Ollama。"
           }
         }
       }
@@ -236886,6 +241202,172 @@
         }
       }
     },
+    "Use saved key": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استخدام المفتاح المحفوظ"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استعمل المفتاح المحفوظ"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সংরক্ষিত কী ব্যবহার করুন"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespeicherten Schlüssel verwenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar clave guardada"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استفاده از کلید ذخیره‌شده"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gamitin ang naka-save na key"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utiliser la clé enregistrée"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yi amfani da maɓallin da aka ajiye"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सहेजी गई कुंजी इस्तेमाल करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gunakan kunci tersimpan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa chiave salvata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存済みキーを使う"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "जतन केलेली की वापरा"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gunakan kunci tersimpan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewaarde sleutel gebruiken"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use di key wey you save"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar chave salva"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar chave guardada"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Использовать сохранённый ключ"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tumia ufunguo uliohifadhiwa"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సేవ్ చేసిన కీని వాడండి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้คีย์ที่บันทึกไว้"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Використати збережений ключ"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "محفوظ کلید استعمال کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dùng khóa đã lưu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用已保存的密钥"
+          }
+        }
+      }
+    },
     "Use saved key or enter a replacement": {
       "localizations": {
         "ar": {
@@ -237878,6 +242360,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ações do utilizador"
+          }
+        }
+      }
+    },
+    "User-managed billing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فوترة يديرها المستخدم"
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفوترة بإدارة المستخدم"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ব্যবহারকারীর নিয়ন্ত্রণে বিল"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Abrechnung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facturación propia"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مدیریت هزینه با کاربر"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sariling pamamahala"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facturation autonome"
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biyan kuɗi da kai"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बिलिंग आपके नियंत्रण में"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagihan dikelola sendiri"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fatturazione autonoma"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請求を自分で管理"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्वतंत्र बिलिंग"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bil diurus sendiri"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigen facturering"
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na you manage di bill"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cobrança própria"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faturação própria"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Самостоятельная оплата"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Malipo binafsi"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "స్వీయ బిల్లింగ్"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จัดการค่าใช้จ่ายเอง"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Самостійна оплата"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذاتی بلنگ"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự quản lý thanh toán"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自行管理账单"
           }
         }
       }
@@ -246354,6 +251002,172 @@
           "stringUnit": {
             "state": "translated",
             "value": "Estilo de escrita"
+          }
+        }
+      }
+    },
+    "Writing works, but this model couldn’t return style suggestions.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعمل الكتابة، لكن النموذج لم يُرجع اقتراحات للأسلوب."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الكتابة شغالة بس النموذج ما رجّعش اقتراحات للأسلوب."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "লেখা যায়, তবে মডেলটি শৈলীর পরামর্শ দিতে পারেনি।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Schreiben funktioniert, aber das Modell lieferte keine Stilvorschläge."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La redacción funciona, pero el modelo no devolvió sugerencias de estilo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نگارش کار می‌کند اما مدل پیشنهاد سبکی نداد."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gumagana ang pagsulat pero walang naibigay na mungkahi sa estilo ang modelo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La rédaction fonctionne, mais le modèle n’a pas renvoyé de suggestions de style."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rubutu yana aiki amma samfurin bai bayar da shawarwarin salo ba."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लेखन काम करता है, लेकिन मॉडल ने शैली के सुझाव नहीं दिए।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penulisan berfungsi, tetapi model tidak memberikan saran gaya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La scrittura funziona, ma il modello non ha fornito suggerimenti di stile."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文章作成は可能ですが、モデルから文体の提案がありませんでした。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लेखन चालते, परंतु मॉडेलने शैलीच्या सूचना दिल्या नाहीत."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penulisan berfungsi tetapi model tidak memberikan cadangan gaya."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schrijven werkt, maar het model gaf geen stijlsuggesties."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writing dey work but di model no give style suggestions."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A escrita funciona, mas o modelo não forneceu sugestões de estilo."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A escrita funciona, mas o modelo não devolveu sugestões de estilo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Генерация текста работает, но модель не предложила стилистических правок."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uandishi unafanya kazi, lakini modeli haikutoa mapendekezo ya mtindo."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రచన పనిచేస్తోంది కానీ మోడల్ శైలి సూచనలు ఇవ్వలేదు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เขียนได้ แต่โมเดลไม่ส่งคำแนะนำด้านสำนวน"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Генерування тексту працює, але модель не надала порад щодо стилю."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحریر کام کرتی ہے مگر ماڈل نے انداز کی تجاویز نہیں دیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tính năng viết hoạt động nhưng mô hình không trả về gợi ý văn phong."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写作功能正常，但模型未返回文风建议。"
           }
         }
       }

@@ -568,7 +568,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         window.title = PreferencesWindowController.shared.windowTitle
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.isReleasedWhenClosed = false // CRITICAL: Keep window alive when closed
-        window.setContentSize(NSSize(width: 920, height: 680))
+        let available = NSScreen.main?.visibleFrame.size ?? NSSize(width: 1040, height: 780)
+        window.setContentSize(NSSize(width: min(1040, available.width), height: min(780, available.height)))
         window.minSize = NSSize(width: 790, height: 520)
         window.center()
         window.delegate = self

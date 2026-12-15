@@ -423,9 +423,9 @@ struct WritingProviderDiagnostics: Codable {
         automaticReview = settings.automatic
         styleVerified = settings.styleVerified
         allowanceConfigured = settings.limit > 0
-        dailyReviewLimit = WritingMeter.dailyLimit
-        priceAvailable = connection.rates != nil
-        billingMode = provider == .apple || connection.isLocalOllama ? "local" : priceAvailable ? "metered" : "unpriced"
+        dailyReviewLimit = settings.dailyLimit
+        priceAvailable = settings.quote?.valid(for: connection) == true
+        billingMode = provider == .apple || connection.isLocalOllama ? "local" : settings.userManagedBilling ? "userManaged" : priceAvailable ? "metered" : "unpriced"
     }
 }
 

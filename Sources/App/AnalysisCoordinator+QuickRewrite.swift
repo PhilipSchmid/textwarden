@@ -106,7 +106,7 @@ extension AnalysisCoordinator {
             let watcher = Task { @MainActor [weak self] in
                 while !Task.isCancelled {
                     do { try await Task.sleep(for: .milliseconds(150)) } catch { return }
-                    guard selection.isCurrent(allowingPreviewFocus: QuickRewriteStatus.shared.previewHasKeyboardFocus || engine.settings.confirmingCharge) else {
+                    guard selection.isCurrent(allowingPreviewFocus: QuickRewriteStatus.shared.previewHasKeyboardFocus) else {
                         Logger.debug("Quick Rewrite: Source focus or selection changed", category: Logger.llm)
                         self?.quickRewriteTask?.cancel()
                         return
@@ -120,7 +120,7 @@ extension AnalysisCoordinator {
             }
             do {
                 let rewrite = try await engine.rewriteSelection(selection.text, style: style, preset: preset, customVocabulary: vocabulary, eligible: {
-                    selection.isCurrent(allowingPreviewFocus: engine.settings.confirmingCharge) && self.userPreferences.effectivePauseScope(for: context.bundleIdentifier) == nil
+                    selection.isCurrent() && self.userPreferences.effectivePauseScope(for: context.bundleIdentifier) == nil
                 })
                 let result = rewrite.text
                 try Task.checkCancellation()
