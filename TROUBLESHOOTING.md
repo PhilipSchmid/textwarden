@@ -204,10 +204,9 @@ Info is the default level and most Info messages record metadata. Warning and er
 Open **Settings → Diagnostics → Export Diagnostics**. The ZIP can include:
 
 - System, permission, configuration, app-state, usage, performance, and Apple Intelligence metadata
-- Sanitized TextWarden file logs, including rotated logs
-- Up to ten recent TextWarden crash reports
+- Writing Providers
 
-The exporter anonymizes user-directory paths in logs and removes log lines containing common secret keywords. This is a safeguard, not a guarantee. Logs and macOS crash reports can contain sensitive context. Extract and inspect the archive before uploading it.
+The ZIP excludes API keys, server addresses, app names, your text, logs and crash reports.
 
 ## Report a Bug
 

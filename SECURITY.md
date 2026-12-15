@@ -8,7 +8,7 @@ If you suspect a vulnerability or security incident affecting TextWarden, [open 
 - What you observed, who or what could be affected, and when it happened if the incident is ongoing.
 - If you can reproduce the issue safely, the shortest steps using made-up text. You can also report a concern based on what you have already observed.
 
-TextWarden logs and diagnostic exports can contain pieces of your writing. A short description is enough for a first report. Remove private text, credentials, and identifying details from any excerpts or screenshots you choose to share.
+TextWarden logs and older diagnostic exports can contain pieces of your writing. A short description is enough for a first report. Remove private text, credentials, and identifying details from any excerpts or screenshots you choose to share.
 
 ## Supported versions
 

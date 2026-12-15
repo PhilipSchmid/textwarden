@@ -215953,6 +215953,172 @@
         }
       }
     },
+    "The ZIP excludes API keys, server addresses, app names, your text, logs and crash reports.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يتضمن ملف ZIP مفاتيح API أو عناوين الخوادم أو أسماء التطبيقات أو نصوصك أو السجلات أو تقارير الأعطال."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملف ZIP مافيهوش مفاتيح API أو عناوين السيرفرات أو أسامي التطبيقات أو نصوصك أو السجلات أو تقارير الأعطال."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIP ফাইলে API কী, সার্ভারের ঠিকানা, অ্যাপের নাম, আপনার লেখা, লগ বা ক্র্যাশ রিপোর্ট থাকে না।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die ZIP-Datei enthält keine API-Schlüssel, Serveradressen, App-Namen, eigenen Texte, Protokolle oder Absturzberichte."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El ZIP excluye las claves de API, las direcciones de servidores, los nombres de apps, tus textos, los registros y los informes de fallos."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فایل ZIP شامل کلیدهای API، آدرس سرورها، نام برنامه‌ها، متن شما، گزارش‌های رویداد و گزارش‌های خرابی نیست."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi kasama sa ZIP ang mga API key, address ng server, pangalan ng app, teksto mo, log at ulat ng pag-crash."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le ZIP exclut les clés API, les adresses des serveurs, les noms des apps, vos textes, les journaux et les rapports de plantage."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fayil ɗin ZIP ba ya ƙunsar maɓallan API, adiresoshin sabar, sunayen manhajoji, rubutunka, rajista ko rahotannin faɗuwa."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIP में API कुंजियाँ, सर्वर के पते, ऐप के नाम, आपका टेक्स्ट, लॉग और क्रैश रिपोर्ट शामिल नहीं हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIP tidak menyertakan kunci API, alamat server, nama aplikasi, teks Anda, log, atau laporan kerusakan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo ZIP esclude chiavi API, indirizzi dei server, nomi delle app, i tuoi testi, registri e rapporti di arresto anomalo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIP に API キー、サーバーアドレス、アプリ名、入力したテキスト、ログ、クラッシュレポートは含まれません。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIP मध्ये API की, सर्व्हरचे पत्ते, अ‍ॅपची नावे, तुमचा मजकूर, लॉग किंवा क्रॅश अहवाल नसतात."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIP tidak menyertakan kunci API, alamat pelayan, nama aplikasi, teks anda, log dan laporan ranap."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Het ZIP-bestand bevat geen API-sleutels, serveradressen, appnamen, eigen teksten, logboeken of crashrapporten."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API key, server address, app name, your text, log and crash report no dey inside di ZIP."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ZIP exclui chaves de API, endereços de servidores, nomes de apps, seus textos, logs e relatórios de falhas."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ZIP exclui chaves de API, endereços de servidores, nomes das apps, os seus textos, registos e relatórios de falhas."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В ZIP нет ключей API, адресов серверов, названий приложений, ваших текстов, журналов и отчётов о сбоях."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIP haijumuishi funguo za API, anwani za seva, majina ya programu, maandishi yako, kumbukumbu au ripoti za hitilafu."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIPలో API కీలు, సర్వర్ చిరునామాలు, యాప్ పేర్లు, మీ వచనం, లాగ్‌లు లేదా క్రాష్ నివేదికలు ఉండవు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟล์ ZIP ไม่มีคีย์ API ที่อยู่เซิร์ฟเวอร์ ชื่อแอป ข้อความของคุณ บันทึก หรือรายงานข้อขัดข้อง"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIP не містить ключів API, адрес серверів, назв програм, ваших текстів, журналів і звітів про збої."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIP میں API کلیدیں، سرور کے پتے، ایپس کے نام، آپ کی تحریر، لاگز اور کریش رپورٹس شامل نہیں ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp ZIP không chứa khóa API, địa chỉ máy chủ, tên ứng dụng, văn bản của bạn, nhật ký hay báo cáo sự cố."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ZIP 不含 API 密钥、服务器地址、应用名称、你的文本、日志或崩溃报告。"
+          }
+        }
+      }
+    },
     "The application where TextWarden has caught the most errors in the selected time period.": {
       "localizations": {
         "de": {

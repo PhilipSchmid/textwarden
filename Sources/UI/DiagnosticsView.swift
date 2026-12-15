@@ -157,11 +157,6 @@ struct DiagnosticsView: View {
 
             Section {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("Export a complete diagnostic package including logs, crash reports, system information, and comprehensive performance metrics for troubleshooting")
-                        .font(.body)
-                        .foregroundColor(.secondary)
-                        .padding(.bottom, 8)
-
                     Button(action: exportDiagnosticsToFile) {
                         HStack {
                             Image(systemName: "square.and.arrow.up")
@@ -183,9 +178,6 @@ struct DiagnosticsView: View {
                                 Text("Preparing diagnostic package...")
                                     .font(.subheadline)
                                     .fontWeight(.medium)
-                                Text("Sanitizing logs and collecting data")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
                             }
                             Spacer()
                         }
@@ -204,17 +196,15 @@ struct DiagnosticsView: View {
                             Label("diagnostic_overview.json - System info, permissions, settings", systemImage: "doc.text")
                             Label("Performance metrics - Latency (mean, median, P90, P95, P99) by timeframe", systemImage: "chart.xyaxis.line")
                             Label("Usage statistics - Errors, suggestions, categories by timeframe", systemImage: "chart.bar")
-                            Label("Complete log files (current + rotated logs)", systemImage: "doc.on.doc")
-                            Label("crash_reports/ - Crash logs (if any)", systemImage: "exclamationmark.triangle")
-                            Label("Application state (paused/active apps)", systemImage: "app.dashed")
+                            Label("Writing Providers", systemImage: "cpu")
                         }
                         .font(.caption)
                         .foregroundColor(.secondary)
                     }
 
-                    Text("⚠️ Privacy: At default log levels, no text is included. Debug/Trace logs may contain analyzed text. Please review before sharing.")
-                        .font(.caption)
-                        .foregroundColor(.orange)
+                    Label("The ZIP excludes API keys, server addresses, app names, your text, logs and crash reports.", systemImage: "lock.shield")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
                         .padding(.top, 4)
                 }
             } header: {
@@ -553,16 +543,11 @@ struct DiagnosticsView: View {
                 return
             }
 
-            // CRITICAL: Collect shortcuts on main thread BEFORE dispatching to background
-            // KeyboardShortcuts.Shortcut.description requires main thread access
-            let shortcuts = SettingsDump.collectShortcuts()
-
             // Generate and export ZIP package (heavy I/O runs in background)
             Task { @MainActor in
                 let success = await DiagnosticReport.exportAsZIP(
                     to: url,
-                    preferences: preferences,
-                    shortcuts: shortcuts
+                    preferences: preferences
                 )
 
                 isExporting = false
@@ -583,7 +568,7 @@ struct DiagnosticsView: View {
                     }
 
                     showingExportSuccess = true
-                    Logger.info("Diagnostic package exported to: \(url.path)", category: Logger.general)
+                    Logger.info("Diagnostic package exported", category: Logger.general)
                 } else {
                     showingExportError = true
                     Logger.error("Failed to export diagnostic package", category: Logger.general)

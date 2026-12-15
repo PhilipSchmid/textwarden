@@ -123,16 +123,12 @@ struct AppleIntelligenceDiagnostics: Codable {
     let temperaturePreset: String
     let confidenceThreshold: Double
 
-    /// Runtime status
-    let isAnalyzing: Bool
-
     @MainActor
     static func current(preferences: UserPreferences) -> AppleIntelligenceDiagnostics {
         // Get Apple Intelligence status if available on macOS 26+
         var status = "Unknown"
         var available = false
         var statusMessage = "Requires macOS 26+"
-        let isAnalyzing = false // Not accessible at report generation time
 
         if #available(macOS 26.0, *) {
             // Access the shared FoundationModelsEngine to get status
@@ -171,10 +167,9 @@ struct AppleIntelligenceDiagnostics: Codable {
             appleIntelligenceStatus: status,
             appleIntelligenceAvailable: available,
             statusMessage: statusMessage,
-            selectedWritingStyle: preferences.selectedWritingStyle,
+            selectedWritingStyle: UserPreferences.writingStyles.contains(preferences.selectedWritingStyle) ? preferences.selectedWritingStyle : "unknown",
             temperaturePreset: preset.label,
-            confidenceThreshold: preferences.styleConfidenceThreshold,
-            isAnalyzing: isAnalyzing
+            confidenceThreshold: preferences.styleConfidenceThreshold
         )
     }
 }
@@ -203,9 +198,6 @@ struct TimeRangeStatistics: Codable {
     let improvementRate: Double
     let averageErrorsPer100Words: Double
     let categoryBreakdown: [String: Int]
-    let appUsageBreakdown: [String: Int]
-    let topWritingApp: String?
-    let topWritingAppErrorCount: Int
     let performance: PerformanceMetrics?
     let resourceUsage: ResourceUsageMetrics?
 
@@ -247,8 +239,6 @@ struct TimeRangeStatistics: Codable {
             performance = nil
         }
 
-        let topApp = stats.topWritingApp(in: timeRange)
-
         // Calculate resource usage metrics for this time range
         let resourceUsage = stats.resourceUsageMetrics(in: timeRange)
 
@@ -262,10 +252,7 @@ struct TimeRangeStatistics: Codable {
             wordsAddedToDictionary: stats.wordsAddedToDictionary(in: timeRange),
             improvementRate: stats.improvementRate(in: timeRange),
             averageErrorsPer100Words: stats.averageErrorsPer100Words(in: timeRange),
-            categoryBreakdown: stats.categoryBreakdown(in: timeRange),
-            appUsageBreakdown: stats.appUsageBreakdown(in: timeRange),
-            topWritingApp: topApp?.name,
-            topWritingAppErrorCount: topApp?.errorCount ?? 0,
+            categoryBreakdown: stats.categoryBreakdown(in: timeRange).filter { UserPreferences.allCategories.contains($0.key) },
             performance: performance,
             resourceUsage: resourceUsage
         )
@@ -294,9 +281,6 @@ struct StatisticsSnapshot: Codable {
     let improvementRate: Double
     let averageErrorsPer100Words: Double
     let categoryBreakdown: [String: Int]
-    let appUsageBreakdown: [String: Int]
-    let topWritingApp: String?
-    let topWritingAppErrorCount: Int
 
     // All-time performance metrics
     let meanLatencyMs: Double
@@ -310,16 +294,12 @@ struct StatisticsSnapshot: Codable {
     let resourceUsage: ResourceUsageMetrics?
 
     // App launch tracking (for correlating resource usage with restarts)
-    let currentAppLaunchTime: Date
-    let appLaunchHistory: [Date]
 
     /// Time-filtered statistics (grouped by timeframe for performance insights)
     let timeRangeStatistics: [TimeRangeStatistics]
 
     @MainActor
     static func from(_ stats: UserStatistics) -> StatisticsSnapshot {
-        let topApp = stats.topWritingApp
-
         // Generate statistics for all time ranges
         let timeRanges: [TimeRange] = [.session, .day, .week, .month, .ninetyDays]
         let timeRangeStats = timeRanges.map { TimeRangeStatistics.from(stats, timeRange: $0) }
@@ -342,10 +322,7 @@ struct StatisticsSnapshot: Codable {
             milestoneDisableClicks: stats.milestoneDisableClicks,
             improvementRate: stats.improvementRate,
             averageErrorsPer100Words: stats.averageErrorsPer100Words,
-            categoryBreakdown: stats.categoryBreakdown,
-            appUsageBreakdown: stats.appUsageBreakdown,
-            topWritingApp: topApp?.name,
-            topWritingAppErrorCount: topApp?.errorCount ?? 0,
+            categoryBreakdown: stats.categoryBreakdown.filter { UserPreferences.allCategories.contains($0.key) },
             meanLatencyMs: stats.meanLatencyMs,
             medianLatencyMs: stats.medianLatencyMs,
             p90LatencyMs: stats.p90LatencyMs,
@@ -353,8 +330,6 @@ struct StatisticsSnapshot: Codable {
             p99LatencyMs: stats.p99LatencyMs,
             totalLatencySamples: stats.latencySamples.count,
             resourceUsage: overallResourceUsage,
-            currentAppLaunchTime: stats.appLaunchTimestamp,
-            appLaunchHistory: stats.appLaunchHistory,
             timeRangeStatistics: timeRangeStats
         )
     }
@@ -371,7 +346,7 @@ struct SystemInfo: Codable {
         return SystemInfo(
             osVersion: processInfo.operatingSystemVersionString,
             architecture: getMachineArchitecture(),
-            locale: Locale.current.identifier
+            locale: Locale.availableIdentifiers.contains(Locale.current.identifier) ? Locale.current.identifier : "other"
         )
     }
 
@@ -398,79 +373,87 @@ struct PermissionsStatus: Codable {
     }
 }
 
-/// Application state for diagnostic reports
+/// Only counts leave the Mac. Never resolve or include application identifiers.
 struct ApplicationState: Codable {
-    let isPaused: Bool
     let currentPauseDuration: String
-    let activeApplication: String?
-    let discoveredApplications: [String: String] // bundleID: applicationName
-    let pausedApplications: [String: String] // bundleID: pauseDuration (includes "Paused Indefinitely")
-    let pausedByDefaultApplications: [String: String] // bundleID: applicationName (terminals/hidden apps)
+    let discovered: Int
+    let disabled: Int
+    let paused: Int
+    let timedAppPauses: Int
+    let timedWebsitePauses: Int
+    let safeTrials: Int
+    let declinedTrials: Int
 
     @MainActor
-    static func current(preferences: UserPreferences) -> ApplicationState {
-        let tracker = ApplicationTracker.shared
-        let isPaused = preferences.pauseDuration != .active
-
-        // Get paused applications with names
-        var pausedApps: [String: String] = [:]
-        for (bundleID, duration) in preferences.appPauseDurations {
-            if duration != .active {
-                let appName = getApplicationName(for: bundleID)
-                pausedApps[bundleID] = "\(appName) (\(duration.rawValue))"
-            }
-        }
-
-        // Get discovered applications with names
-        var discoveredApps: [String: String] = [:]
-        for bundleID in preferences.discoveredApplications {
-            let appName = getApplicationName(for: bundleID)
-            discoveredApps[bundleID] = appName
-        }
-
-        // Get applications that are paused by default (terminals, etc.)
-        var pausedByDefault: [String: String] = [:]
-        for bundleID in AppRegistry.shared.defaultPausedBundleIDs {
-            let appName = getApplicationName(for: bundleID)
-            pausedByDefault[bundleID] = appName
-        }
-
-        return ApplicationState(
-            isPaused: isPaused,
-            currentPauseDuration: preferences.pauseDuration.rawValue,
-            activeApplication: tracker.activeApplication?.applicationName,
-            discoveredApplications: discoveredApps,
-            pausedApplications: pausedApps,
-            pausedByDefaultApplications: pausedByDefault
-        )
-    }
-
-    /// Get human-readable application name from bundle ID
-    private static func getApplicationName(for bundleID: String) -> String {
-        let workspace = NSWorkspace.shared
-
-        // Try to get app from running applications first
-        if let app = workspace.runningApplications.first(where: { $0.bundleIdentifier == bundleID }) {
-            return app.localizedName ?? bundleID
-        }
-
-        // Try to get app URL from bundle identifier
-        if let appURL = workspace.urlForApplication(withBundleIdentifier: bundleID) {
-            let appName = FileManager.default.displayName(atPath: appURL.path)
-            // Remove .app extension if present
-            if appName.hasSuffix(".app") {
-                return String(appName.dropLast(4))
-            }
-            return appName
-        }
-
-        // Fallback to bundle ID
-        return bundleID
+    static func current(preferences p: UserPreferences) -> Self {
+        Self(currentPauseDuration: p.pauseDuration.rawValue,
+             discovered: p.discoveredApplications.count, disabled: p.disabledApplications.count,
+             paused: p.appPauseDurations.values.filter { $0 != .active }.count,
+             timedAppPauses: p.appPausedUntil.count, timedWebsitePauses: p.websitePausedUntil.count,
+             safeTrials: p.safeTrialApplications.count, declinedTrials: p.declinedTrialApplications.count)
     }
 }
 
-/// Complete settings dump for diagnostic reports
+/// Describe configuration without querying Keychain, contacting a server or reading the usage ledger.
+struct WritingProviderDiagnostics: Codable {
+    let provider: WritingProvider
+    let destination: String
+    let modelSelected: Bool
+    let upstreamSelected: Bool
+    let automaticReview: Bool
+    let styleVerified: Bool
+    let allowanceConfigured: Bool
+    let dailyReviewLimit: Int
+    let priceAvailable: Bool
+    let billingMode: String
+
+    @MainActor
+    init(_ settings: WritingSettings) {
+        let connection = settings.connection
+        provider = connection.provider
+        if provider == .apple {
+            destination = "system"
+        } else if provider.customServer {
+            destination = SettingsDump.destination(connection.baseURL?.host)
+        } else {
+            destination = "provider"
+        }
+        modelSelected = !connection.model.isEmpty
+        upstreamSelected = !connection.upstream.isEmpty
+        automaticReview = settings.automatic
+        styleVerified = settings.styleVerified
+        allowanceConfigured = settings.limit > 0
+        dailyReviewLimit = WritingMeter.dailyLimit
+        priceAvailable = connection.rates != nil
+        billingMode = provider == .apple || connection.isLocalOllama ? "local" : priceAvailable ? "metered" : "unpriced"
+    }
+}
+
 struct SettingsDump: Codable {
+    let displayLanguage: String
+    let openInForeground: Bool
+    let hasCompletedOnboarding: Bool
+    let hasShownMenuBarTooltip: Bool
+    let milestonesDisabled: Bool
+    let milestonesShown: Int
+    let customDictionaryCount: Int
+    let ignoredRulesCount: Int
+    let ignoredErrorTextsCount: Int
+    let selectedGrammarEngine: String
+    let languageToolDestination: String
+    let languageToolAutomaticLanguage: Bool
+    let languageToolCharacterLimit: Int
+    let styleSensitivity: String
+    let styleMinSentenceWords: Int
+    let styleAutoLoadModel: Bool
+    let styleInferencePreset: String
+    let styleModelSelected: Bool
+    let sketchPadCopyFormat: String
+    let sketchPadShowLineNumbers: Bool
+    let sketchPadHighlightLine: Bool
+    let sketchPadShowInvisibles: Bool
+    let sketchPadLineWrapping: Bool
+
     /// Launch
     let autoStart: Bool
 
@@ -524,7 +507,7 @@ struct SettingsDump: Codable {
     // Logging
     let logLevel: String
     let fileLoggingEnabled: Bool
-    let logFilePath: String
+    let customLogLocation: Bool
 
     // Debug Overlays
     let debugOverlaysEnabled: Bool
@@ -535,16 +518,40 @@ struct SettingsDump: Codable {
 
     // Keyboard Shortcuts
     let keyboardShortcutsEnabled: Bool
-    let shortcuts: [String: String]
+    let shortcuts: [String: Bool]
 
     @MainActor
-    static func from(_ preferences: UserPreferences, shortcuts: [String: String] = [:]) -> SettingsDump {
+    static func from(_ preferences: UserPreferences) -> SettingsDump {
         SettingsDump(
+            displayLanguage: DisplayLanguage.current,
+            openInForeground: preferences.openInForeground,
+            hasCompletedOnboarding: preferences.hasCompletedOnboarding,
+            hasShownMenuBarTooltip: preferences.hasShownMenuBarTooltip,
+            milestonesDisabled: preferences.milestonesDisabled,
+            milestonesShown: preferences.shownMilestones.count,
+            customDictionaryCount: preferences.customDictionary.count,
+            ignoredRulesCount: preferences.ignoredRules.count,
+            ignoredErrorTextsCount: preferences.ignoredErrorTexts.count,
+            selectedGrammarEngine: preferences.selectedGrammarEngine.rawValue,
+            languageToolDestination: destination(URLComponents(string: preferences.languageToolEndpoint)?.host),
+            languageToolAutomaticLanguage: preferences.languageToolLanguage == "auto",
+            languageToolCharacterLimit: preferences.languageToolCharacterLimit,
+            styleSensitivity: StyleSensitivity(rawValue: preferences.styleSensitivity)?.rawValue ?? "unknown",
+            styleMinSentenceWords: preferences.styleMinSentenceWords,
+            styleAutoLoadModel: preferences.styleAutoLoadModel,
+            styleInferencePreset: allowed(preferences.styleInferencePreset, ["balanced", "fast", "quality"]),
+            styleModelSelected: !preferences.selectedModelId.isEmpty,
+            sketchPadCopyFormat: allowed(preferences.sketchPadCopyFormat, ["plainText", "richText", "markdown"]),
+            sketchPadShowLineNumbers: preferences.sketchPadShowLineNumbers,
+            sketchPadHighlightLine: preferences.sketchPadHighlightLine,
+            sketchPadShowInvisibles: preferences.sketchPadShowInvisibles,
+            sketchPadLineWrapping: preferences.sketchPadLineWrapping,
             autoStart: LaunchAtLogin.isEnabled,
-            selectedDialect: preferences.selectedDialect,
-            enabledCategories: Array(preferences.enabledCategories).sorted(),
+            selectedDialect: allowed(preferences.selectedDialect, UserPreferences.availableDialects),
+            enabledCategories: preferences.enabledCategories.filter { UserPreferences.allCategories.contains($0) }.sorted(),
             enableLanguageDetection: preferences.enableLanguageDetection,
             excludedLanguages: preferences.excludedLanguages
+                .filter { code in UserPreferences.availableLanguages.contains { $0.code == code } }
                 .map(UserPreferences.languageDiagnosticLabel(for:))
                 .sorted(),
             enforceOxfordComma: preferences.enforceOxfordComma,
@@ -558,27 +565,27 @@ struct SettingsDump: Codable {
             personNamesEnabled: preferences.enablePersonNames,
             lastNamesEnabled: preferences.enableLastNames,
             macOSDictionaryEnabled: preferences.enableMacOSDictionary,
-            appTheme: preferences.appTheme,
-            overlayTheme: preferences.overlayTheme,
+            appTheme: allowed(preferences.appTheme, UserPreferences.themeOptions),
+            overlayTheme: allowed(preferences.overlayTheme, UserPreferences.themeOptions),
             suggestionOpacity: preferences.suggestionOpacity,
             suggestionTextSize: preferences.suggestionTextSize,
-            suggestionPosition: preferences.suggestionPosition,
+            suggestionPosition: allowed(preferences.suggestionPosition, UserPreferences.suggestionPositions),
             showUnderlines: preferences.showUnderlines,
             underlineThickness: preferences.underlineThickness,
             maxErrorsForUnderlines: preferences.maxErrorsForUnderlines,
-            indicatorPosition: preferences.indicatorPosition,
+            indicatorPosition: allowed(preferences.indicatorPosition, UserPreferences.indicatorPositions),
             enableHoverPopover: preferences.enableHoverPopover,
             popoverHoverDelayMs: preferences.popoverHoverDelayMs,
             readabilityEnabled: preferences.readabilityEnabled,
             showReadabilityUnderlines: preferences.showReadabilityUnderlines,
-            selectedTargetAudience: preferences.selectedTargetAudience,
+            selectedTargetAudience: allowed(preferences.selectedTargetAudience, UserPreferences.targetAudienceOptions),
             autoStyleChecking: preferences.autoStyleChecking,
             alwaysShowCapsule: preferences.alwaysShowCapsule,
             disabledWebsitesCount: preferences.disabledWebsites.count,
             appUnderlinesDisabledCount: preferences.appUnderlinesDisabled.count,
             logLevel: Logger.minimumLogLevel.rawValue,
             fileLoggingEnabled: Logger.fileLoggingEnabled,
-            logFilePath: PathSanitizer.anonymize(Logger.logFilePath),
+            customLogLocation: Logger.customLogFilePath != nil,
             debugOverlaysEnabled: preferences.showDebugBorderTextFieldBounds ||
                 preferences.showDebugBorderCGWindowCoords ||
                 preferences.showDebugBorderCocoaCoords ||
@@ -588,60 +595,27 @@ struct SettingsDump: Codable {
             showCocoaCoords: preferences.showDebugBorderCocoaCoords,
             showCharacterMarkers: preferences.showDebugCharacterMarkers,
             keyboardShortcutsEnabled: preferences.keyboardShortcutsEnabled,
-            shortcuts: shortcuts
+            shortcuts: collectShortcuts()
         )
     }
 
-    /// Collect keyboard shortcuts (MUST be called on main thread)
+    static func destination(_ host: String?) -> String {
+        guard let host, !host.isEmpty else { return "invalid" }
+        return WritingConnection.loopback(host) ? "loopback" : "remote"
+    }
+
+    private static func allowed(_ value: String, _ choices: [String]) -> String {
+        choices.contains(value) ? value : "unknown"
+    }
+
     @MainActor
-    static func collectShortcuts() -> [String: String] {
-        var shortcutsDict: [String: String] = [:]
-
-        // IMPORTANT: This must be called on the main thread because
-        // KeyboardShortcuts.Shortcut.description accesses input sources
-        if let shortcut = KeyboardShortcuts.getShortcut(for: .toggleTextWarden) {
-            shortcutsDict["Toggle TextWarden"] = shortcut.description
-        }
-        if let shortcut = KeyboardShortcuts.getShortcut(for: .acceptSuggestion) {
-            shortcutsDict["Accept Suggestion"] = shortcut.description
-        }
-        if let shortcut = KeyboardShortcuts.getShortcut(for: .dismissSuggestion) {
-            shortcutsDict["Dismiss Suggestion"] = shortcut.description
-        }
-        if let shortcut = KeyboardShortcuts.getShortcut(for: .previousSuggestion) {
-            shortcutsDict["Previous Suggestion"] = shortcut.description
-        }
-        if let shortcut = KeyboardShortcuts.getShortcut(for: .nextSuggestion) {
-            shortcutsDict["Next Suggestion"] = shortcut.description
-        }
-        for (index, name) in KeyboardShortcuts.Name.quickApplyShortcuts.enumerated() {
-            if let shortcut = KeyboardShortcuts.getShortcut(for: name) {
-                shortcutsDict["Apply Suggestion \(index + 1)"] = shortcut.description
-            }
-        }
-        if let shortcut = KeyboardShortcuts.getShortcut(for: .chooseSuggestionByNumber) {
-            shortcutsDict["Choose Suggestion by Number"] = shortcut.description
-        }
-
-        return shortcutsDict
-    }
-}
-
-// MARK: - Strategy Profile Diagnostics
-
-/// Diagnostics for auto-detected app capability profiles
-struct StrategyProfileDiagnostics: Codable {
-    let profileCount: Int
-    let profileCachePath: String
-    let profiles: [AXCapabilityProfile]
-
-    static func current() -> StrategyProfileDiagnostics {
-        let cache = StrategyProfileCache.shared
-        return StrategyProfileDiagnostics(
-            profileCount: cache.profileCount,
-            profileCachePath: PathSanitizer.anonymize(cache.cacheFileURL.path),
-            profiles: cache.allProfiles
-        )
+    private static func collectShortcuts() -> [String: Bool] {
+        let actions: [KeyboardShortcuts.Name] = [
+            .toggleTextWarden, .fixAllObvious, .showGrammarSuggestions, .showStyleSuggestions,
+            .showAICompose, .showReadability, .toggleSketchPad, .runStyleCheck, .quickRewrite,
+            .acceptSuggestion, .dismissSuggestion, .previousSuggestion, .nextSuggestion, .chooseSuggestionByNumber,
+        ] + KeyboardShortcuts.Name.quickApplyShortcuts
+        return Dictionary(uniqueKeysWithValues: actions.map { ($0.rawValue, KeyboardShortcuts.getShortcut(for: $0) != nil) })
     }
 }
 
@@ -651,7 +625,6 @@ struct StrategyProfileDiagnostics: Codable {
 struct PerformanceProfilingDiagnostics: Codable {
     let operationMetrics: [String: OperationMetricsSnapshot]
     let eventCounts: [String: Int]
-    let recentSignposts: [SignpostEntry]
     let exportTimestamp: Date
 
     static func current() -> PerformanceProfilingDiagnostics {
@@ -662,7 +635,6 @@ struct PerformanceProfilingDiagnostics: Codable {
         PerformanceProfilingDiagnostics(
             operationMetrics: PerformanceProfiler.shared.getMetricsSnapshot(),
             eventCounts: PerformanceProfiler.shared.getEventCounts(),
-            recentSignposts: [],
             exportTimestamp: Date()
         )
     }
@@ -683,8 +655,9 @@ struct DiagnosticReport: Codable {
     let permissionsStatus: PermissionsStatus
     let applicationState: ApplicationState
 
-    /// Settings (complete dump)
+    /// Allowlisted configuration
     let settings: SettingsDump
+    let writingProvider: WritingProviderDiagnostics
 
     /// Statistics (comprehensive with time-range breakdown and performance metrics)
     let statistics: StatisticsSnapshot
@@ -693,38 +666,42 @@ struct DiagnosticReport: Codable {
     let appleIntelligence: AppleIntelligenceDiagnostics
 
     /// Strategy Profiles (auto-detected app capabilities)
-    let strategyProfiles: StrategyProfileDiagnostics
+    let strategyProfileCount: Int
+    let editableProfileCount: Int
+    let rangeBoundsProfileCount: Int
 
     /// Performance Profiling (OSSignposter metrics and signposts)
     let performanceProfiling: PerformanceProfilingDiagnostics
 
-    /// Crash Info (count of actual .crash/.ips files in crash_reports/ folder)
     let crashReportCount: Int
+    let sessionErrors: [String: Logger.ErrorSummary]
 
-    // Note: Logs and full crash reports (.crash/.ips files) are exported as separate files in the ZIP
-
-    /// Generate a complete diagnostic report (without logs - those go in separate files)
     @MainActor
     static func generate(
         preferences: UserPreferences,
         crashReportCount: Int = 0,
-        shortcuts: [String: String] = [:]
+        writing: WritingSettings? = nil
     ) -> DiagnosticReport {
-        DiagnosticReport(
+        let profiles = StrategyProfileCache.shared.allProfiles
+        return DiagnosticReport(
             reportTimestamp: Date(),
-            reportVersion: "8.0", // Bumped to 8.0 for performance profiling
+            reportVersion: "9.0",
             appVersion: BuildInfo.appVersion,
             buildNumber: BuildInfo.buildNumber,
             buildTimestamp: BuildInfo.buildTimestamp,
             systemInfo: SystemInfo.current(),
             permissionsStatus: PermissionsStatus.current(),
             applicationState: ApplicationState.current(preferences: preferences),
-            settings: SettingsDump.from(preferences, shortcuts: shortcuts),
+            settings: SettingsDump.from(preferences),
+            writingProvider: WritingProviderDiagnostics(writing ?? .shared),
             statistics: StatisticsSnapshot.from(UserStatistics.shared),
             appleIntelligence: AppleIntelligenceDiagnostics.current(preferences: preferences),
-            strategyProfiles: StrategyProfileDiagnostics.current(),
+            strategyProfileCount: profiles.count,
+            editableProfileCount: profiles.filter(\.axValueSettable).count,
+            rangeBoundsProfileCount: profiles.filter { $0.boundsForRange == .supported }.count,
             performanceProfiling: PerformanceProfilingDiagnostics.current(),
-            crashReportCount: crashReportCount
+            crashReportCount: crashReportCount,
+            sessionErrors: Logger.sessionErrors
         )
     }
 
@@ -741,103 +718,40 @@ struct DiagnosticReport: Codable {
         return String(data: data, encoding: .utf8)
     }
 
-    /// Export as ZIP package containing JSON overview, log files, and crash reports
-    /// - Parameters:
-    ///   - destinationURL: Where to save the ZIP file
-    ///   - preferences: User preferences
-    ///   - shortcuts: Keyboard shortcuts (must be collected on main thread)
-    /// - Returns: True if successful, false otherwise
+    /// Build a fresh, single-file archive. An existing destination may contain older private attachments.
     @MainActor
-    static func exportAsZIP(to destinationURL: URL, preferences: UserPreferences, shortcuts: [String: String] = [:]) async -> Bool {
-        // 1. Find crash reports (quick file listing)
-        let diagnosticReportsPath = NSString(string: "~/Library/Logs/DiagnosticReports").expandingTildeInPath
-        var crashFilesToCopy: [String] = []
-        let fileManager = FileManager.default
-        if fileManager.fileExists(atPath: diagnosticReportsPath) {
-            let contents = try? fileManager.contentsOfDirectory(atPath: diagnosticReportsPath)
-            let crashFiles = contents?.filter {
+    static func exportAsZIP(to destinationURL: URL, preferences: UserPreferences, writing: WritingSettings? = nil) async -> Bool {
+        let count = await Task.detached(priority: .utility) {
+            let path = NSString(string: "~/Library/Logs/DiagnosticReports").expandingTildeInPath
+            let files = try? FileManager.default.contentsOfDirectory(atPath: path)
+            return files?.filter {
                 $0.hasPrefix("TextWarden") && ($0.hasSuffix(".crash") || $0.hasSuffix(".ips"))
-            } ?? []
-            crashFilesToCopy = Array(crashFiles.sorted(by: >).prefix(10))
-        }
-
-        // 2. Generate report on main thread (needs UI state access)
-        let report = DiagnosticReport.generate(preferences: preferences, crashReportCount: crashFilesToCopy.count, shortcuts: shortcuts)
-        guard let jsonString = report.toJSON() else {
-            Logger.error("Failed to generate JSON for diagnostic report", category: Logger.errors)
-            return false
-        }
-
-        // 3. Capture values needed for background work
-        let logPath = Logger.logFilePath
-
-        // 4. Do all heavy I/O work on background thread
-        return await Task.detached(priority: .userInitiated) {
-            let fileManager = FileManager.default
-            let tempDir = fileManager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-
+            }.count ?? 0
+        }.value
+        let report = generate(preferences: preferences, crashReportCount: count, writing: writing)
+        return await Task.detached(priority: .utility) {
+            let manager = FileManager.default
+            let directory = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             do {
-                // Create temp directory structure
-                try fileManager.createDirectory(at: tempDir, withIntermediateDirectories: true)
-                let crashReportsDir = tempDir.appendingPathComponent("crash_reports")
-                try fileManager.createDirectory(at: crashReportsDir, withIntermediateDirectories: true)
-
-                // Write JSON overview
-                let overviewURL = tempDir.appendingPathComponent("diagnostic_overview.json")
-                try jsonString.write(to: overviewURL, atomically: true, encoding: .utf8)
-
-                // Sanitize and copy log files (the slow part - runs in background now)
-                if fileManager.fileExists(atPath: logPath) {
-                    let logFileName = (logPath as NSString).lastPathComponent
-                    let destLogURL = tempDir.appendingPathComponent(logFileName)
-                    _ = LogSanitizer.sanitizeFile(from: logPath, to: destLogURL)
-
-                    // Sanitize rotated logs
-                    for i in 1 ..< 5 {
-                        let rotatedLog = "\(logPath).\(i)"
-                        if fileManager.fileExists(atPath: rotatedLog) {
-                            let rotatedFileName = "\(logFileName).\(i)"
-                            let destRotatedURL = tempDir.appendingPathComponent(rotatedFileName)
-                            _ = LogSanitizer.sanitizeFile(from: rotatedLog, to: destRotatedURL)
-                        }
-                    }
-                }
-
-                // Copy crash reports
-                for crashFile in crashFilesToCopy {
-                    let sourcePath = (diagnosticReportsPath as NSString).appendingPathComponent(crashFile)
-                    let destURL = crashReportsDir.appendingPathComponent(crashFile)
-                    try? fileManager.copyItem(atPath: sourcePath, toPath: destURL.path)
-                }
-
-                // Create ZIP archive
-                let zipSuccess = createZIPArchive(from: tempDir, to: destinationURL)
-
-                // Clean up temp directory
-                try? fileManager.removeItem(at: tempDir)
-
-                return zipSuccess
+                try manager.createDirectory(at: directory, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+                defer { try? manager.removeItem(at: directory) }
+                guard let json = report.toJSON() else { return false }
+                let overview = directory.appendingPathComponent("diagnostic_overview.json")
+                try json.write(to: overview, atomically: true, encoding: .utf8)
+                let archive = directory.appendingPathComponent("report.zip")
+                let zip = Process()
+                zip.executableURL = URL(fileURLWithPath: "/usr/bin/zip")
+                zip.arguments = ["-q", "-X", "-j", archive.path, overview.path]
+                zip.environment = [:]
+                try zip.run()
+                zip.waitUntilExit()
+                guard zip.terminationStatus == 0 else { return false }
+                try Data(contentsOf: archive).write(to: destinationURL, options: .atomic)
+                return true
             } catch {
-                Logger.error("Failed to export diagnostic package", error: error, category: Logger.errors)
-                try? fileManager.removeItem(at: tempDir)
+                Logger.error("Failed to create diagnostic archive", category: Logger.errors)
                 return false
             }
         }.value
-    }
-
-    /// Create ZIP archive from directory
-    private static func createZIPArchive(from sourceURL: URL, to destinationURL: URL) -> Bool {
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
-        task.arguments = ["-c", "-k", "--sequesterRsrc", "--keepParent", sourceURL.path, destinationURL.path]
-
-        do {
-            try task.run()
-            task.waitUntilExit()
-            return task.terminationStatus == 0
-        } catch {
-            Logger.error("Failed to create ZIP archive", error: error, category: Logger.errors)
-            return false
-        }
     }
 }
