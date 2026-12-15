@@ -3,6 +3,19 @@
     <channel>
         <title>TextWarden Releases</title>
         <item>
+            <title>0.9.1</title>
+            <pubDate>Tue, 15 Dec 2026 17:48:33 +0100</pubDate>
+            <sparkle:version>55</sparkle:version>
+            <sparkle:shortVersionString>0.9.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description>&lt;h3&gt;What&amp;#x27;s Changed&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;feat: enforce writing limits and show monthly usage (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/35f9ad4"&gt;&lt;code&gt;35f9ad4&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;li&gt;fix: keep private data out of support exports (&lt;a href="https://github.com/PhilipSchmid/textwarden/commit/2e584b6"&gt;&lt;code&gt;2e584b6&lt;/code&gt;&lt;/a&gt;) by @PhilipSchmid&lt;/li&gt;
+&lt;/ul&gt;</description>
+            <enclosure url="https://github.com/PhilipSchmid/textwarden/releases/download/v0.9.1/TextWarden-0.9.1-Universal.dmg" length="35735329" type="application/octet-stream" sparkle:edSignature="Yoh5UFSmSkoPsHv+iXr4rEbEGr2eyLQ2CR+eEoc4MNbBmqHzAmcvHt4buYDK1BI8yCXUw+KNxFNvtsb+vhh9AQ=="/>
+        </item>
+        <item>
             <title>0.9.0</title>
             <pubDate>Mon, 14 Dec 2026 22:28:47 +0100</pubDate>
             <sparkle:version>54</sparkle:version>
