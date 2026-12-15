@@ -7,7 +7,7 @@
 //
 
 import Foundation
-import os.log
+import os
 
 /// Log level enum for filtering
 enum LogLevel: String, Codable, CaseIterable, Comparable {
@@ -215,9 +215,36 @@ enum Logger {
 
     // MARK: - Internal Logging Helper
 
+    struct ErrorSummary: Codable {
+        var count = 0
+        var mostRecent = Date()
+    }
+
+    private static let summaries = OSAllocatedUnfairLock(initialState: [String: ErrorSummary]())
+
+    static var sessionErrors: [String: ErrorSummary] {
+        summaries.withLock { $0 }
+    }
+
+    /// Never retain a message, underlying error, or arbitrary category name for support.
+    private static func countError(_ category: OSLog) {
+        let known: [(OSLog, String)] = [
+            (permissions, "permissions"), (analysis, "analysis"), (accessibility, "accessibility"),
+            (ffi, "ffi"), (llm, "llm"), (ui, "ui"), (performance, "performance"),
+            (lifecycle, "lifecycle"), (rust, "rust"),
+        ]
+        let key = known.first { $0.0 === category }?.1 ?? "other"
+        summaries.withLock { counts in
+            counts[key, default: ErrorSummary()].count += 1
+            counts[key]?.mostRecent = Date()
+        }
+    }
+
     private static func log(_ level: LogLevel, _ message: String, category: OSLog) {
         // Check if level meets minimum threshold
         guard level >= minimumLogLevel else { return }
+
+        if level >= .error { countError(category) }
 
         // Log to os_log
         let osLogType: OSLogType = switch level {

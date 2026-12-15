@@ -20,6 +20,7 @@ struct WritingUsage: Codable {
 }
 
 struct WritingMeter {
+    static let dailyLimit = 5
     struct Ledger: Codable {
         var month: Date
         var lastAutomatic: Date?
@@ -74,7 +75,7 @@ struct WritingMeter {
                 if !calendar.isDate(last, inSameDayAs: now) { ledger.automaticToday = 0 }
                 guard now.timeIntervalSince(last) >= 300 else { throw WritingFailure.cooldown }
             }
-            guard ledger.automaticToday < 5 else { throw WritingFailure.budget }
+            guard ledger.automaticToday < Self.dailyLimit else { throw WritingFailure.budget }
         }
         let withinLimit = maximum.map { $0 == 0 || (!ledger.rows.contains { $0.unknown > 0 } && ledger.total + $0 <= limit) } ?? false
         guard withinLimit || (confirmed && !automatic) else { throw WritingFailure.budget }

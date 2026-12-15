@@ -378,10 +378,9 @@ The Diagnostics page can draw text-field bounds, CGWindow coordinates, Cocoa coo
 **Settings → Diagnostics → Export Diagnostics** creates a ZIP containing:
 
 - `diagnostic_overview.json` with system, permission, settings, application-state, statistics, performance, and Apple Intelligence metadata
-- Sanitized current and rotated TextWarden log files, when present
-- Up to ten recent TextWarden `.crash` or `.ips` reports, when present
+- Writing Providers
 
-The settings dump omits custom-dictionary entries and ignored rule or error text. Website and per-app underline overrides are recorded as counts, while the selected language exclusions are listed by name. Log sanitization anonymizes `/Users/<name>/` paths and removes lines containing common secret keywords. Logs and Apple crash reports can still contain sensitive context, so extract and inspect the ZIP before sharing it.
+The ZIP excludes API keys, server addresses, app names, your text, logs and crash reports.
 
 ### Reset options
 

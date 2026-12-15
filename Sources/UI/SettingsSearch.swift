@@ -143,7 +143,7 @@ struct SettingsSearchItem: Identifiable, Hashable {
             .init(.style, "AI Style Suggestions", "Creativity", "Consistent Balanced Creative temperature", prerequisite: styleRequired),
             .init(.diagnostics, "Diagnostics", "Runtime health", "status recovery accessibility"),
             .init(.diagnostics, "Diagnostics", "Session information", "uptime started"),
-            .init(.diagnostics, "Diagnostics", "Export diagnostics", "zip package logs"),
+            .init(.diagnostics, "Diagnostics", "Export diagnostics", "zip package support privacy provider"),
             .init(.diagnostics, "Resource Monitoring", "System resource usage", "CPU memory log volume time range 15m 1h 1d 7d 30d"),
             .init(.diagnostics, "Debug Overlays", "Show Text Field Bounds"),
             .init(.diagnostics, "Debug Overlays", "Show CGWindow Coordinates"),
