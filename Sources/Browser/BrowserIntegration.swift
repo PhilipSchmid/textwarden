@@ -874,7 +874,7 @@ final class BrowserIntegration: ObservableObject {
                   snapshots[session]?.text == text
             else { return }
             let filtered = GrammarErrorFilter.filter(errors: result.errors, sourceText: text,
-                                                      config: .fromPreferences(preferences), customVocabulary: CustomVocabulary.shared)
+                                                     config: .fromPreferences(preferences), customVocabulary: CustomVocabulary.shared)
             results[session] = filtered
             resultCache[session] = (BrowserAnalysisLimiter.normalizedText(text), filtered)
             analysisLimiter.completed(origin: budgetOrigin, session: session, text: text, work: work,
