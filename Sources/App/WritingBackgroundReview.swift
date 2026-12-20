@@ -21,6 +21,8 @@ final class WritingBackgroundReview {
         owner: AnyHashable,
         text: String,
         eligible: @escaping @MainActor () -> Bool,
+        authorize: @escaping @MainActor () -> Bool = { true },
+        complete: @escaping @MainActor () -> Void = {},
         publish: @escaping @MainActor ([StyleSuggestionModel]) -> Void
     ) {
         let settings = WritingSettings.shared
@@ -42,6 +44,7 @@ final class WritingBackgroundReview {
                 try await Task.sleep(for: .seconds(15))
                 guard let self, engine.current, eligible(), settings.automatic,
                       let change = Self.changedParagraph(from: baseline, to: text) else { return }
+                guard authorize() else { return }
                 let style = WritingStyle.allCases.first { $0.displayName == engine.savedStyle } ?? .default
                 baseline = text
                 let edits = try await engine.analyzeStyle(change.text,
@@ -50,6 +53,7 @@ final class WritingBackgroundReview {
                                                           customVocabulary: CustomVocabulary.shared.allWords(),
                                                           automatic: true,
                                                           eligible: eligible)
+                complete()
                 guard !Task.isCancelled, engine.current, eligible() else { return }
                 publish(edits.map { $0.shifted(by: change.offset) })
             } catch let failure as WritingFailure {

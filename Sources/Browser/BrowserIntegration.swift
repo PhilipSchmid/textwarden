@@ -22,8 +22,10 @@ final class BrowserIntegration: ObservableObject {
     private var styleResults: [String: [StyleSuggestionModel]] = [:]
     private var styleLoadingSession: String?
     private var results: [String: [GrammarErrorModel]] = [:]
+    private var resultCache: [String: (text: String, errors: [GrammarErrorModel])] = [:]
     private var tasks: [String: Task<Void, Never>] = [:]
     private var revisions: [String: Int] = [:]
+    private var analysisLimiter = BrowserAnalysisLimiter()
     private var shownSession: String?
     private var activeSession: String?
     private var observers: Set<AnyCancellable> = []
@@ -157,11 +159,13 @@ final class BrowserIntegration: ObservableObject {
                 .sink { [weak self] in
                     guard let self else { return }
                     cancelTool(); styleResults.removeAll(); popover.hide()
+                    analysisLimiter.invalidateCompletedTexts()
+                    resultCache.removeAll()
                     for connection in connections.values {
                         connection.send(BrowserMessage(kind: "status", action: "policyChanged"))
                     }
                     for session in snapshots.keys {
-                        analyze(session)
+                        analyze(session, userInitiated: true)
                     }
                 }.store(in: &observers)
             NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didActivateApplicationNotification)
@@ -238,7 +242,8 @@ final class BrowserIntegration: ObservableObject {
         for task in tasks.values {
             task.cancel()
         }
-        tasks.removeAll(); snapshots.removeAll(); owners.removeAll(); results.removeAll(); styleResults.removeAll(); revisions.removeAll()
+        tasks.removeAll(); snapshots.removeAll(); owners.removeAll(); results.removeAll(); resultCache.removeAll(); styleResults.removeAll(); revisions.removeAll()
+        analysisLimiter.reset()
         setActiveSession(nil)
     }
 
@@ -305,8 +310,9 @@ final class BrowserIntegration: ObservableObject {
         if toolTarget?.session == session { cancelTool() }
         tasks.removeValue(forKey: session)?.cancel()
         styleResults.removeValue(forKey: session)
-        snapshots.removeValue(forKey: session); results.removeValue(forKey: session); owners.removeValue(forKey: session)
+        snapshots.removeValue(forKey: session); results.removeValue(forKey: session); resultCache.removeValue(forKey: session); owners.removeValue(forKey: session)
         revisions.removeValue(forKey: session)
+        analysisLimiter.release(session: session)
         if activeSession == session { setActiveSession(nil) }
         if shownSession == session { popover.hide(); shownSession = nil }
     }
@@ -348,6 +354,10 @@ final class BrowserIntegration: ObservableObject {
                               snapshots[session]?.revision == revision, snapshots[session]?.text == text,
                               let url = (message.pageURL ?? message.origin).flatMap(URL.init(string:)) else { return false }
                         return UserPreferences.shared.isEnabled(for: browserID(for: session)) && UserPreferences.shared.isEnabled(forURL: url)
+                    }, authorize: { [weak self] in
+                        self?.authorizeRemoteStyle(session: session, text: text, origin: message.origin) == true
+                    }, complete: { [weak self] in
+                        self?.completeRemoteStyle(session: session, text: text, origin: message.origin)
                     }, publish: { [weak self] edits in
                         guard let self else { return }
                         let tracker = AnalysisCoordinator.shared.suggestionTracker
@@ -399,7 +409,7 @@ final class BrowserIntegration: ObservableObject {
             snapshots[session] = BrowserMessage(kind: "snapshot", session: session, revision: revision,
                                                 origin: previous.origin, pageURL: previous.pageURL, text: text)
             revisions[session] = revision
-            analyze(session)
+            analyze(session, userInitiated: pendingApply?.session == session)
         case "release":
             if activeSession == session { remoteReview.reset() }
             release(session)
@@ -770,15 +780,77 @@ final class BrowserIntegration: ObservableObject {
                                        replacement: replacement, start: target.start, end: target.end, selectionRequired: true))
     }
 
-    private func analyze(_ session: String) {
+    private var analysisUptime: TimeInterval {
+        ProcessInfo.processInfo.systemUptime
+    }
+
+    private func authorizeRemoteStyle(session: String, text: String, origin: String?) -> Bool {
+        guard let origin else { return false }
+        switch analysisLimiter.authorize(origin: origin, session: session, text: text, work: .remoteStyle,
+                                         now: analysisUptime, deduplicate: false)
+        {
+        case .allow:
+            return true
+        case .duplicate:
+            return false
+        case let .deferUntil(until, _):
+            guard let owner = owners[session], let connection = connections[owner] else { return false }
+            let seconds = max(1, Int(ceil(until - analysisUptime)))
+            connection.send(BrowserMessage(kind: "status", session: session,
+                                           status: "Automatic style checking paused because this page is changing too quickly. It can resume in \(seconds) seconds.",
+                                           action: "analysisRateLimited"))
+            return false
+        }
+    }
+
+    private func completeRemoteStyle(session: String, text: String, origin: String?) {
+        guard let origin else { return }
+        analysisLimiter.completed(origin: origin, session: session, text: text, work: .remoteStyle,
+                                  now: analysisUptime, rememberText: false)
+    }
+
+    private func analyze(_ session: String, userInitiated: Bool = false) {
         tasks.removeValue(forKey: session)?.cancel()
         guard let snapshot = snapshots[session], let text = snapshot.text, let origin = snapshot.pageURL ?? snapshot.origin,
-              let url = URL(string: origin), let owner = owners[session], let connection = connections[owner]
+              let budgetOrigin = snapshot.origin, let url = URL(string: origin),
+              let owner = owners[session], let connection = connections[owner]
         else { return }
         let preferences = UserPreferences.shared
         guard preferences.isEnabled(for: browserID(for: session)), preferences.isEnabled(forURL: url) else {
             results.removeValue(forKey: session)
             connection.send(BrowserMessage(kind: "result", session: session, revision: snapshot.revision, errors: [], status: "TextWarden is paused for this page.", theme: preferences.overlayTheme, checkingEnabled: false))
+            return
+        }
+        let work: BrowserAnalysisLimiter.Work = preferences.selectedGrammarEngine == .languageTool ? .remoteGrammar : .localGrammar
+        let metered = !userInitiated
+        switch analysisLimiter.authorize(origin: budgetOrigin, session: session, text: text, work: work,
+                                         now: analysisUptime, userInitiated: userInitiated)
+        {
+        case .allow:
+            break
+        case .duplicate:
+            guard let cached = resultCache[session], cached.text == BrowserAnalysisLimiter.normalizedText(text) else { return }
+            results[session] = cached.errors
+            sendResults(session)
+            if pendingApply?.session == session { finishApply(success: true) }
+            return
+        case let .deferUntil(until, exhausted):
+            results.removeValue(forKey: session)
+            if shownSession == session { popover.hide(); shownSession = nil }
+            let seconds = max(1, Int(ceil(until - analysisUptime)))
+            let detail = exhausted ? "repeated analysis limit" : "minimum analysis interval"
+            connection.send(BrowserMessage(kind: "result", session: session, revision: snapshot.revision, errors: [],
+                                           status: "Grammar checking paused for \(seconds) seconds because this page reached the \(detail).",
+                                           action: "analysisRateLimited", theme: preferences.overlayTheme, checkingEnabled: false,
+                                           presentation: browserPresentation(session: session, errors: [])))
+            let expectedRevision = snapshot.revision
+            tasks[session] = Task { [weak self] in
+                guard let self else { return }
+                do { try await Task.sleep(for: .seconds(max(0, until - analysisUptime))) } catch { return }
+                guard !Task.isCancelled, snapshots[session]?.revision == expectedRevision,
+                      snapshots[session]?.text == text else { return }
+                analyze(session)
+            }
             return
         }
         tasks[session] = Task { [weak self] in
@@ -801,8 +873,12 @@ final class BrowserIntegration: ObservableObject {
                   snapshots[session]?.revision == snapshot.revision,
                   snapshots[session]?.text == text
             else { return }
-            results[session] = GrammarErrorFilter.filter(errors: result.errors, sourceText: text,
-                                                         config: .fromPreferences(preferences), customVocabulary: CustomVocabulary.shared)
+            let filtered = GrammarErrorFilter.filter(errors: result.errors, sourceText: text,
+                                                      config: .fromPreferences(preferences), customVocabulary: CustomVocabulary.shared)
+            results[session] = filtered
+            resultCache[session] = (BrowserAnalysisLimiter.normalizedText(text), filtered)
+            analysisLimiter.completed(origin: budgetOrigin, session: session, text: text, work: work,
+                                      now: analysisUptime, metered: metered)
             sendResults(session)
             if pendingApply?.session == session {
                 if popover.currentStyleSuggestion != nil {
@@ -869,7 +945,7 @@ final class BrowserIntegration: ObservableObject {
 
     private func refreshShownSession() {
         guard let session = shownSession else { return }
-        popover.hide(); analyze(session)
+        popover.hide(); analyze(session, userInitiated: true)
     }
 
     private func finishApply(success: Bool) {
