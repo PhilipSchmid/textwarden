@@ -526,11 +526,43 @@ sign_update() {
 convert_markdown_to_html() {
     local markdown="$1"
 
-    python3 << PYEOF
-import re
+    printf '%s' "$markdown" | python3 /dev/fd/3 3<<'PYEOF'
 import html
+import re
+import sys
 
-md = '''$markdown'''
+md = sys.stdin.read()
+
+
+def render_emphasis(text):
+    """Escape plain text while preserving supported code and bold markup."""
+    pattern = re.compile(r'`([^`]+)`|\*\*([^*]+)\*\*')
+    rendered = []
+    position = 0
+    for match in pattern.finditer(text):
+        rendered.append(html.escape(text[position:match.start()]))
+        if match.group(1) is not None:
+            rendered.append(f'<code>{html.escape(match.group(1))}</code>')
+        else:
+            rendered.append(f'<b>{html.escape(match.group(2))}</b>')
+        position = match.end()
+    rendered.append(html.escape(text[position:]))
+    return ''.join(rendered)
+
+
+def render_inline(text):
+    """Render HTTPS links and escape all contributor-controlled text."""
+    link_pattern = re.compile(r'\[([^\]]+)\]\((https://[^)\s]+)\)')
+    rendered = []
+    position = 0
+    for match in link_pattern.finditer(text):
+        rendered.append(render_emphasis(text[position:match.start()]))
+        label = render_emphasis(match.group(1))
+        url = html.escape(match.group(2), quote=True)
+        rendered.append(f'<a href="{url}">{label}</a>')
+        position = match.end()
+    rendered.append(render_emphasis(text[position:]))
+    return ''.join(rendered)
 
 # Split into lines for processing
 lines = md.strip().split('\n')
@@ -559,15 +591,7 @@ for line in lines:
         if not in_list:
             html_lines.append('<ul>')
             in_list = True
-        text = line[2:]
-        # Convert markdown links [text](url) to HTML
-        text = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'<a href="\2">\1</a>', text)
-        # Convert inline code
-        text = re.sub(r'\`([^\`]+)\`', r'<code>\1</code>', text)
-        # Convert bold
-        text = re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', text)
-        # Escape remaining HTML but preserve our tags
-        # (links and code already converted, so we just escape plain text parts)
+        text = render_inline(line[2:])
         html_lines.append(f'<li>{text}</li>')
         continue
 
@@ -575,10 +599,7 @@ for line in lines:
     if in_list:
         html_lines.append('</ul>')
         in_list = False
-    text = line
-    # Convert markdown links
-    text = re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'<a href="\2">\1</a>', text)
-    text = re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', text)
+    text = render_inline(line)
     html_lines.append(f'<p>{text}</p>')
 
 if in_list:
@@ -600,7 +621,6 @@ update_appcast() {
 
     echo -e "${BLUE}Updating appcast.xml...${NC}"
 
-    local dmg_size=$(stat -f%z "$dmg_path")
     local dmg_filename=$(basename "$dmg_path")
     local pub_date=$(date -R)
     local download_url="https://github.com/$GITHUB_REPO/releases/download/v$version/$dmg_filename"
@@ -614,16 +634,24 @@ update_appcast() {
     fi
 
     # Convert release notes markdown to HTML for Sparkle
-    local html_notes=$(convert_markdown_to_html "$release_notes")
+    local html_notes
+    html_notes=$(convert_markdown_to_html "$release_notes") || return 1
 
-    # Use Python for reliable XML manipulation
-    python3 << EOF
+    # Keep release data out of Python source while manipulating the XML.
+    printf '%s' "$html_notes" | python3 /dev/fd/3 \
+        "$appcast" "$version" "$pub_date" "$build" "$channel_element" \
+        "$download_url" "$dmg_path" "$signature" 3<<'PYEOF'
 import xml.etree.ElementTree as ET
-from datetime import datetime
-import html
+import sys
+
+(appcast, version, pub_date, build, channel_elem_value,
+ download_url, dmg_path, signature) = sys.argv[1:]
+from pathlib import Path
+dmg_size = str(Path(dmg_path).stat().st_size)
+html_notes = sys.stdin.read()
 
 # Parse appcast
-tree = ET.parse("$appcast")
+tree = ET.parse(appcast)
 root = tree.getroot()
 
 # Define Sparkle namespace
@@ -635,7 +663,7 @@ ET.register_namespace('', 'http://www.w3.org/2005/Atom')
 channel = root.find('channel')
 if channel is None:
     print("Error: No channel found in appcast")
-    exit(1)
+    sys.exit(1)
 
 # Find insert position (after title, before first item)
 insert_idx = 0
@@ -648,56 +676,53 @@ for i, child in enumerate(channel):
 item = ET.Element('item')
 
 title = ET.SubElement(item, 'title')
-title.text = "$version"
+title.text = version
 
 pubDate = ET.SubElement(item, 'pubDate')
-pubDate.text = "$pub_date"
+pubDate.text = pub_date
 
 sparkle_version = ET.SubElement(item, '{http://www.andymatuschak.org/xml-namespaces/sparkle}version')
-sparkle_version.text = "$build"
+sparkle_version.text = build
 
 short_version = ET.SubElement(item, '{http://www.andymatuschak.org/xml-namespaces/sparkle}shortVersionString')
-short_version.text = "$version"
+short_version.text = version
 
 min_sys = ET.SubElement(item, '{http://www.andymatuschak.org/xml-namespaces/sparkle}minimumSystemVersion')
 min_sys.text = "14.0"
 
-channel_elem_value = "$channel_element"
 if channel_elem_value:
     sparkle_channel = ET.SubElement(item, '{http://www.andymatuschak.org/xml-namespaces/sparkle}channel')
     sparkle_channel.text = channel_elem_value
 
 desc = ET.SubElement(item, 'description')
-# Embed the HTML release notes
-html_notes = '''$html_notes'''
 desc.text = html_notes
 
 enclosure = ET.SubElement(item, 'enclosure')
-enclosure.set('url', "$download_url")
-enclosure.set('length', "$dmg_size")
+enclosure.set('url', download_url)
+enclosure.set('length', dmg_size)
 enclosure.set('type', 'application/octet-stream')
-enclosure.set('{http://www.andymatuschak.org/xml-namespaces/sparkle}edSignature', "$signature")
+enclosure.set('{http://www.andymatuschak.org/xml-namespaces/sparkle}edSignature', signature)
 
 # Insert at position
 channel.insert(insert_idx, item)
 
 # Write with proper formatting
-tree.write("$appcast", encoding='unicode', xml_declaration=True)
+tree.write(appcast, encoding='unicode', xml_declaration=True)
 
 # Pretty print by re-reading and formatting
 import xml.dom.minidom
-with open("$appcast", 'r') as f:
+with open(appcast, 'r') as f:
     content = f.read()
 dom = xml.dom.minidom.parseString(content)
 pretty = dom.toprettyxml(indent="    ")
 # Remove extra blank lines and fix declaration
 lines = [l for l in pretty.split('\n') if l.strip()]
 lines[0] = '<?xml version="1.0" encoding="UTF-8"?>'
-with open("$appcast", 'w') as f:
+with open(appcast, 'w') as f:
     f.write('\n'.join(lines))
 
 print("Appcast updated successfully")
-EOF
+PYEOF
 
     echo -e "${GREEN}Appcast updated${NC}"
 }
