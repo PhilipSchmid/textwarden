@@ -660,7 +660,7 @@ extension AnalysisCoordinator {
                     // Include the trailing punctuation in the replacement range
                     let newUpperBound = currentText.index(after: adjustedRange.upperBound)
                     adjustedRange = adjustedRange.lowerBound ..< newUpperBound
-                    Logger.debug("Style replacement: Extended range to include trailing '\(nextChar)' to prevent double punctuation", category: Logger.analysis)
+                    Logger.debug("Style replacement: Extended range by one trailing character to prevent double punctuation", category: Logger.analysis)
                 }
             }
         }
@@ -834,7 +834,7 @@ extension AnalysisCoordinator {
                     // Include the trailing punctuation in the replacement range
                     let newUpperBound = currentText.index(after: adjustedRange.upperBound)
                     adjustedRange = adjustedRange.lowerBound ..< newUpperBound
-                    Logger.debug("Style keyboard replacement: Extended range to include trailing '\(nextChar)'", category: Logger.analysis)
+                    Logger.debug("Style keyboard replacement: Extended range by one trailing character", category: Logger.analysis)
                 }
             }
         }
@@ -1623,7 +1623,7 @@ extension AnalysisCoordinator {
                     if let context = findSingleCharErrorContext(error: dummyError, in: cachedText) {
                         searchText = context.context
                         singleCharOffsetInContext = context.offset
-                        Logger.debug("\(appName): Using context '\(searchText)' for single-char selection (offset: \(context.offset))", category: Logger.analysis)
+                        Logger.debug("\(appName): Using \(searchText.count)-character context for single-char selection (offset: \(context.offset))", category: Logger.analysis)
                     }
                 }
             }
@@ -1748,15 +1748,6 @@ extension AnalysisCoordinator {
 
                         if let diffIdx = firstDiffIdx {
                             Logger.warning("Selection: First diff at char \(diffIdx)", category: Logger.analysis)
-                            // Show context around the diff
-                            let contextStart = max(0, diffIdx - 5)
-                            let contextEnd = min(maxChars, diffIdx + 10)
-                            let expectedCtxStart = searchText.index(searchText.startIndex, offsetBy: contextStart)
-                            let expectedCtxEnd = searchText.index(searchText.startIndex, offsetBy: contextEnd)
-                            let actualCtxStart = selectedText.index(selectedText.startIndex, offsetBy: contextStart)
-                            let actualCtxEnd = selectedText.index(selectedText.startIndex, offsetBy: contextEnd)
-                            Logger.warning("Selection:   Expected[\(contextStart)-\(contextEnd)]: '\(searchText[expectedCtxStart ..< expectedCtxEnd])'", category: Logger.analysis)
-                            Logger.warning("Selection:   Actual[\(contextStart)-\(contextEnd)]:   '\(selectedText[actualCtxStart ..< actualCtxEnd])'", category: Logger.analysis)
                         } else if searchText.count != selectedText.count {
                             Logger.warning("Selection: Content same for first \(maxChars) chars but lengths differ", category: Logger.analysis)
                         }
@@ -1945,7 +1936,7 @@ extension AnalysisCoordinator {
         // Log special characters that might cause matching issues (mentions, links, emoji)
         let specialChars = targetText.filter { $0 == "@" || $0 == "#" || $0.unicodeScalars.first?.value ?? 0 > 127 }
         if !specialChars.isEmpty {
-            Logger.debug("Find child: Target contains special chars: '\(specialChars)' - may cause child element mismatch", category: Logger.analysis)
+            Logger.debug("Find child: Target contains \(specialChars.count) special characters that may cause child element mismatch", category: Logger.analysis)
         }
 
         var candidates: [(element: AXUIElement, text: String, offset: Int, depth: Int)] = []
@@ -2001,24 +1992,12 @@ extension AnalysisCoordinator {
                 // ALWAYS log prefix analysis for debugging one-char-off issues
                 Logger.debug("Find child: Prefix analysis - graphemes=\(graphemeCount), utf16=\(utf16Count), diff=\(utf16Count - graphemeCount)", category: Logger.analysis)
 
-                // Show last 20 chars of prefix with hex codes to detect invisible chars
-                let lastCharsCount = min(20, prefixText.count)
-                if lastCharsCount > 0 {
-                    let startIdx = prefixText.index(prefixText.endIndex, offsetBy: -lastCharsCount)
-                    let lastChars = String(prefixText[startIdx...])
-                    let hexCodes = lastChars.unicodeScalars.map { String(format: "U+%04X", $0.value) }.joined(separator: " ")
-                    Logger.debug("Find child: Prefix last \(lastCharsCount) chars: '\(lastChars.replacingOccurrences(of: "\n", with: "\\n"))' hex=[\(hexCodes)]", category: Logger.analysis)
-                }
-
                 if graphemeCount != utf16Count {
                     Logger.warning("Find child: Prefix grapheme/UTF-16 mismatch! grapheme=\(graphemeCount) vs utf16=\(utf16Count) (diff: \(utf16Count - graphemeCount))", category: Logger.analysis)
-                    // Find which characters cause the mismatch
-                    for (idx, char) in prefixText.enumerated() {
-                        let charUtf16 = String(char).utf16.count
-                        if charUtf16 > 1 {
-                            Logger.trace("Find child: Multi-UTF16 char at \(idx): '\(char)' (utf16=\(charUtf16))", category: Logger.analysis)
-                        }
+                    let multiUnitCharacterCount = prefixText.reduce(into: 0) { count, character in
+                        if String(character).utf16.count > 1 { count += 1 }
                     }
+                    Logger.trace("Find child: Prefix contains \(multiUnitCharacterCount) multi-unit UTF-16 characters", category: Logger.analysis)
                 }
 
                 return (element: candidate.element, offset: offset, isRootOnly: isRootOnly)
@@ -2094,8 +2073,7 @@ extension AnalysisCoordinator {
             } else if depth > 0, text.count > 50 {
                 // Log child elements that DON'T contain the target - helps debug why no match
                 // Only log substantial text elements (>50 chars) to reduce noise
-                let preview = text.prefix(80).replacingOccurrences(of: "\n", with: "\\n")
-                Logger.trace("Collect: depth=\(depth), role=\(role), textLen=\(text.count) - NO MATCH, preview: '\(preview)...'", category: Logger.analysis)
+                Logger.trace("Collect: depth=\(depth), role=\(role), textLen=\(text.count) - NO MATCH", category: Logger.analysis)
             }
         }
 
