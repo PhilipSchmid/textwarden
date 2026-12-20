@@ -2,6 +2,12 @@ import Foundation
 
 /// Connection settings for an optional LanguageTool-compatible endpoint.
 struct LanguageToolConfiguration: Sendable, Hashable {
+    enum EndpointPrivacy: Equatable, Sendable {
+        case local
+        case encrypted
+        case cleartext
+    }
+
     /// Base URL explicitly chosen in Grammar settings.
     let endpoint: URL
 
@@ -88,6 +94,12 @@ struct LanguageToolConfiguration: Sendable, Hashable {
               url.query == nil, url.fragment == nil, (1 ... 65535).contains(url.port ?? 80)
         else { return nil }
         return url
+    }
+
+    /// User-facing privacy state for a validated server URL.
+    static func endpointPrivacy(for url: URL) -> EndpointPrivacy {
+        if url.host.map(Self.isLoopback) == true { return .local }
+        return url.scheme?.lowercased() == "https" ? .encrypted : .cleartext
     }
 
     static func isLoopback(_ host: String) -> Bool {
