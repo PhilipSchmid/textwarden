@@ -41,7 +41,7 @@ do {
         guard firstBuffer.count <= 4096 else { throw BrowserWireError.invalidMessage }
         firstMessage = try BrowserWire.takeMessage(from: &firstBuffer)
     }
-    guard let firstMessage, firstMessage.kind == "configuration", ["status", "connect"].contains(firstMessage.action) else { throw BrowserWireError.invalidMessage }
+    guard let firstMessage, firstMessage.pairingClientKey?.count == 65, firstMessage.kind == "configuration", ["status", "connect"].contains(firstMessage.action) else { throw BrowserWireError.invalidMessage }
     if firstMessage.kind == "configuration", firstMessage.action == "connect" {
         let app = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         guard app.pathExtension == "app", Bundle(url: app)?.bundleIdentifier == "io.textwarden.TextWarden" else { throw BrowserWireError.invalidMessage }
@@ -74,12 +74,8 @@ do {
                     if count < 0, errno == EINTR { continue }
                     guard count > 0 else { break }
                     buffer.append(contentsOf: chunk.prefix(count))
-                    while var message = try BrowserWire.takeMessage(from: &buffer) {
-                        if input == STDIN_FILENO {
-                            message.browserBundleID = browserBundleID
-                            message.browserProcessID = parentPID
-                        }
-                        try BrowserSocket.write(BrowserWire.encode(message), to: output)
+                    while let payload = try BrowserWire.takePayload(from: &buffer) {
+                        try BrowserSocket.write(BrowserWire.frame(payload), to: output)
                     }
                     guard buffer.count <= BrowserWire.maximumLength + 4 else { break }
                 }

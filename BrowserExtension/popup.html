@@ -4,6 +4,16 @@
 <body>
 <header><img src="icon.png" width="44" height="44" alt=""><div><strong>TextWarden</strong><span id="connection" role="status" data-state="connecting" data-label="Connecting to Mac app…">Connecting to Mac app…</span></div><span id="version" class="badge"></span></header>
 <main><button id="reconnect" class="link" hidden data-label="Open TextWarden &amp; reconnect">Open TextWarden &amp; reconnect</button>
+  <details id="pairing" hidden>
+    <summary id="pairingTitle">Pair with this Mac</summary>
+    <p>In TextWarden on your Mac, open Settings → Browsers, choose this browser, and copy the pairing code.</p>
+    <form id="pairForm"><label for="pairCode">Pairing code</label>
+      <input id="pairCode" type="text" dir="ltr" spellcheck="false" autocomplete="off" maxlength="96">
+      <button type="submit">Pair browser</button>
+    </form>
+    <small role="status" id="pairFeedback"></small>
+    <button id="forgetPair" class="link" hidden>Forget this Mac</button>
+  </details>
   <div class="page-address"><span class="page-symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z"/></svg></span><div><h1 id="site" dir="auto">This page</h1><small id="pagePath" dir="ltr" hidden></small></div></div>
   <section aria-label="Page controls" data-aria="Page controls">
     <label class="row"><span><strong data-label="Check this page">Check this page</strong></span><input id="enabled" type="checkbox" role="switch" disabled></label>

@@ -184,6 +184,24 @@ struct BrowserExtensionSetupView: View {
                     }
                 }
             }
+            if !isSafari {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Pair this browser").font(.headline)
+                    Text("Copy the pairing code, then paste it in the TextWarden extension. Repeat once for each browser profile.")
+                    Button("Copy Pairing Code") {
+                        Task {
+                            do {
+                                let code = try await Task.detached { try BrowserPairing.pairingCode() }.value
+                                NSPasteboard.general.clearContents()
+                                NSPasteboard.general.setString(code, forType: .string)
+                                feedback = "Pairing code copied."
+                            } catch {
+                                feedback = "Unlock your Mac and try copying the pairing code again."
+                            }
+                        }
+                    }
+                }
+            }
             if let feedback { Text(feedback).font(.callout).textSelection(.enabled) }
             Divider()
             Text(bundleID == "app.zen-browser.zen"

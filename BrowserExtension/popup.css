@@ -38,3 +38,9 @@ main{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .pause-options button,.resume-action{min-height:34px;border:1px solid var(--line);border-radius:7px;background:var(--card);padding:7px 5px;font-size:11px}
 .pause-options button:focus-visible,.resume-action:focus-visible{outline-offset:-3px}
 .resume-action{display:block;width:calc(100% - 20px);margin:0 10px 10px;font-size:12px;font-weight:600}
+
+#pairing { margin-block: .6rem; padding: .6rem; border: 1px solid currentColor; border-radius: .5rem; }
+#pairing summary { cursor: pointer; font-weight: 600; }
+#pairForm { display: grid; gap: .4rem; }
+#pairCode { min-width: 0; font: inherit; }
+#pairFeedback { display: block; margin-block-start: .4rem; }

@@ -19,7 +19,7 @@ function harness(translations = {}) {
     tabs: { onRemoved: event(), onUpdated: event(), async get(id) { return { id, active: true, windowId: 1, url: "https://example.com/editor?private-query" }; } },
     windows: { async get() { return { focused: true }; } },
   };
-  vm.runInNewContext(["../localization.js", "../background.js"].map(file => readFileSync(require.resolve(file), "utf8")).join("\n"), { textWardenMessages: translations, chrome, URL, crypto: { randomUUID: () => "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }, setTimeout(fn) { timers.push(fn); return fn; }, clearTimeout(fn) { const index = timers.indexOf(fn); if (index !== -1) timers.splice(index, 1); } });
+  vm.runInNewContext(["../localization.js", "../background.js"].map(file => readFileSync(require.resolve(file), "utf8")).join("\n"), { textWardenPairedPort: api => api.runtime.connectNative(), textWardenMessages: translations, chrome, URL, crypto: { randomUUID: () => "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" }, setTimeout(fn) { timers.push(fn); return fn; }, clearTimeout(fn) { const index = timers.indexOf(fn); if (index !== -1) timers.splice(index, 1); } });
   function port(tabID, url = "https://example.com/editor?private-query", incognito = false) {
     return { name: "textwarden-editor", sender: { id: "test-extension", frameId: 0, tab: { id: tabID, incognito }, url }, onMessage: event(), onDisconnect: event(), disconnected: false,
       postMessage(message) { delivered.push({ tabID, message }); }, disconnect() { this.disconnected = true; } };
