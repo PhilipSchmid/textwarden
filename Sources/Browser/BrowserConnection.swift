@@ -116,8 +116,8 @@ final class BrowserConnection: @unchecked Sendable {
             func encodePacket(for value: BrowserMessage) throws -> Data {
                 switch transport {
                 case .pending: throw BrowserWireError.disconnected
-                case .safari: return try BrowserWire.encode(value)
-                case let .paired(channel): return try channel.seal(value)
+                case .safari: try BrowserWire.encode(value)
+                case let .paired(channel): try channel.seal(value)
                 }
             }
             do {

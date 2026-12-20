@@ -72,7 +72,7 @@ final class PairedBrowserChannel {
         return try AES.GCM.Nonce(data: Data(repeating: 0, count: 4) + suffix)
     }
 
-    // One socket reader calls open. Only the serialized writer calls seal.
+    /// One socket reader calls open. Only the serialized writer calls seal.
     func open(_ payload: Data) throws -> BrowserMessage {
         let record = try JSONDecoder().decode(Record.self, from: payload)
         guard received < UInt64.max, record.data.count >= 16 else { throw BrowserWireError.invalidMessage }
@@ -92,7 +92,9 @@ final class PairedBrowserChannel {
         guard ((plaintext.count + 18) / 3) * 4 + 11 <= BrowserWire.maximumLength else { throw BrowserWireError.oversizedMessage }
         let box = try AES.GCM.seal(plaintext, using: outgoing, nonce: nonce(sent))
         let record = Record(data: box.ciphertext + box.tag)
-        let packet = try BrowserWire.frame(JSONEncoder().encode(record))
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .withoutEscapingSlashes
+        let packet = try BrowserWire.frame(encoder.encode(record))
         sent += 1
         return packet
     }
