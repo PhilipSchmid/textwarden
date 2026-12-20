@@ -904,7 +904,7 @@ extension AnalysisCoordinator {
             // This guards against race conditions where another process modifies clipboard
             let currentClipboard = pasteboard.string(forType: .string)
             guard currentClipboard == expectedText,
-                  self.matchesStylePasteTarget(element, selection: pasteTarget, context: context)
+                  matchesStylePasteTarget(element, selection: pasteTarget, context: context)
             else {
                 Logger.error("Style replacement ABORTED: Clipboard or target changed", category: Logger.analysis)
                 // Restore original clipboard since we're not pasting
@@ -915,7 +915,7 @@ extension AnalysisCoordinator {
                 return
             }
 
-            self.pressKey(key: VirtualKeyCode.v, flags: .maskCommand, targetPID: context.processID)
+            pressKey(key: VirtualKeyCode.v, flags: .maskCommand, targetPID: context.processID)
 
             // Restore original clipboard after a short delay
             DispatchQueue.main.asyncAfter(deadline: .now() + TimingConstants.hoverDelay) {
@@ -926,14 +926,14 @@ extension AnalysisCoordinator {
             }
 
             // Clear manual style check flag to allow indicator updates
-            self.isManualStyleCheckActive = false
+            isManualStyleCheckActive = false
 
             // Clear grammar errors - their positions are now invalid after text replacement
-            self.currentErrors.removeAll()
-            self.positionResolver.clearCache()
+            currentErrors.removeAll()
+            positionResolver.clearCache()
 
             // Adjust readability positions (preserves analysis, just shifts positions for OTHER sentences)
-            self.adjustReadabilityPositionsAfterReplacement(
+            adjustReadabilityPositionsAfterReplacement(
                 replacementStart: startIndex,
                 replacementEnd: replacementEnd,
                 lengthDelta: lengthDelta
@@ -943,24 +943,24 @@ extension AnalysisCoordinator {
             // This ensures the replaced sentence is removed from currentReadabilityAnalysis
             // before we redraw. The position-based overlap check can fail due to coordinate
             // system mismatches, so we also remove by text matching which is always reliable.
-            self.removeSuggestionFromTracking(suggestion)
+            removeSuggestionFromTracking(suggestion)
 
             // Redraw underlines at adjusted positions (grammar is empty, readability is updated)
-            if let element = self.textMonitor.monitoredElement {
-                self.redrawUnderlinesAfterStyleReplacement(element: element)
+            if let element = textMonitor.monitoredElement {
+                redrawUnderlinesAfterStyleReplacement(element: element)
             }
 
             // Invalidate style cache since text changed
-            self.styleCache.removeAll()
-            self.styleCacheMetadata.removeAll()
+            styleCache.removeAll()
+            styleCacheMetadata.removeAll()
 
             // Update styleAnalysisSourceText to the current text after replacement
             // This prevents remaining style suggestions from being cleared on next text change
-            if let element = self.textMonitor.monitoredElement {
+            if let element = textMonitor.monitoredElement {
                 var textRef: CFTypeRef?
                 let result = AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &textRef)
                 if result == .success, let newText = textRef as? String {
-                    self.styleAnalysisSourceText = newText
+                    styleAnalysisSourceText = newText
 
                     // Store hash of the ACTUAL text at the replacement position.
                     // This is critical because if there was a selection offset error,
@@ -971,14 +971,14 @@ extension AnalysisCoordinator {
                        let endIdx = newText.index(startIdx, offsetBy: replacementLength, limitedBy: newText.endIndex)
                     {
                         let actualReplacedText = String(newText[startIdx ..< endIdx])
-                        self.suggestionTracker.addActualReplacementText(actualReplacedText)
+                        suggestionTracker.addActualReplacementText(actualReplacedText)
                         Logger.debug("Style replace: Stored actual replacement text (keyboard): the passage", category: Logger.analysis)
                     }
                 }
             }
 
             // Schedule re-analysis after grace period to restore grammar underlines
-            self.schedulePostStyleReplacementAnalysis()
+            schedulePostStyleReplacementAnalysis()
         }
     }
 
