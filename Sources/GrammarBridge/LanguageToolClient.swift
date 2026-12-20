@@ -98,7 +98,7 @@ struct LanguageToolConfiguration: Sendable, Hashable {
 
     /// User-facing privacy state for a validated server URL.
     static func endpointPrivacy(for url: URL) -> EndpointPrivacy {
-        if url.host.map(Self.isLoopback) == true { return .local }
+        if url.host.map(isLoopback) == true { return .local }
         return url.scheme?.lowercased() == "https" ? .encrypted : .cleartext
     }
 
