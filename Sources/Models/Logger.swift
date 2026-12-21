@@ -160,7 +160,7 @@ enum Logger {
             try FileManager.default.createDirectory(
                 atPath: directory,
                 withIntermediateDirectories: true,
-                attributes: nil
+                attributes: [.posixPermissions: 0o700]
             )
             return true
         } catch let error as NSError {
@@ -255,7 +255,9 @@ enum Logger {
         case .error: .error
         case .critical: .fault
         }
-        os_log("%{public}@", log: category, type: osLogType, message)
+        // Treat complete messages as private. Callers may include variable data, and
+        // marking the assembled string public defeats Unified Logging redaction.
+        os_log("%{private}@", log: category, type: osLogType, message)
 
         // Log to file if enabled
         if fileLoggingEnabled {
@@ -352,6 +354,13 @@ enum Logger {
         }
 
         if FileManager.default.fileExists(atPath: path) {
+            do {
+                try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: path)
+            } catch {
+                logToStderr("Failed to restrict log file permissions: \(error.localizedDescription)")
+                return nil
+            }
+
             // Check file write permissions
             if !FileManager.default.isWritableFile(atPath: path) {
                 logToStderr("Log file not writable: \(path)")
@@ -374,9 +383,17 @@ enum Logger {
             }
         }
 
-        // File doesn't exist - create it with initial data
+        // File doesn't exist - create it for the current user only
+        guard FileManager.default.createFile(
+            atPath: path,
+            contents: initialData,
+            attributes: [.posixPermissions: 0o600]
+        ) else {
+            logToStderr("Failed to create log file")
+            return nil
+        }
+
         do {
-            try initialData.write(to: fileURL, options: .atomic)
             let handle = try FileHandle(forWritingTo: fileURL)
             try handle.seekToEnd()
             resetFailureCounter()
