@@ -92,6 +92,22 @@ test("a grammar engine failure keeps the page enabled and clears when the server
   assert.equal(h.context.status.textContent, "No grammar issues found");
 });
 
+test("a native analysis cooldown pauses checking without disabling the page", () => {
+  const h = harness();
+  let pageDisabled = false;
+  Object.assign(h.context, {
+    suggestions: {}, enabled: true,
+    setEnabled() { pageDisabled = true; },
+  });
+  h.apply({ kind: "result", errors: [], action: "analysisRateLimited",
+    status: "Grammar checking paused for 15 seconds.", checkingEnabled: false });
+  assert.equal(pageDisabled, false);
+  assert.equal(h.context.enabled, true);
+  assert.equal(h.context.checkingEnabled, false);
+  assert.equal(h.context.grammarFailure, "Grammar checking paused for 15 seconds.");
+  assert.equal(h.context.status.textContent, "Grammar checking paused for 15 seconds.");
+});
+
 test("changing the app language refreshes the current status without touching the editor", () => {
   const h = harness();
   const label = "No grammar issues found";

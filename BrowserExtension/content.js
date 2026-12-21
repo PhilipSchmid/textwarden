@@ -618,9 +618,11 @@
       if (extract().text !== checkedText) return;
       issues = message.errors ?? []; rewriting = false;
       if (!editFailure) menu.hidden = true;
-      grammarFailure = message.action === "grammarUnavailable" ? message.status : null;
+      grammarFailure = ["grammarUnavailable", "analysisRateLimited"].includes(message.action) ? message.status : null;
       checkingEnabled = message.checkingEnabled !== false; reconnectNeeded = false;
-      if (!checkingEnabled) { setEnabled(false); return; }
+      // A native resource cooldown pauses analysis, not the user's page rule. Keep the editor
+      // session alive so the native retry can resume without another access grant or focus change.
+      if (!checkingEnabled && message.action !== "analysisRateLimited") { setEnabled(false); return; }
       suggestions.disabled = !issues.length;
       showUnderlines = message.showUnderlines !== false;
       underlineThickness = Number.isFinite(message.underlineThickness) ? Math.min(5, Math.max(1, message.underlineThickness)) : 2;
