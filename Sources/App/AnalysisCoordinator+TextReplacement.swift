@@ -26,6 +26,19 @@ enum SelectionResult {
     case failed
 }
 
+private struct PasteSelectionTarget {
+    let element: AXUIElement
+    let focusedElement: AXUIElement
+    let source: String
+    let range: NSRange
+}
+
+private struct MailTypingTarget {
+    let focusedElement: AXUIElement
+    let source: String
+    let selection: MailContentParser.SelectionSnapshot
+}
+
 // MARK: - Text Replacement
 
 extension AnalysisCoordinator {
@@ -861,6 +874,15 @@ extension AnalysisCoordinator {
             Logger.debug("Could not select text range for style replacement (error: \(selectResult.rawValue))", category: Logger.analysis)
             return
         }
+        guard let pasteTarget = makePasteSelectionTarget(
+            element: element,
+            source: currentText,
+            range: NSRange(location: startIndex, length: length),
+            context: context
+        ) else {
+            suggestionPopover.showCopyFallback(textToCopy: suggestion.suggestedText)
+            return
+        }
 
         // Step 2: Copy suggestion to clipboard
         let pasteboard = NSPasteboard.general
@@ -877,11 +899,14 @@ extension AnalysisCoordinator {
         let delay = context.keyboardOperationDelay
         let expectedText = suggestion.suggestedText // Capture for verification
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self else { return }
             // CRITICAL: Verify clipboard still contains our text before pasting
             // This guards against race conditions where another process modifies clipboard
             let currentClipboard = pasteboard.string(forType: .string)
-            guard currentClipboard == expectedText else {
-                Logger.error("Style replacement ABORTED: Clipboard was modified! Expected the passage but found the passage", category: Logger.analysis)
+            guard currentClipboard == expectedText,
+                  matchesStylePasteTarget(element, selection: pasteTarget, context: context)
+            else {
+                Logger.error("Style replacement ABORTED: Clipboard or target changed", category: Logger.analysis)
                 // Restore original clipboard since we're not pasting
                 if let original = originalString {
                     pasteboard.clearContents()
@@ -890,7 +915,7 @@ extension AnalysisCoordinator {
                 return
             }
 
-            self?.pressKey(key: VirtualKeyCode.v, flags: .maskCommand)
+            pressKey(key: VirtualKeyCode.v, flags: .maskCommand, targetPID: context.processID)
 
             // Restore original clipboard after a short delay
             DispatchQueue.main.asyncAfter(deadline: .now() + TimingConstants.hoverDelay) {
@@ -901,14 +926,14 @@ extension AnalysisCoordinator {
             }
 
             // Clear manual style check flag to allow indicator updates
-            self?.isManualStyleCheckActive = false
+            isManualStyleCheckActive = false
 
             // Clear grammar errors - their positions are now invalid after text replacement
-            self?.currentErrors.removeAll()
-            self?.positionResolver.clearCache()
+            currentErrors.removeAll()
+            positionResolver.clearCache()
 
             // Adjust readability positions (preserves analysis, just shifts positions for OTHER sentences)
-            self?.adjustReadabilityPositionsAfterReplacement(
+            adjustReadabilityPositionsAfterReplacement(
                 replacementStart: startIndex,
                 replacementEnd: replacementEnd,
                 lengthDelta: lengthDelta
@@ -918,24 +943,24 @@ extension AnalysisCoordinator {
             // This ensures the replaced sentence is removed from currentReadabilityAnalysis
             // before we redraw. The position-based overlap check can fail due to coordinate
             // system mismatches, so we also remove by text matching which is always reliable.
-            self?.removeSuggestionFromTracking(suggestion)
+            removeSuggestionFromTracking(suggestion)
 
             // Redraw underlines at adjusted positions (grammar is empty, readability is updated)
-            if let element = self?.textMonitor.monitoredElement {
-                self?.redrawUnderlinesAfterStyleReplacement(element: element)
+            if let element = textMonitor.monitoredElement {
+                redrawUnderlinesAfterStyleReplacement(element: element)
             }
 
             // Invalidate style cache since text changed
-            self?.styleCache.removeAll()
-            self?.styleCacheMetadata.removeAll()
+            styleCache.removeAll()
+            styleCacheMetadata.removeAll()
 
             // Update styleAnalysisSourceText to the current text after replacement
             // This prevents remaining style suggestions from being cleared on next text change
-            if let element = self?.textMonitor.monitoredElement {
+            if let element = textMonitor.monitoredElement {
                 var textRef: CFTypeRef?
                 let result = AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &textRef)
                 if result == .success, let newText = textRef as? String {
-                    self?.styleAnalysisSourceText = newText
+                    styleAnalysisSourceText = newText
 
                     // Store hash of the ACTUAL text at the replacement position.
                     // This is critical because if there was a selection offset error,
@@ -946,14 +971,14 @@ extension AnalysisCoordinator {
                        let endIdx = newText.index(startIdx, offsetBy: replacementLength, limitedBy: newText.endIndex)
                     {
                         let actualReplacedText = String(newText[startIdx ..< endIdx])
-                        self?.suggestionTracker.addActualReplacementText(actualReplacedText)
+                        suggestionTracker.addActualReplacementText(actualReplacedText)
                         Logger.debug("Style replace: Stored actual replacement text (keyboard): the passage", category: Logger.analysis)
                     }
                 }
             }
 
             // Schedule re-analysis after grace period to restore grammar underlines
-            self?.schedulePostStyleReplacementAnalysis()
+            schedulePostStyleReplacementAnalysis()
         }
     }
 
@@ -1036,7 +1061,7 @@ extension AnalysisCoordinator {
         }
         let lengthDelta = suggestion.suggestedText.count - targetText.count
 
-        let expectedRange: NSRange?
+        let pasteTarget: PasteSelectionTarget?
         let selectionResult: SelectionResult
         if verifiesDraft {
             guard let currentText,
@@ -1048,18 +1073,29 @@ extension AnalysisCoordinator {
                 suggestionPopover.showCopyFallback(textToCopy: suggestion.suggestedText)
                 return
             }
-            let range = NSRange(target, in: currentText)
-            expectedRange = range
-            selectionResult = AccessibilityBridge.setSelectedTextRange(element, location: range.location, length: range.length)
+            let expectedRange = NSRange(target, in: currentText)
+            selectionResult = AccessibilityBridge.setSelectedTextRange(
+                element,
+                location: expectedRange.location,
+                length: expectedRange.length
+            )
                 ? .success : .failedRootOnlyUnreliable
+            pasteTarget = makePasteSelectionTarget(
+                element: element,
+                source: currentText,
+                range: expectedRange,
+                context: context
+            )
         } else {
-            expectedRange = nil
+            var selectedTarget: PasteSelectionTarget?
             selectionResult = selectTextForReplacement(
                 targetText: targetText,
                 fallbackRange: nil,
                 element: element,
-                context: context
+                context: context,
+                pasteTarget: &selectedTarget
             )
+            pasteTarget = selectedTarget
         }
 
         switch selectionResult {
@@ -1085,6 +1121,11 @@ extension AnalysisCoordinator {
             break // Continue with paste
         }
 
+        guard let pasteTarget else {
+            suggestionPopover.showCopyFallback(textToCopy: suggestion.suggestedText)
+            return
+        }
+
         let clipboard = ClipboardManager.setForReplacement(suggestion.suggestedText, savedState: ClipboardManager.save())
 
         if !verifiesDraft {
@@ -1100,9 +1141,12 @@ extension AnalysisCoordinator {
             @MainActor
             func canPaste() -> Bool {
                 guard ClipboardManager.currentText() == suggestion.suggestedText else { return false }
-                guard verifiesDraft else { return true }
-                guard lastReplacementTime == attempt, let currentText, let expectedRange else { return false }
-                return self.matchesPasteTarget(element, context: context, source: currentText, range: expectedRange)
+                guard lastReplacementTime == attempt else { return false }
+                return self.matchesStylePasteTarget(
+                    element,
+                    selection: pasteTarget,
+                    context: context
+                )
             }
 
             guard canPaste() else {
@@ -1115,14 +1159,12 @@ extension AnalysisCoordinator {
             var pasteSucceeded = false
 
             // Try menu action first
-            if let frontmostApp = NSWorkspace.shared.frontmostApplication {
-                let appElement = AXUIElementCreateApplication(frontmostApp.processIdentifier)
-                if let pasteMenuItem = findPasteMenuItem(in: appElement), canPaste() {
-                    let pressResult = AXUIElementPerformAction(pasteMenuItem, kAXPressAction as CFString)
-                    if pressResult == .success {
-                        pasteSucceeded = true
-                        Logger.debug("Style pasted via menu action", category: Logger.analysis)
-                    }
+            let appElement = AXUIElementCreateApplication(context.processID)
+            if let pasteMenuItem = findPasteMenuItem(in: appElement), canPaste() {
+                let pressResult = AXUIElementPerformAction(pasteMenuItem, kAXPressAction as CFString)
+                if pressResult == .success {
+                    pasteSucceeded = true
+                    Logger.debug("Style pasted via menu action", category: Logger.analysis)
                 }
             }
 
@@ -1134,7 +1176,7 @@ extension AnalysisCoordinator {
                     suggestionPopover.showStatusMessage("Selection changed - please try again")
                     return
                 }
-                pressKey(key: VirtualKeyCode.v, flags: .maskCommand)
+                pressKey(key: VirtualKeyCode.v, flags: .maskCommand, targetPID: context.processID)
                 Logger.debug("Style pasted via keyboard simulation", category: Logger.analysis)
             }
 
@@ -1562,12 +1604,13 @@ extension AnalysisCoordinator {
 
     /// Select text in an AX element for replacement
     /// Handles Electron/WebKit apps using app configuration features
-    /// Returns SelectionResult indicating success or failure reason
-    func selectTextForReplacement(
+    /// Returns the selection result and the exact AX target when it can be revalidated before paste.
+    private func selectTextForReplacement(
         targetText: String,
         fallbackRange: CFRange?,
         element: AXUIElement,
-        context: ApplicationContext
+        context: ApplicationContext,
+        pasteTarget: inout PasteSelectionTarget?
     ) -> SelectionResult {
         // Get app configuration for feature-based decisions
         let appConfig = AppRegistry.shared.effectiveConfiguration(for: context.bundleIdentifier)
@@ -1583,9 +1626,14 @@ extension AnalysisCoordinator {
                 if success {
                     Logger.debug("\(appName): WebKit selection succeeded", category: Logger.analysis)
                 } else {
-                    Logger.debug("\(appName): WebKit selection failed - paste may go to wrong location", category: Logger.analysis)
+                    Logger.debug("\(appName): WebKit selection failed", category: Logger.analysis)
                 }
-                return .success // Always try paste even if selection fails
+                let source = success ? extractCurrentText(from: element) : nil
+                let target = source.flatMap {
+                    makePasteSelectionTarget(element: element, source: $0, range: nsRange, context: context)
+                }
+                pasteTarget = target
+                return success ? .success : .failed
             } else {
                 // Try to find the text position
                 if let currentText = extractCurrentText(from: element),
@@ -1595,10 +1643,16 @@ extension AnalysisCoordinator {
                     let nsRange = NSRange(location: start, length: targetText.count)
                     let success = MailContentParser.selectTextForReplacement(range: nsRange, in: element)
                     Logger.debug("\(appName): Text search + selection \(success ? "succeeded" : "failed")", category: Logger.analysis)
-                    return .success
+                    pasteTarget = success ? makePasteSelectionTarget(
+                        element: element,
+                        source: currentText,
+                        range: nsRange,
+                        context: context
+                    ) : nil
+                    return success ? .success : .failed
                 }
                 Logger.debug("\(appName): Could not find text to select", category: Logger.analysis)
-                return .success // Still try paste
+                return .failed
             }
         }
 
@@ -1775,6 +1829,12 @@ extension AnalysisCoordinator {
                     Logger.debug("Selection: Could not verify (AXSelectedText unavailable) - proceeding", category: Logger.analysis)
                 }
 
+                pasteTarget = makePasteSelectionTarget(
+                    element: childElement,
+                    source: childText,
+                    range: NSRange(location: childRange.location, length: childRange.length),
+                    context: context
+                )
                 return .success
             } else {
                 Logger.debug("\(appName): Could not find child element containing text - selection failed", category: Logger.analysis)
@@ -1834,9 +1894,15 @@ extension AnalysisCoordinator {
                 if selectResult == .success {
                     Logger.debug("AX API accepted selection for browser", category: Logger.analysis)
                 } else {
-                    Logger.debug("AX API selection failed (\(selectResult.rawValue)) - will try paste anyway", category: Logger.analysis)
+                    Logger.debug("AX API selection failed (\(selectResult.rawValue))", category: Logger.analysis)
                 }
-                return .success
+                pasteTarget = selectResult == .success ? makePasteSelectionTarget(
+                    element: element,
+                    source: currentText,
+                    range: NSRange(location: calculatedRange.location, length: calculatedRange.length),
+                    context: context
+                ) : nil
+                return selectResult == .success ? .success : .failed
             }
 
             // Grammar suggestions supply Unicode-scalar offsets. Convert directly to the
@@ -1867,9 +1933,17 @@ extension AnalysisCoordinator {
             if selectResult == .success {
                 Logger.debug("AX API accepted selection (range: \(range.location)-\(range.location + range.length))", category: Logger.analysis)
             } else {
-                Logger.debug("AX API selection failed (\(selectResult.rawValue)) - will try paste anyway", category: Logger.analysis)
+                Logger.debug("AX API selection failed (\(selectResult.rawValue))", category: Logger.analysis)
             }
-            return .success
+            if selectResult == .success, let currentText {
+                pasteTarget = makePasteSelectionTarget(
+                    element: element,
+                    source: currentText,
+                    range: NSRange(location: range.location, length: range.length),
+                    context: context
+                )
+            }
+            return selectResult == .success ? .success : .failed
         }
     }
 
@@ -2362,15 +2436,36 @@ extension AnalysisCoordinator {
             triggerImmediateReanalysis()
             return
         }
+        guard let context = monitoredContext,
+              let source = MailContentParser.exactText(from: element),
+              let selection = MailContentParser.selectionSnapshot(in: element),
+              let capturedFocus = focusedElement(in: context)
+        else {
+            SuggestionPopover.shared.showStatusMessage("Selection unavailable - re-analyzing...")
+            triggerImmediateReanalysis()
+            return
+        }
+        let typingTarget = MailTypingTarget(
+            focusedElement: capturedFocus,
+            source: source,
+            selection: selection
+        )
 
         // Activate Mail
-        if let mailApp = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.mail").first {
+        if let mailApp = NSRunningApplication(processIdentifier: context.processID),
+           mailApp.bundleIdentifier == context.bundleIdentifier
+        {
             mailApp.activate()
         }
 
         try? await Task.sleep(nanoseconds: UInt64(TimingConstants.shortDelay * 1_000_000_000))
 
         // Type the replacement text directly - this inherits the formatting from the selection
+        guard matchesMailTypingTarget(element, target: typingTarget, context: context) else {
+            SuggestionPopover.shared.showStatusMessage("Selection changed - please try again")
+            triggerImmediateReanalysis()
+            return
+        }
         typeTextDirectly(suggestion)
 
         // Wait for typing to complete (longer for longer text)
@@ -2405,11 +2500,24 @@ extension AnalysisCoordinator {
         Logger.debug("WebKit style: Selecting range \(nsRange.location)-\(nsRange.location + nsRange.length)", category: Logger.analysis)
 
         // Select the text using WebKit-compatible selection
-        _ = MailContentParser.selectTextForReplacement(range: nsRange, in: element)
+        guard MailContentParser.selectTextForReplacement(range: nsRange, in: element),
+              let context = monitoredContext,
+              let source = MailContentParser.exactText(from: element),
+              let selection = MailContentParser.selectionSnapshot(in: element),
+              let capturedFocus = focusedElement(in: context)
+        else {
+            suggestionPopover.showCopyFallback(textToCopy: suggestion.suggestedText)
+            return
+        }
+        let typingTarget = MailTypingTarget(
+            focusedElement: capturedFocus,
+            source: source,
+            selection: selection
+        )
 
         // Activate target app
-        if let context = monitoredContext,
-           let targetApp = NSRunningApplication.runningApplications(withBundleIdentifier: context.bundleIdentifier).first
+        if let targetApp = NSRunningApplication(processIdentifier: context.processID),
+           targetApp.bundleIdentifier == context.bundleIdentifier
         {
             targetApp.activate()
         }
@@ -2417,6 +2525,11 @@ extension AnalysisCoordinator {
         try? await Task.sleep(nanoseconds: UInt64(TimingConstants.shortDelay * 1_000_000_000))
 
         // Type the replacement text
+        guard matchesMailTypingTarget(element, target: typingTarget, context: context) else {
+            suggestionPopover.showStatusMessage("Selection changed - please try again")
+            triggerImmediateReanalysis()
+            return
+        }
         typeTextDirectly(suggestion.suggestedText)
 
         // Wait for typing to complete
@@ -2490,18 +2603,25 @@ extension AnalysisCoordinator {
 
             // Step 2: Set selection range on the element
             var selectionRange = CFRange(location: range.location, length: range.length)
-            if let rangeValue = AXValueCreate(.cfRange, &selectionRange) {
-                let selectResult = AXUIElementSetAttributeValue(
-                    element,
-                    kAXSelectedTextRangeAttribute as CFString,
-                    rangeValue
-                )
-                if selectResult == .success {
-                    Logger.debug("Office: Selection set successfully", category: Logger.analysis)
-                } else {
-                    Logger.debug("Office: Selection failed (\(selectResult.rawValue))", category: Logger.analysis)
-                }
+            guard let rangeValue = AXValueCreate(.cfRange, &selectionRange),
+                  AXUIElementSetAttributeValue(
+                      element,
+                      kAXSelectedTextRangeAttribute as CFString,
+                      rangeValue
+                  ) == .success,
+                  let source = extractCurrentText(from: element),
+                  let pasteTarget = makePasteSelectionTarget(
+                      element: element,
+                      source: source,
+                      range: NSRange(location: range.location, length: range.length),
+                      context: context
+                  )
+            else {
+                Logger.debug("Office: Selection could not be captured for validation", category: Logger.analysis)
+                SuggestionPopover.shared.showStatusMessage("Selection changed - please try again")
+                return
             }
+            Logger.debug("Office: Selection set successfully", category: Logger.analysis)
 
             // Step 3: Prepare clipboard
             let pasteboard = NSPasteboard.general
@@ -2510,7 +2630,9 @@ extension AnalysisCoordinator {
             pasteboard.setString(suggestion, forType: .string)
 
             // Step 4: Activate the Office app so Cmd+V goes to the right window
-            if let targetApp = NSRunningApplication.runningApplications(withBundleIdentifier: context.bundleIdentifier).first {
+            if let targetApp = NSRunningApplication(processIdentifier: context.processID),
+               targetApp.bundleIdentifier == context.bundleIdentifier
+            {
                 targetApp.activate()
                 Logger.debug("Office: Activated \(context.applicationName)", category: Logger.analysis)
             }
@@ -2520,8 +2642,10 @@ extension AnalysisCoordinator {
 
             // CRITICAL: Verify clipboard still contains our text before pasting
             let currentClipboard = pasteboard.string(forType: .string)
-            guard currentClipboard == suggestion else {
-                Logger.error("Office replacement ABORTED: Clipboard was modified! Expected the passage but found the passage", category: Logger.analysis)
+            guard currentClipboard == suggestion,
+                  matchesStylePasteTarget(element, selection: pasteTarget, context: context)
+            else {
+                Logger.error("Office replacement ABORTED: Clipboard or target changed", category: Logger.analysis)
                 if let original = originalString {
                     pasteboard.clearContents()
                     pasteboard.setString(original, forType: .string)
@@ -2530,7 +2654,7 @@ extension AnalysisCoordinator {
             }
 
             // Step 5: Paste via keyboard
-            pressKey(key: VirtualKeyCode.v, flags: .maskCommand)
+            pressKey(key: VirtualKeyCode.v, flags: .maskCommand, targetPID: context.processID)
             Logger.debug("Office: Pasted via Cmd+V", category: Logger.analysis)
 
             // Restore clipboard
@@ -2549,9 +2673,9 @@ extension AnalysisCoordinator {
 
         // Browser editors can stop exposing their focused element while TextWarden's
         // non-activating popover handles the click. Restore host focus before selection.
-        if let targetApp = NSRunningApplication.runningApplications(
-            withBundleIdentifier: context.bundleIdentifier
-        ).first {
+        if let targetApp = NSRunningApplication(processIdentifier: context.processID),
+           targetApp.bundleIdentifier == context.bundleIdentifier
+        {
             targetApp.activate()
             _ = AXUIElementSetAttributeValue(
                 element,
@@ -2574,7 +2698,14 @@ extension AnalysisCoordinator {
             }
         }
 
-        let selectionResult = selectTextForReplacement(targetText: targetText, fallbackRange: fallbackRange, element: element, context: context)
+        var pasteTarget: PasteSelectionTarget?
+        let selectionResult = selectTextForReplacement(
+            targetText: targetText,
+            fallbackRange: fallbackRange,
+            element: element,
+            context: context,
+            pasteTarget: &pasteTarget
+        )
 
         // Handle selection result
         switch selectionResult {
@@ -2693,23 +2824,14 @@ extension AnalysisCoordinator {
             }
         }
 
-        let source = currentErrorSourceStore.sourceText(for: error, among: currentErrors)
-        // A repeated word in a different draft or viewport can match the selected text.
         await performClipboardReplacement(
             suggestion: suggestion,
             currentError: currentError,
             context: context,
             usesFocusPasteReplacement: usesOfficeStyleReplacement,
             validateSelection: {
-                guard appBehaviorForReplacement.requiresUnchangedTextBeforePaste else { return true }
-                guard !Task.isCancelled, let source,
-                      let range = TextIndexConverter.scalarRangeToUTF16CFRange(
-                          start: currentError.start,
-                          end: currentError.end,
-                          in: source
-                      )
-                else { return false }
-                return matchesPasteTarget(element, context: context, source: source, range: NSRange(location: range.location, length: range.length))
+                guard !Task.isCancelled, let target = pasteTarget else { return false }
+                return matchesStylePasteTarget(element, selection: target, context: context)
             }
         )
     }
@@ -2727,7 +2849,100 @@ extension AnalysisCoordinator {
               selection.location == range.location, selection.length == range.length,
               AccessibilityBridge.isFocusedElement(element, in: context) == true
         else { return false }
-        return NSWorkspace.shared.frontmostApplication?.processIdentifier == context.processID
+        guard monitoredContext == context,
+              let finalEditor = textMonitor.monitoredElement, CFEqual(finalEditor, element),
+              NSWorkspace.shared.frontmostApplication?.processIdentifier == context.processID
+        else { return false }
+        return AccessibilityBridge.isFocusedElement(element, in: context) == true
+    }
+
+    private func makePasteSelectionTarget(
+        element: AXUIElement,
+        source: String,
+        range: NSRange,
+        context: ApplicationContext
+    ) -> PasteSelectionTarget? {
+        guard let capturedFocus = focusedElement(in: context) else { return nil }
+        return PasteSelectionTarget(
+            element: element,
+            focusedElement: capturedFocus,
+            source: source,
+            range: range
+        )
+    }
+
+    private func focusedElement(in context: ApplicationContext) -> AXUIElement? {
+        let appElement = AXUIElementCreateApplication(context.processID)
+        var focusedElementRef: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(
+                  appElement,
+                  kAXFocusedUIElementAttribute as CFString,
+                  &focusedElementRef
+              ) == .success,
+              let focusedElementRef,
+              CFGetTypeID(focusedElementRef) == AXUIElementGetTypeID()
+        else { return nil }
+        return unsafeBitCast(focusedElementRef, to: AXUIElement.self)
+    }
+
+    private func matchesStylePasteTarget(
+        _ monitoredElement: AXUIElement,
+        selection: PasteSelectionTarget,
+        context: ApplicationContext
+    ) -> Bool {
+        let appElement = AXUIElementCreateApplication(context.processID)
+        var focusedElementRef: CFTypeRef?
+        var liveTextRef: CFTypeRef?
+        guard monitoredContext == context,
+              let editor = textMonitor.monitoredElement, CFEqual(editor, monitoredElement),
+              NSWorkspace.shared.frontmostApplication?.processIdentifier == context.processID,
+              AXUIElementCopyAttributeValue(
+                  appElement,
+                  kAXFocusedUIElementAttribute as CFString,
+                  &focusedElementRef
+              ) == .success,
+              let focusedElementRef,
+              CFGetTypeID(focusedElementRef) == AXUIElementGetTypeID(),
+              CFEqual(unsafeBitCast(focusedElementRef, to: AXUIElement.self), selection.focusedElement),
+              AXUIElementCopyAttributeValue(
+                  selection.element,
+                  kAXValueAttribute as CFString,
+                  &liveTextRef
+              ) == .success,
+              let liveText = liveTextRef as? String,
+              liveText.utf16.elementsEqual(selection.source.utf16),
+              let liveRange = AccessibilityBridge.getSelectedTextRange(selection.element),
+              liveRange.location == selection.range.location,
+              liveRange.length == selection.range.length
+        else { return false }
+        guard monitoredContext == context,
+              let finalEditor = textMonitor.monitoredElement, CFEqual(finalEditor, monitoredElement),
+              NSWorkspace.shared.frontmostApplication?.processIdentifier == context.processID,
+              let liveFocus = focusedElement(in: context)
+        else { return false }
+        return CFEqual(liveFocus, selection.focusedElement)
+    }
+
+    private func matchesMailTypingTarget(
+        _ element: AXUIElement,
+        target: MailTypingTarget,
+        context: ApplicationContext
+    ) -> Bool {
+        guard monitoredContext == context,
+              let editor = textMonitor.monitoredElement, CFEqual(editor, element),
+              NSWorkspace.shared.frontmostApplication?.processIdentifier == context.processID,
+              let liveFocus = focusedElement(in: context), CFEqual(liveFocus, target.focusedElement),
+              let liveSource = MailContentParser.exactText(from: element),
+              liveSource.utf16.elementsEqual(target.source.utf16),
+              let liveSelection = MailContentParser.selectionSnapshot(in: element),
+              target.selection.matches(liveSelection)
+        else { return false }
+        guard monitoredContext == context,
+              let finalEditor = textMonitor.monitoredElement, CFEqual(finalEditor, element),
+              NSWorkspace.shared.frontmostApplication?.processIdentifier == context.processID,
+              let finalFocus = focusedElement(in: context)
+        else { return false }
+        return CFEqual(finalFocus, target.focusedElement)
     }
 
     /// Find error position in Microsoft Office documents using UTF-16 search
@@ -2921,7 +3136,12 @@ extension AnalysisCoordinator {
         validateSelection: () -> Bool
     ) async {
         // Activate target app
-        let targetApp = NSRunningApplication.runningApplications(withBundleIdentifier: context.bundleIdentifier).first
+        let targetApp = NSRunningApplication(processIdentifier: context.processID)
+        guard targetApp?.bundleIdentifier == context.bundleIdentifier else {
+            SuggestionPopover.shared.showStatusMessage("Selection changed - please try again")
+            triggerImmediateReanalysis()
+            return
+        }
         targetApp?.activate()
 
         try? await Task.sleep(nanoseconds: UInt64(TimingConstants.longDelay * 1_000_000_000))
@@ -2930,6 +3150,11 @@ extension AnalysisCoordinator {
         // Some Chromium contenteditable apps create new paragraphs when pasting at position 0
         let appBehavior = AppBehaviorRegistry.shared.behavior(for: context.bundleIdentifier)
         if appBehavior.knownQuirks.contains(.requiresDirectTypingAtPosition0), currentError.start == 0 {
+            guard validateSelection() else {
+                SuggestionPopover.shared.showStatusMessage("Selection changed - please try again")
+                triggerImmediateReanalysis()
+                return
+            }
             Logger.debug("Position 0: Using direct typing to avoid paragraph bug", category: Logger.analysis)
             await performDirectTyping(suggestion: suggestion, currentError: currentError)
             return
@@ -2943,8 +3168,8 @@ extension AnalysisCoordinator {
         var pasteSucceeded = false
         let skipMenuPaste = context.isBrowser || context.isMacCatalystApp || usesFocusPasteReplacement
 
-        if !skipMenuPaste, let app = targetApp {
-            let appElement = AXUIElementCreateApplication(app.processIdentifier)
+        if !skipMenuPaste {
+            let appElement = AXUIElementCreateApplication(context.processID)
             if let pasteMenuItem = findPasteMenuItem(in: appElement) {
                 guard validateSelection(), ClipboardManager.currentText() == suggestion else {
                     SuggestionPopover.shared.showStatusMessage("Selection changed - please try again")
@@ -2972,7 +3197,7 @@ extension AnalysisCoordinator {
                 return
             }
 
-            pressKey(key: VirtualKeyCode.v, flags: .maskCommand)
+            pressKey(key: VirtualKeyCode.v, flags: .maskCommand, targetPID: context.processID)
             Logger.debug("Pasted via Cmd+V fallback", category: Logger.analysis)
         } else {
             pasteCompleteDelay = 0.1
@@ -3016,47 +3241,43 @@ extension AnalysisCoordinator {
 
     /// Standard keyboard-based text replacement (async version)
     @MainActor
-    private func applyStandardKeyboardReplacementAsync(for error: GrammarErrorModel, with suggestion: String, element _: AXUIElement, context: ApplicationContext) async {
-        // Activate target application
-        if let targetApp = NSRunningApplication.runningApplications(withBundleIdentifier: context.bundleIdentifier).first {
-            Logger.debug("Activating \(context.applicationName) to make it frontmost", category: Logger.analysis)
-            targetApp.activate()
+    private func applyStandardKeyboardReplacementAsync(for error: GrammarErrorModel, with suggestion: String, element: AXUIElement, context: ApplicationContext) async {
+        guard let app = NSRunningApplication(processIdentifier: context.processID),
+              let initialFocus = focusedElement(in: context)
+        else { return }
+        app.activate()
+
+        func stillFocused() -> Bool {
+            guard !Task.isCancelled, monitoredContext == context,
+                  let editor = textMonitor.monitoredElement, CFEqual(editor, element),
+                  NSWorkspace.shared.frontmostApplication?.processIdentifier == context.processID,
+                  let focus = focusedElement(in: context)
+            else { return false }
+            return CFEqual(focus, initialFocus)
         }
 
         let delay = context.keyboardOperationDelay
-        Logger.debug("Using \(delay)s keyboard delay for \(context.applicationName)", category: Logger.analysis)
-
-        // Save suggestion to clipboard
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(suggestion, forType: .string)
-
-        // Wait for activation
         try? await Task.sleep(nanoseconds: UInt64(TimingConstants.keyboardActivationDelay * 1_000_000_000))
-
-        // Step 1: Go to beginning (Cmd+Left)
-        pressKey(key: 123, flags: .maskCommand)
-
+        guard stillFocused() else { return }
+        pressKey(key: 123, flags: .maskCommand, targetPID: context.processID)
         try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
 
-        // Step 2: Navigate to error start
-        let navigationDelay = TimingConstants.arrowKeyDelay
-        await sendArrowKeysAsync(count: error.start, keyCode: 124, flags: [], delay: navigationDelay)
-
-        // Step 3: Select error text (Shift+Right)
-        let errorLength = error.end - error.start
-        await sendArrowKeysAsync(count: errorLength, keyCode: 124, flags: .maskShift, delay: navigationDelay)
-
-        // CRITICAL: Verify clipboard still contains our text before pasting
-        // During navigation, another process could have modified the clipboard
-        let currentClipboard = pasteboard.string(forType: .string)
-        guard currentClipboard == suggestion else {
-            Logger.error("Standard keyboard replacement ABORTED: Clipboard was modified during navigation! Expected the passage but found the passage", category: Logger.analysis)
-            return
+        for (count, flags) in [(error.start, CGEventFlags()), (error.end - error.start, CGEventFlags.maskShift)] {
+            for _ in 0 ..< max(0, count) {
+                guard stillFocused() else { return }
+                pressKey(key: 124, flags: flags, targetPID: context.processID)
+                try? await Task.sleep(nanoseconds: UInt64(TimingConstants.arrowKeyDelay * 1_000_000_000))
+            }
         }
 
-        // Step 4: Paste (Cmd+V)
-        pressKey(key: 9, flags: .maskCommand)
+        guard stillFocused() else { return }
+        let clipboard = ClipboardManager.setForReplacement(suggestion, savedState: ClipboardManager.save())
+        guard stillFocused(), ClipboardManager.currentText() == suggestion else {
+            ClipboardManager.restore(clipboard)
+            return
+        }
+        pressKey(key: VirtualKeyCode.v, flags: .maskCommand, targetPID: context.processID)
+        ClipboardManager.restoreAfterDelay(clipboard, delay: TimingConstants.hoverDelay)
 
         Logger.debug("Keyboard-based text replacement complete", category: Logger.analysis)
 
@@ -3160,7 +3381,7 @@ extension AnalysisCoordinator {
     ///
     /// - Note: This method should only be called after ensuring the target application
     ///   is frontmost, as CGEventPost sends events to the active application.
-    func pressKey(key: CGKeyCode, flags: CGEventFlags, withDelay: Bool = true) {
+    func pressKey(key: CGKeyCode, flags: CGEventFlags, withDelay: Bool = true, targetPID: pid_t? = nil) {
         guard let eventSource = CGEventSource(stateID: .hidSystemState) else {
             Logger.debug("Failed to create CGEventSource for key press", category: Logger.analysis)
             return
@@ -3175,14 +3396,22 @@ extension AnalysisCoordinator {
             adjustedFlags.insert(.maskSecondaryFn)
         }
 
+        func post(_ event: CGEvent) {
+            if let targetPID {
+                event.postToPid(targetPID)
+            } else {
+                event.post(tap: .cghidEventTap)
+            }
+        }
+
         if let keyDown = CGEvent(keyboardEventSource: eventSource, virtualKey: key, keyDown: true) {
             keyDown.flags = adjustedFlags
-            keyDown.post(tap: .cghidEventTap)
+            post(keyDown)
         }
 
         if let keyUp = CGEvent(keyboardEventSource: eventSource, virtualKey: key, keyDown: false) {
             keyUp.flags = adjustedFlags
-            keyUp.post(tap: .cghidEventTap)
+            post(keyUp)
         }
 
         // Small delay between key events (prevents event ordering issues)
