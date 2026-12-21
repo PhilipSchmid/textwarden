@@ -47,12 +47,7 @@ struct GrammarEngineSettingsView: View {
                                 .disabled(LanguageToolConfiguration.serverURL(address) == nil)
                             }
                         }
-                        if let host = LanguageToolConfiguration.serverURL(address)?.host, !LanguageToolConfiguration.isLoopback(host) {
-                            Text(addressChanged ? "Saving this address sends future grammar checks to \(host)." : "Grammar checks send your writing to \(host).")
-                                .font(.caption)
-                        } else if addressChanged, LanguageToolConfiguration.serverURL(address) == nil {
-                            Text(LanguageToolError.invalidEndpoint.userMessage).font(.caption)
-                        }
+                        addressPrivacyNotice
                     }
                     .settingAnchor("Server address")
 
@@ -110,6 +105,31 @@ struct GrammarEngineSettingsView: View {
         }
         .onChange(of: preferences.languageToolLanguage) { stopTest() }
         .onChange(of: preferences.selectedDialect) { stopTest() }
+    }
+
+    @ViewBuilder
+    private var addressPrivacyNotice: some View {
+        if let url = LanguageToolConfiguration.serverURL(address), let host = url.host {
+            switch LanguageToolConfiguration.endpointPrivacy(for: url) {
+            case .local:
+                Label("On this Mac", systemImage: "desktopcomputer")
+                    .font(.caption).foregroundStyle(.secondary)
+            case .encrypted:
+                Text(addressChanged ? "Saving this address sends future grammar checks to \(host)." : "Grammar checks send your writing to \(host).")
+                    .font(.caption)
+            case .cleartext:
+                Label {
+                    Text("HTTP sends your writing to \(host) without encryption. Use HTTPS if available.", tableName: "LanguageTool")
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle")
+                }
+                .font(.caption)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        } else if addressChanged {
+            Text(LanguageToolError.invalidEndpoint.userMessage)
+                .font(.caption)
+        }
     }
 
     private func engineChoice(_ engine: GrammarEngineSelection) -> some View {
