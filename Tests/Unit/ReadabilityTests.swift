@@ -16,6 +16,27 @@ final class ReadabilityTests: XCTestCase {
         calculator = ReadabilityCalculator.shared
     }
 
+    func testSegmentedUnderlineAnchorsToTheHoveredBookend() {
+        let sentence = "This sentence spans two lines."
+        let result = SentenceReadabilityResult(
+            sentence: sentence,
+            range: NSRange(location: 0, length: sentence.count),
+            score: 35,
+            wordCount: 5,
+            isComplex: true,
+            targetAudience: .general
+        )
+        let first = CGRect(x: 10, y: 10, width: 35, height: 12)
+        let last = CGRect(x: 25, y: 30, width: 40, height: 12)
+        let underline = ReadabilityUnderline(
+            bounds: first.union(last), firstSegmentBounds: [first], lastSegmentBounds: [last], sentenceResult: result
+        )
+
+        XCTAssertEqual(underline.visibleBounds(at: CGPoint(x: 25, y: 15)), first)
+        XCTAssertEqual(underline.visibleBounds(at: CGPoint(x: 45, y: 36)), last)
+        XCTAssertNil(underline.visibleBounds(at: CGPoint(x: 55, y: 15)))
+    }
+
     // MARK: - Syllable Counting Tests
 
     func testSyllableCount_SingleSyllable() {
