@@ -450,6 +450,21 @@ class TextMonitor: ObservableObject {
         let needsAlternativeElement = disposition == .searchForAlternative
 
         if needsAlternativeElement {
+            if bundleID == MimestreamContentParser.hostBundleID {
+                // WebKit reports a group on focus changes. Search that subtree only, since
+                // searching the window can rediscover an inactive subject or message body.
+                var role: CFTypeRef?
+                AXUIElementCopyAttributeValue(axElement, kAXRoleAttribute as CFString, &role)
+                if ["AXGroup", "AXScrollArea", "AXWebArea"].contains(role as? String ?? ""),
+                   let editor = findEditableChild(in: axElement)
+                {
+                    monitorElement(editor, retryAttempt: retryAttempt)
+                } else {
+                    clearMonitoringAndHideOverlays()
+                }
+                return
+            }
+
             Logger.debug("TextMonitor: Focused element is not suitable, searching for content field...", category: Logger.accessibility)
 
             // Strategy 1: Search children of focused element
@@ -607,7 +622,10 @@ class TextMonitor: ObservableObject {
         // authoritative focus only for apps that declare this behavior.
         let bundleID = currentContext?.bundleIdentifier ?? "unknown"
         let isProtected = isProtectedTextElement(element)
-        if !isProtected, bundleID == MuseContentParser.hostBundleID, let context = currentContext {
+        if !isProtected,
+           [MuseContentParser.hostBundleID, MimestreamContentParser.hostBundleID].contains(bundleID),
+           let context = currentContext
+        {
             monitorFocusedElement(in: AXUIElementCreateApplication(context.processID))
             return
         }

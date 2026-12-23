@@ -111,6 +111,20 @@ final class ApplicationConfigurationTests: XCTestCase {
         XCTAssertFalse(WeChatContentParser.isFocusedComposer(role: "AXTextArea", identifier: "chat_input_field", focused: false))
     }
 
+    func testMimestreamUsesComposeFilteringAndExactRangePositioning() {
+        let bundleID = "com.mimestream.Mimestream"
+        let config = AppRegistry.shared.configuration(for: bundleID)
+        let behavior = AppBehaviorRegistry.shared.registeredBehavior(for: bundleID)
+
+        XCTAssertEqual(AppRegistry.shared.policy(for: bundleID), .supported)
+        XCTAssertEqual(config.preferredStrategies, [.rangeBounds])
+        XCTAssertEqual(config.features.textReplacementMethod, .browserStyle)
+        XCTAssertFalse(config.features.usesWebKitMarkerSelection)
+        XCTAssertTrue(behavior?.usesUTF16TextIndices == true)
+        XCTAssertTrue(behavior?.requiresUnchangedTextBeforePaste == true)
+        XCTAssertTrue(ContentParserFactory.shared.parser(for: bundleID) is MimestreamContentParser)
+    }
+
     func testObsidianUsesTheNoteEditorAndExactRangePositioning() {
         let bundleID = "md.obsidian"
         let config = AppRegistry.shared.configuration(for: bundleID)

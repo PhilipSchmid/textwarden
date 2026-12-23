@@ -11,6 +11,7 @@ TextWarden is a private macOS grammar checker and writing assistant. These guide
 | [DeepSeek Harness](DEEPSEEK-HARNESS.md) | In-place corrections and underlines in the desktop prompt composer |
 | [Meta Muse](MUSE.md) | Spelling and grammar in the focused message composer |
 | [Apple Mail](MAIL.md) | Subject and compose-body checking with WebKit-aware replacement |
+| [Mimestream](MIMESTREAM.md) | Native subject and WebKit compose-body checking |
 | [Apple Messages](MESSAGES.md) | Catalyst positioning and conversation-change handling |
 | [Notion](NOTION.md) | Block-aware filtering with partial visual underline coverage |
 | [Obsidian](OBSIDIAN.md) | Grammar checking and underlines in the Markdown note editor |

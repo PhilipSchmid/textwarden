@@ -191,6 +191,7 @@ TextWarden is tuned for the apps below. Some apps give macOS less information ab
 | Zen | Full | Full[^extension][^gecko] |
 | Comet | Partial[^comet] | Indicator only |
 | Apple Mail | Full | Full |
+| [Mimestream](docs/applications/MIMESTREAM.md) | Subject and compose body | Subject and compose body |
 | Apple Notes | Full | Full |
 | Apple Messages | Full | Full |
 | Apple Calendar | Full | Full |

@@ -148,6 +148,7 @@ final class AppBehaviorRegressionTests: XCTestCase {
         // Apps that are known to be native but use WebKit internally
         let webKitNativeApps: Set = [
             "com.apple.mail", // Uses WebKit for compose
+            "com.mimestream.Mimestream",
         ]
 
         // Mac Catalyst apps (use UTF-16 but aren't "web-based" in the Electron sense)

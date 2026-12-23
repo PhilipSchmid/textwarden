@@ -34,6 +34,7 @@ enum ParserType {
     case obsidian
     case teams
     case mail
+    case mimestream
     case word
     case powerpoint
     case outlook
