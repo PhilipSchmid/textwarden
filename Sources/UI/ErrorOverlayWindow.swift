@@ -346,7 +346,7 @@ class ErrorOverlayWindow: NSPanel {
                 // Handle hover target with debounce for switching to larger spans
                 handleHoverTarget(
                     mostSpecific,
-                    mouseLocation: mouseLocation,
+                    localPoint: localPoint,
                     windowOrigin: windowOrigin,
                     windowHeight: windowHeight,
                     underlineView: underlineView
@@ -411,7 +411,7 @@ class ErrorOverlayWindow: NSPanel {
             Logger.debug("ErrorOverlay: Click found \(allClickMatches.count) overlapping underlines, selected span size \(mostSpecific.spanSize)", category: Logger.ui)
 
             // Calculate screen location for popup
-            let underlineBounds = mostSpecific.drawingBounds
+            let underlineBounds = mostSpecific.drawingBounds(at: localPoint)
             let localX = underlineBounds.midX
             let localY = underlineBounds.maxY
 
@@ -1948,7 +1948,7 @@ class ErrorOverlayWindow: NSPanel {
     /// This prevents accidental switches when moving mouse from a specific error to its popover
     private func handleHoverTarget(
         _ target: HoverTarget,
-        mouseLocation: CGPoint,
+        localPoint: CGPoint,
         windowOrigin: CGPoint,
         windowHeight: CGFloat,
         underlineView: UnderlineView
@@ -1993,7 +1993,7 @@ class ErrorOverlayWindow: NSPanel {
                 }
                 applyHoverTarget(
                     target,
-                    mouseLocation: mouseLocation,
+                    localPoint: localPoint,
                     windowOrigin: windowOrigin,
                     windowHeight: windowHeight,
                     underlineView: underlineView
@@ -2006,7 +2006,7 @@ class ErrorOverlayWindow: NSPanel {
             hoverSwitchDebounceTimer = nil
             applyHoverTarget(
                 target,
-                mouseLocation: mouseLocation,
+                localPoint: localPoint,
                 windowOrigin: windowOrigin,
                 windowHeight: windowHeight,
                 underlineView: underlineView
@@ -2017,7 +2017,7 @@ class ErrorOverlayWindow: NSPanel {
     /// Apply the hover target - update state and trigger callbacks
     private func applyHoverTarget(
         _ target: HoverTarget,
-        mouseLocation _: CGPoint,
+        localPoint: CGPoint,
         windowOrigin: CGPoint,
         windowHeight: CGFloat,
         underlineView _: UnderlineView
@@ -2026,7 +2026,7 @@ class ErrorOverlayWindow: NSPanel {
         currentHoverTarget = target
 
         // Calculate screen position for popup anchor
-        let underlineBounds = target.drawingBounds
+        let underlineBounds = target.drawingBounds(at: localPoint)
         let localX = underlineBounds.midX
         let localY = underlineBounds.maxY
 
@@ -2173,11 +2173,11 @@ enum HoverTarget {
     }
 
     /// Drawing bounds for popup positioning
-    var drawingBounds: CGRect {
+    func drawingBounds(at point: CGPoint) -> CGRect {
         switch self {
         case let .grammar(u): u.drawingBounds
         case let .style(u): u.drawingBounds
-        case let .readability(u): u.drawingBounds
+        case let .readability(u): u.visibleBounds(at: point) ?? u.drawingBounds
         }
     }
 }
@@ -2289,19 +2289,11 @@ extension ReadabilityUnderline {
     /// For segmented underlines, only checks the first and last segment bounds
     /// For non-segmented, checks all drawing bounds
     func containsPointInVisibleArea(_ point: CGPoint) -> Bool {
-        let containsPoint = { (bounds: CGRect) in
-            bounds.insetBy(dx: -2, dy: -4).contains(point)
-        }
+        visibleBounds(at: point) != nil
+    }
 
-        if isSegmented {
-            // Only check the visible segments (first + last words)
-            let firstContains = firstSegmentBounds?.contains(where: containsPoint) ?? false
-            let lastContains = lastSegmentBounds?.contains(where: containsPoint) ?? false
-            return firstContains || lastContains
-        } else {
-            // Check all drawing bounds
-            return allDrawingBounds.contains(where: containsPoint)
-        }
+    func visibleBounds(at point: CGPoint) -> CGRect? {
+        allDrawingBounds.first { $0.insetBy(dx: -2, dy: -4).contains(point) }
     }
 }
 

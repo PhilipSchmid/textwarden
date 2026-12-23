@@ -157,8 +157,9 @@ class SuggestionPopover: NSObject, ObservableObject {
     /// Flag indicating style suggestion is being regenerated
     @Published var isRegenerating: Bool = false
 
-    /// Flag indicating on-demand simplification is being generated
-    @Published var isGeneratingSimplification: Bool = false
+    /// Source text for the on-demand simplification shown in this panel.
+    @Published private var simplificationSource: String?
+    var isGeneratingSimplification: Bool { simplificationSource != nil }
 
     /// Track regeneration count per suggestion (keyed by suggestion ID) - for logging only
     var regenerationCounts: [String: Int] = [:]
@@ -244,7 +245,6 @@ class SuggestionPopover: NSObject, ObservableObject {
         // DEBUG: Log activation policy BEFORE showing
         Logger.debug("SuggestionPopover.show() - BEFORE - ActivationPolicy: \(NSApp.activationPolicy().rawValue), isActive: \(NSApp.isActive)", category: Logger.ui)
 
-        // Mark as hover-triggered - popover auto-hides when mouse leaves
         openedFromIndicator = false
 
         mode = .grammarError
@@ -277,7 +277,7 @@ class SuggestionPopover: NSObject, ObservableObject {
     ///   - allSuggestions: All style suggestions for context
     ///   - position: Screen position for the popover
     ///   - constrainToWindow: Optional window frame to constrain popover positioning
-    func show(styleSuggestion suggestion: StyleSuggestionModel, allSuggestions: [StyleSuggestionModel], at position: CGPoint, constrainToWindow: CGRect? = nil) {
+    func show(styleSuggestion suggestion: StyleSuggestionModel, allSuggestions: [StyleSuggestionModel], at position: CGPoint, constrainToWindow: CGRect? = nil, simplificationSource: String? = nil) {
         Logger.debug("SuggestionPopover.show(styleSuggestion:) - showing style suggestion", category: Logger.ui)
 
         // Mark as hover-triggered - popover auto-hides when mouse leaves
@@ -295,7 +295,7 @@ class SuggestionPopover: NSObject, ObservableObject {
         allErrors = []
         currentIndex = 0
 
-        showPanelAtPosition(position, constrainToWindow: constrainToWindow)
+        showPanelAtPosition(position, constrainToWindow: constrainToWindow, simplificationSource: simplificationSource)
     }
 
     /// Show popover with style suggestion while keeping existing grammar errors for unified cycling
@@ -325,7 +325,7 @@ class SuggestionPopover: NSObject, ObservableObject {
     }
 
     /// Common panel display logic
-    private func showPanelAtPosition(_ position: CGPoint, constrainToWindow: CGRect?) {
+    private func showPanelAtPosition(_ position: CGPoint, constrainToWindow: CGRect?, simplificationSource: String? = nil) {
         Logger.info("SuggestionPopover.showPanelAtPosition - position=\(position), constrainToWindow=\(constrainToWindow?.debugDescription ?? "nil")", category: Logger.ui)
 
         // Don't show popover if a modal dialog is open (e.g., Print dialog, Save sheet)
@@ -334,6 +334,8 @@ class SuggestionPopover: NSObject, ObservableObject {
             Logger.info("SuggestionPopover: Not showing - modal dialog is open", category: Logger.ui)
             return
         }
+        cancelHide()
+        self.simplificationSource = simplificationSource
         if let active = Self.activePopover, active !== self { active.hide() }
 
         // Close other popovers first
@@ -367,8 +369,9 @@ class SuggestionPopover: NSObject, ObservableObject {
 
         // CRITICAL: Resize panel after SwiftUI has had time to layout the new content
         // This fixes border/corner issues when message text causes size changes
-        DispatchQueue.main.asyncAfter(deadline: .now() + TimingConstants.shortDelay) { [weak self] in
-            self?.rebuildContentView()
+        DispatchQueue.main.asyncAfter(deadline: .now() + TimingConstants.shortDelay) { [weak self, weak panel] in
+            guard let self, let panel, self.panel === panel, panel.isVisible else { return }
+            rebuildContentView()
         }
     }
 
@@ -378,18 +381,18 @@ class SuggestionPopover: NSObject, ObservableObject {
     func scheduleHide() {
         // Don't auto-hide popovers opened from the indicator
         // They should stay visible until explicitly dismissed (click outside, X button, etc.)
-        guard !openedFromIndicator else {
-            Logger.debug("Popover: Skipping auto-hide - opened from indicator", category: Logger.ui)
-            return
-        }
+        guard !openedFromIndicator else { return }
 
         // Cancel any existing timer
         hideTimer?.invalidate()
 
         // Schedule hide after delay (gives user time to move mouse into popover)
-        hideTimer = Timer.scheduledTimer(withTimeInterval: TimingConstants.popoverAutoHide, repeats: false) { [weak self] _ in
+        hideTimer = Timer.scheduledTimer(withTimeInterval: TimingConstants.popoverAutoHide, repeats: false) { [weak self] timer in
+            let identity = ObjectIdentifier(timer)
             Task { @MainActor [weak self] in
-                self?.performHide()
+                guard let self, hideTimer.map(ObjectIdentifier.init) == identity else { return }
+                hideTimer = nil
+                if !containsPoint(NSEvent.mouseLocation) { performHide() }
             }
         }
     }
@@ -428,6 +431,7 @@ class SuggestionPopover: NSObject, ObservableObject {
 
         // Reset indicator flag
         openedFromIndicator = false
+        simplificationSource = nil
 
         hideTimer = nil
 
@@ -446,7 +450,6 @@ class SuggestionPopover: NSObject, ObservableObject {
     func hide() {
         hideTimer?.invalidate()
         hideTimer = nil
-        isGeneratingSimplification = false // Reset loading state
         performHide()
     }
 
@@ -919,8 +922,13 @@ class SuggestionPopover: NSObject, ObservableObject {
     /// - Parameters:
     ///   - errors: The current canonical list of grammar errors
     ///   - styleSuggestions: The current canonical list of style suggestions
-    func syncErrors(_ errors: [GrammarErrorModel], styleSuggestions: [StyleSuggestionModel] = []) {
+    func syncErrors(_ errors: [GrammarErrorModel], styleSuggestions: [StyleSuggestionModel], sourceText: String) {
         guard isVisible else { return }
+        if let simplificationSource {
+            // The placeholder belongs to the in-flight request, outside the analyzed suggestion list.
+            if !simplificationSource.utf8.elementsEqual(sourceText.utf8) { hide() }
+            return
+        }
 
         // Don't sync while actively processing a suggestion - the popover manages
         // its own state during apply/dismiss/ignore operations
@@ -1218,6 +1226,17 @@ class SuggestionPopover: NSObject, ObservableObject {
         }
     }
 
+    func finishSimplification(id: String, suggestion: StyleSuggestionModel?, allSuggestions: [StyleSuggestionModel]) {
+        guard isVisible, isGeneratingSimplification, currentStyleSuggestion?.id == id else { return }
+        if let suggestion {
+            currentStyleSuggestion = suggestion
+            allStyleSuggestions = allSuggestions
+            currentStyleIndex = allSuggestions.firstIndex(where: { $0.id == suggestion.id }) ?? 0
+        }
+        simplificationSource = nil
+        resizePanelToFitContent()
+    }
+
     /// Resize panel to fit current content without destroying the view
     /// Used during regeneration to avoid visual flash from full rebuild
     private func resizePanelToFitContent() {
@@ -1298,7 +1317,7 @@ class SuggestionPopover: NSObject, ObservableObject {
         }
 
         // Reset loading state when switching suggestions
-        isGeneratingSimplification = false
+        simplificationSource = nil
 
         if allStyleSuggestions.isEmpty {
             hide()
@@ -1329,7 +1348,7 @@ class SuggestionPopover: NSObject, ObservableObject {
         Logger.info("SuggestionPopover.showUnified START - errors=\(errors.count), styleSuggestions=\(styleSuggestions.count)", category: Logger.ui)
 
         // Reset loading state when showing new unified view
-        isGeneratingSimplification = false
+        simplificationSource = nil
 
         // Store open direction for positioning
         indicatorOpenDirection = openDirection
