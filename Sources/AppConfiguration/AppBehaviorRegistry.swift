@@ -62,6 +62,7 @@ final class AppBehaviorRegistry {
         register(PerplexityBehavior())
         register(TeamsBehavior())
         register(ProtonMailBehavior())
+        register(MimestreamBehavior())
 
         // Apple native apps
         register(MailBehavior())

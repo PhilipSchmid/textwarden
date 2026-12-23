@@ -34,6 +34,7 @@ final class ContentParserFactory {
             .obsidian: ObsidianContentParser(),
             .teams: TeamsContentParser(),
             .mail: MailContentParser(),
+            .mimestream: MimestreamContentParser(),
             .word: WordContentParser(),
             .powerpoint: PowerPointContentParser(),
             .outlook: OutlookContentParser(),

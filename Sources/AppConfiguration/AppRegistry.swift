@@ -121,6 +121,7 @@ final class AppRegistry {
         register(.t3code)
         register(.deepSeekHarness)
         register(.mail)
+        register(.mimestream)
         register(.messages)
         register(.notes)
         register(.textEdit)
@@ -509,6 +510,31 @@ extension AppConfiguration {
             requiresFrameValidation: false,
             hasTextMarkerIndexOffset: false,
             usesWebKitMarkerSelection: true // Mail uses WebKit TextMarker APIs for selection
+        )
+    )
+
+    // MARK: - Mimestream
+
+    static let mimestream = AppConfiguration(
+        identifier: "mimestream",
+        displayName: "Mimestream",
+        bundleIDs: [MimestreamContentParser.hostBundleID],
+        category: .native,
+        parserType: .mimestream,
+        // Direct range bounds take UTF-16 offsets for both fields.
+        preferredStrategies: [.rangeBounds],
+        features: AppFeatures(
+            visualUnderlinesEnabled: true,
+            textReplacementMethod: .browserStyle,
+            requiresTypingPause: false,
+            supportsFormattedText: true,
+            childElementTraversal: false,
+            delaysAXNotifications: false,
+            focusBouncesDuringPaste: false,
+            requiresFullReanalysisAfterReplacement: true,
+            defersTextExtraction: false,
+            requiresFrameValidation: true,
+            hasTextMarkerIndexOffset: false
         )
     )
 
