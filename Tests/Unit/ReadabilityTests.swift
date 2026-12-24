@@ -37,6 +37,44 @@ final class ReadabilityTests: XCTestCase {
         XCTAssertNil(underline.visibleBounds(at: CGPoint(x: 55, y: 15)))
     }
 
+    @MainActor
+    func testLateSimplificationLeavesNewerPopupLoading() throws {
+        try requireDesktopWindows()
+        let popover = SuggestionPopover()
+        defer { popover.hide() }
+
+        let source = "First sentence. Second sentence."
+        func suggestion(_ id: String, _ original: String, at start: Int, replacement: String = "") -> StyleSuggestionModel {
+            StyleSuggestionModel(
+                id: id, originalStart: start, originalEnd: start + original.count,
+                originalText: original, suggestedText: replacement, explanation: "Simplify",
+                isReadabilitySuggestion: true
+            )
+        }
+
+        let first = suggestion("first", "First sentence.", at: 0)
+        let second = suggestion("second", "Second sentence.", at: 16)
+        let frame = try XCTUnwrap(NSScreen.main).visibleFrame
+        let position = CGPoint(x: frame.midX, y: frame.midY)
+        for placeholder in [first, second] {
+            popover.show(styleSuggestion: placeholder, allSuggestions: [placeholder], at: position, simplificationSource: source)
+            XCTAssertTrue(popover.isVisible)
+            XCTAssertTrue(popover.isGeneratingSimplification)
+        }
+
+        let late = suggestion("result-1", first.originalText, at: first.originalStart, replacement: "First.")
+        popover.finishSimplification(id: first.id, suggestion: late, allSuggestions: [late])
+        XCTAssertTrue(popover.isVisible)
+        XCTAssertTrue(popover.isGeneratingSimplification)
+        XCTAssertEqual(popover.currentStyleSuggestion?.id, second.id)
+        XCTAssertEqual(popover.allStyleSuggestions.map(\.id), [second.id])
+
+        let ready = suggestion("result-2", second.originalText, at: second.originalStart, replacement: "Second.")
+        popover.finishSimplification(id: second.id, suggestion: ready, allSuggestions: [late, ready])
+        XCTAssertFalse(popover.isGeneratingSimplification)
+        XCTAssertEqual(popover.currentStyleSuggestion?.suggestedText, "Second.")
+    }
+
     // MARK: - Syllable Counting Tests
 
     func testSyllableCount_SingleSyllable() {
