@@ -1,4 +1,4 @@
-if (typeof importScripts === "function") importScripts("localization-data.js", "localization.js");
+if (typeof importScripts === "function") importScripts("localization-data.js", "localization.js", "pairing.js");
 const extensionAPI = globalThis.browser ?? chrome;
 const sessions = new Map(), clients = new Set();
 const toolbarStates = new Map();
@@ -56,6 +56,7 @@ function notifyConnection(status, detail) {
 }
 const missingHost = /not found|not registered|no such native application/i;
 function connectionError(error = "") {
+  if (error === "pairing-required" || error === "pairing-failed") return "Pair this browser with the TextWarden app on your Mac.";
   if (missingHost.test(error)) return "Open TextWarden. The extension will reconnect when the browser connection is ready.";
   if (/forbidden/i.test(error)) return "This extension cannot use the native host. Install the extension supplied with TextWarden.";
   return "TextWarden is not responding. Open the app or choose Reconnect.";
@@ -72,7 +73,7 @@ function refreshSessions(connection) {
 // Safari's native extension replies to individual requests; keep each profile's
 // message queue private instead of broadcasting editor text through dispatchMessage.
 function nativePort() {
-  if (!extensionAPI.runtime.getURL("").startsWith("safari-web-extension:")) return extensionAPI.runtime.connectNative("io.textwarden.browser");
+  if (!extensionAPI.runtime.getURL("").startsWith("safari-web-extension:")) return globalThis.textWardenPairedPort(extensionAPI);
   const client = crypto.randomUUID(), messages = new Set(), disconnected = new Set();
   let closed = false, polling = false, sending = Promise.resolve();
   async function request(action, message) {
@@ -173,13 +174,13 @@ function connectNative(launch = false) {
     for (const tabID of toolbarStates.keys()) setToolbar(tabID, "Mac app unavailable");
     notifyConnection("disconnected", connectionError(error));
     // Registration may finish after the browser starts. Retry while a page or popup is connected.
-    if (clients.size && !/forbidden/i.test(error) && (attempts < 3 || missingHost.test(error))) {
+    if (clients.size && !/forbidden|pairing-/i.test(error) && (attempts < 3 || missingHost.test(error))) {
       const delay = attempts < 3 ? 500 * 2 ** attempts : 60000;
       attempts++;
       retryTimer = setTimeout(() => connectNative(), delay);
     }
   }
-  connection.onDisconnect.addListener(() => disconnect(extensionAPI.runtime.lastError?.message ?? ""));
+  connection.onDisconnect.addListener(reason => disconnect(typeof reason === "string" ? reason : extensionAPI.runtime.lastError?.message ?? ""));
   probe(launch);
   return connection;
 }
@@ -277,4 +278,13 @@ extensionAPI.runtime.onMessage.addListener((message, sender, respond) => {
     }).then(() => respond({ ok: true })).catch(() => respond({ error: "Open TextWarden from your browser’s toolbar." }));
     return true;
   }
+});
+
+
+extensionAPI.storage?.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !changes.pairedApp) return;
+  native?.disconnect();
+  clearTimeout(retryTimer);
+  attempts = 0;
+  if (clients.size && changes.pairedApp.newValue) connectNative(true);
 });

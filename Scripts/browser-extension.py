@@ -8,7 +8,7 @@ import shutil
 import zipfile
 from pathlib import Path
 
-RUNTIME_FILES = ('manifest.json', 'background.js', 'content.js', 'popup.html', 'popup.css', 'popup.js', 'localization.js', 'icon.png',
+RUNTIME_FILES = ('manifest.json', 'pairing.js', 'background.js', 'content.js', 'popup.html', 'popup.css', 'popup.js', 'localization.js', 'icon.png',
          'toolbar.png', 'toolbar-16.png', 'toolbar-dark.png', 'toolbar-dark-16.png',
          'toolbar-paused.png', 'toolbar-paused-16.png', 'toolbar-paused-dark.png', 'toolbar-paused-dark-16.png')
 ROOT = Path(__file__).resolve().parent.parent
@@ -62,7 +62,7 @@ def prepare(plist, destination, browser='shared'):
     if browser == 'firefox':
         for key in ('key', 'minimum_chrome_version', 'version_name'):
             data.pop(key, None)
-        data['background'] = {'scripts': ['localization-data.js', 'localization.js', 'background.js']}
+        data['background'] = {'scripts': ['localization-data.js', 'localization.js', 'pairing.js', 'background.js']}
     elif browser == 'chromium':
         data.pop('browser_specific_settings', None)
         data['background'] = {'service_worker': 'background.js'}
@@ -76,10 +76,11 @@ def prepare_safari(plist, destination, info_path):
     manifest = Path(destination) / 'manifest.json'
     data = json.loads(manifest.read_text())
     data.pop('key', None)
+    data['permissions'].remove('storage')
     data.pop('minimum_chrome_version', None)
     data.pop('browser_specific_settings', None)
     data['action']['default_icon'] = {'16': 'toolbar-dark-16.png', '32': 'toolbar-dark.png'}
-    data['background'] = {'scripts': ['localization-data.js', 'localization.js', 'background.js'], 'persistent': False}
+    data['background'] = {'scripts': ['localization-data.js', 'localization.js', 'pairing.js', 'background.js'], 'persistent': False}
     manifest.write_text(json.dumps(data, indent=2) + '\n')
     app = plistlib.loads(Path(plist).read_bytes())
     info = {
@@ -150,7 +151,7 @@ def verify(archive, expected_version, expected_numeric, browser='chromium', sign
         if data.get('version') != expected_numeric or (browser == 'chromium' and data.get('version_name') != expected_version):
             raise ValueError('Extension package does not match the release tag')
         if browser == 'firefox':
-            if data.get('browser_specific_settings', {}).get('gecko', {}).get('id') != 'browser@textwarden.io' or data.get('background') != {'scripts': ['localization-data.js', 'localization.js', 'background.js']}:
+            if data.get('browser_specific_settings', {}).get('gecko', {}).get('id') != 'browser@textwarden.io' or data.get('background') != {'scripts': ['localization-data.js', 'localization.js', 'pairing.js', 'background.js']}:
                 raise ValueError('Invalid Firefox package')
         elif browser == 'chromium':
             if data.get('background') != {'service_worker': 'background.js'} or not data.get('key'):

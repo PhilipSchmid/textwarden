@@ -131,6 +131,11 @@ $("settings").addEventListener("click", () => configure("settings"));
       applyLanguage(message.displayLanguage);
       globalThis.localStorage?.setItem("displayLanguage", locale.language);
     }
+    if ($("pairFeedback").dataset.waiting === "yes") {
+      $("pairFeedback").textContent = "Paired with TextWarden.";
+      $("pairFeedback").dataset.waiting = "";
+      $("pairing").open = false;
+    }
     configuration = message; connectionState = "connected"; $("error").hidden = true; render();
     const manifest = extensionAPI.runtime.getManifest();
     const version = manifest.version_name ?? manifest.version;
@@ -148,3 +153,40 @@ $("settings").addEventListener("click", () => configure("settings"));
   });
   configure("connect");
 })().catch(() => unavailable("The extension could not connect. Close and reopen this menu on a regular web page."));
+
+async function setupPairing() {
+  if (!extensionAPI.storage?.local || extensionAPI.runtime.getURL("").startsWith("safari-web-extension:")) return;
+  const panel = $("pairing");
+  const { pairedApp } = await extensionAPI.storage.local.get("pairedApp");
+  panel.hidden = false;
+  panel.open = !pairedApp;
+  $("forgetPair").hidden = !pairedApp;
+  $("pairingTitle").textContent = pairedApp ? "Paired Mac" : "Pair with this Mac";
+  $("pairForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const code = $("pairCode").value.trim();
+    try {
+      if (!/^TW1-[A-Za-z0-9+/]{87}=$/.test(code)) throw Error();
+      const raw = Uint8Array.from(atob(code.slice(4)), ch => ch.charCodeAt(0));
+      await crypto.subtle.importKey("raw", raw, { name: "ECDH", namedCurve: "P-256" }, false, []);
+      await extensionAPI.storage.local.set({ pairedApp: code.slice(4) });
+      $("pairCode").value = "";
+      $("pairFeedback").dataset.waiting = "yes";
+      $("pairFeedback").textContent = "Code saved. Connecting to TextWarden…";
+      $("forgetPair").hidden = false;
+      $("pairingTitle").textContent = "Paired Mac";
+      configure("connect");
+    } catch {
+      $("pairFeedback").textContent = "Copy the complete pairing code from TextWarden and try again.";
+      $("pairCode").focus();
+    }
+  });
+  $("forgetPair").addEventListener("click", async () => {
+    await extensionAPI.storage.local.remove("pairedApp");
+    $("pairingTitle").textContent = "Pair with this Mac";
+    $("forgetPair").hidden = true;
+    $("pairFeedback").textContent = "Pairing removed.";
+    $("pairCode").focus();
+  });
+}
+setupPairing().catch(() => fail("Could not read the pairing settings. Reopen this menu and try again."));
