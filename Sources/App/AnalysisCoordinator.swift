@@ -190,8 +190,8 @@ class AnalysisCoordinator: ObservableObject {
     /// Opt-in, text-free state publisher used by external macOS E2E drivers.
     private var e2eStateReporter: E2EStateReporter?
 
-    /// Track sentences with pending simplification requests (by range location)
-    private var pendingSimplificationRequests = Set<Int>()
+    /// Track pending simplifications by sentence start within the captured editor text.
+    private var pendingSimplificationRequests: [Int: (id: UUID, source: String, element: AXUIElement)] = [:]
 
     // MARK: - Window Tracking State (internal for cross-file extension access)
 
@@ -1045,340 +1045,12 @@ class AnalysisCoordinator: ObservableObject {
             }
         }
 
-        // Handle hover on readability underline - show style popover with simplification
-        errorOverlay.onReadabilityHover = { [weak self] sentenceResult, position, windowFrame in
-            guard let self else { return }
-
-            let sentenceLocation = sentenceResult.range.location
-            let placeholderId = "readability-\(sentenceLocation)-0"
-
-            // Skip if popover is already visible and showing this sentence (avoid flickering/duplicate requests)
-            // This includes: loading state, placeholder, or actual suggestion for this sentence
-            if suggestionPopover.isVisible {
-                if let current = suggestionPopover.currentStyleSuggestion,
-                   current.isReadabilitySuggestion,
-                   current.originalText == sentenceResult.sentence
-                {
-                    // Already showing this sentence - don't retrigger
-                    return
-                }
-            }
-
-            // Skip if a request is already pending for this sentence
-            guard !pendingSimplificationRequests.contains(sentenceLocation) else {
-                return
-            }
-
-            Logger.debug("AnalysisCoordinator: onReadabilityHover - sentence score \(sentenceResult.displayScore)", category: Logger.analysis)
-
-            // Find existing suggestion for this sentence (if already generated with valid content)
-            // Only use existing suggestion if it has non-empty suggestedText, otherwise regenerate
-            if let styleSuggestion = currentStyleSuggestions.first(where: {
-                $0.isReadabilitySuggestion && $0.originalText == sentenceResult.sentence
-            }), !styleSuggestion.suggestedText.isEmpty {
-                suggestionPopover.show(
-                    styleSuggestion: styleSuggestion,
-                    allSuggestions: currentStyleSuggestions,
-                    at: position,
-                    constrainToWindow: windowFrame
-                )
-                return
-            }
-
-            // No existing suggestion - generate on demand if AI is available
-            // Mark as pending IMMEDIATELY to prevent race conditions
-            pendingSimplificationRequests.insert(sentenceLocation)
-
-            let styleName = UserPreferences.shared.selectedWritingStyle
-            let style = WritingStyle.allCases.first { $0.displayName == styleName } ?? .default
-            let targetAudience = sentenceResult.targetAudience
-            let placeholderSuggestion = StyleSuggestionModel(
-                id: placeholderId,
-                originalStart: sentenceResult.range.location,
-                originalEnd: sentenceResult.range.location + sentenceResult.range.length,
-                originalText: sentenceResult.sentence,
-                suggestedText: "", // Empty = will show loading or info-only
-                explanation: "This sentence may be too complex for \(targetAudience.displayName) readers.",
-                confidence: 0.0,
-                style: style,
-                isReadabilitySuggestion: true,
-                readabilityScore: Int(sentenceResult.score),
-                targetAudience: targetAudience.displayName
-            )
-
-            // Check if Foundation Models is available (requires macOS 26+)
-            if #available(macOS 26.0, *) {
-                let fmEngine = FoundationModelsEngine()
-                fmEngine.checkAvailability()
-
-                if fmEngine.status.isAvailable {
-                    Logger.debug("AnalysisCoordinator: Generating on-demand simplification for complex sentence", category: Logger.analysis)
-
-                    // Show loading state
-                    suggestionPopover.isGeneratingSimplification = true
-                    suggestionPopover.show(
-                        styleSuggestion: placeholderSuggestion,
-                        allSuggestions: [placeholderSuggestion],
-                        at: position,
-                        constrainToWindow: windowFrame
-                    )
-
-                    // Generate simplification asynchronously
-                    Task { @MainActor in
-                        defer {
-                            // Always remove from pending when done
-                            self.pendingSimplificationRequests.remove(sentenceLocation)
-                        }
-
-                        do {
-                            let alternatives = try await fmEngine.simplifySentence(
-                                sentenceResult.sentence,
-                                targetAudience: targetAudience,
-                                writingStyle: style
-                            )
-
-                            // Create the real suggestion with the first alternative (must be non-empty)
-                            if let firstAlternative = alternatives.first, !firstAlternative.isEmpty {
-                                // Calculate readability score for the SIMPLIFIED text, not the original
-                                // This ensures the popover shows the improved score and re-analysis
-                                // won't incorrectly flag the simplified text as still complex
-                                let simplifiedScore = Int(ReadabilityCalculator.shared.fleschReadingEaseForSentence(firstAlternative) ?? 0)
-                                Logger.debug("AnalysisCoordinator: Simplified text score: \(simplifiedScore) (original: \(sentenceResult.score))", category: Logger.analysis)
-
-                                // Note: diff will be empty, popover will use fallback display
-                                let realSuggestion = StyleSuggestionModel(
-                                    id: placeholderId,
-                                    originalStart: sentenceResult.range.location,
-                                    originalEnd: sentenceResult.range.location + sentenceResult.range.length,
-                                    originalText: sentenceResult.sentence,
-                                    suggestedText: firstAlternative,
-                                    explanation: "Simplified for \(targetAudience.displayName) audience",
-                                    confidence: 0.85,
-                                    style: style,
-                                    isReadabilitySuggestion: true,
-                                    readabilityScore: simplifiedScore,
-                                    targetAudience: targetAudience.displayName
-                                )
-
-                                // Remove any existing suggestion for the same original text range
-                                // This ensures only one suggestion per sentence (better UX)
-                                self.currentStyleSuggestions.removeAll { existing in
-                                    existing.originalStart == realSuggestion.originalStart &&
-                                        existing.originalEnd == realSuggestion.originalEnd
-                                }
-                                self.currentStyleSuggestions.append(realSuggestion)
-
-                                // Update popover if still showing the placeholder
-                                if self.suggestionPopover.currentStyleSuggestion?.id == placeholderId {
-                                    self.suggestionPopover.isGeneratingSimplification = false
-                                    self.suggestionPopover.show(
-                                        styleSuggestion: realSuggestion,
-                                        allSuggestions: self.currentStyleSuggestions,
-                                        at: position,
-                                        constrainToWindow: windowFrame
-                                    )
-                                }
-
-                                Logger.debug("AnalysisCoordinator: On-demand simplification generated successfully", category: Logger.analysis)
-                            } else {
-                                // No alternatives generated - show info-only mode
-                                self.suggestionPopover.isGeneratingSimplification = false
-                                Logger.warning("AnalysisCoordinator: No simplification alternatives generated", category: Logger.analysis)
-                            }
-                        } catch {
-                            // Error generating - show info-only mode
-                            self.suggestionPopover.isGeneratingSimplification = false
-                            Logger.warning("AnalysisCoordinator: Failed to generate simplification - \(error.localizedDescription)", category: Logger.analysis)
-                        }
-                    }
-                } else {
-                    // AI not available (status not ready) - show info-only mode
-                    Logger.debug("AnalysisCoordinator: Foundation Models not available - showing info-only", category: Logger.analysis)
-                    pendingSimplificationRequests.remove(sentenceLocation) // No request started
-                    suggestionPopover.show(
-                        styleSuggestion: placeholderSuggestion,
-                        allSuggestions: [placeholderSuggestion],
-                        at: position,
-                        constrainToWindow: windowFrame
-                    )
-                }
-            } else {
-                // macOS < 26 - show info-only mode
-                Logger.debug("AnalysisCoordinator: macOS 26 required for AI simplification", category: Logger.analysis)
-                pendingSimplificationRequests.remove(sentenceLocation) // No request started
-                suggestionPopover.show(
-                    styleSuggestion: placeholderSuggestion,
-                    allSuggestions: [placeholderSuggestion],
-                    at: position,
-                    constrainToWindow: windowFrame
-                )
-            }
+        errorOverlay.onReadabilityHover = { [weak self] sentence, position, windowFrame in
+            self?.showReadabilitySuggestion(for: sentence, at: position, windowFrame: windowFrame, clicked: false)
         }
 
-        // Handle click on readability underline - toggle style popover
-        errorOverlay.onReadabilityClick = { [weak self] sentenceResult, position, windowFrame in
-            guard let self else { return }
-
-            Logger.debug("AnalysisCoordinator: onReadabilityClick - sentence score \(sentenceResult.displayScore)", category: Logger.analysis)
-
-            // Debounce: ignore click if popover was just hidden
-            if let lastClose = suggestionPopover.lastClickOutsideHideTime,
-               Date().timeIntervalSince(lastClose) < 0.3
-            {
-                return
-            }
-
-            let styleName = UserPreferences.shared.selectedWritingStyle
-            let style = WritingStyle.allCases.first { $0.displayName == styleName } ?? .default
-            let targetAudience = sentenceResult.targetAudience
-            let sentenceLocation = sentenceResult.range.location
-            let placeholderId = "readability-\(sentenceLocation)-0"
-
-            // Find existing suggestion for this sentence
-            if let existingSuggestion = currentStyleSuggestions.first(where: {
-                $0.isReadabilitySuggestion && $0.originalText == sentenceResult.sentence
-            }) {
-                // Toggle behavior - hide if showing same suggestion
-                if suggestionPopover.isVisible,
-                   suggestionPopover.currentStyleSuggestion?.id == existingSuggestion.id
-                {
-                    suggestionPopover.hide()
-                } else {
-                    suggestionPopover.show(
-                        styleSuggestion: existingSuggestion,
-                        allSuggestions: currentStyleSuggestions,
-                        at: position,
-                        constrainToWindow: windowFrame
-                    )
-                }
-                return
-            }
-
-            // No existing suggestion - generate on demand if AI available
-            let placeholderSuggestion = StyleSuggestionModel(
-                id: placeholderId,
-                originalStart: sentenceResult.range.location,
-                originalEnd: sentenceResult.range.location + sentenceResult.range.length,
-                originalText: sentenceResult.sentence,
-                suggestedText: "",
-                explanation: "This sentence may be too complex for \(targetAudience.displayName) readers.",
-                confidence: 0.0,
-                style: style,
-                isReadabilitySuggestion: true,
-                readabilityScore: Int(sentenceResult.score),
-                targetAudience: targetAudience.displayName
-            )
-
-            // Toggle if already showing this placeholder or loading
-            if suggestionPopover.isVisible,
-               let current = suggestionPopover.currentStyleSuggestion,
-               current.isReadabilitySuggestion,
-               current.originalText == sentenceResult.sentence
-            {
-                suggestionPopover.hide()
-                return
-            }
-
-            // Skip if already pending (from hover)
-            guard !pendingSimplificationRequests.contains(sentenceLocation) else {
-                return
-            }
-
-            // Mark as pending
-            pendingSimplificationRequests.insert(sentenceLocation)
-
-            // Generate on demand if AI available (requires macOS 26+)
-            if #available(macOS 26.0, *) {
-                let fmEngine = FoundationModelsEngine()
-                fmEngine.checkAvailability()
-
-                if fmEngine.status.isAvailable {
-                    Logger.debug("AnalysisCoordinator: Generating on-demand simplification (click)", category: Logger.analysis)
-
-                    suggestionPopover.isGeneratingSimplification = true
-                    suggestionPopover.show(
-                        styleSuggestion: placeholderSuggestion,
-                        allSuggestions: [placeholderSuggestion],
-                        at: position,
-                        constrainToWindow: windowFrame
-                    )
-
-                    Task { @MainActor in
-                        defer {
-                            self.pendingSimplificationRequests.remove(sentenceLocation)
-                        }
-
-                        do {
-                            let alternatives = try await fmEngine.simplifySentence(
-                                sentenceResult.sentence,
-                                targetAudience: targetAudience,
-                                writingStyle: style
-                            )
-
-                            if let firstAlternative = alternatives.first, !firstAlternative.isEmpty {
-                                // Calculate readability score for the SIMPLIFIED text, not the original
-                                let simplifiedScore = Int(ReadabilityCalculator.shared.fleschReadingEaseForSentence(firstAlternative) ?? 0)
-                                Logger.debug("AnalysisCoordinator: Simplified text score: \(simplifiedScore) (original: \(sentenceResult.score))", category: Logger.analysis)
-
-                                let realSuggestion = StyleSuggestionModel(
-                                    id: placeholderId,
-                                    originalStart: sentenceResult.range.location,
-                                    originalEnd: sentenceResult.range.location + sentenceResult.range.length,
-                                    originalText: sentenceResult.sentence,
-                                    suggestedText: firstAlternative,
-                                    explanation: "Simplified for \(targetAudience.displayName) audience",
-                                    confidence: 0.85,
-                                    style: style,
-                                    isReadabilitySuggestion: true,
-                                    readabilityScore: simplifiedScore,
-                                    targetAudience: targetAudience.displayName
-                                )
-
-                                // Remove any existing suggestion for the same original text range
-                                // This ensures only one suggestion per sentence (better UX)
-                                self.currentStyleSuggestions.removeAll { existing in
-                                    existing.originalStart == realSuggestion.originalStart &&
-                                        existing.originalEnd == realSuggestion.originalEnd
-                                }
-                                self.currentStyleSuggestions.append(realSuggestion)
-
-                                if self.suggestionPopover.currentStyleSuggestion?.id == placeholderId {
-                                    self.suggestionPopover.isGeneratingSimplification = false
-                                    self.suggestionPopover.show(
-                                        styleSuggestion: realSuggestion,
-                                        allSuggestions: self.currentStyleSuggestions,
-                                        at: position,
-                                        constrainToWindow: windowFrame
-                                    )
-                                }
-                            } else {
-                                self.suggestionPopover.isGeneratingSimplification = false
-                            }
-                        } catch {
-                            self.suggestionPopover.isGeneratingSimplification = false
-                            Logger.warning("AnalysisCoordinator: Click simplification failed - \(error.localizedDescription)", category: Logger.analysis)
-                        }
-                    }
-                } else {
-                    // AI not available - show info-only
-                    pendingSimplificationRequests.remove(sentenceLocation)
-                    suggestionPopover.show(
-                        styleSuggestion: placeholderSuggestion,
-                        allSuggestions: [placeholderSuggestion],
-                        at: position,
-                        constrainToWindow: windowFrame
-                    )
-                }
-            } else {
-                // macOS < 26 - show info-only
-                pendingSimplificationRequests.remove(sentenceLocation)
-                suggestionPopover.show(
-                    styleSuggestion: placeholderSuggestion,
-                    allSuggestions: [placeholderSuggestion],
-                    at: position,
-                    constrainToWindow: windowFrame
-                )
-            }
+        errorOverlay.onReadabilityClick = { [weak self] sentence, position, windowFrame in
+            self?.showReadabilitySuggestion(for: sentence, at: position, windowFrame: windowFrame, clicked: true)
         }
 
         // Re-show underlines when frame stabilizes after resize
@@ -1402,6 +1074,120 @@ class AnalysisCoordinator: ObservableObject {
 
         errorOverlay.onNativePopoverDismissed = { [weak self] in
             self?.overlayStateMachine.handle(.nativePopoverDismissed)
+        }
+    }
+
+    private func showReadabilitySuggestion(for sentence: SentenceReadabilityResult, at position: CGPoint, windowFrame: CGRect?, clicked: Bool) {
+        let popover = suggestionPopover
+        if clicked, let lastClose = popover.lastClickOutsideHideTime, Date().timeIntervalSince(lastClose) < 0.3 {
+            return
+        }
+
+        guard let segment = currentSegment, let element = textMonitor.monitoredElement else { return }
+        let start = sentence.range.location
+        let end = start + sentence.range.length
+        guard let lower = segment.content.index(segment.content.startIndex, offsetBy: start, limitedBy: segment.content.endIndex),
+              let upper = segment.content.index(lower, offsetBy: sentence.range.length, limitedBy: segment.content.endIndex),
+              segment.content[lower ..< upper] == sentence.sentence
+        else { return }
+
+        func matchesSentence(_ suggestion: StyleSuggestionModel) -> Bool {
+            suggestion.isReadabilitySuggestion && suggestion.originalStart == start && suggestion.originalEnd == end &&
+                suggestion.originalText == sentence.sentence
+        }
+
+        if popover.isVisible, let current = popover.currentStyleSuggestion, matchesSentence(current) {
+            if clicked {
+                popover.hide()
+            } else {
+                popover.cancelHide()
+            }
+            return
+        }
+
+        if let existing = currentStyleSuggestions.first(where: { matchesSentence($0) && !$0.suggestedText.isEmpty }) {
+            popover.show(styleSuggestion: existing, allSuggestions: currentStyleSuggestions, at: position, constrainToWindow: windowFrame)
+            return
+        }
+
+        let styleName = userPreferences.selectedWritingStyle
+        let style = WritingStyle.allCases.first { $0.displayName == styleName } ?? .default
+        let audience = sentence.targetAudience
+        let pending = pendingSimplificationRequests[start]
+        let existingRequest = pending.flatMap { request in
+            request.source.utf8.elementsEqual(segment.content.utf8) && CFEqual(request.element, element) ? request.id : nil
+        }
+        let requestID = existingRequest ?? UUID()
+        let placeholder = StyleSuggestionModel(
+            id: requestID.uuidString,
+            originalStart: start,
+            originalEnd: end,
+            originalText: sentence.sentence,
+            suggestedText: "",
+            explanation: "This sentence may be too complex for \(audience.displayName) readers.",
+            confidence: 0,
+            style: style,
+            isReadabilitySuggestion: true,
+            readabilityScore: Int(sentence.score),
+            targetAudience: audience.displayName
+        )
+
+        if existingRequest != nil {
+            popover.show(styleSuggestion: placeholder, allSuggestions: [placeholder], at: position, constrainToWindow: windowFrame, simplificationSource: segment.content)
+            return
+        }
+
+        guard #available(macOS 26.0, *) else {
+            popover.show(styleSuggestion: placeholder, allSuggestions: [placeholder], at: position, constrainToWindow: windowFrame)
+            return
+        }
+        let engine = FoundationModelsEngine()
+        engine.checkAvailability()
+        guard engine.status.isAvailable else {
+            popover.show(styleSuggestion: placeholder, allSuggestions: [placeholder], at: position, constrainToWindow: windowFrame)
+            return
+        }
+
+        pendingSimplificationRequests[start] = (requestID, segment.content, element)
+        popover.show(styleSuggestion: placeholder, allSuggestions: [placeholder], at: position, constrainToWindow: windowFrame, simplificationSource: segment.content)
+        Task { @MainActor in
+            var result: StyleSuggestionModel?
+            defer {
+                if pendingSimplificationRequests[start]?.id == requestID {
+                    pendingSimplificationRequests.removeValue(forKey: start)
+                }
+                popover.finishSimplification(id: placeholder.id, suggestion: result, allSuggestions: currentStyleSuggestions)
+            }
+
+            do {
+                let alternatives = try await engine.simplifySentence(sentence.sentence, targetAudience: audience, writingStyle: style)
+                guard let alternative = alternatives.first, !alternative.isEmpty,
+                      pendingSimplificationRequests[start]?.id == requestID,
+                      let currentText = currentSegment?.content, currentText.utf8.elementsEqual(segment.content.utf8),
+                      monitoredContext == segment.context,
+                      let currentElement = textMonitor.monitoredElement, CFEqual(currentElement, element),
+                      userPreferences.readabilityEnabled, userPreferences.effectivePauseScope(for: segment.context.bundleIdentifier) == nil
+                else { return }
+
+                let suggestion = StyleSuggestionModel(
+                    id: "readability-\(start)-0",
+                    originalStart: start,
+                    originalEnd: end,
+                    originalText: sentence.sentence,
+                    suggestedText: alternative,
+                    explanation: "Simplified for \(audience.displayName) audience",
+                    confidence: 0.85,
+                    style: style,
+                    isReadabilitySuggestion: true,
+                    readabilityScore: Int(ReadabilityCalculator.shared.fleschReadingEaseForSentence(alternative) ?? 0),
+                    targetAudience: audience.displayName
+                )
+                currentStyleSuggestions.removeAll { $0.originalStart == start && $0.originalEnd == end }
+                currentStyleSuggestions.append(suggestion)
+                result = suggestion
+            } catch {
+                Logger.warning("AnalysisCoordinator: On-demand simplification failed - \(error.localizedDescription)", category: Logger.analysis)
+            }
         }
     }
 
@@ -2760,7 +2546,7 @@ class AnalysisCoordinator: ObservableObject {
 
         // Sync the popover's error and style suggestion lists with the canonical lists
         // This ensures the popover shows the correct counts after re-analysis
-        suggestionPopover.syncErrors(filteredErrors, styleSuggestions: currentStyleSuggestions)
+        suggestionPopover.syncErrors(filteredErrors, styleSuggestions: currentStyleSuggestions, sourceText: sourceText)
     }
 
     /// Timer for Electron layout stabilization delay

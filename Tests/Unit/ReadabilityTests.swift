@@ -16,6 +16,65 @@ final class ReadabilityTests: XCTestCase {
         calculator = ReadabilityCalculator.shared
     }
 
+    func testSegmentedUnderlineAnchorsToTheHoveredBookend() {
+        let sentence = "This sentence spans two lines."
+        let result = SentenceReadabilityResult(
+            sentence: sentence,
+            range: NSRange(location: 0, length: sentence.count),
+            score: 35,
+            wordCount: 5,
+            isComplex: true,
+            targetAudience: .general
+        )
+        let first = CGRect(x: 10, y: 10, width: 35, height: 12)
+        let last = CGRect(x: 25, y: 30, width: 40, height: 12)
+        let underline = ReadabilityUnderline(
+            bounds: first.union(last), firstSegmentBounds: [first], lastSegmentBounds: [last], sentenceResult: result
+        )
+
+        XCTAssertEqual(underline.visibleBounds(at: CGPoint(x: 25, y: 15)), first)
+        XCTAssertEqual(underline.visibleBounds(at: CGPoint(x: 45, y: 36)), last)
+        XCTAssertNil(underline.visibleBounds(at: CGPoint(x: 55, y: 15)))
+    }
+
+    @MainActor
+    func testLateSimplificationLeavesNewerPopupLoading() throws {
+        try requireDesktopWindows()
+        let popover = SuggestionPopover()
+        defer { popover.hide() }
+
+        let source = "First sentence. Second sentence."
+        func suggestion(_ id: String, _ original: String, at start: Int, replacement: String = "") -> StyleSuggestionModel {
+            StyleSuggestionModel(
+                id: id, originalStart: start, originalEnd: start + original.count,
+                originalText: original, suggestedText: replacement, explanation: "Simplify",
+                isReadabilitySuggestion: true
+            )
+        }
+
+        let first = suggestion("first", "First sentence.", at: 0)
+        let second = suggestion("second", "Second sentence.", at: 16)
+        let frame = try XCTUnwrap(NSScreen.main).visibleFrame
+        let position = CGPoint(x: frame.midX, y: frame.midY)
+        for placeholder in [first, second] {
+            popover.show(styleSuggestion: placeholder, allSuggestions: [placeholder], at: position, simplificationSource: source)
+            XCTAssertTrue(popover.isVisible)
+            XCTAssertTrue(popover.isGeneratingSimplification)
+        }
+
+        let late = suggestion("result-1", first.originalText, at: first.originalStart, replacement: "First.")
+        popover.finishSimplification(id: first.id, suggestion: late, allSuggestions: [late])
+        XCTAssertTrue(popover.isVisible)
+        XCTAssertTrue(popover.isGeneratingSimplification)
+        XCTAssertEqual(popover.currentStyleSuggestion?.id, second.id)
+        XCTAssertEqual(popover.allStyleSuggestions.map(\.id), [second.id])
+
+        let ready = suggestion("result-2", second.originalText, at: second.originalStart, replacement: "Second.")
+        popover.finishSimplification(id: second.id, suggestion: ready, allSuggestions: [late, ready])
+        XCTAssertFalse(popover.isGeneratingSimplification)
+        XCTAssertEqual(popover.currentStyleSuggestion?.suggestedText, "Second.")
+    }
+
     // MARK: - Syllable Counting Tests
 
     func testSyllableCount_SingleSyllable() {
