@@ -446,13 +446,15 @@ enum Logger {
     }
 
     /// Log debug information
-    static func debug(_ message: String, category: OSLog = general) {
-        log(.debug, message, category: category)
+    static func debug(_ message: @autoclosure () -> String, category: OSLog = general) {
+        guard LogLevel.debug >= minimumLogLevel else { return }
+        log(.debug, message(), category: category)
     }
 
     /// Log trace information (highest verbosity, for high-frequency events)
-    static func trace(_ message: String, category: OSLog = general) {
-        log(.trace, message, category: category)
+    static func trace(_ message: @autoclosure () -> String, category: OSLog = general) {
+        guard LogLevel.trace >= minimumLogLevel else { return }
+        log(.trace, message(), category: category)
     }
 
     /// Log errors
