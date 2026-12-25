@@ -213,6 +213,21 @@ final class ReplacementTextMatcherTests: XCTestCase {
         XCTAssertEqual(store.sourceText(for: overlappingError, among: remainingErrors), original)
     }
 
+    @MainActor
+    func testCorrectionKeepsRepeatedFindingsAtOtherRanges() {
+        let errors = [spellingError(start: 0, end: 5), spellingError(start: 10, end: 15), spellingError(start: 20, end: 25)]
+        XCTAssertEqual(AnalysisCoordinator.replacementErrorIndices(in: errors, matching: errors[1]), [1])
+    }
+
+    @MainActor
+    func testShiftedCorrectionOnlyMatchesAnUnambiguousFinding() {
+        let shifted = spellingError(start: 1, end: 6)
+        let first = spellingError(start: 0, end: 5)
+        let second = spellingError(start: 10, end: 15)
+        XCTAssertEqual(AnalysisCoordinator.replacementErrorIndices(in: [first], matching: shifted), [0])
+        XCTAssertTrue(AnalysisCoordinator.replacementErrorIndices(in: [first, second], matching: shifted).isEmpty)
+    }
+
     private func capitalizationError(
         start: Int,
         end: Int,

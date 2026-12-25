@@ -29,6 +29,18 @@ enum SelectionResult {
 // MARK: - Text Replacement
 
 extension AnalysisCoordinator {
+    static func replacementErrorIndices(in errors: [GrammarErrorModel], matching target: GrammarErrorModel) -> [Int] {
+        let exact = errors.indices.filter { errors[$0].start == target.start && errors[$0].end == target.end }
+        if !exact.isEmpty { return exact }
+
+        let candidates = errors.indices.filter { index in
+            let error = errors[index]
+            return error.message == target.message && error.lintId == target.lintId
+                && error.category == target.category && error.end - error.start == target.end - target.start
+        }
+        return candidates.count == 1 ? candidates : []
+    }
+
     /// Remove error from tracking and update UI immediately
     /// Called after successfully applying a suggestion to remove underlines
     /// Also adjusts positions of remaining errors to account for text length change
@@ -39,45 +51,19 @@ extension AnalysisCoordinator {
     func removeErrorAndUpdateUI(_ error: GrammarErrorModel, suggestion: String, lengthDelta: Int = 0) {
         Logger.debug("removeErrorAndUpdateUI: Removing error at \(error.start)-\(error.end), lengthDelta: \(lengthDelta)", category: Logger.analysis)
 
-        // Capture the canonical source before removing the error. Mail can deliver its AX value
-        // change while keyboard replacement is still completing, so currentSegment may already
-        // contain the corrected text by the time this method runs.
-        let analyzedSourceText = currentErrors.lazy.compactMap { trackedError -> String? in
-            let isExactPositionMatch = trackedError.start == error.start && trackedError.end == error.end
-            let isContentMatch = trackedError.message == error.message
-                && trackedError.lintId == error.lintId
-                && trackedError.category == error.category
-                && (trackedError.end - trackedError.start) == (error.end - error.start)
-            guard isExactPositionMatch || isContentMatch else { return nil }
-            return self.currentErrorSourceStore.sourceText(for: trackedError, among: self.currentErrors)
-        }.first
-
-        // Remove the error from currentErrors
-        // Primary match on position, fallback on message+lintId+category for exact same error
-        let beforeCount = currentErrors.count
-        currentErrors.removeAll { err in
-            // Exact position match
-            if err.start == error.start, err.end == error.end {
-                Logger.debug("removeErrorAndUpdateUI: MATCH by position \(err.start)-\(err.end)", category: Logger.analysis)
-                return true
-            }
-            // Exact content match (same error type at same position range length)
-            // This handles cases where the error was identified by content rather than position
-            if err.message == error.message,
-               err.lintId == error.lintId,
-               err.category == error.category,
-               (err.end - err.start) == (error.end - error.start)
-            {
-                Logger.debug("removeErrorAndUpdateUI: MATCH by content (err at \(err.start)-\(err.end), target at \(error.start)-\(error.end))", category: Logger.analysis)
-                return true
-            }
-            return false
+        // Prefer the corrected range; a shifted range can be reconciled only when
+        // the error metadata identifies one tracked occurrence unambiguously.
+        let matchingIndices = Self.replacementErrorIndices(in: currentErrors, matching: error)
+        let analyzedSourceText = matchingIndices.first.flatMap {
+            currentErrorSourceStore.sourceText(for: currentErrors[$0], among: currentErrors)
         }
-        let removedCount = beforeCount - currentErrors.count
-        if removedCount == 0 {
-            Logger.warning("removeErrorAndUpdateUI: No match at \(error.start)-\(error.end) (lintId: \(error.lintId), category: \(error.category))", category: Logger.analysis)
+        for index in matchingIndices.reversed() {
+            currentErrors.remove(at: index)
+        }
+        if matchingIndices.isEmpty {
+            Logger.warning("removeErrorAndUpdateUI: No unambiguous match at \(error.start)-\(error.end) (lintId: \(error.lintId), category: \(error.category))", category: Logger.analysis)
         } else {
-            Logger.debug("removeErrorAndUpdateUI: Removed \(removedCount) error(s), \(currentErrors.count) remaining", category: Logger.analysis)
+            Logger.debug("removeErrorAndUpdateUI: Removed \(matchingIndices.count) error(s), \(currentErrors.count) remaining", category: Logger.analysis)
         }
 
         // Update currentSegment with the new text content
