@@ -171,6 +171,7 @@ class AnalysisCoordinator: ObservableObject {
 
     /// Analysis queue for background processing
     let analysisQueue = DispatchQueue(label: "com.textwarden.analysis", qos: .userInitiated)
+    var pendingHarperAnalysis: DispatchWorkItem?
 
     /// Cancellables for Combine subscriptions
     let remoteReview = WritingBackgroundReview()
@@ -2576,7 +2577,7 @@ class AnalysisCoordinator: ObservableObject {
         return true
     }
 
-    // Note: Grammar analysis methods (analyzeText, analyzeFullText, analyzeChangedPortion, etc.)
+    // Note: Grammar analysis methods (analyzeText, analyzeFullText, etc.)
     // are implemented in AnalysisCoordinator+GrammarAnalysis.swift
 
     /// Deduplicate consecutive identical errors at the same position
@@ -2622,7 +2623,9 @@ class AnalysisCoordinator: ObservableObject {
 
     /// Apply filters based on user preferences - internal for extension access
     /// - Parameter isFromReplacementUI: If true, this call is from `removeErrorAndUpdateUI` and should not be skipped during replacement mode
-    func applyFilters(to errors: [GrammarErrorModel], sourceText: String, element: AXUIElement?, isFromReplacementUI: Bool = false, recordSuccessfulCheck: Bool = true) {
+    func applyFilters(to errors: [GrammarErrorModel], sourceText: String, element: AXUIElement?, isFromReplacementUI: Bool = false, recordSuccessfulCheck: Bool = true,
+                      indices: [Int: String.Index]? = nil, listMarkers: [ExclusionRange]? = nil)
+    {
         // Performance profiling for error filtering
         let (profilingState, profilingStartTime) = PerformanceProfiler.shared.beginInterval(.errorFiltering, context: "errors:\(errors.count)")
         defer { PerformanceProfiler.shared.endInterval(.errorFiltering, state: profilingState, startTime: profilingStartTime) }
@@ -2643,7 +2646,8 @@ class AnalysisCoordinator: ObservableObject {
             errors: errors,
             sourceText: sourceText,
             config: filterConfig,
-            customVocabulary: customVocabulary
+            customVocabulary: customVocabulary,
+            indices: indices
         )
 
         Logger.debug("  After standard filters: \(filteredErrors.count) errors", category: Logger.analysis)
@@ -2680,7 +2684,7 @@ class AnalysisCoordinator: ObservableObject {
         }
 
         // Filter out general exclusions (list markers) for all apps
-        let listMarkerExclusions = TextPreprocessor.excludeListMarkers(from: sourceText)
+        let listMarkerExclusions = filteredErrors.isEmpty ? [] : (listMarkers ?? TextPreprocessor.excludeListMarkers(from: sourceText))
         if !listMarkerExclusions.isEmpty {
             let beforeCount = filteredErrors.count
             filteredErrors = filteredErrors.filter { error in

@@ -54,7 +54,8 @@ enum GrammarErrorFilter {
         errors: [GrammarErrorModel],
         sourceText: String,
         config: GrammarFilterConfig,
-        customVocabulary: CustomVocabularyProviding
+        customVocabulary: CustomVocabularyProviding,
+        indices: [Int: String.Index]? = nil
     ) -> [GrammarErrorModel] {
         var filteredErrors = errors
 
@@ -79,7 +80,8 @@ enum GrammarErrorFilter {
         // 5. Filter by custom vocabulary and macOS system dictionary
         // Note: error.start/end are Unicode scalar indices from Harper
         guard !filteredErrors.isEmpty else { return [] }
-        let indices = TextIndexConverter.stringIndicesByScalarOffset(in: sourceText)
+        let indices = indices ?? TextIndexConverter.stringIndicesByScalarOffset(in: sourceText)
+        var dictionaryMatches: [String: Bool] = [:]
         filteredErrors = filteredErrors.filter { error in
             guard let errorText = extractErrorText(error: error, sourceText: sourceText, indices: indices) else {
                 return true // Keep error if indices are invalid
@@ -90,17 +92,11 @@ enum GrammarErrorFilter {
 
             if error.category == "Spelling", config.customDictionary.contains(errorText.lowercased()) { return false }
 
-            // Check custom vocabulary
-            if customVocabulary.containsAnyWord(in: errorText) {
-                return false
-            }
-
-            // Check macOS system dictionary if enabled
-            if config.useMacOSDictionary, MacOSDictionary.shared.containsAnyWord(in: errorText) {
-                return false
-            }
-
-            return true
+            if let matched = dictionaryMatches[errorText] { return !matched }
+            let matched = customVocabulary.containsAnyWord(in: errorText) ||
+                (config.useMacOSDictionary && MacOSDictionary.shared.containsAnyWord(in: errorText))
+            dictionaryMatches[errorText] = matched
+            return !matched
         }
 
         // 6. Filter by globally ignored error texts

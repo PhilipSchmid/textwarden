@@ -5,8 +5,10 @@ import XCTest
 final class GrammarErrorFilterTests: XCTestCase {
     private final class Vocabulary: CustomVocabularyProviding {
         var words: Set<String> = []
+        var lookups: [String] = []
         func containsAnyWord(in text: String) -> Bool {
-            words.contains(text)
+            lookups.append(text)
+            return words.contains(text)
         }
 
         func addWord(_ word: String) throws {
@@ -20,6 +22,25 @@ final class GrammarErrorFilterTests: XCTestCase {
 
     private func error(_ start: Int, _ end: Int, lint: String = "Spelling") -> GrammarErrorModel {
         GrammarErrorModel(start: start, end: end, message: lint, severity: .warning, category: "Spelling", lintId: lint)
+    }
+
+    func testRepeatedWordsReuseDictionaryLookupWithUnicodeOffsets() {
+        let text = "👩🏽‍💻 Writely mistke Writely mistke"
+        let words = ["Writely", "mistke", "Writely", "mistke"]
+        var offset = "👩🏽‍💻 ".unicodeScalars.count
+        let findings = words.map { word in
+            let start = offset
+            offset += word.unicodeScalars.count + 1
+            return error(start, start + word.unicodeScalars.count)
+        }
+        let vocabulary = Vocabulary()
+        vocabulary.words = ["Writely"]
+        let config = GrammarFilterConfig(enabledCategories: ["Spelling"], ignoredRules: [], ignoredErrorTexts: [], useMacOSDictionary: false)
+        let indices = TextIndexConverter.stringIndicesByScalarOffset(in: text)
+        let visible = GrammarErrorFilter.filter(errors: findings, sourceText: text, config: config,
+                                                customVocabulary: vocabulary, indices: indices)
+        XCTAssertEqual(visible.map(\.start), [findings[1].start, findings[3].start])
+        XCTAssertEqual(vocabulary.lookups, ["Writely", "mistke"])
     }
 
     func testLanguageToolAcceptedSpellingKeepsContextualFindings() {
