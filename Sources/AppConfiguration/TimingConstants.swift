@@ -12,8 +12,8 @@ import Foundation
 enum TimingConstants {
     // MARK: - Debounce Intervals
 
-    /// Default debounce interval for text change detection (50ms for snappy UX)
-    static let defaultDebounce: TimeInterval = 0.05
+    /// Default debounce interval for text change detection (200ms)
+    static let defaultDebounce: TimeInterval = 0.2
 
     /// Debounce interval for Chromium/Electron apps (1s due to AX quirks)
     static let chromiumDebounce: TimeInterval = 1.0
