@@ -149,7 +149,7 @@ extension AnalysisCoordinator {
                 currentText = await AXAsyncBridge.extractTextValue(from: element, bundleID: bundleID)
             }
 
-            if currentText == lastAnalyzedText, !currentErrors.isEmpty, !overlaysHiddenDueToScroll,
+            if currentText == (currentSegment?.content ?? lastAnalyzedText), !currentErrors.isEmpty, !overlaysHiddenDueToScroll,
                let composer = contentParserFactory.parser(for: bundleID) as? TextRunComposerParser,
                let anchor = composer.scrollAnchor, CFEqual(anchor.editor, element),
                let bounds = await AXAsyncBridge.boundsForRange(anchor.range, in: anchor.run, bundleID: bundleID),
@@ -188,7 +188,8 @@ extension AnalysisCoordinator {
         }
 
         // Check if text has changed from what we analyzed
-        let analyzedText = lastAnalyzedText
+        // A newer source may already be under analysis while the last result is still displayed.
+        let analyzedText = currentSegment?.content ?? lastAnalyzedText
 
         // Text matches - no action needed (skip logging for this common case)
         if currentText == analyzedText {
