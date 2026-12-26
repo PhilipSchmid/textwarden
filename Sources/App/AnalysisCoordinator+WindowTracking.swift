@@ -94,6 +94,8 @@ extension AnalysisCoordinator {
         // Only validate if we have active errors or indicators showing
         guard !currentErrors.isEmpty || floatingIndicator.isVisible else { return }
 
+        guard !overlaysHiddenDueToScroll else { return }
+
         // Need the monitored element to extract text
         guard let element = textMonitor.monitoredElement else {
             Logger.trace("Text validation: No monitored element", category: Logger.analysis)
@@ -149,7 +151,7 @@ extension AnalysisCoordinator {
                 currentText = await AXAsyncBridge.extractTextValue(from: element, bundleID: bundleID)
             }
 
-            if currentText == lastAnalyzedText, !currentErrors.isEmpty, !overlaysHiddenDueToScroll,
+            if currentText == (currentSegment?.content ?? lastAnalyzedText), !currentErrors.isEmpty, !overlaysHiddenDueToScroll,
                let composer = contentParserFactory.parser(for: bundleID) as? TextRunComposerParser,
                let anchor = composer.scrollAnchor, CFEqual(anchor.editor, element),
                let bounds = await AXAsyncBridge.boundsForRange(anchor.range, in: anchor.run, bundleID: bundleID),
@@ -188,7 +190,7 @@ extension AnalysisCoordinator {
         }
 
         // Check if text has changed from what we analyzed
-        let analyzedText = lastAnalyzedText
+        let analyzedText = currentSegment?.content ?? lastAnalyzedText
 
         // Text matches - no action needed (skip logging for this common case)
         if currentText == analyzedText {
@@ -700,10 +702,6 @@ extension AnalysisCoordinator {
 
     /// Handle scroll started - hide underlines only (keep indicator visible)
     func handleScrollStarted() {
-        // Cancel any pending restore first
-        scrollDebounceTimer?.invalidate()
-        scrollDebounceTimer = nil
-
         // Don't hide popover if we just applied a replacement - the async browser/Catalyst
         // replacement may trigger scroll events that would interfere with showing the next error
         // Use 1.5s grace period to match handleTextChange (replacement + delayed AX notifications)
@@ -745,9 +743,13 @@ extension AnalysisCoordinator {
         let restoreDelay = appBehavior.scrollBehavior.reshowDelay
 
         // Start/restart debounce timer for restore (will fire when scrolling stops)
-        scrollDebounceTimer = Timer.scheduledTimer(withTimeInterval: restoreDelay, repeats: false) { [weak self] _ in
+        scrollDebounceTimer?.invalidate()
+        scrollDebounceTimer = Timer.scheduledTimer(withTimeInterval: restoreDelay, repeats: false) { [weak self] timer in
+            let identity = ObjectIdentifier(timer)
             Task { @MainActor [weak self] in
-                self?.restoreUnderlinesAfterScroll()
+                guard let self, scrollDebounceTimer.map(ObjectIdentifier.init) == identity else { return }
+                scrollDebounceTimer = nil
+                restoreUnderlinesAfterScroll()
             }
         }
     }
@@ -757,10 +759,9 @@ extension AnalysisCoordinator {
         guard overlaysHiddenDueToScroll else { return }
 
         Logger.debug("Scroll monitoring: Scroll stopped - restoring underlines", category: Logger.analysis)
-        overlaysHiddenDueToScroll = false
-
-        // Notify state machine of scroll end
+        // The state machine records the event. Geometry is restored below after checking the editor.
         overlayStateMachine.handle(.scrollEnded)
+        overlaysHiddenDueToScroll = false
 
         guard let element = textMonitor.monitoredElement,
               let context = textMonitor.currentContext
@@ -769,11 +770,17 @@ extension AnalysisCoordinator {
         let behavior = AppBehaviorRegistry.shared.behavior(for: context.bundleIdentifier)
         if behavior.knownQuirks.contains(.exposesViewportText) {
             textMonitor.extractText(from: element)
+            return
         }
 
         // Re-show underlines using cached errors (positions will be recalculated)
-        if !currentErrors.isEmpty {
-            let underlinesRestored = errorOverlay.update(errors: currentErrors, element: element, context: context)
+        if let firstError = currentErrors.first, !overlaysHiddenDueToMovement, !overlaysHiddenDueToWindowOffScreen,
+           !isCurrentAppInSafeTrial(),
+           let sourceText = currentSegment?.content,
+           let analyzedText = currentErrorSourceStore.sourceText(for: firstError, among: currentErrors),
+           sourceText.utf8.elementsEqual(analyzedText.utf8)
+        {
+            let underlinesRestored = errorOverlay.update(errors: currentErrors, element: element, context: context, sourceText: sourceText)
             Logger.debug("Scroll monitoring: Restored \(underlinesRestored) underlines from \(currentErrors.count) cached errors", category: Logger.analysis)
         }
     }

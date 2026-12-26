@@ -28,6 +28,21 @@ final class UnderlineStateManagerTests: XCTestCase {
         super.tearDown()
     }
 
+    func testVisibleGrammarLimitUsesUTF16AndFallsBackWithoutViewport() {
+        let errors = [(0, 1), (2, 3), (3, 4)].map { start, end in
+            GrammarErrorModel(start: start, end: end, message: "", severity: .warning, category: "Grammar", lintId: "test")
+        }
+        let text = "x😀abc"
+        let selected = VisibleGrammarErrors.select(errors, text: text, scalarPrefix: 1,
+                                                   visibleRange: NSRange(location: 1, length: 2), limit: 1)
+        XCTAssertEqual(selected?.count, 1)
+        XCTAssertEqual(selected?.first?.start, 0)
+        XCTAssertNil(VisibleGrammarErrors.select(errors, text: text, scalarPrefix: 1,
+                                                 visibleRange: NSRange(location: 1, length: 5), limit: 1))
+        XCTAssertNil(VisibleGrammarErrors.select(errors, text: text, scalarPrefix: 1, visibleRange: nil, limit: 1))
+        XCTAssertEqual(VisibleGrammarErrors.select(errors, text: text, scalarPrefix: 1, visibleRange: nil, limit: 3)?.count, 3)
+    }
+
     // MARK: - Initial State Tests
 
     func testInitialStateIsEmpty() {

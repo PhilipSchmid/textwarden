@@ -56,7 +56,7 @@ of queued extraction.
    foreground; discard captures with focus changes or unfinished analysis.
 4. Verify the indicator, underlines, corrections, scrolling, and window movement.
    Low CPU while the AX watchdog suppresses UI is not a successful result.
-   The existing default hides underlines above ten errors.
+   The default hides underlines above ten visible errors, or above ten total errors when the host does not expose a usable visible range.
 5. Compare Instruments off/on/off to account for recording overhead. Keep optional
    E2E reporting consistent between runs; use a normal launch for production checks.
 
@@ -102,7 +102,7 @@ python3 -B Scripts/cpu-check.py capture short --pid 12345 \
 
 Repeat for `medium` and `switches`, for both baseline and candidate directories.
 The full suite adds `large-clean` (~49k characters, no errors) and `large-errors`
-(~55k, 2,600 errors). Above ten errors, the default intentionally hides underlines;
+(~55k, 2,600 errors). With more than ten visible errors (or total errors when the host has no usable visible range), the default intentionally hides underlines;
 the indicator must still work. `--settings` is your identifier for the unchanged
 preferences/display setup, **not** an automatic settings check. `--ui-verified`
 attests the exact fixture and functional UI; do not use it without checking.

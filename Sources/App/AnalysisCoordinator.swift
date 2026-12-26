@@ -813,12 +813,13 @@ class AnalysisCoordinator: ObservableObject {
         scrollWheelMonitor = NSEvent.addGlobalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
             guard let self else { return }
 
-            // Only process if we're actively monitoring and have errors displayed
-            guard textMonitor.monitoredElement != nil, !currentErrors.isEmpty else { return }
+            guard textMonitor.monitoredElement != nil,
+                  let monitoredBundleID = textMonitor.currentContext?.bundleIdentifier else { return }
+            let exposesViewportText = AppBehaviorRegistry.shared.behavior(for: monitoredBundleID).knownQuirks.contains(.exposesViewportText)
+            guard !currentErrors.isEmpty || exposesViewportText else { return }
 
             // Verify scroll is from the monitored app's window
             guard event.windowNumber > 0,
-                  let monitoredBundleID = textMonitor.currentContext?.bundleIdentifier,
                   let frontApp = NSWorkspace.shared.frontmostApplication,
                   frontApp.bundleIdentifier == monitoredBundleID else { return }
 
@@ -2873,7 +2874,7 @@ class AnalysisCoordinator: ObservableObject {
         let shouldAlwaysShowIndicator = UserPreferences.shared.alwaysShowCapsule || RuntimeHealthStore.shared.snapshot.grammarFailure != nil
 
         // Check if we have readability underlines that should be preserved
-        let hasReadabilityUnderlines = currentReadabilityAnalysis?.complexSentenceCount ?? 0 > 0
+        let hasReadabilityUnderlines = !overlaysHiddenDueToScroll && (currentReadabilityAnalysis?.complexSentenceCount ?? 0) > 0
             && UserPreferences.shared.showReadabilityUnderlines
 
         if !hasErrors, !hasStyleSuggestions {
@@ -2940,7 +2941,7 @@ class AnalysisCoordinator: ObservableObject {
             let bundleID = monitoredContext?.bundleIdentifier ?? "nil"
             let appName = monitoredContext?.applicationName ?? "nil"
 
-            if hasErrors {
+            if hasErrors, !overlaysHiddenDueToScroll {
                 Logger.debug("AnalysisCoordinator: About to call errorOverlay.update() with context - bundleID: '\(bundleID)', appName: '\(appName)'", category: Logger.analysis)
 
                 // Try to show visual underlines for grammar errors
@@ -2966,10 +2967,7 @@ class AnalysisCoordinator: ObservableObject {
             // Update readability underlines (after overlay is set up)
             // This is done here rather than in handleGrammarResults to ensure it happens
             // AFTER the Electron layout delay, when the overlay window is properly configured
-            if let analysis = currentReadabilityAnalysis,
-               UserPreferences.shared.showReadabilityUnderlines,
-               !analysis.complexSentences.isEmpty
-            {
+            if hasReadabilityUnderlines, let analysis = currentReadabilityAnalysis {
                 // Filter out sentences that were just simplified to prevent re-flagging.
                 // When user applies a readability fix, the new text might still be detected
                 // as "complex" by re-analysis, but we don't want to underline it again.
@@ -3216,7 +3214,7 @@ extension AnalysisCoordinator: OverlayStateMachineDelegate {
     }
 
     func stateMachineShouldShowUnderlines(_: OverlayStateMachine) {
-        guard let element = textMonitor.monitoredElement else { return }
+        guard !overlaysHiddenDueToScroll, let element = textMonitor.monitoredElement else { return }
 
         Logger.debug("OverlayStateMachine: Showing underlines", category: Logger.ui)
         showErrorUnderlines(currentErrors, element: element)
@@ -3224,6 +3222,7 @@ extension AnalysisCoordinator: OverlayStateMachineDelegate {
 
     func stateMachineShouldHideAllOverlays(_: OverlayStateMachine) {
         Logger.debug("OverlayStateMachine: Hiding all overlays", category: Logger.ui)
+        guard !overlaysHiddenDueToScroll else { return }
         hideAllOverlays()
     }
 

@@ -143,7 +143,7 @@ Visual underlines are shown only when every relevant gate passes:
 
 1. The global and per-app underline preferences are enabled.
 2. The app configuration allows visual underlines.
-3. The current error count does not exceed `UserPreferences.maxErrorsForUnderlines`, whose default is 10.
+3. The visible error count does not exceed `UserPreferences.maxErrorsForUnderlines`, whose default is 10. When the host does not provide a usable visible range, the limit applies to the full error count.
 4. Apps that require a typing pause are no longer in an active typing state.
 5. Positioning returns usable bounds with confidence of at least 0.5.
 
