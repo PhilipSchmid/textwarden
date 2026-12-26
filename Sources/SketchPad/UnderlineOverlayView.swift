@@ -242,6 +242,58 @@ struct UnderlineOverlayView: View {
 
 // MARK: - Underline Geometry Calculator
 
+/// Indexes finding ranges once per analysis result, so scrolling visits only overlapping findings.
+struct SketchUnderlineRangeIndex {
+    private struct Entry {
+        let start: Int
+        let end: Int
+        let index: Int
+        let isStyle: Bool
+    }
+
+    private let entries: [Entry]
+    private let prefixMaxEnd: [Int]
+
+    init(errors: [GrammarErrorModel], styles: [StyleSuggestionModel], offsets: [Int: Int]) {
+        var items: [Entry] = []
+        func append(_ start: Int, _ end: Int, _ index: Int, _ isStyle: Bool) {
+            guard let lower = offsets[start], let upper = offsets[end], lower < upper else { return }
+            items.append(Entry(start: lower, end: upper, index: index, isStyle: isStyle))
+        }
+        for (index, error) in errors.enumerated() { append(error.start, error.end, index, false) }
+        for (index, style) in styles.enumerated() { append(style.originalStart, style.originalEnd, index, true) }
+        let sorted = items.sorted { $0.start < $1.start }
+        entries = sorted
+        var maximum = 0
+        prefixMaxEnd = sorted.map { entry in
+            maximum = max(maximum, entry.end)
+            return maximum
+        }
+    }
+
+    func overlapping(_ range: NSRange) -> (grammar: [Int], style: [Int]) {
+        var low = 0
+        var high = entries.count
+        let end = NSMaxRange(range)
+        while low < high {
+            let middle = (low + high) / 2
+            if entries[middle].start < end { low = middle + 1 } else { high = middle }
+        }
+        var grammar: [Int] = []
+        var style: [Int] = []
+        var position = low
+        while position > 0 {
+            position -= 1
+            if prefixMaxEnd[position] <= range.location { break }
+            let entry = entries[position]
+            if entry.end > range.location {
+                if entry.isStyle { style.append(entry.index) } else { grammar.append(entry.index) }
+            }
+        }
+        return (grammar.sorted(), style.sorted())
+    }
+}
+
 /// Helper to calculate underline rects from analysis results
 @MainActor
 enum UnderlineGeometryCalculator {
@@ -250,29 +302,30 @@ enum UnderlineGeometryCalculator {
         for errors: [GrammarErrorModel],
         styleSuggestions: [StyleSuggestionModel],
         using layoutInfo: STTextLayoutInfo,
-        sourceText: String
+        sourceText: String,
+        utf16Offsets: [Int: Int],
+        rangeIndex: SketchUnderlineRangeIndex? = nil
     ) -> [SketchUnderlineRect] {
+        guard let viewport = layoutInfo.visibleLineRange else { return [] }
+
+        func utf16Range(start: Int, end: Int) -> NSRange? {
+            guard let lower = utf16Offsets[start], let upper = utf16Offsets[end], lower < upper else { return nil }
+            let range = NSRange(location: lower, length: upper - lower)
+            return NSIntersectionRange(range, viewport).length > 0 ? range : nil
+        }
+
         var results: [SketchUnderlineRect] = []
 
+        let candidates = rangeIndex?.overlapping(viewport)
+
         // Grammar errors
-        for error in errors {
-            // Validate that the error's position is within bounds
-            guard error.end <= sourceText.unicodeScalars.count else {
-                Logger.warning("Grammar error position out of bounds: \(error.start)-\(error.end) > \(sourceText.unicodeScalars.count)", category: Logger.analysis)
-                continue
-            }
-
-            // Convert from Unicode scalar indices (Harper) to UTF-16 indices (STTextView)
+        for index in candidates?.grammar ?? Array(errors.indices) {
+            let error = errors[index]
+            guard let range = utf16Range(start: error.start, end: error.end),
+                  let originalRange = Range(range, in: sourceText) else { continue }
             let scalarRange = NSRange(location: error.start, length: error.end - error.start)
-            let range = TextIndexConverter.scalarToUTF16Range(scalarRange, in: sourceText)
-            let rects = layoutInfo.rectsForRange(range)
-
-            // Extract original text using scalar indices (Harper's indices)
-            let originalText = TextIndexConverter.extractErrorText(
-                start: error.start,
-                end: error.end,
-                from: sourceText
-            ) ?? ""
+            let rects = layoutInfo.rectsForRange(NSIntersectionRange(range, viewport))
+            let originalText = String(sourceText[originalRange])
 
             // Use ID format matching UnifiedSuggestion: "\(lintId)-\(start)-\(end)"
             // Append line index for multi-line underlines
@@ -293,29 +346,14 @@ enum UnderlineGeometryCalculator {
         }
 
         // Style suggestions (these use scalar indices from Foundation Models)
-        for suggestion in styleSuggestions {
+        for index in candidates?.style ?? Array(styleSuggestions.indices) {
+            let suggestion = styleSuggestions[index]
+            guard let range = utf16Range(start: suggestion.originalStart, end: suggestion.originalEnd),
+                  let originalRange = Range(range, in: sourceText),
+                  sourceText[originalRange] == suggestion.originalText else { continue }
+
             let scalarRange = NSRange(location: suggestion.originalStart, length: suggestion.originalEnd - suggestion.originalStart)
-
-            // Validate that the suggestion's position is within bounds
-            guard suggestion.originalEnd <= sourceText.unicodeScalars.count else {
-                Logger.warning("Style suggestion position out of bounds: \(suggestion.originalStart)-\(suggestion.originalEnd) > \(sourceText.unicodeScalars.count)", category: Logger.analysis)
-                continue
-            }
-
-            // Validate that the text at this position still matches the suggestion's original text
-            // This catches stale suggestions from analysis that completed after text was modified
-            let extractedText = TextIndexConverter.extractErrorText(
-                start: suggestion.originalStart,
-                end: suggestion.originalEnd,
-                from: sourceText
-            ) ?? ""
-            if extractedText != suggestion.originalText {
-                Logger.debug("Style suggestion text mismatch - expected the passage, found the passage at position \(suggestion.originalStart)", category: Logger.analysis)
-                continue
-            }
-
-            let range = TextIndexConverter.scalarToUTF16Range(scalarRange, in: sourceText)
-            let rects = layoutInfo.rectsForRange(range)
+            let rects = layoutInfo.rectsForRange(NSIntersectionRange(range, viewport))
 
             let category: SketchUnderlineCategory = suggestion.isReadabilitySuggestion ? .readability : .style
 
