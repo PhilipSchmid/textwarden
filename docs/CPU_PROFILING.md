@@ -65,6 +65,10 @@ monitoring; anchor Mail quote expressions to avoid rescanning long-line suffixes
 build one Unicode-boundary lookup per error-filtering batch instead of walking the
 document for every error. The profiler itself uses a bounded circular sample buffer.
 
+## Harper typing-cache microbenchmark
+
+Run `cd GrammarEngine && cargo test --locked --release --lib typing_cache -- --ignored --nocapture` to compare a first check with repeated short checks in which one word changes. The fresh comparison constructs a linter for every check; the reused comparison retains one linter. This isolates stock Harper with its curated dictionary, and is not an app CPU or latency measurement. The first check includes linter setup and cold initialization. Use the live fixture as well before drawing conclusions about typing.
+
 ## Local regression gate
 
 The live captures take foreground focus. Use a dedicated test Mac or reserve an uninterrupted interval on the developer’s Mac.

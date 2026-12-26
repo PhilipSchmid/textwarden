@@ -111,7 +111,7 @@ The Rust dictionary combines Harper's curated dictionary with whichever bundled 
 - first names;
 - surnames.
 
-The merged dictionary is cached by that six-flag configuration. `whatlang` provides optional detection across its full 70-language catalog. Swift receives that catalog through the Rust FFI and persists selected non-English languages as ISO 639-3 codes rather than maintaining a second detector list.
+The merged dictionary is cached by that six-flag configuration. Harper linters are checked out from a small process-wide pool keyed by the dictionary instance, dialect, and punctuation rules; checks run outside the pool lock. Only texts up to 4,096 bytes are eligible, and each linter is discarded after 16 checks. At most two idle linters are retained. Harper caches misspelled words, suggestions, and lint data in memory: entries idle for 60 seconds are discarded on the next pool access, so data can remain until another check or process exit. Larger texts use a fresh linter. `whatlang` provides optional detection across its full 70-language catalog. Swift receives that catalog through the Rust FFI and persists selected non-English languages as ISO 639-3 codes rather than maintaining a second detector list.
 
 For each analysis, Rust detects the language of semantic segments once and records both UTF-8 byte ranges and Unicode-scalar ranges. The same summary drives the early Harper skip, readability decision, and post-analysis error filtering. Only reliable detections matching a selected language are ignored; unknown or unreliable segments fail open. Harper is skipped for the complete document only when selected languages cover more than 60% of all substantive segments.
 

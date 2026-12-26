@@ -9,3 +9,6 @@ pub mod language_filter;
 mod memory_tests;
 pub mod slang_dict;
 pub mod swift_logger;
+
+#[cfg(test)]
+mod typing_benchmark;

@@ -85,7 +85,7 @@ Run `make harper-memory` on macOS. Each configuration gets its own Release Rust 
 | TextWarden’s Rust analyzer, six optional word lists off | 165.5 | **163.0** | 160.1–163.6 | 193.2 |
 | TextWarden’s Rust analyzer, default word lists on | 236.0 | **233.5** | 233.0–236.0 | 302.5 |
 
-The first two numeric columns report the median across three fresh processes per configuration. Each starts at about 2.5 MB. The lifetime peak includes temporary allocations. The library-alone path uses the bundled Harper revision, its curated dictionary and a reusable linter. The production path uses TextWarden’s merged dictionary and builds the linter per check. Switching on the six word lists in that same production path added about 70 MB to the warm footprint. Subtracting the two production measurements isolates the effect of that setting on this workload. Subtracting the library-alone result from either app total would mix different configurations and processes.
+The first two numeric columns report the median across three fresh processes per configuration. Each starts at about 2.5 MB. The lifetime peak includes temporary allocations. The library-alone path uses the bundled Harper revision, its curated dictionary and a reusable linter. At the time of this measurement, the production path used TextWarden’s merged dictionary and built the linter per check. Switching on the six word lists in that same production path added about 70 MB to the warm footprint. Subtracting the two production measurements isolates the effect of that setting on this workload. Subtracting the library-alone result from either app total would mix different configurations and processes.
 
 ## What the numbers mean
 

@@ -12,7 +12,7 @@ use harper_core::{
 };
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use tracing;
 
 // MARK: - Dictionary Cache
@@ -38,6 +38,84 @@ struct CachedDictionary {
 /// Global dictionary cache - avoids rebuilding dictionary on every analysis
 /// Thread-safe via Mutex
 static DICTIONARY_CACHE: Mutex<Option<CachedDictionary>> = Mutex::new(None);
+
+// Harper retains misspelled words and lint data; cap both input size and reuse.
+const LINTER_MAX_TEXT_BYTES: usize = 4096;
+const LINTER_MAX_CHECKS: usize = 16;
+const LINTER_POOL_SIZE: usize = 2;
+const LINTER_MAX_IDLE: Duration = Duration::from_secs(60);
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct LinterSettings {
+    dialect: Dialect,
+    oxford_comma: bool,
+    ellipsis: bool,
+    unclosed_quotes: bool,
+    dashes: bool,
+}
+
+struct CachedLinter {
+    settings: LinterSettings,
+    dictionary: Arc<MergedDictionary>,
+    linter: LintGroup,
+    checks: usize,
+    last_used: Instant,
+}
+
+// Checkout and return are locked; analysis itself runs independently.
+static LINTER_POOL: Mutex<Vec<CachedLinter>> = Mutex::new(Vec::new());
+
+fn configured_linter(dictionary: Arc<MergedDictionary>, settings: LinterSettings) -> LintGroup {
+    let mut linter = LintGroup::new_curated(dictionary, settings.dialect);
+    for (rule, enabled) in [
+        ("OxfordComma", settings.oxford_comma),
+        ("EllipsisLength", settings.ellipsis),
+        ("UnclosedQuotes", settings.unclosed_quotes),
+        ("Dashes", settings.dashes),
+        ("LongSentences", false),
+    ] {
+        if !enabled {
+            linter.config.set_rule_enabled(rule, false);
+        }
+    }
+    linter
+}
+
+fn checkout_linter(
+    dictionary: &Arc<MergedDictionary>,
+    settings: LinterSettings,
+    eligible: bool,
+) -> CachedLinter {
+    if eligible {
+        let mut pool = LINTER_POOL.lock().unwrap_or_else(|err| err.into_inner());
+        pool.retain(|entry| entry.last_used.elapsed() < LINTER_MAX_IDLE);
+        if let Some(index) = pool.iter().position(|entry| {
+            entry.settings == settings && Arc::ptr_eq(&entry.dictionary, dictionary)
+        }) {
+            return pool.swap_remove(index);
+        }
+    }
+    CachedLinter {
+        settings,
+        dictionary: dictionary.clone(),
+        linter: configured_linter(dictionary.clone(), settings),
+        checks: 0,
+        last_used: Instant::now(),
+    }
+}
+
+fn return_linter(mut entry: CachedLinter, eligible: bool) {
+    entry.checks += 1;
+    if !eligible || entry.checks >= LINTER_MAX_CHECKS {
+        return;
+    }
+    entry.last_used = Instant::now();
+    let mut pool = LINTER_POOL.lock().unwrap_or_else(|err| err.into_inner());
+    pool.retain(|cached| cached.last_used.elapsed() < LINTER_MAX_IDLE);
+    if pool.len() < LINTER_POOL_SIZE {
+        pool.push(entry);
+    }
+}
 
 /// Get or build a dictionary for the given configuration
 /// Returns cached dictionary if settings match, otherwise builds and caches new one
@@ -845,31 +923,15 @@ pub fn analyze_text(
     // --- PHASE 2: Linter Setup ---
     let linter_start = Instant::now();
 
-    // Initialize Harper linter with curated rules for selected dialect
-    // Clone the Arc so we can use the dictionary for both linting and document parsing
-    let mut linter = LintGroup::new_curated(dictionary.clone(), dialect);
-
-    // Configure individual rule toggles based on user preferences
-    // These allow fine-grained control over specific punctuation rules
-    if !enforce_oxford_comma {
-        linter.config.set_rule_enabled("OxfordComma", false);
-    }
-    if !check_ellipsis {
-        linter.config.set_rule_enabled("EllipsisLength", false);
-    }
-    if !check_unclosed_quotes {
-        linter.config.set_rule_enabled("UnclosedQuotes", false);
-    }
-    if !check_dashes {
-        linter.config.set_rule_enabled("Dashes", false);
-    }
-
-    // HARD-CODED: Always disable Harper's LongSentences rule (produces LintKind::Readability)
-    // We use our own ReadabilityCalculator instead, which provides:
-    // - Flesch Reading Ease score (not just word count > 40)
-    // - Target audience consideration
-    // - AI-powered simplification suggestions via Foundation Models
-    linter.config.set_rule_enabled("LongSentences", false);
+    let settings = LinterSettings {
+        dialect,
+        oxford_comma: enforce_oxford_comma,
+        ellipsis: check_ellipsis,
+        unclosed_quotes: check_unclosed_quotes,
+        dashes: check_dashes,
+    };
+    let cache_eligible = text.len() <= LINTER_MAX_TEXT_BYTES;
+    let mut cached_linter = checkout_linter(&dictionary, settings, cache_eligible);
 
     let linter_setup_ms = linter_start.elapsed().as_millis() as u64;
 
@@ -888,11 +950,12 @@ pub fn analyze_text(
 
     // Perform linting
     tracing::debug!("Running Harper linter");
-    let grouped = linter.organized_lints(&document);
+    let grouped = cached_linter.linter.organized_lints(&document);
     // Rule descriptions belong to the curated rule set and are independent of the document.
     static RULE_TITLES: OnceLock<HashMap<String, String>> = OnceLock::new();
     let titles = RULE_TITLES.get_or_init(|| {
-        linter
+        cached_linter
+            .linter
             .all_descriptions()
             .into_iter()
             .map(|(id, description)| {
@@ -910,6 +973,7 @@ pub fn analyze_text(
             })
             .collect()
     });
+    return_linter(cached_linter, cache_eligible);
     let lints = grouped
         .into_iter()
         .flat_map(|(rule, lints)| {
@@ -6530,5 +6594,123 @@ mod tests {
             "Word after 'emoji + space' should be filtered (emoji is not sentence end): {:?}",
             filtered
         );
+    }
+}
+
+#[cfg(test)]
+mod linter_reuse_tests {
+    use super::*;
+
+    fn settings() -> LinterSettings {
+        LinterSettings {
+            dialect: Dialect::American,
+            oxford_comma: true,
+            ellipsis: true,
+            unclosed_quotes: true,
+            dashes: true,
+        }
+    }
+
+    fn lints(
+        linter: &mut LintGroup,
+        dictionary: &MergedDictionary,
+        text: &str,
+    ) -> std::collections::BTreeMap<String, Vec<Lint>> {
+        let mut options = MarkdownOptions::default();
+        options.ignore_link_title = true;
+        let document = Document::new_markdown(text, options, dictionary);
+        linter.organized_lints(&document)
+    }
+
+    #[test]
+    fn reused_linter_matches_fresh_results_and_suggestion_order() {
+        let dictionary = build_dictionary(false, false, false, false, false, false);
+        let settings = settings();
+        let mut reused = configured_linter(dictionary.clone(), settings);
+        for text in [
+            "A sentnce with a mistke. We review the draft today.",
+            "A sentnce with a mistke. We review the draft tomorrow.",
+            "😀 A sentnce with a mistke. We review the draft tomorrow.",
+            "MISTKE and Mistke are misspelled.",
+            "A sentnce with a mistke. We review the draft today.",
+        ] {
+            let mut fresh = configured_linter(dictionary.clone(), settings);
+            assert_eq!(
+                lints(&mut reused, &dictionary, text),
+                lints(&mut fresh, &dictionary, text)
+            );
+        }
+    }
+
+    #[test]
+    fn changed_dictionary_dialect_and_rules_do_not_reuse_wrong_settings() {
+        let dictionary = build_dictionary(false, false, false, false, false, false);
+        let other_dictionary = build_dictionary(true, false, false, false, false, false);
+        let original = settings();
+        let mut other = original;
+        other.dialect = Dialect::British;
+        other.oxford_comma = false;
+        let entry = checkout_linter(&dictionary, original, false);
+        return_linter(entry, true);
+        let entry = checkout_linter(&other_dictionary, original, true);
+        assert_eq!(entry.checks, 0);
+        let entry = checkout_linter(&dictionary, other, true);
+        assert_eq!(entry.checks, 0);
+    }
+
+    #[test]
+    fn each_setting_matches_a_fresh_linter() {
+        let dictionary = build_dictionary(true, false, false, false, false, false);
+        let mut variants = vec![settings()];
+        for index in 0..5 {
+            let mut variant = settings();
+            match index {
+                0 => variant.dialect = Dialect::British,
+                1 => variant.oxford_comma = false,
+                2 => variant.ellipsis = false,
+                3 => variant.unclosed_quotes = false,
+                _ => variant.dashes = false,
+            }
+            variants.push(variant);
+        }
+        for variant in variants {
+            let mut entry = checkout_linter(&dictionary, variant, true);
+            for text in [
+                "Colour, apple, pear and orange... 'hello",
+                "BTW, a sentnce has a mistke -- yes.",
+            ] {
+                let mut fresh = configured_linter(dictionary.clone(), variant);
+                assert_eq!(
+                    lints(&mut entry.linter, &dictionary, text),
+                    lints(&mut fresh, &dictionary, text)
+                );
+            }
+            return_linter(entry, true);
+        }
+    }
+
+    #[test]
+    fn concurrent_linters_produce_fresh_results() {
+        let dictionary = build_dictionary(false, false, false, false, false, false);
+        let barrier = std::sync::Barrier::new(4);
+        std::thread::scope(|scope| {
+            for _ in 0..4 {
+                let dictionary = dictionary.clone();
+                let barrier = &barrier;
+                scope.spawn(move || {
+                    let settings = settings();
+                    let mut entry = checkout_linter(&dictionary, settings, true);
+                    barrier.wait();
+                    for text in ["A sentnce with a mistke.", "Another sentnce with a mistke."] {
+                        let mut fresh = configured_linter(dictionary.clone(), settings);
+                        assert_eq!(
+                            lints(&mut entry.linter, &dictionary, text),
+                            lints(&mut fresh, &dictionary, text)
+                        );
+                    }
+                    return_linter(entry, true);
+                });
+            }
+        });
     }
 }
