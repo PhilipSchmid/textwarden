@@ -119,41 +119,17 @@ import Foundation
         checkUnclosedQuotes: Bool = true,
         checkDashes: Bool = true
     ) async -> GrammarAnalysisResult {
-        // Performance profiling for text analysis
-        let wordCount = text.split(separator: " ").count
-        let (profilingState, profilingStartTime) = PerformanceProfiler.shared.beginInterval(.textAnalysis, context: "words:\(wordCount)")
-        defer { PerformanceProfiler.shared.endInterval(.textAnalysis, state: profilingState, startTime: profilingStartTime) }
-
-        return await Task.detached(priority: .userInitiated) { [text, dialect, enableInternetAbbrev, enableGenZSlang, enableITTerminology, enableBrandNames, enablePersonNames, enableLastNames, enableLanguageDetection, excludedLanguages, enforceOxfordComma, checkEllipsis, checkUnclosedQuotes, checkDashes] in
-            // Call FFI function directly in detached task
-            // Convert Swift strings to RustString and create RustVec for language list
-            let rustText = RustString(text)
-            let rustDialect = RustString(dialect)
-            let rustVec = RustVec<RustString>()
-            for lang in excludedLanguages {
-                rustVec.push(value: RustString(lang))
-            }
-
-            // Sentence-start capitalization is always enabled (improves suggestion quality)
-            let ffiResult = analyze_text(
-                rustText,
-                rustDialect,
-                enableInternetAbbrev,
-                enableGenZSlang,
-                enableITTerminology,
-                enableBrandNames,
-                enablePersonNames,
-                enableLastNames,
-                enableLanguageDetection,
-                rustVec,
-                true, // enableSentenceStartCapitalization - always on
-                enforceOxfordComma,
-                checkEllipsis,
-                checkUnclosedQuotes,
-                checkDashes
+        let analyze: @Sendable () -> GrammarAnalysisResult = {
+            self.analyzeText(
+                text, dialect: dialect, enableInternetAbbrev: enableInternetAbbrev, enableGenZSlang: enableGenZSlang,
+                enableITTerminology: enableITTerminology, enableBrandNames: enableBrandNames,
+                enablePersonNames: enablePersonNames, enableLastNames: enableLastNames,
+                enableLanguageDetection: enableLanguageDetection, excludedLanguages: excludedLanguages,
+                enforceOxfordComma: enforceOxfordComma, checkEllipsis: checkEllipsis,
+                checkUnclosedQuotes: checkUnclosedQuotes, checkDashes: checkDashes
             )
-            return GrammarAnalysisResult(ffiResult: ffiResult)
-        }.value
+        }
+        return await Task.detached(priority: .userInitiated, operation: analyze).value
     }
 
     // MARK: - Convenience Methods

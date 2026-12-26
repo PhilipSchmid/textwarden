@@ -88,6 +88,8 @@ extension AnalysisCoordinator {
     /// Invalidate any grammar result that has not reached the main actor yet.
     func invalidateGrammarAnalysis() {
         grammarAnalysisGeneration &+= 1
+        pendingHarperAnalysis?.cancel()
+        pendingHarperAnalysis = nil
         languageToolTask?.cancel()
         languageToolTask = nil
     }
@@ -98,7 +100,7 @@ extension AnalysisCoordinator {
         context: ApplicationContext,
         element: AXUIElement?
     ) -> GrammarAnalysisRequest {
-        grammarAnalysisGeneration &+= 1
+        invalidateGrammarAnalysis()
         return GrammarAnalysisRequest(
             generation: grammarAnalysisGeneration,
             sourceText: text,
@@ -156,30 +158,20 @@ extension AnalysisCoordinator {
                 floatingIndicator.showStyleSuggestionsReady(count: currentStyleSuggestions.count, styleSuggestions: currentStyleSuggestions)
             })
         }
-        // For now, analyze full text
-        // TODO: Implement true incremental diffing for large documents
-        let shouldAnalyzeFull = text.count < 1000 || textHasChangedSignificantly(text)
-
-        if shouldAnalyzeFull || userPreferences.selectedGrammarEngine == .languageTool {
-            analyzeFullText(segment)
-        } else {
-            // Incremental analysis for large docs
-            analyzeChangedPortion(segment)
-        }
+        // Both engines check the whole document. Limit automatic style work on small edits.
+        let checkStyle = userPreferences.selectedGrammarEngine == .languageTool || text.count < 1000 || textHasChangedSignificantly(text)
+        analyzeFullText(segment, checkStyle: checkStyle)
 
         previousText = text
     }
 
     /// Analyze full text with DECOUPLED grammar and style checking
     /// Grammar results are shown immediately; style results are added asynchronously
-    func analyzeFullText(_ segment: TextSegment) {
+    func analyzeFullText(_ segment: TextSegment, checkStyle: Bool = true) {
         Logger.debug("AnalysisCoordinator: analyzeFullText called", category: Logger.analysis)
 
         let capturedElement = textMonitor.monitoredElement
         let segmentContent = segment.content
-        lastAnalyzedText = segmentContent
-
-        // Run grammar analysis (immediate, fast ~10ms)
         let grammarConfig = captureGrammarConfig()
         runGrammarAnalysis(
             segment: segment,
@@ -188,7 +180,7 @@ extension AnalysisCoordinator {
             element: capturedElement
         )
 
-        // Run style analysis if enabled (debounced, slow ~35s)
+        guard checkStyle else { return }
         let shouldRunStyle = shouldRunAutoStyleChecking()
         if shouldRunStyle {
             runDebouncedStyleAnalysis(text: segmentContent)
@@ -197,88 +189,6 @@ extension AnalysisCoordinator {
             styleDebounceTimer = nil
         }
     }
-
-    /// Analyze only changed portion
-    func analyzeChangedPortion(_ segment: TextSegment) {
-        // CRITICAL: Capture the monitored element BEFORE async operation
-        let capturedElement = textMonitor.monitoredElement
-        let segmentContent = segment.content
-        let request = beginGrammarAnalysis(
-            text: segmentContent,
-            context: segment.context,
-            element: capturedElement
-        )
-
-        // Capture UserPreferences values on main thread before async dispatch
-        let dialect = userPreferences.selectedDialect
-        let enableInternetAbbrev = userPreferences.enableInternetAbbreviations
-        let enableGenZSlang = userPreferences.enableGenZSlang
-        let enableITTerminology = userPreferences.enableITTerminology
-        let enableBrandNames = userPreferences.enableBrandNames
-        let enablePersonNames = userPreferences.enablePersonNames
-        let enableLastNames = userPreferences.enableLastNames
-        let enableLanguageDetection = userPreferences.enableLanguageDetection
-        let excludedLanguages = Array(userPreferences.excludedLanguages)
-        let enforceOxfordComma = userPreferences.enforceOxfordComma
-        let checkEllipsis = userPreferences.checkEllipsis
-        let checkUnclosedQuotes = userPreferences.checkUnclosedQuotes
-        let checkDashes = userPreferences.checkDashes
-
-        // Capture grammar engine reference before async dispatch
-        let grammarEngineRef = grammarEngine
-
-        // Simplified: For large docs, still analyze full text but async
-        // Full incremental diff would require text diffing algorithm
-        analysisQueue.async { [weak self] in
-            guard let self else { return }
-
-            let result = grammarEngineRef.analyzeText(
-                segmentContent,
-                dialect: dialect,
-                enableInternetAbbrev: enableInternetAbbrev,
-                enableGenZSlang: enableGenZSlang,
-                enableITTerminology: enableITTerminology,
-                enableBrandNames: enableBrandNames,
-                enablePersonNames: enablePersonNames,
-                enableLastNames: enableLastNames,
-                enableLanguageDetection: enableLanguageDetection,
-                excludedLanguages: excludedLanguages,
-                enforceOxfordComma: enforceOxfordComma,
-                checkEllipsis: checkEllipsis,
-                checkUnclosedQuotes: checkUnclosedQuotes,
-                checkDashes: checkDashes
-            )
-
-            DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
-                guard isCurrentGrammarAnalysis(request) else {
-                    Logger.debug("AnalysisCoordinator: Discarding stale incremental grammar result", category: Logger.analysis)
-                    return
-                }
-
-                applyFilters(to: result.errors, sourceText: segmentContent, element: capturedElement)
-
-                // Record statistics with full details
-                let wordCount = segmentContent.split(separator: " ").count
-
-                // Compute category breakdown
-                var categoryBreakdown: [String: Int] = [:]
-                for error in result.errors {
-                    categoryBreakdown[error.category, default: 0] += 1
-                }
-
-                statistics.recordDetailedAnalysisSession(
-                    wordsProcessed: wordCount,
-                    errorsFound: result.errors.count,
-                    bundleIdentifier: monitoredContext?.bundleIdentifier,
-                    categoryBreakdown: categoryBreakdown,
-                    latencyMs: Double(result.analysisTimeMs)
-                )
-            }
-        }
-    }
-
-    // MARK: - Grammar Analysis Helpers
 
     /// Run grammar analysis asynchronously
     func runGrammarAnalysis(
@@ -297,7 +207,6 @@ extension AnalysisCoordinator {
 
         if userPreferences.selectedGrammarEngine == .languageTool {
             let profile = LanguageToolProfile(userPreferences)
-            languageToolTask?.cancel()
             if !currentErrors.isEmpty {
                 if suggestionPopover.isVisible, suggestionPopover.currentStyleSuggestion == nil { suggestionPopover.hide() }
                 applyFilters(to: [], sourceText: text, element: element, recordSuccessfulCheck: false)
@@ -308,7 +217,7 @@ extension AnalysisCoordinator {
                     guard let self, isCurrentGrammarAnalysis(request) else { return }
                     let result = try await profile.analyze(text)
                     guard !Task.isCancelled, isCurrentGrammarAnalysis(request) else { return }
-                    handleGrammarResults(result, segment: segment, text: text, element: element)
+                    await handleGrammarResults(result, request: request, segment: segment)
                 } catch {
                     guard let self, !Task.isCancelled, isCurrentGrammarAnalysis(request) else { return }
                     let empty = GrammarAnalysisResult(errors: [], wordCount: 0, analysisTimeMs: 0)
@@ -316,14 +225,14 @@ extension AnalysisCoordinator {
                     RuntimeHealthStore.shared.update(state: .limited, reason: tooLong ? .grammarTextLimit : .grammarEngineUnavailable,
                                                      capabilities: capabilities(for: segment.context).subtracting(.grammar),
                                                      context: segment.context, action: .openSettings, grammarFailureDetail: (error as? LanguageToolError)?.checkMessage)
-                    handleGrammarResults(empty, segment: segment, text: text, element: element, completedCheck: false)
+                    await handleGrammarResults(empty, request: request, segment: segment, completedCheck: false)
                 }
             }
             return
         }
 
-        analysisQueue.async { [weak self] in
-            guard let self else { return }
+        let work = DispatchWorkItem { [weak self] in
+            guard self != nil else { return }
 
             Logger.debug("AnalysisCoordinator: Calling Harper grammar engine (langDetect=\(config.enableLanguageDetection), excludedLangs=\(config.excludedLanguages))...", category: Logger.analysis)
 
@@ -346,88 +255,77 @@ extension AnalysisCoordinator {
 
             Logger.debug("AnalysisCoordinator: Harper returned \(grammarResult.errors.count) error(s)", category: Logger.analysis)
 
-            DispatchQueue.main.async { [weak self] in
+            Task { @MainActor [weak self] in
                 guard let self else { return }
-                guard isCurrentGrammarAnalysis(request) else {
-                    Logger.debug("AnalysisCoordinator: Discarding stale grammar result", category: Logger.analysis)
-                    return
+                if grammarAnalysisGeneration == request.generation {
+                    pendingHarperAnalysis = nil
                 }
-
-                handleGrammarResults(
-                    grammarResult,
-                    segment: segment,
-                    text: text,
-                    element: element
-                )
+                await handleGrammarResults(grammarResult, request: request, segment: segment)
             }
         }
+        pendingHarperAnalysis = work
+        analysisQueue.async(execute: work)
     }
 
     /// Process grammar results and update UI
-    func handleGrammarResults(
+    private func handleGrammarResults(
         _ result: GrammarAnalysisResult,
+        request: GrammarAnalysisRequest,
         segment: TextSegment,
-        text: String,
-        element: AXUIElement?,
         completedCheck: Bool = true
-    ) {
-        let errorsWithCachedAI = enhanceErrorsWithCachedAI(result.errors, sourceText: text)
-
-        // Record statistics
-        let wordCount = text.split(separator: " ").count
-        if completedCheck {
-            var categoryBreakdown: [String: Int] = [:]
-            for error in result.errors {
-                categoryBreakdown[error.category, default: 0] += 1
+    ) async {
+        guard isCurrentGrammarAnalysis(request) else { return }
+        let text = request.sourceText
+        let element = request.element
+        let audience = TargetAudience(fromDisplayName: userPreferences.selectedTargetAudience) ?? .general
+        let checkReadability = userPreferences.readabilityEnabled && !result.isNonEnglishDocument
+        let errors = result.errors
+        let prepared = await Task.detached(priority: .userInitiated) {
+            let wordCount = text.split(separator: " ").count
+            let categories = errors.reduce(into: [String: Int]()) { counts, error in
+                counts[error.category, default: 0] += 1
             }
+            let indices = errors.isEmpty ? [:] : TextIndexConverter.stringIndicesByScalarOffset(in: text)
+            let listMarkers = errors.isEmpty ? [] : TextPreprocessor.excludeListMarkers(from: text)
+            let readability = checkReadability && wordCount >= 30
+                ? ReadabilityCalculator.shared.analyzeForTargetAudience(text, targetAudience: audience)
+                : nil
+            return (wordCount: wordCount, categories: categories, indices: indices, listMarkers: listMarkers, readability: readability)
+        }.value
 
+        guard !Task.isCancelled, isCurrentGrammarAnalysis(request), !isInReplacementMode else { return }
+        var readability = prepared.readability
+        var checkedAudience = audience
+        var checkedReadability = checkReadability
+        while userPreferences.readabilityEnabled, !result.isNonEnglishDocument, prepared.wordCount >= 30 {
+            let currentAudience = TargetAudience(fromDisplayName: userPreferences.selectedTargetAudience) ?? .general
+            guard !checkedReadability || checkedAudience != currentAudience else { break }
+            checkedReadability = true
+            checkedAudience = currentAudience
+            readability = await Task.detached(priority: .userInitiated) {
+                ReadabilityCalculator.shared.analyzeForTargetAudience(text, targetAudience: currentAudience)
+            }.value
+            guard !Task.isCancelled, isCurrentGrammarAnalysis(request), !isInReplacementMode else { return }
+        }
+        lastAnalyzedText = text
+        let errorsWithCachedAI = enhanceErrorsWithCachedAI(errors, sourceText: text)
+        if completedCheck {
             statistics.recordDetailedAnalysisSession(
-                wordsProcessed: wordCount,
-                errorsFound: result.errors.count,
+                wordsProcessed: prepared.wordCount,
+                errorsFound: errors.count,
                 bundleIdentifier: monitoredContext?.bundleIdentifier,
-                categoryBreakdown: categoryBreakdown,
+                categoryBreakdown: prepared.categories,
                 latencyMs: Double(result.analysisTimeMs)
             )
         }
 
-        // Calculate readability score if enabled, text has sufficient length, and document is English
-        // Skip readability for non-English documents since Flesch Reading Ease is calibrated for English only
-        if result.isNonEnglishDocument {
-            Logger.debug("AnalysisCoordinator: Skipping readability - document is primarily non-English", category: Logger.analysis)
-            currentReadabilityResult = nil
-            currentReadabilityAnalysis = nil
-            cleanupStaleReadabilitySuggestions(currentComplexRanges: [])
-        } else if userPreferences.readabilityEnabled, wordCount >= 30 {
-            // Get target audience from user preference
-            let targetAudience = TargetAudience(fromDisplayName: userPreferences.selectedTargetAudience) ?? .general
+        let currentAudience = TargetAudience(fromDisplayName: userPreferences.selectedTargetAudience) ?? .general
+        currentReadabilityAnalysis = userPreferences.readabilityEnabled && checkedAudience == currentAudience ? readability : nil
+        currentReadabilityResult = currentReadabilityAnalysis?.overallResult
+        cleanupStaleReadabilitySuggestions(currentComplexRanges: currentReadabilityAnalysis?.complexSentences.map(\.range) ?? [])
 
-            // Run sentence-level analysis
-            if let analysis = ReadabilityCalculator.shared.analyzeForTargetAudience(text, targetAudience: targetAudience) {
-                currentReadabilityAnalysis = analysis
-                currentReadabilityResult = analysis.overallResult
-                Logger.debug("AnalysisCoordinator: Readability analysis complete - \(analysis.complexSentenceCount) complex sentences for \(targetAudience.displayName) audience", category: Logger.analysis)
-
-                // NOTE: Readability underlines are updated in showErrorUnderlinesInternal()
-                // This ensures they're shown AFTER the Electron layout delay (if applicable)
-                // so the overlay window is properly set up first.
-
-                // Clean up stale readability suggestions that no longer match complex sentences
-                cleanupStaleReadabilitySuggestions(currentComplexRanges: analysis.complexSentences.map(\.range))
-            } else {
-                // Feature disabled - just calculate overall readability without sentence analysis
-                currentReadabilityResult = ReadabilityCalculator.shared.fleschReadingEase(for: text)
-                currentReadabilityAnalysis = nil
-                // Clear all readability suggestions since feature is disabled
-                cleanupStaleReadabilitySuggestions(currentComplexRanges: [])
-            }
-        } else {
-            currentReadabilityResult = nil
-            currentReadabilityAnalysis = nil
-            // Clear all readability suggestions since readability is disabled
-            cleanupStaleReadabilitySuggestions(currentComplexRanges: [])
-        }
-
-        applyFilters(to: errorsWithCachedAI, sourceText: text, element: element, recordSuccessfulCheck: completedCheck)
+        applyFilters(to: errorsWithCachedAI, sourceText: text, element: element, recordSuccessfulCheck: completedCheck,
+                     indices: prepared.indices, listMarkers: prepared.listMarkers)
 
         Logger.debug("AnalysisCoordinator: Grammar analysis complete, UI updated", category: Logger.analysis)
 
