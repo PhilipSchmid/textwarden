@@ -163,10 +163,14 @@ class SketchPadViewModel: ObservableObject {
     private var writingSettingsObserver: AnyCancellable?
     private var grammarSettingsObserver: AnyCancellable?
     private var grammarSettingsGeneration = 0
-    @Published var grammarErrors: [GrammarErrorModel] = []
+    @Published var grammarErrors: [GrammarErrorModel] = [] {
+        didSet { underlineRangeIndex = nil }
+    }
 
     /// Style suggestions from analysis
-    @Published var styleSuggestions: [StyleSuggestionModel] = []
+    @Published var styleSuggestions: [StyleSuggestionModel] = [] {
+        didSet { underlineRangeIndex = nil }
+    }
 
     /// Readability analysis result for the full document
     @Published var readabilityResult: ReadabilityResult?
@@ -267,6 +271,8 @@ class SketchPadViewModel: ObservableObject {
     /// Internal plain text content for STTextView binding
     var plainTextContentInternal: String = "" {
         didSet {
+            underlineTextOffsets = nil
+            underlineRangeIndex = nil
             if !isInitializing, !isLoadingDocument, plainTextContentInternal != oldValue {
                 markAsUnsaved()
 
@@ -328,8 +334,10 @@ class SketchPadViewModel: ObservableObject {
     /// Update scroll state based on scroll view position
     func updateScrollState(contentSize: CGSize, visibleRect: CGRect, scrollOffset: CGPoint) {
         // Check if content extends beyond visible area
-        hasContentRight = contentSize.width > visibleRect.width && scrollOffset.x + visibleRect.width < contentSize.width - 1
-        hasContentBottom = contentSize.height > visibleRect.height && scrollOffset.y + visibleRect.height < contentSize.height - 1
+        let contentRight = contentSize.width > visibleRect.width && scrollOffset.x + visibleRect.width < contentSize.width - 1
+        let contentBottom = contentSize.height > visibleRect.height && scrollOffset.y + visibleRect.height < contentSize.height - 1
+        if hasContentRight != contentRight { hasContentRight = contentRight }
+        if hasContentBottom != contentBottom { hasContentBottom = contentBottom }
     }
 
     // MARK: - Word Count
@@ -699,6 +707,8 @@ class SketchPadViewModel: ObservableObject {
     private var isSaving = false
     private var needsResaveAfterCurrentSave = false
     private var isUpdatingUnderlines = false
+    private var underlineTextOffsets: [Int: Int]?
+    private var underlineRangeIndex: SketchUnderlineRangeIndex?
 
     /// Whether style analysis is in progress (published for UI loading state)
     @Published var isAnalyzingStyle = false
@@ -1654,19 +1664,33 @@ class SketchPadViewModel: ObservableObject {
             return
         }
 
+        guard !grammarErrors.isEmpty || !styleSuggestions.isEmpty else {
+            if !underlineRects.isEmpty { underlineRects = [] }
+            return
+        }
+
         // Ensure TextKit 2 viewport layout is up to date before calculating positions
         // This is necessary because text content changes may not have triggered a full layout pass
         stTextView.textLayoutManager.textViewportLayoutController.layoutViewport()
 
         // Update underline Y offset from font metrics
-        underlineYOffset = stLayoutInfo.underlineYOffset
+        let yOffset = stLayoutInfo.underlineYOffset
+        if underlineYOffset != yOffset { underlineYOffset = yOffset }
 
-        underlineRects = UnderlineGeometryCalculator.calculateRectsFromSTLayout(
+        let sourceText = plainTextContentInternal
+        let offsets = underlineTextOffsets ?? TextIndexConverter.utf16OffsetsByScalarOffset(in: sourceText)
+        underlineTextOffsets = offsets
+        let rangeIndex = underlineRangeIndex ?? SketchUnderlineRangeIndex(errors: grammarErrors, styles: styleSuggestions, offsets: offsets)
+        underlineRangeIndex = rangeIndex
+        let rects = UnderlineGeometryCalculator.calculateRectsFromSTLayout(
             for: grammarErrors,
             styleSuggestions: styleSuggestions,
             using: stLayoutInfo,
-            sourceText: plainTextContent
+            sourceText: sourceText,
+            utf16Offsets: offsets,
+            rangeIndex: rangeIndex
         )
+        if !rects.isEmpty || !underlineRects.isEmpty { underlineRects = rects }
     }
 
     // MARK: - Fix Application
@@ -1957,6 +1981,8 @@ class SketchPadViewModel: ObservableObject {
             return
         }
 
+        guard let source = Range(utf16Range, in: text),
+              text[source].utf8.elementsEqual(underline.originalText.utf8) else { return }
         stTextView.insertText(suggestion, replacementRange: utf16Range)
         syncFromSTTextView()
         Logger.info("Applied suggestion from popover: '\(suggestion)'", category: Logger.ui)

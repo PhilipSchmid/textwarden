@@ -45,6 +45,46 @@ struct STTextLayoutInfo {
         return metrics.ascender + abs(metrics.descender) + 1.0
     }
 
+    var viewportRange: NSRange? {
+        guard let range = textLayoutManager.textViewportLayoutController.viewportRange else { return nil }
+        let start = textContentManager.offset(from: textContentManager.documentRange.location, to: range.location)
+        let length = textContentManager.offset(from: range.location, to: range.endLocation)
+        guard start >= 0, start != NSNotFound,
+              length > 0, length != NSNotFound, length <= Int.max - start else { return nil }
+        return NSRange(location: start, length: length)
+    }
+
+    /// TextKit's viewport range can include an entire wrapped paragraph. Narrow it
+    /// to the line fragments that intersect the visible editor before resolving bounds.
+    var visibleLineRange: NSRange? {
+        guard let textView, scrollView != nil,
+              let viewport = textLayoutManager.textViewportLayoutController.viewportRange else { return viewportRange }
+        let visible = textView.visibleRect.insetBy(dx: 0, dy: -2)
+        let documentStart = textContentManager.documentRange.location
+        var first: Int?
+        var last: Int?
+        textLayoutManager.enumerateTextLayoutFragments(from: viewport.location, options: []) { fragment in
+            let origin = textContentManager.offset(from: documentStart, to: fragment.rangeInElement.location)
+            guard origin != NSNotFound, origin >= 0 else { return true }
+            for line in fragment.textLineFragments {
+                let bounds = line.typographicBounds.offsetBy(dx: fragment.layoutFragmentFrame.minX, dy: fragment.layoutFragmentFrame.minY)
+                if bounds.minY > visible.maxY { break }
+                guard bounds.maxY >= visible.minY, bounds.minY <= visible.maxY,
+                      line.characterRange.location != NSNotFound,
+                      line.characterRange.location <= Int.max - origin,
+                      line.characterRange.length <= Int.max - origin - line.characterRange.location else { continue }
+                let start = origin + line.characterRange.location
+                let end = start + line.characterRange.length
+                first = min(first ?? start, start)
+                last = max(last ?? end, end)
+            }
+            let remaining = textContentManager.offset(from: fragment.rangeInElement.endLocation, to: viewport.endLocation)
+            return remaining != NSNotFound && remaining > 0
+        }
+        guard let first, let last, last > first else { return viewportRange }
+        return NSRange(location: first, length: last - first)
+    }
+
     /// Calculate rects for a character range, in the scroll view's coordinate space
     func rectsForRange(_ range: NSRange) -> [CGRect] {
         guard textView != nil,

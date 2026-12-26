@@ -8,6 +8,25 @@
 import AppKit
 import ApplicationServices
 
+/// Limits geometry work to visible findings when the document exceeds the user's cap.
+enum VisibleGrammarErrors {
+    static func select(_ errors: [GrammarErrorModel], text: String, scalarPrefix: Int,
+                       visibleRange: NSRange?, limit: Int) -> [GrammarErrorModel]?
+    {
+        guard errors.count > limit else { return errors }
+        guard let visibleRange else { return nil }
+        let offsets = TextIndexConverter.utf16OffsetsByScalarOffset(in: text)
+        let visible = errors.filter { error in
+            guard error.start >= 0, error.end > error.start, scalarPrefix >= 0,
+                  error.end <= Int.max - scalarPrefix,
+                  let start = offsets[scalarPrefix + error.start],
+                  let end = offsets[scalarPrefix + error.end], end > start else { return false }
+            return NSIntersectionRange(NSRange(location: start, length: end - start), visibleRange).length > 0
+        }
+        return visible.count <= limit ? visible : nil
+    }
+}
+
 /// Manages a transparent overlay panel that draws error underlines
 /// CRITICAL: Uses NSPanel to prevent activating the app
 class ErrorOverlayWindow: NSPanel {
@@ -514,15 +533,6 @@ class ErrorOverlayWindow: NSPanel {
             return 0
         }
 
-        // Check error count threshold - hide underlines when there are too many errors
-        let maxErrors = UserPreferences.shared.maxErrorsForUnderlines
-        if errors.count > maxErrors {
-            lastGeometryFailureReason = "Error count exceeds underline threshold"
-            Logger.info("ErrorOverlay: Error count (\(errors.count)) exceeds threshold (\(maxErrors)) - hiding underlines", category: Logger.ui)
-            hide()
-            return 0
-        }
-
         // Check user's per-app underlines preference (user can override the default)
         if !UserPreferences.shared.areUnderlinesEnabled(for: bundleID) {
             lastGeometryFailureReason = "Underlines disabled for application"
@@ -695,6 +705,17 @@ class ErrorOverlayWindow: NSPanel {
             }
         }
 
+        // Apply the user's limit to findings in the visible range. Keep the complete
+        // error list for the indicator and suggestion popover.
+        guard let visibleErrors = VisibleGrammarErrors.select(
+            errors, text: fullTextValue, scalarPrefix: parser.textReplacementOffset,
+            visibleRange: visibleRange, limit: UserPreferences.shared.maxErrorsForUnderlines
+        ) else {
+            lastGeometryFailureReason = "Error count exceeds underline threshold"
+            hide()
+            return 0
+        }
+
         // Calculate underline positions for each error using new positioning system
         var skippedCount = 0
         var skippedDueToVisibility = 0
@@ -738,7 +759,7 @@ class ErrorOverlayWindow: NSPanel {
         underlineView?.firstCharDebugMarker = nil
 
         let scalarPrefix = parser.textReplacementOffset
-        let underlines = errors.compactMap { error -> ErrorUnderline? in
+        let underlines = visibleErrors.compactMap { error -> ErrorUnderline? in
             let source = NSRange(location: error.start, length: error.end - error.start)
             let errorRange = PositionRange.grammar(source, in: fullTextValue, afterScalarPrefix: scalarPrefix)
 

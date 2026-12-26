@@ -5,6 +5,7 @@
 //  Performance tests for 10,000-word document analysis
 //
 
+import STTextView
 @testable import TextWarden
 import XCTest
 
@@ -14,6 +15,38 @@ final class LargeDocumentPerformanceTests: XCTestCase {
     override func setUp() {
         super.setUp()
         grammarEngine = GrammarEngine.shared
+    }
+
+    @MainActor
+    func testUnderlineLayoutCPU() throws {
+        let line = "This is a sentnce with a spelling mistke.\n"
+        let text = String(repeating: line, count: 1200)
+        let errors = (0 ..< 1200).map { index in
+            let start = index * line.count + 10
+            return GrammarErrorModel(start: start, end: start + 7, message: "Spelling", severity: .warning,
+                                     category: "Spelling", lintId: "Spelling")
+        }
+        let editor = PlainTextSTTextView(frame: NSRect(x: 0, y: 0, width: 480, height: 240))
+        editor.text = text
+        let manager = editor.textLayoutManager
+        manager.textViewportLayoutController.layoutViewport()
+        let layout = STTextLayoutInfo(textLayoutManager: manager, textContentManager: editor.textContentManager,
+                                      textView: editor, scrollView: nil)
+        let viewport = try XCTUnwrap(manager.textViewportLayoutController.viewportRange)
+        let limit = editor.textContentManager.offset(from: viewport.location, to: viewport.endLocation)
+        XCTAssertLessThan(limit, text.utf16.count)
+        let offsets = TextIndexConverter.utf16OffsetsByScalarOffset(in: text)
+        let expectedCount = errors.count { $0.start < limit }
+        let popover = SuggestionPopover()
+        popover.allErrors = errors
+        measure(metrics: [XCTCPUMetric(), XCTClockMetric()]) {
+            let rects = UnderlineGeometryCalculator.calculateRectsFromSTLayout(
+                for: errors, styleSuggestions: [], using: layout, sourceText: text, utf16Offsets: offsets
+            )
+            XCTAssertEqual(rects.first?.originalText, "sentnce")
+            XCTAssertEqual(rects.count, expectedCount)
+            XCTAssertEqual(popover.totalItemCount, 1200)
+        }
     }
 
     // MARK: - Large Document Tests
