@@ -149,4 +149,21 @@ printf 0123456789 > "$tmp/releases/TextWarden-0.9.1-Universal.dmg"
 run_case none 0.9.1 'verify-sparkle check-image validate open attach check-app execute detach publish' upload
 run_case verify-sparkle 0.9.1 '' upload
 run_case execute 0.9.1 '' upload
+
+# Archive pins must never replace a developer's package choices after a build.
+(
+    source "$(dirname "$0")/release.sh"
+    PROJECT_ROOT="$tmp/pins"
+    resolved="$PROJECT_ROOT/$PROJECT/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+    mkdir -p "$(dirname "$resolved")"
+    printf 'archive' > "$PROJECT_ROOT/pins"
+    expect_pins() { [[ $(cat "$resolved") == archive ]]; }
+    with_release_packages "$PROJECT_ROOT/pins" expect_pins
+    [[ ! -e "$resolved" ]]
+    printf 'developer' > "$resolved"
+    if with_release_packages "$PROJECT_ROOT/pins" false; then exit 1; fi
+    [[ $(cat "$resolved") == developer ]]
+    with_release_packages "$PROJECT_ROOT/pins" expect_pins
+    [[ $(cat "$resolved") == developer ]]
+)
 echo "Release packaging checks passed"
