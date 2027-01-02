@@ -57,6 +57,7 @@ struct BrowserMessage: Codable, Sendable {
     var browserBundleID: String?
     var browserProcessID: Int32?
     var editorLimit: Int?
+    var pairingClientKey: Data?
 
     func isInvalidated(bySelection selection: BrowserMessage) -> Bool {
         guard selection.session == session else { return false }
@@ -191,7 +192,10 @@ enum BrowserWire {
 
     static func encode(_ message: BrowserMessage) throws -> Data {
         try message.validate()
-        let payload = try JSONEncoder().encode(message)
+        return try frame(JSONEncoder().encode(message))
+    }
+
+    static func frame(_ payload: Data) throws -> Data {
         guard payload.count <= maximumLength else { throw BrowserWireError.oversizedMessage }
         var length = UInt32(payload.count).littleEndian
         var packet = withUnsafeBytes(of: &length) { Data($0) }
@@ -200,14 +204,20 @@ enum BrowserWire {
     }
 
     static func takeMessage(from buffer: inout Data) throws -> BrowserMessage? {
+        guard let payload = try takePayload(from: &buffer) else { return nil }
+        let message = try JSONDecoder().decode(BrowserMessage.self, from: payload)
+        try message.validate()
+        return message
+    }
+
+    static func takePayload(from buffer: inout Data) throws -> Data? {
         guard buffer.count >= 4 else { return nil }
         let length = buffer.prefix(4).enumerated().reduce(0) { $0 | Int($1.element) << ($1.offset * 8) }
         guard length > 0, length <= maximumLength else { throw BrowserWireError.oversizedMessage }
         guard buffer.count >= length + 4 else { return nil }
-        let message = try JSONDecoder().decode(BrowserMessage.self, from: buffer.subdata(in: 4 ..< length + 4))
-        try message.validate()
+        let payload = buffer.subdata(in: 4 ..< length + 4)
         buffer.removeSubrange(0 ..< length + 4)
-        return message
+        return payload
     }
 
     static var directory: URL {
