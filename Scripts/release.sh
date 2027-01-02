@@ -225,9 +225,16 @@ generate_changelog_link() {
 build_archive() {
     echo -e "${BLUE}Building release archive...${NC}" >&2
 
+    local lockfile="$PROJECT/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+    if ! git -C "$PROJECT_ROOT" cat-file -e "HEAD:$lockfile" ||
+        ! git -C "$PROJECT_ROOT" diff --quiet HEAD -- "$lockfile"; then
+        echo "Release builds require the committed Swift package lockfile." >&2
+        return 1
+    fi
+
     # Clean build first
     echo -e "${BLUE}Cleaning previous build...${NC}" >&2
-    xcodebuild clean -project "$PROJECT_ROOT/$PROJECT" -scheme "$SCHEME" -configuration Release >/dev/null 2>&1 || true
+    xcodebuild clean -onlyUsePackageVersionsFromResolvedFile -project "$PROJECT_ROOT/$PROJECT" -scheme "$SCHEME" -configuration Release >/dev/null 2>&1 || true
 
     # Build Rust in release mode (in subshell to isolate environment)
     echo -e "${BLUE}Building Rust grammar engine...${NC}" >&2
@@ -249,7 +256,7 @@ build_archive() {
     # Run xcodebuild in subshell with clean environment
     if ! (
         cd "$PROJECT_ROOT"
-        xcodebuild archive \
+        xcodebuild archive -onlyUsePackageVersionsFromResolvedFile \
             TW_APP_NAME="$APP_NAME" TW_APP_ID="$BUNDLE_ID" TW_APP_ICON=textwarden_logo TW_EXCLUDED_ICON=textwarden_dev.icon \
             -project "$PROJECT" \
             -scheme "$SCHEME" \
