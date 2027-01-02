@@ -150,3 +150,20 @@ run_case none 0.9.1 'verify-sparkle check-image validate open attach check-app e
 run_case verify-sparkle 0.9.1 '' upload
 run_case execute 0.9.1 '' upload
 echo "Release packaging checks passed"
+
+# A later checkout must not change the notes uploaded for a tag.
+(
+    source "$(dirname "$0")/release.sh"
+    tagged=$(generate_release_notes 0.9.1)
+    [[ "$tagged" == "## Highlights"* && "$tagged" == *"Full changelog"* ]]
+    PROJECT_ROOT="$tmp/notes"
+    mkdir -p "$PROJECT_ROOT/docs/release-notes"
+    file="$PROJECT_ROOT/docs/release-notes/0.9.1.md"
+    printf '%s\n' '## Highlights' '- Draft' > "$file"
+    if generate_release_notes 0.9.1 2>/dev/null; then exit 1; fi
+    git() {
+        [[ "$*" == "-C $PROJECT_ROOT show v0.9.1:docs/release-notes/0.9.1.md" ]] || return 1
+        printf '%s\n' "$tagged"
+    }
+    [[ $(generate_release_notes 0.9.1 v0.9.1) == "$tagged" ]]
+)

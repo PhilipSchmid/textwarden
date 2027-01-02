@@ -314,8 +314,8 @@ release-rc: ## Build release candidate (e.g., 0.2.0-rc.1)
 release-upload: ## Upload prepared release to GitHub
 	@./Scripts/release.sh upload $(VERSION)
 
-release-notes: ## Generate release notes from git commits
-	@./Scripts/release.sh notes
+release-notes: ## Preview user-facing release notes
+	@./Scripts/release.sh notes $(VERSION)
 
 ##@ Documentation
 

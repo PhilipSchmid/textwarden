@@ -169,56 +169,27 @@ parse_version_type() {
     fi
 }
 
-# Generate release notes from git commits
-# Format: - commit message (short hash) by @author
-# Links to GitHub commits for full context
-# Note: Does NOT include "Full Changelog" link - that's added only for GitHub releases
+# Sparkle and GitHub use the same versioned Markdown. Upload reads the tag
+# even when the signing Mac has already moved on to the next release.
 generate_release_notes() {
-    local from_tag="$1"
-    local to_ref="${2:-HEAD}"
-    local release_commit="^chore: release v${SEMVER_PATTERN}$"
-
-    echo "## What's Changed"
-    echo ""
-
-    # Get all commits since last tag (or since beginning if no tag)
-    local log_range=""
-    if [[ -n "$from_tag" ]] && git rev-parse "$from_tag" >/dev/null 2>&1; then
-        log_range="$from_tag..$to_ref"
+    local version="$1" ref="${2:-}" notes path="docs/release-notes/$1.md"
+    validate_semver "$version" || return 1
+    if [[ -n "$ref" ]]; then
+        notes=$(git -C "$PROJECT_ROOT" show "$ref:$path") || return 1
     else
-        log_range="$to_ref"
+        notes=$(cat "$PROJECT_ROOT/$path") || {
+            echo "Copy docs/release-notes/template.md to $path and write the release highlights." >&2
+            return 1
+        }
     fi
-
-    # Format: - Subject ([hash](url)) by @author
-    # Look up actual GitHub username via API for each commit
-    git log --no-merges --format="%s|%h|%an" "$log_range" -- | \
-        while IFS='|' read -r subject hash local_author; do
-            if [[ "$subject" == Merge* || "$subject" == WIP* || "$subject" =~ $release_commit ]]; then
-                continue
-            fi
-
-            # Look up actual GitHub username from commit via API
-            # Only use @username for valid GitHub logins (no spaces, not JSON error)
-            local api_response
-            if api_response=$(gh api "repos/$GITHUB_REPO/commits/$hash" --jq '.author.login' 2>/dev/null) &&
-                [[ -n "$api_response" && "$api_response" != "null" && ! "$api_response" =~ [[:space:]] && ! "$api_response" =~ ^\{.*\}$ ]]; then
-                # Valid GitHub username - use @mention
-                echo "- $subject ([\`$hash\`](https://github.com/$GITHUB_REPO/commit/$hash)) by @$api_response"
-            else
-                # API failed (commit not pushed) or no GitHub account linked - use plain name
-                echo "- $subject ([\`$hash\`](https://github.com/$GITHUB_REPO/commit/$hash)) by $local_author"
-            fi
-        done
-}
-
-# Generate full changelog link for GitHub releases
-# Note: Needs TWO blank lines before for proper markdown separation from list
-generate_changelog_link() {
-    local from_tag="$1"
-    local to_ref="${2:-HEAD}"
-    echo ""
-    echo ""
-    echo "**Full Changelog**: https://github.com/$GITHUB_REPO/compare/$from_tag...$to_ref"
+    if [[ "$notes" == *"- [Describe "* || "$notes" == *"- [Explain "* ]] ||
+       [[ "$notes" != "## Highlights"$'\n'* || "$notes" == *"vPREVIOUS"* ||
+          "$notes" != *"[Full changelog](https://github.com/$GITHUB_REPO/compare/v"*"...v$version)" ]] ||
+          ! grep -Eq '^- [^[:space:]]' <<< "$notes"; then
+        echo "Check the highlights and Full changelog link for v$version in $path." >&2
+        return 1
+    fi
+    printf '%s\n' "$notes"
 }
 
 # Build release archive
@@ -807,28 +778,9 @@ do_release() {
     # Create release directory
     mkdir -p "$RELEASE_DIR"
 
-    # Get last tag for release notes
-    local last_tag=$(git tag --sort=-creatordate | grep -v "^v$version$" | head -1)
-
-    # Ensure all commits are pushed before generating release notes
-    # This allows GitHub API to look up the proper @username for each commit
-    local unpushed_count=$(git rev-list --count @{u}..HEAD 2>/dev/null || echo "0")
-    if [[ "$unpushed_count" -gt 0 ]]; then
-        echo -e "${BLUE}Pushing $unpushed_count unpushed commit(s) for release notes...${NC}"
-        git push || {
-            echo -e "${RED}Failed to push commits. Please push manually first.${NC}"
-            exit 1
-        }
-    fi
-
-    # Generate release notes (without changelog link - that's only for GitHub releases)
-    echo -e "${BLUE}Generating release notes...${NC}"
-    local release_notes=$(generate_release_notes "$last_tag")
+    local release_notes
+    release_notes=$(generate_release_notes "$version") || return 1
     echo "$release_notes"
-    # Show changelog link in console for reference (but don't include in Sparkle appcast)
-    echo ""
-    echo "**Full Changelog**: https://github.com/$GITHUB_REPO/compare/$last_tag...HEAD"
-    echo ""
 
     # Update version in Info.plist
     set_version "$version"
@@ -862,12 +814,18 @@ do_release() {
     local signature
     signature=$(sign_update "$dmg_path" "$sparkle_bin")
 
+    # Do not publish a different set of notes if the file changed during signing.
+    if [[ "$(generate_release_notes "$version")" != "$release_notes" ]]; then
+        echo "Release notes changed during the build. Restart the release." >&2
+        return 1
+    fi
+
     # Update appcast
     update_appcast "$version" "$new_build" "$dmg_path" "$signature" "$release_notes" "$is_prerelease" "$version_type"
 
     # Commit version changes
     echo -e "${BLUE}Committing version changes...${NC}"
-    git add "$PROJECT_ROOT/Info.plist" "$PROJECT_ROOT/appcast.xml" "$PROJECT_ROOT/BrowserExtension/manifest.json"
+    git add "$PROJECT_ROOT/docs/release-notes/$version.md" "$PROJECT_ROOT/Info.plist" "$PROJECT_ROOT/appcast.xml" "$PROJECT_ROOT/BrowserExtension/manifest.json"
     git commit -s -S -m "chore: release v$version"
 
     # Create git tag
@@ -936,12 +894,8 @@ do_upload() {
 
     verify_upload_dmg "$dmg_path" "$version"
 
-    # Get the previous tag (excluding the one we're releasing) for release notes
-    # This finds the most recent tag that isn't the current version
-    local last_tag=$(git tag --sort=-creatordate | grep -v "^v$version$" | head -1)
-    local release_notes=$(generate_release_notes "$last_tag" "v$version")
-    # Add changelog link for GitHub releases (not included in Sparkle appcast)
-    release_notes+=$(generate_changelog_link "$last_tag" "v$version")
+    local release_notes
+    release_notes=$(generate_release_notes "$version" "v$version") || return 1
 
     local version_type=$(parse_version_type "$version")
     local is_prerelease="false"
@@ -969,7 +923,7 @@ usage() {
     echo "Commands:"
     echo "  release [VERSION]     Build and prepare release"
     echo "  upload [VERSION]      Upload prepared release to GitHub"
-    echo "  notes [FROM_TAG] [TO_TAG]  Generate release notes (TO_TAG defaults to HEAD)"
+    echo "  notes [VERSION]       Preview the release notes"
     echo "  version               Show current version"
     echo ""
     echo "Examples:"
@@ -992,7 +946,7 @@ case "${1:-}" in
         do_upload "$2"
         ;;
     notes)
-        generate_release_notes "$2" "$3"
+        generate_release_notes "${2:-$(get_version)}"
         ;;
     version)
         echo "$(get_version) (build $(get_build))"
