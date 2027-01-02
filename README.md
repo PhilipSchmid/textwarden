@@ -19,6 +19,12 @@
   </a>
 </p>
 
+<p align="center">Or install with <a href="https://github.com/PhilipSchmid/homebrew-tap">Homebrew</a></p>
+
+```sh
+brew install --cask philipschmid/tap/textwarden
+```
+
 > [!NOTE]
 > TextWarden is in active development. We’re currently focused on stability, so bug fixes and small usability improvements take priority over major new features.
 >
