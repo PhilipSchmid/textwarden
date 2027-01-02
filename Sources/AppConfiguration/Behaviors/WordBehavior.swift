@@ -7,7 +7,7 @@
 //  Word-specific characteristics:
 //  - Native macOS app (Cocoa/AppKit)
 //  - AXBoundsForRange works reliably (v16.104+)
-//  - Flat AXTextArea (no child elements)
+//  - One AXTextArea per page moves inside a stationary scroll area
 //  - Browser-style replacement needed
 //
 
@@ -38,8 +38,8 @@ struct WordBehavior: AppBehavior {
     let scrollBehavior = ScrollBehavior(
         hideOnScrollStart: true,
         reshowDelay: 0.3,
-        hasReliableScrollEvents: true,
-        fallbackDetection: .none
+        hasReliableScrollEvents: false,
+        fallbackDetection: .periodicBoundsCheck(interval: TimingConstants.textValidationInterval)
     )
 
     let mouseBehavior = MouseBehavior(
@@ -65,6 +65,7 @@ struct WordBehavior: AppBehavior {
         .requiresBrowserStyleReplacement,
         .requiresFocusPasteReplacement,
         .hasCustomElementFinder,
+        .unreliableScrollEvents,
         .hasFocusBounceProtection,
     ]
 

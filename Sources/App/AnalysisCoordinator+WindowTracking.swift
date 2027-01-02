@@ -54,6 +54,7 @@ extension AnalysisCoordinator {
         textValidationTimer?.invalidate()
         textValidationTimer = nil
         lastWindowFrame = nil
+        wordPageAnchor = nil
         lastResizeTime = nil
         contentStabilityCount = 0
         lastCharacterBounds = nil
@@ -91,8 +92,9 @@ extension AnalysisCoordinator {
     func validateCurrentText() {
         let (state, startTime) = PerformanceProfiler.shared.beginInterval(.textValidation)
         defer { PerformanceProfiler.shared.endInterval(.textValidation, state: state, startTime: startTime) }
-        // Only validate if we have active errors or indicators showing
-        guard !currentErrors.isEmpty || floatingIndicator.isVisible else { return }
+        let validateText = !currentErrors.isEmpty || floatingIndicator.isVisible
+        // A readability-only overlay may have neither grammar findings nor an indicator.
+        guard validateText || wordPageAnchor != nil else { return }
 
         guard !overlaysHiddenDueToScroll else { return }
 
@@ -136,6 +138,17 @@ extension AnalysisCoordinator {
         Task { [weak self] in
             guard let self else { return }
 
+            defer { isValidationInProgress = false }
+            if let anchor = wordPageAnchor, CFEqual(anchor.element, element), !overlaysHiddenDueToScroll,
+               let frame = await AXAsyncBridge.getElementFrame(element, bundleID: bundleID),
+               wordPageAnchor === anchor, anchor.hasMoved(to: frame),
+               let monitored = textMonitor.monitoredElement, CFEqual(monitored, element)
+            {
+                Logger.debug("Scroll monitoring: Word page moved since the last draw", category: Logger.analysis)
+                handleScrollStarted()
+            }
+            guard validateText, let current = textMonitor.monitoredElement, CFEqual(current, element) else { return }
+
             // Try app-specific parser first (may have custom extraction logic)
             // If parser returns nil, fall back to async AX value extraction
             let currentText: String?
@@ -160,18 +173,12 @@ extension AnalysisCoordinator {
                 handleScrollStarted()
             }
 
-            // Return to main actor for UI updates and state changes
-            await MainActor.run { [weak self] in
-                guard let self else { return }
-                defer { isValidationInProgress = false }
-
-                guard let currentText else {
-                    Logger.trace("Text validation: Could not extract text", category: Logger.analysis)
-                    return
-                }
-
-                processValidationResult(currentText: currentText, element: element)
+            guard let currentText else {
+                Logger.trace("Text validation: Could not extract text", category: Logger.analysis)
+                return
             }
+
+            processValidationResult(currentText: currentText, element: element)
         }
     }
 
@@ -374,8 +381,6 @@ extension AnalysisCoordinator {
             Logger.debug("Window monitoring: Window back on screen - restoring overlays", category: Logger.analysis)
             handleWindowBackOnScreen()
         }
-
-        // Note: Scroll detection is now handled by global scrollWheelMonitor
 
         // Track element frame separately for apps where the element can move without window changes:
         // - Mac Catalyst apps: text input field shrinks when message sent
@@ -701,6 +706,31 @@ extension AnalysisCoordinator {
         }
     }
 
+    /// Word's focused page moves even when the caret stays on a page outside the viewport.
+    /// Compare against the last draw, not the last poll, so small changes accumulate.
+    final class WordPageAnchor {
+        let element: AXUIElement
+        let frame: CGRect
+
+        init(element: AXUIElement, frame: CGRect) {
+            self.element = element
+            self.frame = frame
+        }
+
+        func hasMoved(to current: CGRect) -> Bool {
+            abs(frame.minX - current.minX) >= 1 || abs(frame.minY - current.minY) >= 1 ||
+                abs(frame.width - current.width) >= 1 || abs(frame.height - current.height) >= 1
+        }
+    }
+
+    func recordWordPagePosition(_ element: AXUIElement) {
+        guard let frame = AccessibilityBridge.getElementFrame(element) else { return }
+        if let anchor = wordPageAnchor, !CFEqual(anchor.element, element) || anchor.hasMoved(to: frame) {
+            positionResolver.clearCache()
+        }
+        wordPageAnchor = WordPageAnchor(element: element, frame: frame)
+    }
+
     /// Handle scroll started - hide underlines only (keep indicator visible)
     func handleScrollStarted() {
         // Don't hide popover if we just applied a replacement - the async browser/Catalyst
@@ -725,7 +755,9 @@ extension AnalysisCoordinator {
             return
         }
 
+        scrollDebounceTimer?.invalidate()
         if !overlaysHiddenDueToScroll {
+            wordPageAnchor = nil
             Logger.debug("Scroll monitoring: Scroll started - hiding underlines only", category: Logger.analysis)
             overlaysHiddenDueToScroll = true
 
@@ -744,13 +776,11 @@ extension AnalysisCoordinator {
         let restoreDelay = appBehavior.scrollBehavior.reshowDelay
 
         // Start/restart debounce timer for restore (will fire when scrolling stops)
-        scrollDebounceTimer?.invalidate()
         scrollDebounceTimer = Timer.scheduledTimer(withTimeInterval: restoreDelay, repeats: false) { [weak self] timer in
-            let identity = ObjectIdentifier(timer)
-            Task { @MainActor [weak self] in
-                guard let self, scrollDebounceTimer.map(ObjectIdentifier.init) == identity else { return }
-                scrollDebounceTimer = nil
-                restoreUnderlinesAfterScroll()
+            MainActor.assumeIsolated {
+                guard self?.scrollDebounceTimer === timer else { return }
+                self?.scrollDebounceTimer = nil
+                self?.restoreUnderlinesAfterScroll()
             }
         }
     }
@@ -760,7 +790,8 @@ extension AnalysisCoordinator {
         guard overlaysHiddenDueToScroll else { return }
 
         Logger.debug("Scroll monitoring: Scroll stopped - restoring underlines", category: Logger.analysis)
-        // The state machine records the event. Geometry is restored below after checking the editor.
+        // The state machine may request a redraw synchronously. Keep it gated
+        // until the single restore below, after refreshing viewport-dependent text.
         overlayStateMachine.handle(.scrollEnded)
         overlaysHiddenDueToScroll = false
 
@@ -774,15 +805,16 @@ extension AnalysisCoordinator {
             return
         }
 
-        // Re-show underlines using cached errors (positions will be recalculated)
-        if let firstError = currentErrors.first, !overlaysHiddenDueToMovement, !overlaysHiddenDueToWindowOffScreen,
-           !isCurrentAppInSafeTrial(),
-           let sourceText = currentSegment?.content,
-           let analyzedText = currentErrorSourceStore.sourceText(for: firstError, among: currentErrors),
-           sourceText.utf8.elementsEqual(analyzedText.utf8)
-        {
-            let underlinesRestored = errorOverlay.update(errors: currentErrors, element: element, context: context, sourceText: sourceText)
-            Logger.debug("Scroll monitoring: Restored \(underlinesRestored) underlines from \(currentErrors.count) cached errors", category: Logger.analysis)
+        guard !overlaysHiddenDueToMovement, !overlaysHiddenDueToWindowOffScreen else { return }
+        if let firstError = currentErrors.first {
+            guard let source = currentSegment?.content,
+                  let analyzed = currentErrorSourceStore.sourceText(for: firstError, among: currentErrors),
+                  source.utf8.elementsEqual(analyzed.utf8) else { return }
+        }
+        // The grammar-only update clears the entire overlay when the error limit is exceeded.
+        // Restore through the same path as a fresh analysis, including readability-only documents.
+        if hasCachedUnderlines || floatingIndicator.isVisible || !currentStyleSuggestions.isEmpty {
+            showErrorUnderlines(currentErrors, element: element)
         }
     }
 

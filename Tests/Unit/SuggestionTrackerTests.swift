@@ -21,6 +21,32 @@ final class SuggestionTrackerTests: XCTestCase {
         super.tearDown()
     }
 
+    func testNoRewriteFollowsSentenceAcrossUnrelatedEditsOnlyInItsEditor() {
+        let sentence = "The archive tracks temperature and humidity during storage."
+        func observation(_ text: String, at offset: Int) -> SentenceReadabilityResult {
+            SentenceReadabilityResult(sentence: text, range: NSRange(location: offset, length: text.count),
+                                      score: 18, wordCount: 9, isComplex: true, targetAudience: .general)
+        }
+        tracker.updateReadabilitySentences([observation(sentence, at: 0)], editor: 1)
+        tracker.markReadabilityUnchanged(sentence)
+        XCTAssertFalse(tracker.shouldShowReadabilitySuggestion(sentenceText: sentence))
+        XCTAssertTrue(tracker.shouldRunAutoStyleAnalysis())
+        XCTAssertTrue(tracker.shouldShowStyleSuggestion(originalText: sentence, confidence: 1, impact: .high, source: "style", isManualCheck: true, sensitivity: .balanced))
+        tracker.notifyTextChanged(isGenuineEdit: true)
+        tracker.invalidateForTextChange()
+        tracker.updateReadabilitySentences([observation(sentence, at: 0)], editor: 2)
+        XCTAssertTrue(tracker.shouldShowReadabilitySuggestion(sentenceText: sentence))
+        tracker.updateReadabilitySentences([observation(sentence, at: 31)], editor: 1)
+        XCTAssertFalse(tracker.shouldShowReadabilitySuggestion(sentenceText: sentence))
+        let edited = sentence.replacingOccurrences(of: "archive", with: "library")
+        tracker.updateReadabilitySentences([observation(edited, at: 31)], editor: 1)
+        XCTAssertTrue(tracker.shouldShowReadabilitySuggestion(sentenceText: edited))
+        XCTAssertTrue(tracker.shouldShowReadabilitySuggestion(sentenceText: sentence))
+        tracker.markReadabilityUnchanged(edited)
+        tracker.resetReadabilityResults()
+        XCTAssertTrue(tracker.shouldShowReadabilitySuggestion(sentenceText: edited))
+    }
+
     // MARK: - Confidence Threshold Tests
 
     func testShouldShowStyleSuggestion_HighConfidence_ReturnsTrue() {

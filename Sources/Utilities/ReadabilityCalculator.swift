@@ -186,9 +186,10 @@ final class ReadabilityCalculator: Sendable {
     /// Formula: 206.835 - 1.015 × (words/sentences) - 84.6 × (syllables/words)
     /// Returns nil if text has insufficient content (< 1 sentence or < 1 word)
     func fleschReadingEase(for text: String) -> ReadabilityResult? {
-        let words = wordCount(text)
-        let sentences = sentenceCount(text)
-        let syllables = totalSyllables(text)
+        let prose = TextPreprocessor.removingURLs(from: text)
+        let words = wordCount(prose)
+        let sentences = sentenceCount(prose)
+        let syllables = totalSyllables(prose)
 
         // Need at least 1 word and 1 sentence for meaningful calculation
         guard words > 0, sentences > 0 else { return nil }
@@ -543,7 +544,8 @@ final class ReadabilityCalculator: Sendable {
 
     /// Calculate Flesch Reading Ease for a single sentence
     /// Adapted formula for single sentences with minimum thresholds
-    func fleschReadingEaseForSentence(_ sentence: String) -> Double? {
+    func fleschReadingEaseForSentence(_ source: String) -> Double? {
+        let sentence = TextPreprocessor.removingURLs(from: source)
         let words = wordCount(sentence)
 
         // Skip very short sentences (less than 3 words)
@@ -585,6 +587,10 @@ final class ReadabilityCalculator: Sendable {
         var sentenceResults: [SentenceReadabilityResult] = []
 
         for (sentence, range) in sentencesToAnalyze {
+            // A clarity rewrite replaces the whole range as plain text. Never offer one
+            // across a URL, even if the remaining prose is complex. Keep document offsets intact.
+            guard TextPreprocessor.removingURLs(from: sentence) == sentence else { continue }
+
             // Skip code-like content (contains backticks or looks like code)
             if sentence.contains("`") || looksLikeCode(sentence) {
                 continue

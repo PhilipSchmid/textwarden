@@ -84,6 +84,100 @@ class WordContentParser: ContentParser {
         return nil
     }
 
+    /// A descriptive link looks like ordinary prose in AXStringForRange. Check the
+    /// actual Word run before offering a plain-text replacement over the entire sentence.
+    func allowsReadabilityCue(_ sentence: SentenceReadabilityResult, in text: String, page: AXUIElement) -> Bool {
+        let range = TextIndexConverter.graphemeToUTF16Range(sentence.range, in: text)
+        return isUnlinkedRange(range, matching: sentence.sentence, page: page)
+    }
+
+    /// A text search could select the first of two identical sentences, including a linked one.
+    static func replacementRange(for suggestion: StyleSuggestionModel, in text: String) -> NSRange? {
+        let start = suggestion.originalStart
+        guard start >= 0, suggestion.originalEnd > start, suggestion.originalEnd <= text.count else { return nil }
+        let span = NSRange(location: start, length: suggestion.originalEnd - start)
+        let range = TextIndexConverter.graphemeToUTF16Range(span, in: text)
+        guard let indices = Range(range, in: text), text[indices].utf16.elementsEqual(suggestion.originalText.utf16) else { return nil }
+        return range
+    }
+
+    func isUnlinkedRange(_ range: NSRange, matching source: String, page: AXUIElement) -> Bool {
+        var valueRange = CFRange(location: range.location, length: range.length)
+        guard let parameter = AXValueCreate(.cfRange, &valueRange) else { return false }
+        return AXClient.perform(bundleID: bundleIdentifier, attribute: "AXAttributedStringForRange") {
+            var value: CFTypeRef?
+            guard AXUIElementCopyParameterizedAttributeValue(
+                page, kAXAttributedStringForRangeParameterizedAttribute as CFString, parameter, &value
+            ) == .success, let attributed = value as? NSAttributedString else { return false }
+            return Self.isUnlinkedSentence(attributed, matching: source)
+        }?.value ?? false
+    }
+
+    static func isUnlinkedSentence(_ attributed: NSAttributedString, matching source: String) -> Bool {
+        guard attributed.string == source else { return false }
+        var linked = false
+        attributed.enumerateAttributes(in: NSRange(location: 0, length: attributed.length)) { attributes, _, stop in
+            if attributes[NSAttributedString.Key("AXLink")] != nil || attributes[.link] != nil {
+                linked = true
+                stop.pointee = true
+            }
+        }
+        return !linked
+    }
+
+    struct ReadabilityViewport {
+        let scrollArea: AXUIElement
+        let pages: [(range: NSRange, element: AXUIElement)]
+
+        static func characterRange(_ visible: NSRange, in text: String) -> NSRange? {
+            guard visible.location >= 0, visible.length > 0,
+                  visible.location < text.utf16.count, visible.length <= text.utf16.count - visible.location,
+                  let start = TextIndexConverter.utf16ToGraphemeIndex(visible.location, in: text),
+                  let end = TextIndexConverter.utf16ToGraphemeIndex(NSMaxRange(visible), in: text)
+            else { return nil }
+            return NSRange(location: start, length: end - start)
+        }
+    }
+
+    /// Scrolling doesn't move the caret. Word keeps its original page focused, but only
+    /// the text area on each visible page can resolve that page's document-relative ranges.
+    func readabilityViewport(for element: AXUIElement, text: String) -> ReadabilityViewport? {
+        AXClient.perform(bundleID: bundleIdentifier, attribute: "Word readability pages") { () -> ReadabilityViewport? in
+            var pid: pid_t = 0
+            guard AXUIElementGetPid(element, &pid) == .success,
+                  let scrollArea = AccessibilityBridge.findAncestor(element, withRole: "AXScrollArea"),
+                  let viewport = AccessibilityBridge.getElementFrame(scrollArea),
+                  !viewport.isEmpty, viewport.midX.isFinite, viewport.midY.isFinite
+            else { return nil }
+
+            let app = AXUIElementCreateApplication(pid)
+            var pages: [(range: NSRange, element: AXUIElement)] = []
+            // Bounded hit tests avoid enumerating every page and table cell in large documents.
+            var candidates = [element]
+            for fraction: CGFloat in [0.5, 0.15, 0.85] {
+                var hit: AXUIElement?
+                let y = viewport.minY + fraction * viewport.height
+                guard AXUIElementCopyElementAtPosition(app, Float(viewport.midX), Float(y), &hit) == .success,
+                      let hit, let page = AccessibilityBridge.findAncestor(hit, withRole: "AXTextArea"),
+                      !candidates.contains(where: { CFEqual($0, page) }),
+                      let parent = AccessibilityBridge.findAncestor(page, withRole: "AXScrollArea"),
+                      CFEqual(parent, scrollArea) else { continue }
+                candidates.append(page)
+            }
+            for page in candidates {
+                var count: CFTypeRef?
+                guard AXUIElementCopyAttributeValue(page, kAXNumberOfCharactersAttribute as CFString, &count) == .success,
+                      count as? Int == text.utf16.count,
+                      let frame = AccessibilityBridge.getElementFrame(page), frame.intersects(viewport),
+                      let visible = AccessibilityBridge.getVisibleCharacterRange(page),
+                      let range = ReadabilityViewport.characterRange(visible, in: text)
+                else { continue }
+                pages.append((range, page))
+            }
+            return pages.isEmpty ? nil : ReadabilityViewport(scrollArea: scrollArea, pages: pages)
+        }?.value
+    }
+
     static func needsFullDocumentText(visibleText: String?, characterCount: Int) -> Bool {
         characterCount > (visibleText?.utf16.count ?? 0)
     }
@@ -311,6 +405,34 @@ class WordContentParser: ContentParser {
 
         // Search window's descendants for a text area
         return findTextAreaInHierarchy(window, maxDepth: 15)
+    }
+
+    static func isPageContainer(_ element: AXUIElement) -> Bool {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &value) == .success,
+              let role = value as? String else { return false }
+        return role == "AXScrollArea" || role == "AXSplitGroup"
+    }
+
+    /// Resolve only a page in the focused container. A window-wide search can
+    /// return a text field in a sidebar or a page in a different split pane.
+    static func documentPage(in container: AXUIElement) -> AXUIElement? {
+        var pid: pid_t = 0
+        guard AXUIElementGetPid(container, &pid) == .success,
+              let viewport = AccessibilityBridge.getElementFrame(container),
+              !viewport.isEmpty, viewport.midX.isFinite, viewport.midY.isFinite else { return nil }
+        let app = AXUIElementCreateApplication(pid)
+        for fraction: CGFloat in [0.5, 0.15, 0.85] {
+            var hit: AXUIElement?
+            let y = viewport.minY + fraction * viewport.height
+            guard AXUIElementCopyElementAtPosition(app, Float(viewport.midX), Float(y), &hit) == .success,
+                  let hit, let page = AccessibilityBridge.findAncestor(hit, withRole: "AXTextArea"),
+                  let scroll = AccessibilityBridge.findAncestor(page, withRole: "AXScrollArea"),
+                  CFEqual(scroll, container) || AccessibilityBridge.findAncestor(scroll, withRole: "AXSplitGroup").map({ CFEqual($0, container) }) == true
+            else { continue }
+            return page
+        }
+        return nil
     }
 
     /// Recursively search for a text area element

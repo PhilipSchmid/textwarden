@@ -56,6 +56,17 @@ final class UnderlineStateManagerTests: XCTestCase {
         XCTAssertFalse(manager.currentState.hasContent)
     }
 
+    func testRemovingOneReadabilityMarkKeepsHoverOnTheSameSentence() {
+        let marks = createMockReadabilityUnderlines(count: 3)
+        manager.updateReadabilityUnderlines(marks)
+        manager.setHoveredReadabilityIndex(1)
+        XCTAssertTrue(manager.removeReadabilityUnderline(forSentence: marks[0].sentenceResult.sentence))
+        XCTAssertEqual(manager.currentState.hoveredReadabilityIndex, 0)
+        XCTAssertTrue(manager.removeReadabilityUnderline(forSentence: marks[1].sentenceResult.sentence))
+        XCTAssertNil(manager.currentState.hoveredReadabilityIndex)
+        XCTAssertEqual(manager.currentState.readabilityUnderlines.count, 1)
+    }
+
     func testReadabilityUnderlineHitAreaIncludesPaintedLineOnlyAtVisibleSegments() {
         let sentenceResult = SentenceReadabilityResult(
             sentence: "A complex sentence",
@@ -74,6 +85,7 @@ final class UnderlineStateManagerTests: XCTestCase {
 
         XCTAssertTrue(underline.containsPointInVisibleArea(CGPoint(x: 30, y: 27)))
         XCTAssertFalse(underline.containsPointInVisibleArea(CGPoint(x: 100, y: 17)))
+        XCTAssertEqual(HoverTarget.readability(underline).drawingBounds(at: CGPoint(x: 160, y: 27)), underline.lastSegmentBounds?.first)
     }
 
     // MARK: - Atomic Update Tests

@@ -110,7 +110,7 @@ extension AnalysisCoordinator {
     }
 
     /// Check all mutable inputs that could make a completed result stale.
-    private func isCurrentGrammarAnalysis(_ request: GrammarAnalysisRequest) -> Bool {
+    func isCurrentGrammarAnalysis(_ request: GrammarAnalysisRequest) -> Bool {
         request.matches(
             currentGeneration: grammarAnalysisGeneration,
             currentText: currentSegment?.content,
@@ -324,6 +324,9 @@ extension AnalysisCoordinator {
         currentReadabilityResult = currentReadabilityAnalysis?.overallResult
         cleanupStaleReadabilitySuggestions(currentComplexRanges: currentReadabilityAnalysis?.complexSentences.map(\.range) ?? [])
 
+        if let element {
+            suggestionTracker.updateReadabilitySentences(currentReadabilityAnalysis?.sentenceResults ?? [], editor: Int(bitPattern: CFHash(element)))
+        }
         applyFilters(to: errorsWithCachedAI, sourceText: text, element: element, recordSuccessfulCheck: completedCheck,
                      indices: prepared.indices, listMarkers: prepared.listMarkers)
 
@@ -466,10 +469,9 @@ extension AnalysisCoordinator {
     /// Run auto style check using Foundation Models (Apple Intelligence)
     @available(macOS 26.0, *)
     private func runAutoStyleCheckWithFM(text: String, element _: AXUIElement, context _: ApplicationContext) {
-        let fmEngine = FoundationModelsEngine()
-        fmEngine.checkAvailability()
+        let fmEngine = WritingEngine()
 
-        guard fmEngine.status.isAvailable else {
+        guard fmEngine.apple, fmEngine.status.isAvailable else {
             Logger.warning("Auto style check: Apple Intelligence not available - \(fmEngine.status.userMessage)", category: Logger.llm)
             isAutoStyleCheckInProgress = false
             return
@@ -527,11 +529,7 @@ extension AnalysisCoordinator {
         let sensitivityName = userPreferences.styleSensitivity
         let capturedSensitivity = StyleSensitivity(rawValue: sensitivityName) ?? .balanced
 
-        // Capture readability settings
-        let readabilityEnabled = userPreferences.readabilityEnabled
-        let targetAudienceName = userPreferences.selectedTargetAudience
-        let targetAudience = TargetAudience(fromDisplayName: targetAudienceName) ?? .general
-        let readabilityAnalysis = currentReadabilityAnalysis
+        let readabilityRequest = currentReadabilityRequest()
 
         Task {
             do {
@@ -569,57 +567,15 @@ extension AnalysisCoordinator {
                     self.styleAnalysisSourceText = text
                 }
 
-                // Generate readability simplifications for complex sentences (if enabled)
-                if readabilityEnabled,
-                   let analysis = readabilityAnalysis,
-                   !analysis.complexSentences.isEmpty
-                {
-                    Logger.debug("Auto style check: Generating simplifications for \(analysis.complexSentences.count) complex sentence(s)", category: Logger.llm)
-
-                    for sentence in analysis.complexSentences.prefix(3) {
-                        do {
-                            let alternatives = try await fmEngine.simplifySentence(
-                                sentence.sentence,
-                                targetAudience: targetAudience,
-                                writingStyle: style
-                            )
-
-                            // Only store suggestion if we got a non-empty alternative
-                            if let firstAlternative = alternatives.first, !firstAlternative.isEmpty {
-                                // Calculate readability score for the SIMPLIFIED text, not the original
-                                let simplifiedScore = Int(ReadabilityCalculator.shared.fleschReadingEaseForSentence(firstAlternative) ?? 0)
-                                Logger.debug("Auto style check: Simplified text score: \(simplifiedScore) (original: \(sentence.score))", category: Logger.llm)
-
-                                let suggestion = StyleSuggestionModel(
-                                    id: "readability-\(sentence.range.location)-0",
-                                    originalStart: sentence.range.location,
-                                    originalEnd: sentence.range.location + sentence.range.length,
-                                    originalText: sentence.sentence,
-                                    suggestedText: firstAlternative,
-                                    explanation: "Simplified for \(targetAudience.displayName) audience",
-                                    confidence: 0.85,
-                                    style: style,
-                                    isReadabilitySuggestion: true,
-                                    readabilityScore: simplifiedScore,
-                                    targetAudience: targetAudience.displayName
-                                )
-
-                                await MainActor.run {
-                                    // Remove any existing suggestion for the same original text range
-                                    // This ensures only one suggestion per sentence (better UX)
-                                    self.currentStyleSuggestions.removeAll { existing in
-                                        existing.originalStart == suggestion.originalStart &&
-                                            existing.originalEnd == suggestion.originalEnd
-                                    }
-                                    self.currentStyleSuggestions.append(suggestion)
-                                }
-                            }
-                        } catch {
-                            Logger.warning("Auto style check: Failed to simplify sentence - \(error.localizedDescription)", category: Logger.llm)
-                        }
-                    }
+                guard capturedGeneration == styleAnalysisGeneration else { return }
+                if let readabilityRequest {
+                    await prepareReadabilitySuggestions(engine: fmEngine, request: readabilityRequest, style: style)
                 }
 
+                guard capturedGeneration == styleAnalysisGeneration, fmEngine.current, styleAnalysisSourceText == text else {
+                    isAutoStyleCheckInProgress = false
+                    return
+                }
                 await MainActor.run {
                     Logger.info("Auto style check: Complete, \(self.currentStyleSuggestions.count) total suggestion(s)", category: Logger.llm)
 

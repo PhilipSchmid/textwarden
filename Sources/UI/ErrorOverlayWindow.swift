@@ -1126,10 +1126,16 @@ class ErrorOverlayWindow: NSPanel {
             return
         }
 
-        // Limit to first 10 complex sentences to avoid performance issues
-        let sentencesToProcess = Array(complexSentences.prefix(10))
-
         let parser = ContentParserFactory.shared.parser(for: bundleID)
+        let word = parser as? WordContentParser
+        let viewport = word?.readabilityViewport(for: element, text: text)
+        // Apply the ten-sentence positioning budget after filtering out non-visible pages.
+        let sentencesToProcess = complexSentences.lazy.compactMap { sentence -> (SentenceReadabilityResult, AXUIElement)? in
+            guard let viewport else { return (sentence, element) }
+            guard let page = viewport.pages.first(where: { NSLocationInRange(sentence.range.location, $0.range) })
+            else { return nil }
+            return (sentence, page.element)
+        }.prefix(10)
 
         // Readability offsets refer to the analyzed text, which can omit a host-specific prefix.
         let prefix = parser.textReplacementOffset
@@ -1143,14 +1149,16 @@ class ErrorOverlayWindow: NSPanel {
             return original
         }()
 
-        // ALWAYS query fresh element frame for coordinate conversion.
-        // The window frame might be stale or include extension offsets that
-        // would cause misalignment between grammar and readability underlines.
+        // A readability-only document may never have called the grammar update.
+        monitoredElement = element
+        currentBundleID = bundleID
+        // Query the current frame after scrolling, even if the overlay is already visible.
         // AccessibilityBridge owns the reservation for this frame query.
-        let frameResult = getElementFrameInCocoaCoords(element)
+        let frameResult = getElementFrameInCocoaCoords(viewport?.scrollArea ?? element)
 
         guard let rawFrame = frameResult else {
             Logger.debug("ErrorOverlay: Cannot get element frame for readability underlines", category: Logger.ui)
+            clearReadabilityUnderlines()
             return
         }
 
@@ -1159,9 +1167,11 @@ class ErrorOverlayWindow: NSPanel {
         // Constrain to visible window frame
         if let windowFrame = getApplicationWindowFrame() {
             let visibleFrame = elementFrame.intersection(windowFrame)
-            if !visibleFrame.isEmpty {
-                elementFrame = visibleFrame
+            guard !visibleFrame.isEmpty else {
+                clearReadabilityUnderlines()
+                return
             }
+            elementFrame = visibleFrame
         }
 
         // If overlay is not visible, set it up
@@ -1177,6 +1187,9 @@ class ErrorOverlayWindow: NSPanel {
             Logger.debug("ErrorOverlay: Set up overlay for readability underlines at \(elementFrame)", category: Logger.ui)
         }
 
+        // Grammar and readability share a window, even when their AX elements differ.
+        let overlayFrame = frame
+        elementFrame = elementFrame.intersection(overlayFrame)
         var readabilityUnderlines: [ReadabilityUnderline] = []
 
         Logger.debug("ErrorOverlay: Processing \(sentencesToProcess.count) sentences, elementFrame=\(elementFrame)", category: Logger.ui)
@@ -1185,7 +1198,7 @@ class ErrorOverlayWindow: NSPanel {
         let appBehavior = AppBehaviorRegistry.shared.behavior(for: bundleID)
         let hasUnstableText = appBehavior.knownQuirks.contains(.hasUnstableTextRetrieval)
 
-        for sentence in sentencesToProcess {
+        for (sentence, pageElement) in sentencesToProcess {
             var sentenceStart = sentence.range.location
 
             // For apps with unstable text retrieval, find the sentence in current text
@@ -1219,7 +1232,7 @@ class ErrorOverlayWindow: NSPanel {
             // Resolve first segment
             let firstResult = parser.resolvePosition(
                 for: firstWordsRange,
-                in: element,
+                in: pageElement,
                 text: hostText ?? text,
                 actualBundleID: bundleID
             )
@@ -1227,7 +1240,7 @@ class ErrorOverlayWindow: NSPanel {
             // Resolve last segment
             let lastResult = parser.resolvePosition(
                 for: lastWordsRange,
-                in: element,
+                in: pageElement,
                 text: hostText ?? text,
                 actualBundleID: bundleID
             )
@@ -1249,10 +1262,10 @@ class ErrorOverlayWindow: NSPanel {
             var firstLocalBounds: [CGRect] = []
             for screenBounds in firstResult.allLineBounds {
                 if elementFrame.intersects(screenBounds) {
-                    let localBounds = convertToLocal(screenBounds, from: elementFrame)
+                    let localBounds = convertToLocal(screenBounds, from: overlayFrame)
                     let maxValidHeight: CGFloat = UIConstants.maximumTextLineHeight
                     if localBounds.origin.y >= -10, localBounds.height <= maxValidHeight,
-                       localBounds.origin.y <= elementFrame.height, localBounds.maxY >= 0
+                       localBounds.origin.y <= overlayFrame.height, localBounds.maxY >= 0
                     {
                         firstLocalBounds.append(localBounds)
                     }
@@ -1268,10 +1281,10 @@ class ErrorOverlayWindow: NSPanel {
             var lastLocalBounds: [CGRect] = []
             for screenBounds in lastResult.allLineBounds {
                 if elementFrame.intersects(screenBounds) {
-                    let localBounds = convertToLocal(screenBounds, from: elementFrame)
+                    let localBounds = convertToLocal(screenBounds, from: overlayFrame)
                     let maxValidHeight: CGFloat = UIConstants.maximumTextLineHeight
                     if localBounds.origin.y >= -10, localBounds.height <= maxValidHeight,
-                       localBounds.origin.y <= elementFrame.height, localBounds.maxY >= 0
+                       localBounds.origin.y <= overlayFrame.height, localBounds.maxY >= 0
                     {
                         lastLocalBounds.append(localBounds)
                     }
@@ -1283,6 +1296,10 @@ class ErrorOverlayWindow: NSPanel {
             // Better to wait for next analysis where we can draw both parts.
             guard !lastLocalBounds.isEmpty else {
                 Logger.debug("ErrorOverlay: Skipping readability underline - last segment has no valid bounds (safeguard: require both segments)", category: Logger.ui)
+                continue
+            }
+
+            if let word, !word.allowsReadabilityCue(sentence, in: text, page: pageElement) {
                 continue
             }
 

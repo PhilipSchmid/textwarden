@@ -515,6 +515,56 @@ final class WritingProviderTests: XCTestCase {
         }
     }
 
+    @MainActor func testProviderSimplificationDistinguishesUnchangedFromRejectedResponses() async throws {
+        let config = URLSessionConfiguration.ephemeral
+        config.protocolClasses = [StubURLProtocol.self]
+        let session = URLSession(configuration: config)
+        let suite = UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(suite)
+        defer {
+            session.invalidateAndCancel()
+            StubURLProtocol.reset()
+            defaults.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: directory)
+        }
+        let settings = WritingSettings(defaults: defaults, usageURL: directory.appendingPathComponent("usage.json"))
+        try settings.select(connection(.ollama))
+        settings.verified(true)
+        let prefs = UserPreferences(defaults: defaults)
+        prefs.enableStyleChecking = true
+        let engine = WritingEngine(settings: settings, transport: WritingTransport(session: session), preferences: prefs)
+        let source = "The library is currently open to visitors."
+        let rewrite = "The library is open to visitors."
+        func simplify(_ entries: [[String: String]]) async throws -> [String] {
+            let payload = try JSONSerialization.data(withJSONObject: ["suggestions": entries])
+            let output = String(decoding: payload, as: UTF8.self)
+            StubURLProtocol.handler = { request in
+                let url = try XCTUnwrap(request.url)
+                let response = StubURLProtocol.okResponse(for: url.absoluteString)
+                if url.path == "/api/show" { return (response, Data(#"{"model_info":{"general.architecture":"test"}}"#.utf8)) }
+                XCTAssertEqual(url.path, "/v1/chat/completions")
+                let choice = ["finish_reason": "stop", "message": ["content": output]] as [String: Any]
+                return try (response, JSONSerialization.data(withJSONObject: ["choices": [choice]]))
+            }
+            return try await engine.simplifySentence(source, targetAudience: .general, writingStyle: .default)
+        }
+        let empty = try await simplify([])
+        XCTAssertTrue(empty.isEmpty)
+        let same = try await simplify([["original": source, "suggested": " \(source)\n", "explanation": "Clear"]])
+        XCTAssertTrue(same.isEmpty)
+        let changed = try await simplify([["original": source, "suggested": rewrite, "explanation": "Shorter"]])
+        XCTAssertEqual(changed, [rewrite])
+        for invalid in [["original": "Different source", "suggested": rewrite], ["original": source, "suggested": " "]] {
+            do {
+                _ = try await simplify([invalid.merging(["explanation": "Invalid"]) { old, _ in old }])
+                XCTFail("Invalid provider response was treated as a completed review")
+            } catch {
+                XCTAssertEqual(error as? WritingFailure, .invalidReply)
+            }
+        }
+    }
+
     @MainActor func testComposeOverrideAndRetryUseCurrentPreferences() async throws {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [StubURLProtocol.self]

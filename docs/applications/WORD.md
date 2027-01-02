@@ -19,7 +19,7 @@ TextWarden adds local grammar checking and writing assistance to editable Micros
 
 `WordContentParser` accepts document text areas and text-bearing document containers. It rejects toolbar and ribbon controls, menu elements, popup buttons, and font selectors such as “Aptos (Body).” If focus lands on another Office element, the parser can search the window for the document text area.
 
-Document text is read from `AXValue`. The positioning strategy treats Word’s editor as a flat text element rather than depending on child text runs.
+Word can expose a separate text area for each page. When the focused page contains only part of the document, TextWarden requests the full text through Accessibility. It uses document offsets to position readability marks on visible pages, even when the caret stays on an earlier page.
 
 ## Underline positioning
 
@@ -27,7 +27,9 @@ Document text is read from `AXValue`. The positioning strategy treats Word’s e
 
 Invalid or unusually small geometry is rejected. Word uses a 300 ms analysis debounce and does not require a separate typing pause. Formatting interactions clear cached positions because they can change line wrapping.
 
-The source notes that direct range positioning was tested with Word 16.104 and later. TextWarden does not enforce a minimum Word version at runtime, so older versions may work but are not guaranteed by the current implementation.
+TextWarden hides marks while the document scrolls and redraws them after movement stops. It also checks the page position to catch keyboard scrolling. Readability suggestions skip sentences that contain URLs or linked text. If Word cannot confirm the text and formatting, TextWarden skips the mark.
+
+Tested with Word 16.115.3 on macOS 27.2.1. To check scrolling, open a multi-page document with a complex sentence on each page. Scroll quickly, reverse direction, and press Page Down without typing. The purple marks should return under the visible sentences. Add a hyperlink to part of a sentence and check that its readability mark disappears after analysis.
 
 ## Corrections and formatting
 

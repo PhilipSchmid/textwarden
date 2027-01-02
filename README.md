@@ -65,7 +65,7 @@ On macOS 26 or later, a compatible Mac with an Apple M-series chip can use Apple
 - Sentence simplification and readability tips
 - Quick actions in Sketch Pad for professional, friendly, concise, or refined rewrites
 
-For style review, Quick Rewrite, and AI Compose you can also choose Ollama, a custom OpenAI-compatible server, or a priced model from OpenAI, Anthropic, xAI or OpenRouter. The four hosted providers share a monthly allowance. Remote Ollama and custom servers require explicit consent to manage billing yourself. Automatic paragraph review has a separate opt-in. [Writing provider setup and usage controls](docs/WRITING_PROVIDERS.md)
+For style review, sentence simplification, Quick Rewrite, and AI Compose you can also choose Ollama, a custom OpenAI-compatible server, or a priced model from OpenAI, Anthropic, xAI or OpenRouter. The four hosted providers share a monthly allowance. Remote Ollama and custom servers require explicit consent to manage billing yourself. Automatic paragraph review has a separate opt-in. [Writing provider setup and usage controls](docs/WRITING_PROVIDERS.md)
 
 These features are off by default. Grammar checking, spell checking, custom dictionaries, language detection, and readability scoring do not require Apple Intelligence.
 

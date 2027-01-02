@@ -205,7 +205,8 @@ extension AnalysisCoordinator {
                             diff: suggestion.diff,
                             isReadabilitySuggestion: suggestion.isReadabilitySuggestion,
                             readabilityScore: suggestion.readabilityScore,
-                            targetAudience: suggestion.targetAudience
+                            targetAudience: suggestion.targetAudience,
+                            source: suggestion.source
                         )
                     }
                     // If replacement happened within this suggestion's span, invalidate it
@@ -971,15 +972,21 @@ extension AnalysisCoordinator {
     /// Apply style replacement for browsers
     func applyStyleBrowserReplacement(for suggestion: StyleSuggestionModel, element: AXUIElement, context: ApplicationContext) {
         Logger.debug("Browser style replacement for \(context.applicationName)", category: Logger.analysis)
-        let verifiesDraft = AppBehaviorRegistry.shared.behavior(for: context.bundleIdentifier).requiresUnchangedTextBeforePaste
+        let word = suggestion.isReadabilitySuggestion ? contentParserFactory.parser(for: context.bundleIdentifier) as? WordContentParser : nil
+        let verifiesDraft = word != nil || AppBehaviorRegistry.shared.behavior(for: context.bundleIdentifier).requiresUnchangedTextBeforePaste
         let attempt = lastReplacementTime
 
         Logger.debug("Style replace: suggestion.originalStart=\(suggestion.originalStart), originalEnd=\(suggestion.originalEnd)", category: Logger.analysis)
 
-        // Get current text to find position for readability adjustment
-        var currentTextRef: CFTypeRef?
-        let textResult = AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &currentTextRef)
-        let currentText = (textResult == .success) ? (currentTextRef as? String) : nil
+        // Word's AXValue can be a single page. The suggestion uses document offsets.
+        let currentText: String?
+        if word != nil {
+            currentText = extractTextSynchronously(from: element)
+        } else {
+            var currentTextRef: CFTypeRef?
+            let textResult = AXUIElementCopyAttributeValue(element, kAXValueAttribute as CFString, &currentTextRef)
+            currentText = (textResult == .success) ? (currentTextRef as? String) : nil
+        }
 
         // Log current text length and special character analysis
         if let text = currentText {
@@ -1019,7 +1026,7 @@ extension AnalysisCoordinator {
         var targetText = suggestion.originalText
         let sentenceEndingPunctuation = CharacterSet(charactersIn: ".!?")
 
-        if let text = currentText,
+        if word == nil, let text = currentText,
            let range = text.range(of: suggestion.originalText),
            let originalLastChar = suggestion.originalText.last,
            let suggestedLastChar = suggestion.suggestedText.last,
@@ -1050,21 +1057,34 @@ extension AnalysisCoordinator {
         let pasteTarget: PasteSelectionTarget?
         let selectionResult: SelectionResult
         if verifiesDraft {
-            guard let currentText,
-                  currentText.utf16.elementsEqual(styleAnalysisSourceText.utf16),
-                  let target = ReplacementTextMatcher.uniqueLiteralRange(of: targetText, in: currentText),
-                  NSWorkspace.shared.frontmostApplication?.processIdentifier == context.processID,
+            guard let currentText, NSWorkspace.shared.frontmostApplication?.processIdentifier == context.processID,
                   AccessibilityBridge.isFocusedElement(element, in: context) == true
             else {
                 suggestionPopover.showCopyFallback(textToCopy: suggestion.suggestedText)
                 return
             }
-            let expectedRange = NSRange(target, in: currentText)
-            selectionResult = AccessibilityBridge.setSelectedTextRange(
-                element,
-                location: expectedRange.location,
-                length: expectedRange.length
-            )
+            let range: NSRange
+            if let word {
+                guard let span = WordContentParser.replacementRange(for: suggestion, in: currentText),
+                      word.isUnlinkedRange(span, matching: suggestion.originalText, page: element)
+                else {
+                    suggestionPopover.showCopyFallback(textToCopy: suggestion.suggestedText)
+                    return
+                }
+                replacementStart = suggestion.originalStart
+                replacementEnd = suggestion.originalEnd
+                range = span
+            } else {
+                guard currentText.utf16.elementsEqual(styleAnalysisSourceText.utf16),
+                      let target = ReplacementTextMatcher.uniqueLiteralRange(of: targetText, in: currentText)
+                else {
+                    suggestionPopover.showCopyFallback(textToCopy: suggestion.suggestedText)
+                    return
+                }
+                range = NSRange(target, in: currentText)
+            }
+            let expectedRange = range
+            selectionResult = AccessibilityBridge.setSelectedTextRange(element, location: range.location, length: range.length)
                 ? .success : .failedRootOnlyUnreliable
             pasteTarget = makePasteSelectionTarget(
                 element: element,
@@ -1128,6 +1148,7 @@ extension AnalysisCoordinator {
             func canPaste() -> Bool {
                 guard ClipboardManager.currentText() == suggestion.suggestedText else { return false }
                 guard lastReplacementTime == attempt else { return false }
+                if let word, !word.isUnlinkedRange(pasteTarget.range, matching: suggestion.originalText, page: element) { return false }
                 return self.matchesStylePasteTarget(
                     element,
                     selection: pasteTarget,

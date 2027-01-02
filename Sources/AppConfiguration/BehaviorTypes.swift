@@ -98,6 +98,11 @@ struct ScrollBehavior: Equatable {
     /// Fallback method when scroll events are unreliable
     let fallbackDetection: ScrollFallbackDetection
 
+    /// A gesture can report one point per event or fractional trackpad deltas.
+    static func hasMovement(deltaX: CGFloat, deltaY: CGFloat) -> Bool {
+        deltaX != 0 || deltaY != 0
+    }
+
     /// Fallback scroll detection method
     enum ScrollFallbackDetection: Equatable {
         /// No fallback - rely on scroll events only

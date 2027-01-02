@@ -76,6 +76,32 @@ final class SuggestionTracker {
     /// Key: Hash of the simplified (new) text
     private var simplifiedSentences: Set<Int> = []
 
+    // Only fingerprints, scoped to the editor. Reanalysis drops sentences that were
+    // edited or removed, but moving an unchanged sentence does not trigger another request.
+    private var unchangedByEditor: [Int: Set<Int>] = [:]
+    private var readabilityEditor: Int?
+
+    func updateReadabilitySentences(_ sentences: [SentenceReadabilityResult], editor: Int) {
+        readabilityEditor = editor
+        guard var kept = unchangedByEditor[editor] else { return }
+        kept.formIntersection(sentences.map(\.sentence.hashValue))
+        unchangedByEditor[editor] = kept.isEmpty ? nil : kept
+    }
+
+    func markReadabilityUnchanged(_ sentence: String) {
+        guard let editor = readabilityEditor else { return }
+        if unchangedByEditor[editor] == nil, unchangedByEditor.count >= 32,
+           let other = unchangedByEditor.keys.first
+        {
+            unchangedByEditor.removeValue(forKey: other)
+        }
+        unchangedByEditor[editor, default: []].insert(sentence.hashValue)
+    }
+
+    func resetReadabilityResults() {
+        unchangedByEditor.removeAll()
+    }
+
     /// Flag to suppress auto style analysis until user makes a genuine edit.
     /// Set after user accepts/rejects a suggestion to prevent immediate re-analysis.
     private var suppressedUntilUserEdit: Bool = false
@@ -164,6 +190,10 @@ final class SuggestionTracker {
         isSimplified: Bool = false
     ) -> Bool {
         let hash = sentenceText.hashValue
+
+        if let editor = readabilityEditor, unchangedByEditor[editor]?.contains(hash) == true {
+            return false
+        }
 
         // Don't re-flag sentences that were already simplified
         if simplifiedSentences.contains(hash) {
@@ -321,6 +351,7 @@ final class SuggestionTracker {
         shownSuggestions.removeAll()
         dismissedSuggestions.removeAll()
         simplifiedSentences.removeAll()
+        resetReadabilityResults()
         suppressedUntilUserEdit = false
         lastUserEditTime = nil
         activeStyleSuggestionCount = 0

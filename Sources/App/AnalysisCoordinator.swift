@@ -191,8 +191,7 @@ class AnalysisCoordinator: ObservableObject {
     /// Opt-in, text-free state publisher used by external macOS E2E drivers.
     private var e2eStateReporter: E2EStateReporter?
 
-    /// Track pending simplifications by sentence start within the captured editor text.
-    private var pendingSimplificationRequests: [Int: (id: UUID, source: String, element: AXUIElement)] = [:]
+    private var simplificationTask: Task<Void, Never>?
 
     // MARK: - Window Tracking State (internal for cross-file extension access)
 
@@ -215,6 +214,7 @@ class AnalysisCoordinator: ObservableObject {
     /// Scroll detection - uses global scroll wheel event observer
     var overlaysHiddenDueToScroll = false
     var scrollDebounceTimer: Timer?
+    var wordPageAnchor: WordPageAnchor?
     /// Global scroll wheel event monitor
     var scrollWheelMonitor: Any?
 
@@ -817,21 +817,17 @@ class AnalysisCoordinator: ObservableObject {
             guard textMonitor.monitoredElement != nil,
                   let monitoredBundleID = textMonitor.currentContext?.bundleIdentifier else { return }
             let exposesViewportText = AppBehaviorRegistry.shared.behavior(for: monitoredBundleID).knownQuirks.contains(.exposesViewportText)
-            guard !currentErrors.isEmpty || exposesViewportText else { return }
+            guard hasCachedUnderlines || overlaysHiddenDueToScroll || exposesViewportText else { return }
 
             // Verify scroll is from the monitored app's window
             guard event.windowNumber > 0,
                   let frontApp = NSWorkspace.shared.frontmostApplication,
                   frontApp.bundleIdentifier == monitoredBundleID else { return }
 
-            // Filter out trackpad touches with no actual movement
-            let deltaY = event.scrollingDeltaY
-            let deltaX = event.scrollingDeltaX
-            guard abs(deltaY) > 1 || abs(deltaX) > 1 else { return }
-
-            DispatchQueue.main.async { [weak self] in
-                self?.handleScrollStarted()
-            }
+            // Small momentum updates can add up to an entire line. Reset the delay
+            // on each movement, synchronously on AppKit's main event loop.
+            guard ScrollBehavior.hasMovement(deltaX: event.scrollingDeltaX, deltaY: event.scrollingDeltaY) else { return }
+            handleScrollStarted()
         }
         Logger.debug("Scroll wheel monitor installed", category: Logger.analysis)
     }
@@ -934,6 +930,8 @@ class AnalysisCoordinator: ObservableObject {
         // Handle popover hidden - clear locked highlight
         suggestionPopover.onPopoverHidden = { [weak self] in
             guard let self else { return }
+            simplificationTask?.cancel()
+            simplificationTask = nil
             errorOverlay.setLockedHighlight(for: nil)
             errorOverlay.notifyPopoverExited()
         }
@@ -941,6 +939,176 @@ class AnalysisCoordinator: ObservableObject {
         // Handle current error changed - update locked highlight
         suggestionPopover.onCurrentErrorChanged = { [weak self] error in
             self?.errorOverlay.setLockedHighlight(for: error)
+        }
+    }
+
+    func currentReadabilityRequest() -> GrammarAnalysisRequest? {
+        guard let segment = currentSegment, let element = textMonitor.monitoredElement,
+              let context = monitoredContext, userPreferences.readabilityEnabled,
+              currentReadabilityAnalysis?.complexSentences.isEmpty == false else { return nil }
+        return GrammarAnalysisRequest(generation: grammarAnalysisGeneration, sourceText: segment.content, context: context, element: element)
+    }
+
+    /// Only on-device Apple checks prefetch rewrites. A configured provider requires an
+    /// explicit action on the sentence, even when automatic paragraph review is enabled.
+    func prepareReadabilitySuggestions(engine: WritingEngine, request: GrammarAnalysisRequest, style: WritingStyle) async {
+        guard engine.apple, let analysis = currentReadabilityAnalysis else { return }
+        let candidates = analysis.complexSentences.filter {
+            suggestionTracker.shouldShowReadabilitySuggestion(sentenceText: $0.sentence)
+        }
+        let word = contentParserFactory.parser(for: request.context.bundleIdentifier) as? WordContentParser
+        for sentence in candidates.prefix(3) {
+            // Prefetched results can appear in the indicator without ever drawing an underline.
+            if let word {
+                guard let page = request.element, word.allowsReadabilityCue(sentence, in: request.sourceText, page: page) else { continue }
+            }
+            do {
+                _ = try await readabilityRewrite(for: sentence, request: request, engine: engine, style: style)
+            } catch is CancellationError {
+                return
+            } catch {
+                Logger.warning("Readability simplification failed at \(sentence.range.location)", category: Logger.llm)
+            }
+        }
+    }
+
+    private func readabilityRewrite(
+        for result: SentenceReadabilityResult, request: GrammarAnalysisRequest, engine: WritingEngine, style: WritingStyle
+    ) async throws -> StyleSuggestionModel? {
+        func eligible() -> Bool {
+            engine.current && isCurrentGrammarAnalysis(request) && userPreferences.readabilityEnabled &&
+                userPreferences.effectivePauseScope(for: request.context.bundleIdentifier) == nil &&
+                suggestionTracker.shouldShowReadabilitySuggestion(sentenceText: result.sentence)
+        }
+        guard eligible(), let range = Range(TextIndexConverter.graphemeToUTF16Range(result.range, in: request.sourceText), in: request.sourceText),
+              request.sourceText[range] == result.sentence else { throw CancellationError() }
+        let audience = result.targetAudience
+        let alternatives = try await engine.simplifySentence(result.sentence, targetAudience: audience, writingStyle: style, eligible: eligible)
+        try Task.checkCancellation()
+        guard eligible() else { throw CancellationError() }
+        guard let text = alternatives.first, !text.isEmpty else {
+            // Another check may already have produced a usable rewrite while we waited.
+            if let cached = currentStyleSuggestions.first(where: { $0.matchesReadabilitySentence(result) && !$0.suggestedText.isEmpty }) {
+                return cached
+            }
+            suggestionTracker.markReadabilityUnchanged(result.sentence)
+            errorOverlay.removeReadabilityUnderline(forSentence: result.sentence)
+            return nil
+        }
+        let suggestion = StyleSuggestionModel(
+            id: UUID().uuidString,
+            originalStart: result.range.location,
+            originalEnd: NSMaxRange(result.range),
+            originalText: result.sentence,
+            suggestedText: text,
+            explanation: "Simplified for \(audience.displayName) audience",
+            confidence: 0.85,
+            style: style,
+            isReadabilitySuggestion: true,
+            readabilityScore: Int(ReadabilityCalculator.shared.fleschReadingEaseForSentence(text) ?? 0),
+            targetAudience: audience.displayName,
+            source: engine.apple ? .appleIntelligence : .externalWriting
+        )
+        currentStyleSuggestions.removeAll { $0.range == suggestion.range }
+        currentStyleSuggestions.append(suggestion)
+        return suggestion
+    }
+
+    private func showReadabilitySuggestion(
+        for result: SentenceReadabilityResult, at position: CGPoint, in window: CGRect?, clicked: Bool
+    ) {
+        if clicked, let lastClose = suggestionPopover.lastClickOutsideHideTime, Date().timeIntervalSince(lastClose) < 0.3 {
+            return
+        }
+
+        guard let request = currentReadabilityRequest(),
+              let lower = request.sourceText.index(request.sourceText.startIndex, offsetBy: result.range.location, limitedBy: request.sourceText.endIndex),
+              let upper = request.sourceText.index(lower, offsetBy: result.range.length, limitedBy: request.sourceText.endIndex),
+              request.sourceText[lower ..< upper].utf8.elementsEqual(result.sentence.utf8),
+              suggestionTracker.shouldShowReadabilitySuggestion(sentenceText: result.sentence) else { return }
+        // Re-entering either end of a sentence must cancel the previous exit, even while loading.
+        suggestionPopover.cancelHide()
+        hoverSwitchTimer?.invalidate()
+        hoverSwitchTimer = nil
+        pendingHoverError = nil
+        if suggestionPopover.isVisible, let current = suggestionPopover.currentStyleSuggestion,
+           current.matchesReadabilitySentence(result)
+        {
+            if clicked { suggestionPopover.hide() }
+            return
+        }
+
+        simplificationTask?.cancel()
+        if let cached = currentStyleSuggestions.first(where: {
+            $0.matchesReadabilitySentence(result) && !$0.suggestedText.isEmpty
+        }) {
+            suggestionPopover.show(styleSuggestion: cached, allSuggestions: currentStyleSuggestions, at: position, constrainToWindow: window)
+            return
+        }
+
+        let style = WritingStyle.allCases.first { $0.displayName == userPreferences.selectedWritingStyle } ?? .default
+        let audience = result.targetAudience
+        let placeholder = StyleSuggestionModel(
+            id: UUID().uuidString,
+            originalStart: result.range.location,
+            originalEnd: NSMaxRange(result.range),
+            originalText: result.sentence,
+            suggestedText: "",
+            explanation: "This sentence may be too complex for \(audience.displayName) readers.",
+            confidence: 0,
+            style: style,
+            isReadabilitySuggestion: true,
+            readabilityScore: result.displayScore,
+            targetAudience: audience.displayName
+        )
+
+        func present(_ state: SuggestionPopover.SimplificationState) {
+            suggestionPopover.show(styleSuggestion: placeholder, allSuggestions: [placeholder], at: position,
+                                   constrainToWindow: window, simplification: state, simplificationSource: request.sourceText)
+        }
+
+        let engine = WritingEngine()
+        guard engine.status.isAvailable else {
+            present(.unavailable(engine.status.userMessage))
+            return
+        }
+        let start = { [weak self] in
+            guard let self else { return }
+            guard engine.current, isCurrentGrammarAnalysis(request) else {
+                suggestionPopover.hide()
+                return
+            }
+            suggestionPopover.show(styleSuggestion: placeholder, allSuggestions: [placeholder], at: position, constrainToWindow: window, simplification: .loading, simplificationSource: request.sourceText)
+            simplificationTask = Task { [weak self] in
+                guard let self else { return }
+                let state: SuggestionPopover.SimplificationState
+                var suggestion: StyleSuggestionModel?
+                do {
+                    suggestion = try await readabilityRewrite(for: result, request: request, engine: engine, style: style)
+                    state = suggestion == nil ? .unchanged : .idle
+                } catch is CancellationError {
+                    if !Task.isCancelled, suggestionPopover.currentStyleSuggestion?.matchesReadabilitySentence(result) == true {
+                        suggestionPopover.hide()
+                    }
+                    return
+                } catch let FoundationModelsError.notAvailable(status) {
+                    state = .unavailable(status.userMessage)
+                } catch let error as WritingFailure {
+                    state = .unavailable(error.localizedDescription)
+                } catch {
+                    state = engine.apple ? .failed : .unavailable(WritingFailure.unavailable.localizedDescription)
+                }
+                guard !Task.isCancelled else { return }
+                suggestionPopover.finishSimplification(for: placeholder, state: state, suggestion: suggestion, allSuggestions: currentStyleSuggestions)
+            }
+        }
+        if engine.apple {
+            start()
+        } else if !engine.settings.styleVerified {
+            present(.unavailable(WritingFailure.unsupported.localizedDescription))
+        } else {
+            present(.ready(engine.connection.provider.title))
+            suggestionPopover.requestSimplification = start
         }
     }
 
@@ -1008,7 +1176,7 @@ class AnalysisCoordinator: ObservableObject {
             }
 
             // Schedule popover hide with delay - if user moves into popover, it will cancel
-            SuggestionPopover.shared.scheduleHide()
+            suggestionPopover.scheduleHide()
         }
 
         // Handle click on underline - toggle popover (show if hidden, hide if showing same error)
@@ -1047,12 +1215,11 @@ class AnalysisCoordinator: ObservableObject {
             }
         }
 
-        errorOverlay.onReadabilityHover = { [weak self] sentence, position, windowFrame in
-            self?.showReadabilitySuggestion(for: sentence, at: position, windowFrame: windowFrame, clicked: false)
+        errorOverlay.onReadabilityHover = { [weak self] sentence, position, window in
+            self?.showReadabilitySuggestion(for: sentence, at: position, in: window, clicked: false)
         }
-
-        errorOverlay.onReadabilityClick = { [weak self] sentence, position, windowFrame in
-            self?.showReadabilitySuggestion(for: sentence, at: position, windowFrame: windowFrame, clicked: true)
+        errorOverlay.onReadabilityClick = { [weak self] sentence, position, window in
+            self?.showReadabilitySuggestion(for: sentence, at: position, in: window, clicked: true)
         }
 
         // Re-show underlines when frame stabilizes after resize
@@ -1062,9 +1229,7 @@ class AnalysisCoordinator: ObservableObject {
             // Clear position cache to force fresh position calculations
             positionResolver.clearCache()
             // Re-show cached errors at new positions
-            if !currentErrors.isEmpty,
-               let element = textMonitor.monitoredElement
-            {
+            if hasCachedUnderlines, let element = textMonitor.monitoredElement {
                 showErrorUnderlines(currentErrors, element: element)
             }
         }
@@ -1076,120 +1241,6 @@ class AnalysisCoordinator: ObservableObject {
 
         errorOverlay.onNativePopoverDismissed = { [weak self] in
             self?.overlayStateMachine.handle(.nativePopoverDismissed)
-        }
-    }
-
-    private func showReadabilitySuggestion(for sentence: SentenceReadabilityResult, at position: CGPoint, windowFrame: CGRect?, clicked: Bool) {
-        let popover = suggestionPopover
-        if clicked, let lastClose = popover.lastClickOutsideHideTime, Date().timeIntervalSince(lastClose) < 0.3 {
-            return
-        }
-
-        guard let segment = currentSegment, let element = textMonitor.monitoredElement else { return }
-        let start = sentence.range.location
-        let end = start + sentence.range.length
-        guard let lower = segment.content.index(segment.content.startIndex, offsetBy: start, limitedBy: segment.content.endIndex),
-              let upper = segment.content.index(lower, offsetBy: sentence.range.length, limitedBy: segment.content.endIndex),
-              segment.content[lower ..< upper] == sentence.sentence
-        else { return }
-
-        func matchesSentence(_ suggestion: StyleSuggestionModel) -> Bool {
-            suggestion.isReadabilitySuggestion && suggestion.originalStart == start && suggestion.originalEnd == end &&
-                suggestion.originalText == sentence.sentence
-        }
-
-        if popover.isVisible, let current = popover.currentStyleSuggestion, matchesSentence(current) {
-            if clicked {
-                popover.hide()
-            } else {
-                popover.cancelHide()
-            }
-            return
-        }
-
-        if let existing = currentStyleSuggestions.first(where: { matchesSentence($0) && !$0.suggestedText.isEmpty }) {
-            popover.show(styleSuggestion: existing, allSuggestions: currentStyleSuggestions, at: position, constrainToWindow: windowFrame)
-            return
-        }
-
-        let styleName = userPreferences.selectedWritingStyle
-        let style = WritingStyle.allCases.first { $0.displayName == styleName } ?? .default
-        let audience = sentence.targetAudience
-        let pending = pendingSimplificationRequests[start]
-        let existingRequest = pending.flatMap { request in
-            request.source.utf8.elementsEqual(segment.content.utf8) && CFEqual(request.element, element) ? request.id : nil
-        }
-        let requestID = existingRequest ?? UUID()
-        let placeholder = StyleSuggestionModel(
-            id: requestID.uuidString,
-            originalStart: start,
-            originalEnd: end,
-            originalText: sentence.sentence,
-            suggestedText: "",
-            explanation: "This sentence may be too complex for \(audience.displayName) readers.",
-            confidence: 0,
-            style: style,
-            isReadabilitySuggestion: true,
-            readabilityScore: Int(sentence.score),
-            targetAudience: audience.displayName
-        )
-
-        if existingRequest != nil {
-            popover.show(styleSuggestion: placeholder, allSuggestions: [placeholder], at: position, constrainToWindow: windowFrame, simplificationSource: segment.content)
-            return
-        }
-
-        guard #available(macOS 26.0, *) else {
-            popover.show(styleSuggestion: placeholder, allSuggestions: [placeholder], at: position, constrainToWindow: windowFrame)
-            return
-        }
-        let engine = FoundationModelsEngine()
-        engine.checkAvailability()
-        guard engine.status.isAvailable else {
-            popover.show(styleSuggestion: placeholder, allSuggestions: [placeholder], at: position, constrainToWindow: windowFrame)
-            return
-        }
-
-        pendingSimplificationRequests[start] = (requestID, segment.content, element)
-        popover.show(styleSuggestion: placeholder, allSuggestions: [placeholder], at: position, constrainToWindow: windowFrame, simplificationSource: segment.content)
-        Task { @MainActor in
-            var result: StyleSuggestionModel?
-            defer {
-                if pendingSimplificationRequests[start]?.id == requestID {
-                    pendingSimplificationRequests.removeValue(forKey: start)
-                }
-                popover.finishSimplification(id: placeholder.id, suggestion: result, allSuggestions: currentStyleSuggestions)
-            }
-
-            do {
-                let alternatives = try await engine.simplifySentence(sentence.sentence, targetAudience: audience, writingStyle: style)
-                guard let alternative = alternatives.first, !alternative.isEmpty,
-                      pendingSimplificationRequests[start]?.id == requestID,
-                      let currentText = currentSegment?.content, currentText.utf8.elementsEqual(segment.content.utf8),
-                      monitoredContext == segment.context,
-                      let currentElement = textMonitor.monitoredElement, CFEqual(currentElement, element),
-                      userPreferences.readabilityEnabled, userPreferences.effectivePauseScope(for: segment.context.bundleIdentifier) == nil
-                else { return }
-
-                let suggestion = StyleSuggestionModel(
-                    id: "readability-\(start)-0",
-                    originalStart: start,
-                    originalEnd: end,
-                    originalText: sentence.sentence,
-                    suggestedText: alternative,
-                    explanation: "Simplified for \(audience.displayName) audience",
-                    confidence: 0.85,
-                    style: style,
-                    isReadabilitySuggestion: true,
-                    readabilityScore: Int(ReadabilityCalculator.shared.fleschReadingEaseForSentence(alternative) ?? 0),
-                    targetAudience: audience.displayName
-                )
-                currentStyleSuggestions.removeAll { $0.originalStart == start && $0.originalEnd == end }
-                currentStyleSuggestions.append(suggestion)
-                result = suggestion
-            } catch {
-                Logger.warning("AnalysisCoordinator: On-demand simplification failed - \(error.localizedDescription)", category: Logger.analysis)
-            }
         }
     }
 
@@ -1385,6 +1436,8 @@ class AnalysisCoordinator: ObservableObject {
             .sink { [weak self] _ in
                 guard let self else { return }
                 remoteReview.reset()
+                suggestionTracker.resetReadabilityResults()
+                if suggestionPopover.currentStyleSuggestion?.isReadabilitySuggestion == true { suggestionPopover.hide() }
                 quickRewriteTask?.cancel()
                 clearStyleCache()
                 currentStyleSuggestions = []
@@ -2084,7 +2137,11 @@ class AnalysisCoordinator: ObservableObject {
             Logger.debug("AnalysisCoordinator: Returning to previously analyzed text - restoring \(currentErrors.count) cached errors", category: Logger.analysis)
             positionResolver.clearCache() // Clear position cache since element might have moved
             if let element = textMonitor.monitoredElement, let context = textMonitor.currentContext {
-                _ = errorOverlay.update(errors: currentErrors, element: element, context: context)
+                if context.bundleIdentifier == "com.microsoft.Word" {
+                    showErrorUnderlines(currentErrors, element: element)
+                } else {
+                    _ = errorOverlay.update(errors: currentErrors, element: element, context: context)
+                }
                 floatingIndicator.updateWithContext(
                     errors: currentErrors,
                     readabilityResult: currentReadabilityResult,
@@ -2656,6 +2713,15 @@ class AnalysisCoordinator: ObservableObject {
             return
         }
 
+        // Analysis, delayed layout and focus callbacks can finish while the page is
+        // moving. The scroll restore will draw the latest results once it settles.
+        guard !overlaysHiddenDueToScroll else { return }
+        if monitoredContext?.bundleIdentifier == "com.microsoft.Word", hasCachedUnderlines {
+            recordWordPagePosition(providedElement)
+        } else {
+            wordPageAnchor = nil
+        }
+
         // Check if we have anything to show (errors OR style suggestions)
         let hasErrors = !errors.isEmpty
         let hasStyleSuggestions = !currentStyleSuggestions.isEmpty
@@ -2951,6 +3017,10 @@ extension AnalysisCoordinator: PositionRefreshDelegate {
         startMonitoring(context: context)
     }
 
+    var hasCachedUnderlines: Bool {
+        !currentErrors.isEmpty || (UserPreferences.shared.showReadabilityUnderlines && currentReadabilityAnalysis?.complexSentences.isEmpty == false)
+    }
+
     /// Called when positions should be recalculated (e.g., after click in Slack)
     func positionRefreshRequested() {
         // Performance profiling for position refresh operations
@@ -2958,7 +3028,7 @@ extension AnalysisCoordinator: PositionRefreshDelegate {
         defer { PerformanceProfiler.shared.endInterval(.positionRefresh, state: profilingState, startTime: profilingStartTime) }
 
         guard let element = textMonitor.monitoredElement,
-              !currentErrors.isEmpty else { return }
+              hasCachedUnderlines else { return }
 
         // Skip if sidebar toggle stabilization is in progress
         // This prevents click-triggered refreshes from causing extra redraws during animation
@@ -3026,5 +3096,12 @@ extension AnalysisCoordinator: OverlayStateMachineDelegate {
         Logger.debug("OverlayStateMachine: Hiding popover", category: Logger.ui)
         suggestionPopover.hide()
         PopoverManager.shared.hideAll()
+    }
+}
+
+extension StyleSuggestionModel {
+    func matchesReadabilitySentence(_ result: SentenceReadabilityResult) -> Bool {
+        isReadabilitySuggestion && originalStart == result.range.location && originalEnd == NSMaxRange(result.range)
+            && originalText == result.sentence && targetAudience == result.targetAudience.displayName
     }
 }
