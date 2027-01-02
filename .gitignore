@@ -39,6 +39,13 @@ __pycache__/
 Packages/
 Package.pins
 Package.resolved
+!TextWarden.xcodeproj/project.xcworkspace/
+TextWarden.xcodeproj/project.xcworkspace/*
+!TextWarden.xcodeproj/project.xcworkspace/xcshareddata/
+TextWarden.xcodeproj/project.xcworkspace/xcshareddata/*
+!TextWarden.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+TextWarden.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/*
+!TextWarden.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 *.swiftpm/
 
 # Rust
