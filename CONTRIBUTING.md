@@ -226,6 +226,12 @@ The commit check verifies the original PR commits. GitHub's rebase merge creates
 new commits on `main` and those new commits lose the original signatures.
 [GitHub's rebase and merge behavior](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github#rebasing-and-merging-your-commits)
 
+### CodeRabbit reviews
+
+CodeRabbit reviews new pull requests targeting `main` when they are ready for review. It skips drafts and does not review each push automatically. After pushing a fix, comment `@coderabbitai review` on the pull request to [request another review](https://docs.coderabbit.ai/guides/commands).
+
+Reviews are advisory. Check suggestions against the code and reproduce reported bugs with synthetic examples. If the free review limit is reached, continue with the required checks and maintainer review.
+
 ### Required checks on main
 
 The `main` ruleset requires both the **DCO** check from the DCO App and the **Commit signatures** workflow check. GitHub also requires sign-off for web commits. The DCO App skips bots and merge commits by default. [DCO App configuration](https://github.com/dcoapp/app)
