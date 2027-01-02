@@ -29,6 +29,7 @@ final class SettingsSearchTests: XCTestCase {
             SettingsSearchItem.matches(items, query: query).first?.destination
         }
         XCTAssertEqual(destination("OpenRouter"), "Writing provider")
+        XCTAssertEqual(destination("Proton Lumo"), "Writing provider")
         XCTAssertEqual(destination("monthly allowance"), "Monthly allowance")
         XCTAssertEqual(destination("daily review limit"), "Daily review limit")
         XCTAssertEqual(destination("test connection writing"), "Test connection")
