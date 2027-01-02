@@ -7,6 +7,15 @@ import Foundation
 
 /// Matches the live error span with the exact text that was analyzed.
 enum ReplacementTextMatcher {
+    static func isPasteCommand(_ title: String) -> Bool {
+        title.caseInsensitiveCompare("Paste") == .orderedSame
+    }
+
+    static func officeRange(for error: GrammarErrorModel, analyzed: String, live: String) -> CFRange? {
+        guard error.start >= 0, error.end > error.start, live.utf16.elementsEqual(analyzed.utf16) else { return nil }
+        return TextIndexConverter.scalarRangeToUTF16CFRange(start: error.start, end: error.end, in: live)
+    }
+
     static func uniqueLiteralRange(of text: String, in source: String) -> Range<String.Index>? {
         guard !text.isEmpty,
               let match = source.range(of: text, options: .literal),
