@@ -61,6 +61,11 @@ extension WritingTransport {
                 guard let id = row[provider == .ollama ? "name" : "id"] as? String,
                       id.rangeOfCharacter(from: .whitespacesAndNewlines) == nil else { return nil }
                 if row["lifecycle"] as? String == "retired" { return nil }
+                if provider == .lumo {
+                    guard row["archived"] as? Bool != true,
+                          let capabilities = row["capabilities"] as? Object,
+                          capabilities["completion_chat"] as? Bool == true else { return nil }
+                }
                 var candidate = connection
                 candidate.model = id
                 candidate.upstream = "catalog"
@@ -71,7 +76,7 @@ extension WritingTransport {
                 if provider == .ollama, id.lowercased().hasSuffix(":cloud") || row["remote_model"] != nil || row["remote_host"] != nil { return nil }
                 let detail: String? = if provider == .ollama, let bytes = row["size"] as? Int64, bytes > 0 {
                     ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file) + " on disk"
-                } else if let tokens = (row["context_length"] ?? row["max_input_tokens"] ?? row["max_prompt_length"]) as? Int, tokens > 0 {
+                } else if let tokens = (row["context_length"] ?? row["max_context_length"] ?? row["max_input_tokens"] ?? row["max_prompt_length"]) as? Int, tokens > 0 {
                     tokens.formatted() + " token context"
                 } else { nil }
                 let rates: WritingRates? = switch provider {

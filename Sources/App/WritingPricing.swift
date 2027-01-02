@@ -45,7 +45,7 @@ extension WritingConnection {
         case .anthropic: URL(string: "https://platform.claude.com/docs/en/about-claude/pricing.md")
         case .xAI: baseURL?.appendingPathComponent("language-models")
         case .openRouter: baseURL?.appendingPathComponent("models").appendingPathComponent(model).appendingPathComponent("endpoints")
-        case .apple, .ollama, .compatible: nil
+        case .apple, .lumo, .ollama, .compatible: nil
         }
     }
 }

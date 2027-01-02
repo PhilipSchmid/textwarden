@@ -4,7 +4,7 @@ import LocalAuthentication
 import Security
 
 enum WritingProvider: String, CaseIterable, Codable, Identifiable {
-    case apple, openAI, anthropic, xAI, openRouter, ollama, compatible
+    case apple, openAI, anthropic, xAI, openRouter, lumo, ollama, compatible
 
     var id: Self {
         self
@@ -17,6 +17,7 @@ enum WritingProvider: String, CaseIterable, Codable, Identifiable {
         case .anthropic: "Anthropic"
         case .xAI: "xAI"
         case .openRouter: "OpenRouter"
+        case .lumo: "Proton Lumo"
         case .ollama: "Ollama"
         case .compatible: DisplayLanguage.text("OpenAI-compatible server")
         }
@@ -29,6 +30,7 @@ enum WritingProvider: String, CaseIterable, Codable, Identifiable {
         case .anthropic: "https://api.anthropic.com/v1"
         case .xAI: "https://api.x.ai/v1"
         case .openRouter: "https://openrouter.ai/api/v1"
+        case .lumo: "https://lumo-api.proton.me/v1"
         case .ollama: "http://127.0.0.1:11434/v1"
         case .compatible: "http://127.0.0.1:8000/v1"
         }
@@ -41,7 +43,7 @@ enum WritingProvider: String, CaseIterable, Codable, Identifiable {
     var hasOfficialPricing: Bool {
         switch self {
         case .openAI, .anthropic, .xAI, .openRouter: true
-        case .apple, .ollama, .compatible: false
+        case .apple, .lumo, .ollama, .compatible: false
         }
     }
 }
@@ -104,7 +106,7 @@ struct WritingConnection: Codable, Equatable {
     }
 
     var requiresManagedBilling: Bool {
-        provider.customServer && !isLocalOllama
+        provider == .lumo || (provider.customServer && !isLocalOllama)
     }
 
     /// A hosted provider entered as a custom URL must still use its own pricing controls.

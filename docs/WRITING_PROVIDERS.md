@@ -9,6 +9,7 @@ To change providers later, open **Settings → Integrations → Writing Provider
 | Provider | Setup |
 | --- | --- |
 | OpenAI, Anthropic, xAI | Use an API key from the selected vendor and an available text model. |
+| Proton Lumo | Create a [Lumo API key](https://lumo.proton.me/docs/api), select an active chat model and confirm independent billing. Requests go to `https://lumo-api.proton.me/v1`. Proton charges API credits. Check your balance with Proton before enabling automatic review. |
 | OpenRouter | Choose a model and upstream provider from the lists. Requests pin that upstream, disable fallbacks, and cap token rates at the selected route’s prices. If no eligible route is available, the request fails. |
 | Ollama | Start the server and install a model with local weights. The default server is on this Mac at `http://127.0.0.1:11434/v1`. |
 | Remote Ollama | Use the server’s HTTPS address ending in `/v1`. Choose a model installed on that server and confirm billing. Ollama models that forward requests to the cloud remain blocked. |
@@ -16,7 +17,7 @@ To change providers later, open **Settings → Integrations → Writing Provider
 
 ## User-managed billing
 
-For remote Ollama and custom OpenAI-compatible servers, review the server and model, check **I manage billing independently**, then choose **Use provider**. Your server may charge for requests. TextWarden records requests and returned token counts without applying its monthly allowance, even if the allowance is zero. Set any spending cap with the server operator.
+For Proton Lumo, remote Ollama and custom OpenAI-compatible servers, review the server and model, check **I manage billing independently**, then choose **Use provider**. Your server may charge for requests. TextWarden records requests and returned token counts without applying its monthly allowance, even if the allowance is zero. Set any spending cap with the server operator.
 
 Consent applies only to the selected provider, address and model. Changing the connection clears it. To stop requests, choose **Revoke consent** in Writing Providers. To resume, choose **Change…** and confirm billing again. Automatic review still requires a successful connection test and a separate opt-in. Its daily limit and five-minute interval still apply.
 
