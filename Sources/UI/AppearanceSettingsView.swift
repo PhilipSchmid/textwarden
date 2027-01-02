@@ -5,7 +5,7 @@ struct AppearanceSettingsView: View {
 
     var body: some View {
         Form {
-            Section("Settings theme") {
+            Section {
                 HStack(spacing: 12) {
                     ForEach(UserPreferences.themeOptions, id: \.self) { theme in
                         let selected = preferences.appTheme == theme
@@ -43,6 +43,12 @@ struct AppearanceSettingsView: View {
                 }
                 .padding(.vertical, 4)
                 .settingAnchor("Settings theme")
+            } header: {
+                HStack(spacing: 5) {
+                    Text("Settings")
+                    Text(verbatim: "·")
+                    Text("Sketch Pad")
+                }
             }
 
             Section {

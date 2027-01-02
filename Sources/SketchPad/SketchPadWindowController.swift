@@ -6,6 +6,7 @@
 //
 
 import AppKit
+import Combine
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -16,6 +17,7 @@ class SketchPadWindowController: NSObject, NSWindowDelegate, NSToolbarDelegate {
     static let shared = SketchPadWindowController()
 
     private var window: NSWindow?
+    private var themeObserver: AnyCancellable?
     private weak var copyToolbarItem: NSToolbarItem?
 
     // Toolbar item identifiers
@@ -84,6 +86,7 @@ class SketchPadWindowController: NSObject, NSWindowDelegate, NSToolbarDelegate {
         let hostingController = NSHostingController(rootView: LocalizedRoot(content: sketchPadView))
 
         let window = NSWindow(contentViewController: hostingController)
+        themeObserver = UserPreferences.shared.bindAppTheme(to: window)
         window.title = DisplayLanguage.formatted("TextWarden - Sketch Pad")
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
         window.isReleasedWhenClosed = false // Keep window alive when closed

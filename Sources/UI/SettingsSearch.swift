@@ -86,7 +86,7 @@ struct SettingsSearchItem: Identifiable, Hashable {
             .init(.appearance, "Suggestion Popover", "Popover position", UserPreferences.suggestionPositions.joined(separator: " ")),
             .init(.appearance, "Suggestion Popover", "Show on hover"),
             .init(.appearance, "Suggestion Popover", "Text size", "font size"),
-            .init(.appearance, "Color Scheme", "Settings theme", "System Light Dark appearance mode"),
+            .init(.appearance, "Color Scheme", "Settings theme", "System Light Dark appearance mode Sketch Pad"),
             .init(.appearance, "Color Scheme", "Overlay theme", "System Light Dark popover indicator"),
             .init(.appearance, "Underlines", "Show error underlines"),
             .init(.appearance, "Underlines", "Thickness", "line width", prerequisite: underlinesRequired),

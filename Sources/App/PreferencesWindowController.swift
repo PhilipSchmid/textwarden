@@ -123,16 +123,7 @@ final class PreferencesWindowController: ObservableObject {
     }
 
     func applyTheme(to window: NSWindow, preferences: UserPreferences = .shared) {
-        /// Scope the override to Settings so a System overlay inherits macOS appearance.
-        func apply(_ theme: String) {
-            window.appearance = switch theme {
-            case "Light": NSAppearance(named: .aqua)
-            case "Dark": NSAppearance(named: .darkAqua)
-            default: nil
-            }
-        }
-        apply(preferences.appTheme)
-        themeObserver = preferences.$appTheme.dropFirst().removeDuplicates().receive(on: DispatchQueue.main).sink(receiveValue: apply)
+        themeObserver = preferences.bindAppTheme(to: window)
     }
 
     func selectTab(_ tab: SettingsTab) {
@@ -202,5 +193,22 @@ final class SettingsWindow: NSWindow {
         }
         if isKeyWindow, attachedSheet == nil, NSApp.modalWindow == nil, navigation.handleHistoryEvent(event) { return }
         super.sendEvent(event)
+    }
+}
+
+@MainActor
+extension UserPreferences {
+    /// Keep the app theme local to each window so overlays retain their own appearance.
+    func bindAppTheme(to target: NSWindow) -> AnyCancellable {
+        weak var window = target
+        func apply(_ theme: String) {
+            window?.appearance = switch theme {
+            case "Light": NSAppearance(named: .aqua)
+            case "Dark": NSAppearance(named: .darkAqua)
+            default: nil
+            }
+        }
+        apply(appTheme)
+        return $appTheme.dropFirst().removeDuplicates().receive(on: DispatchQueue.main).sink(receiveValue: apply)
     }
 }
