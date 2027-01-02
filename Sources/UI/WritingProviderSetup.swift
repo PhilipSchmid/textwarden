@@ -130,7 +130,7 @@ struct WritingProviderSetup: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 9) {
                             providerGroup("Built in", [.apple])
-                            providerGroup("Hosted services", [.openAI, .anthropic, .xAI, .openRouter])
+                            providerGroup("Hosted services", [.openAI, .anthropic, .xAI, .openRouter, .lumo])
                             providerGroup("Your server", [.ollama, .compatible])
                         }.padding(.horizontal, 20).padding(.vertical, 14)
                     }
@@ -253,6 +253,7 @@ struct WritingProviderSetup: View {
         case .openAI: URL(string: "https://platform.openai.com/api-keys")
         case .anthropic: URL(string: "https://platform.claude.com/keys/api-keys")
         case .xAI: URL(string: "https://console.x.ai/")
+        case .lumo: URL(string: "https://lumo.proton.me/docs/api")
         case .openRouter: URL(string: "https://openrouter.ai/settings/keys")
         default: nil
         }

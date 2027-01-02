@@ -11,7 +11,7 @@ final class WritingManagedBillingTests: XCTestCase {
         return server
     }
 
-    func testOnlyCustomServersCanUseManagedBilling() throws {
+    func testManagedBillingRequiresAnUnpricedService() throws {
         let suite = UUID().uuidString
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
@@ -21,6 +21,25 @@ final class WritingManagedBillingTests: XCTestCase {
             var server = WritingConnection(provider)
             server.model = "vendor/writer"
             server.upstream = "vendor"
+            if provider == .lumo {
+                server.address = "https://untrusted.invalid"
+                XCTAssertEqual(server.baseURL?.host, "lumo-api.proton.me")
+                try settings.select(server)
+                XCTAssertFalse(settings.userManagedBilling)
+                XCTAssertThrowsError(try settings.reserve(server, automatic: false, maximum: nil) {}) { error in
+                    XCTAssertEqual(error as? WritingFailure, .billingConsent)
+                }
+                try settings.select(server, userManaged: true)
+                XCTAssertTrue(settings.userManagedBilling)
+                XCTAssertFalse(settings.automatic)
+                server.model = "another-model"
+                try settings.select(server)
+                XCTAssertFalse(settings.userManagedBilling)
+                XCTAssertThrowsError(try settings.reserve(server, automatic: false, maximum: nil) {}) { error in
+                    XCTAssertEqual(error as? WritingFailure, .billingConsent)
+                }
+                continue
+            }
             XCTAssertThrowsError(try settings.select(server, userManaged: true))
             if provider.hasOfficialPricing {
                 for kind in [WritingProvider.compatible, .ollama] {

@@ -150,7 +150,7 @@ final class WritingProviderTests: XCTestCase {
 
     func testProviderTokenCountsAndReportedCost() throws {
         let chat = Data(#"{"choices":[{"message":{"content":"Edited"},"finish_reason":"stop"}],"usage":{"prompt_tokens":120,"completion_tokens":45,"cost":0.012}}"#.utf8)
-        for provider in [WritingProvider.openAI, .xAI, .compatible, .ollama, .openRouter] {
+        for provider in [WritingProvider.openAI, .xAI, .lumo, .compatible, .ollama, .openRouter] {
             let reply = try WritingTransport.decode(chat, provider: provider)
             XCTAssertEqual(reply.input, 120)
             XCTAssertEqual(reply.output, 45)
@@ -373,6 +373,14 @@ final class WritingProviderTests: XCTestCase {
                     XCTAssertEqual(url.path, "/api/tags")
                     XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
                     json = ["models": [["name": "sample"], ["name": "remote:cloud"]]]
+                case .lumo:
+                    XCTAssertEqual(url.absoluteString, "https://lumo-api.proton.me/v1/models")
+                    XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer " + key)
+                    json = ["data": [
+                        ["id": "sample", "capabilities": ["completion_chat": true], "max_context_length": 4096],
+                        ["id": "old", "archived": true, "capabilities": ["completion_chat": true]],
+                        ["id": "other", "capabilities": ["completion_chat": false]],
+                    ]]
                 case .openAI, .compatible:
                     XCTAssertEqual(url.path, "/v1/models")
                     XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), provider == .openAI ? "Bearer " + key : nil)
@@ -449,6 +457,11 @@ final class WritingProviderTests: XCTestCase {
                 XCTAssertNil(json[key])
             }
             XCTAssertNil(request.value(forHTTPHeaderField: "Authorization"))
+            if kind == .lumo {
+                XCTAssertEqual(request.url?.absoluteString, "https://lumo-api.proton.me/v1/chat/completions")
+                XCTAssertNotNil(json["max_tokens"])
+                XCTAssertNil(json["temperature"])
+            }
             if kind == .openRouter {
                 let routing = try XCTUnwrap(json["provider"] as? [String: Any])
                 XCTAssertEqual(routing["allow_fallbacks"] as? Bool, false)

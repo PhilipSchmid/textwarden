@@ -19,6 +19,7 @@ extension WritingProvider {
         case .apple: DisplayLanguage.text("Built into macOS")
         case .openAI: DisplayLanguage.text("GPT models")
         case .anthropic: DisplayLanguage.text("Claude models")
+        case .lumo: DisplayLanguage.text("User-managed billing")
         case .xAI: DisplayLanguage.text("Grok models")
         case .openRouter: DisplayLanguage.text("Choose a model and its upstream provider")
         case .ollama: DisplayLanguage.text("Models installed on your Ollama server")
