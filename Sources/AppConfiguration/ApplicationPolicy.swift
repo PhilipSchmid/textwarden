@@ -71,6 +71,7 @@ enum ApplicationPolicy: Equatable {
         "com.apple.NetAuthAgent": .ignored, // NetAuthAgent
         "com.apple.PlatformSSO.PlatformSSOUIAgent": .ignored, // PlatformSSOUIAgent
         "com.apple.security.Keychain-Circle-Notification": .ignored, // Keychain Circle Notification
+        "com.apple.SecurityAgent": .ignored, // macOS authentication dialogs
         "com.apple.SetupAssistant": .ignored, // Setup Assistant
         "com.apple.tcc.AuthorizationPromptService": .ignored, // AuthorizationPromptService
         "com.apple.Ticket-Viewer": .ignored, // Ticket Viewer

@@ -69,6 +69,7 @@ final class SafeTrialPromptControllerTests: XCTestCase {
             "com.apple.tips",
             "com.apple.DiskUtility",
             "com.apple.Console",
+            "com.apple.SecurityAgent",
             "com.apple.tcc.AuthorizationPromptService",
             "com.1password.1password",
             "2BUA8C4S2C.com.1password.browser-helper",
