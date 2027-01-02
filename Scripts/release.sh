@@ -221,17 +221,43 @@ generate_changelog_link() {
     echo "**Full Changelog**: https://github.com/$GITHUB_REPO/compare/$from_tag...$to_ref"
 }
 
-# Build release archive
+# The Intel compatibility build uses an older Swift toolchain. Install the
+# release pins only for the archive and restore the developer's workspace on exit.
+with_release_packages() (
+    local pins="$1"
+    shift
+    local directory="$PROJECT_ROOT/$PROJECT/project.xcworkspace/xcshareddata/swiftpm"
+    local resolved="$directory/Package.resolved"
+    local backup
+    mkdir -p "$directory" || return 1
+    backup=$(mktemp -d "$directory/.release-pins.XXXXXX") || return 1
+    if [[ -e "$resolved" || -L "$resolved" ]]; then
+        mv "$resolved" "$backup/Package.resolved" || { rmdir "$backup"; return 1; }
+    fi
+    trap 'if [[ -e "$backup/Package.resolved" || -L "$backup/Package.resolved" ]]; then
+              mv -f "$backup/Package.resolved" "$resolved" || exit 1
+          else
+              rm -f "$resolved" || exit 1
+          fi
+          rmdir "$backup" || exit 1' EXIT
+    cp "$pins" "$resolved" || return 1
+    "$@"
+)
+
 build_archive() {
     echo -e "${BLUE}Building release archive...${NC}" >&2
 
-    local lockfile="$PROJECT/project.xcworkspace/xcshareddata/swiftpm/Package.resolved"
+    local lockfile="Scripts/ReleasePackage.resolved"
     if ! git -C "$PROJECT_ROOT" cat-file -e "HEAD:$lockfile" ||
         ! git -C "$PROJECT_ROOT" diff --quiet HEAD -- "$lockfile"; then
         echo "Release builds require the committed Swift package lockfile." >&2
         return 1
     fi
 
+    with_release_packages "$PROJECT_ROOT/$lockfile" build_pinned_archive
+}
+
+build_pinned_archive() {
     # Clean build first
     echo -e "${BLUE}Cleaning previous build...${NC}" >&2
     xcodebuild clean -onlyUsePackageVersionsFromResolvedFile -project "$PROJECT_ROOT/$PROJECT" -scheme "$SCHEME" -configuration Release >/dev/null 2>&1 || true
