@@ -257,11 +257,16 @@ Releases are maintainer-only because production builds require Developer ID sign
 
 ```bash
 git switch -c release/vX.Y.Z main
+cp docs/release-notes/template.md docs/release-notes/X.Y.Z.md
+# Edit the notes before continuing.
+make release-notes VERSION=X.Y.Z
 make release VERSION=X.Y.Z
 git push -u origin HEAD
 git push --tags
 gh pr create --title "Release vX.Y.Z" --body "Release vX.Y.Z"
 ```
+
+Lead with a few user-visible changes. Remove unused sections, skip internal changes, and set the comparison link to the previous and new tags. The release commit includes the Markdown file. Sparkle renders it as HTML and GitHub uses the copy from the release tag.
 
 The release script signs the DMG with Developer ID before submitting it to Apple. It validates the stapled ticket and checks the image and the app inside it with Gatekeeper before signing the final download with Sparkle. Prereleases can skip notarization if the Keychain profile is missing. A failed submission or verification stops the release.
 
