@@ -50,6 +50,23 @@ final class LanguageToolClientTests: XCTestCase {
         XCTAssertFalse(LanguageToolConfiguration.isLoopback("127.0.0.1.example.com"))
     }
 
+    func testEndpointPrivacyDistinguishesLocalEncryptedAndCleartextServers() throws {
+        for address in ["http://localhost:8081", "http://server.localhost:8081", "http://127.1.2.3:8081", "http://[::1]:8081"] {
+            let url = try XCTUnwrap(LanguageToolConfiguration.serverURL(address))
+            XCTAssertEqual(LanguageToolConfiguration.endpointPrivacy(for: url), .local, address)
+        }
+        for address in ["https://grammar.example.org", "https://[2001:db8::1]:8081"] {
+            let url = try XCTUnwrap(LanguageToolConfiguration.serverURL(address))
+            XCTAssertEqual(LanguageToolConfiguration.endpointPrivacy(for: url), .encrypted, address)
+        }
+        for address in ["http://languagetool:8081", "http://lt.local:8081", "http://192.168.1.10:8081",
+                        "http://127.0.0.1.example.com:8081", "http://[2001:db8::1]:8081"]
+        {
+            let url = try XCTUnwrap(LanguageToolConfiguration.serverURL(address))
+            XCTAssertEqual(LanguageToolConfiguration.endpointPrivacy(for: url), .cleartext, address)
+        }
+    }
+
     func testMalformedOrAmbiguousEndpointsAreRejected() {
         for address in ["file:///etc/hosts", "localhost:8081", "https://", "https://user:password@example.org",
                         "https://example.org/path?key=secret", "https://example.org/#fragment", "http://localhost:65536", "not a url"]

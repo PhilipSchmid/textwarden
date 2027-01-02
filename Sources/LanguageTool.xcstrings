@@ -1,0 +1,172 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "HTTP sends your writing to %@ without encryption. Use HTTPS if available.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يرسل HTTP نصك إلى %@ دون تشفير. استخدم HTTPS إذا كان متاحًا."
+          }
+        },
+        "arz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP بيبعت النص بتاعك لـ %@ من غير تشفير. استخدم HTTPS لو متاح."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP আপনার লেখা এনক্রিপশন ছাড়াই %@-এ পাঠায়। সম্ভব হলে HTTPS ব্যবহার করুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP sendet Ihren Text unverschlüsselt an %@. Verwenden Sie nach Möglichkeit HTTPS."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP envía tu texto a %@ sin cifrar. Usa HTTPS si está disponible."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP نوشتهٔ شما را بدون رمزگذاری به %@ می‌فرستد. در صورت امکان از HTTPS استفاده کنید."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ipinapadala ng HTTP ang teksto mo sa %@ nang walang encryption. Gumamit ng HTTPS kung available."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP envoie votre texte à %@ sans chiffrement. Utilisez HTTPS si possible."
+          }
+        },
+        "ha": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP yana aika rubutunka zuwa %@ ba tare da ɓoye bayanan ba. Yi amfani da HTTPS idan akwai."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP आपका टेक्स्ट बिना एन्क्रिप्शन के %@ पर भेजता है। उपलब्ध हो तो HTTPS इस्तेमाल करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP mengirim teks Anda ke %@ tanpa enkripsi. Gunakan HTTPS jika tersedia."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP invia il testo a %@ senza cifrarlo. Usa HTTPS se disponibile."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP は文章を暗号化せずに %@ に送信します。利用できる場合は HTTPS を使用してください。"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP तुमचा मजकूर कूटबद्ध न करता %@ येथे पाठवते. उपलब्ध असल्यास HTTPS वापरा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP menghantar teks anda ke %@ tanpa penyulitan. Gunakan HTTPS jika tersedia."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP stuurt je tekst onversleuteld naar %@. Gebruik HTTPS als dat beschikbaar is."
+          }
+        },
+        "pcm": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP dey send your text go %@ without encryption. Use HTTPS if e dey available."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O HTTP envia seu texto para %@ sem criptografia. Use HTTPS se disponível."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O HTTP envia o seu texto para %@ sem encriptação. Use HTTPS se estiver disponível."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP отправляет ваш текст на %@ без шифрования. По возможности используйте HTTPS."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP hutuma maandishi yako kwa %@ bila usimbaji fiche. Tumia HTTPS ikiwa inapatikana."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP మీ వచనాన్ని గుప్తీకరించకుండా %@కు పంపుతుంది. అందుబాటులో ఉంటే HTTPS వాడండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP จะส่งข้อความของคุณไปยัง %@ โดยไม่เข้ารหัส โปรดใช้ HTTPS หากเซิร์ฟเวอร์รองรับ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP надсилає ваш текст на %@ без шифрування. За можливості використовуйте HTTPS."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP آپ کی تحریر بغیر خفیہ کاری کے %@ پر بھیجتا ہے۔ اگر دستیاب ہو تو HTTPS استعمال کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP gửi văn bản của bạn đến %@ mà không mã hóa. Hãy dùng HTTPS nếu có."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HTTP 会将您的文本以未加密的方式发送到 %@。请尽可能使用 HTTPS。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
