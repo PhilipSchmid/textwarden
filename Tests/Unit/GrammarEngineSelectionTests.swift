@@ -33,6 +33,8 @@ final class GrammarEngineSelectionTests: XCTestCase {
         XCTAssertEqual(preferences.languageToolEndpoint, LanguageToolConfiguration.defaultEndpointString)
         preferences.languageToolEndpoint = "https://grammar.example.org"
         XCTAssertEqual(UserPreferences(defaults: store).languageToolEndpoint, "https://grammar.example.org")
+        preferences.languageToolEndpoint = "http://192.168.1.10:8081"
+        XCTAssertEqual(UserPreferences(defaults: store).languageToolEndpoint, "http://192.168.1.10:8081")
     }
 
     func testRequestInheritsDialectCategoriesAndNamespacedRules() throws {
