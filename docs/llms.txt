@@ -1,6 +1,6 @@
 # TextWarden
 
-> TextWarden is a free, open-source grammar and spelling checker for macOS 14 and later on Intel and Apple silicon. It checks writing in supported Mac apps and browser text fields.
+> TextWarden is a free, open-source grammar checker for Mac. Writing stays on your Mac by default. No account or subscription is required. It checks writing in supported Mac apps and browser text fields on macOS 14 and later.
 
 The built-in Harper engine checks English offline. For other languages, TextWarden sends the text to the LanguageTool server the user chooses. A server running on localhost keeps proofreading on the Mac. Optional style suggestions, Quick Rewrite and AI Compose use the selected writing provider. Apple Intelligence is the default on compatible M-series Macs running macOS 26 or later.
 

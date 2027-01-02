@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#181616">
-  <title>TextWarden — Free offline grammar checker for Mac</title>
-  <meta name="description" content="Check spelling and grammar offline in supported Mac apps. TextWarden is free and open source, with built-in English checks and local LanguageTool support for more languages.">
+  <title>TextWarden — The private grammar checker for Mac</title>
+  <meta name="description" content="The private grammar checker for Mac. Your writing stays on your Mac by default, with no account and no subscription. Free and open source, with built-in English checks and local LanguageTool support for more languages.">
   <meta name="robots" content="max-image-preview:large">
   <link rel="canonical" href="https://textwarden.io/">
   <link rel="describedby" href="llms.txt" type="text/plain">
   <meta property="og:site_name" content="TextWarden">
-  <meta property="og:title" content="TextWarden — Free offline grammar checker for Mac">
-  <meta property="og:description" content="Catch spelling and grammar mistakes as you write in Mail, Word and other Mac apps. Check English offline or add a local LanguageTool server for more languages.">
+  <meta property="og:title" content="TextWarden — The private grammar checker for Mac">
+  <meta property="og:description" content="Proofread on your Mac, privately by default. Catch spelling and grammar mistakes as you write in Mail, Word and other Mac apps, without an account or subscription.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://textwarden.io/">
   <meta property="og:image" content="https://textwarden.io/site/mail-preview.jpg">
@@ -43,7 +43,7 @@
         "@id": "https://textwarden.io/#app",
         "name": "TextWarden",
         "url": "https://textwarden.io/",
-        "description": "Open-source grammar and spelling checker for Mac. Harper checks English offline. An optional local LanguageTool server adds multilingual proofreading. Writing tools support Apple Intelligence, Ollama, hosted providers and OpenAI-compatible servers.",
+        "description": "Private, open-source grammar and spelling checker for Mac. Harper checks English offline. An optional local LanguageTool server adds multilingual proofreading. Writing tools support Apple Intelligence, Ollama, hosted providers and OpenAI-compatible servers.",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "macOS 14 or later",
         "processorRequirements": "Intel or Apple silicon",
@@ -95,9 +95,9 @@
       <div class="ink-ribbon" aria-hidden="true"></div>
       <div class="wrap hero-layout">
         <div class="hero-copy">
-          <p class="eyebrow"><span></span> Offline grammar checker</p>
+          <p class="eyebrow"><span></span> Private grammar checker</p>
           <h1 id="hero-title">Proofread<br> <em>on your Mac.</em></h1>
-          <p class="intro">TextWarden is a free, open-source grammar checker for Mac. Check English as you type in Apple Mail, Word and other supported apps. Add a local LanguageTool server for more languages.</p>
+          <p class="intro">TextWarden is a free, open-source grammar checker for Mac. Your writing stays on your Mac by default, with no account and no subscription. Check English as you type in Apple Mail, Word and other supported apps, and add a local LanguageTool server for more languages.</p>
           <div class="hero-actions">
             <a class="download" href="https://github.com/PhilipSchmid/textwarden/releases/latest"><img src="site/download-macos-button.png" width="388" height="131" alt="Download TextWarden for macOS"></a>
             <a class="explore" href="#features"><svg aria-hidden="true"><use href="#i-play"/></svg>See it in action</a>
@@ -127,10 +127,36 @@
         </li>
         <li>
           <svg aria-hidden="true"><use href="#i-laptop"/></svg>
-          <div><strong>Exclusively for Mac</strong><p>Review suggestions in supported Mac apps with a floating pill and customizable keyboard shortcuts.</p></div>
+          <div><strong>No account, no subscription</strong><p>Download TextWarden and start proofreading. Review suggestions in supported Mac apps with a floating pill and customizable keyboard shortcuts.</p></div>
         </li>
       </ul>
     </div>
+
+    <section class="privacy section" id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap help-layout">
+        <div class="reveal">
+          <p class="eyebrow"><span></span> Privacy</p>
+          <h2 id="privacy-title">Private <em>by default.</em></h2>
+          <p class="intro">Your writing stays on your Mac unless you choose a remote service. That service receives the text it checks.</p>
+          <p>TextWarden is <a href="https://github.com/PhilipSchmid/textwarden">open source</a>. It sends no telemetry, usage statistics or automatic crash reports.</p>
+        </div>
+        <dl class="privacy-options reveal">
+          <div>
+            <dt>Grammar and spelling</dt>
+            <dd>Harper checks English offline. LanguageTool can also run on your Mac. If you choose a remote LanguageTool server in <strong>Settings → Grammar</strong>, it receives the text being checked as you type.</dd>
+          </div>
+          <div>
+            <dt>AI writing tools</dt>
+            <dd>Apple Intelligence and local Ollama models run on your Mac. With a cloud provider like OpenAI, Quick Rewrite sends your selection. AI Compose sends your instructions and any selected text.</dd>
+            <dd>A style check without a selection can send the <strong>whole document</strong>. Automatic review sends edited paragraphs to your provider only if you turn it on. The provider decides how long it keeps your text.</dd>
+          </div>
+          <div>
+            <dt>Updates and diagnostics</dt>
+            <dd>Update checks contact GitHub without sending your writing. Logs can include text you typed. They stay on your Mac unless you share them.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
 
     <section class="wrap showcase section" id="features" aria-labelledby="showcase-title">
       <div class="section-heading reveal">
@@ -417,31 +443,6 @@
       </div>
     </section>
 
-    <section class="privacy section" id="privacy" aria-labelledby="privacy-title">
-      <div class="wrap help-layout">
-        <div class="reveal">
-          <p class="eyebrow"><span></span> Privacy</p>
-          <h2 id="privacy-title">Private <em>by default.</em></h2>
-          <p class="intro">Your writing stays on your Mac unless you choose a remote service. That service receives the text it checks.</p>
-          <p>TextWarden is <a href="https://github.com/PhilipSchmid/textwarden">open source</a>. It sends no telemetry, usage statistics or automatic crash reports.</p>
-        </div>
-        <dl class="privacy-options reveal">
-          <div>
-            <dt>Grammar and spelling</dt>
-            <dd>Harper checks English offline. LanguageTool can also run on your Mac. If you choose a remote LanguageTool server in <strong>Settings → Grammar</strong>, it receives the text being checked as you type.</dd>
-          </div>
-          <div>
-            <dt>AI writing tools</dt>
-            <dd>Apple Intelligence and local Ollama models run on your Mac. With a cloud provider like OpenAI, Quick Rewrite sends your selection. AI Compose sends your instructions and any selected text.</dd>
-            <dd>A style check without a selection can send the <strong>whole document</strong>. Automatic review sends edited paragraphs to your provider only if you turn it on. The provider decides how long it keeps your text.</dd>
-          </div>
-          <div>
-            <dt>Updates and diagnostics</dt>
-            <dd>Update checks contact GitHub without sending your writing. Logs can include text you typed. They stay on your Mac unless you share them.</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
 
     <section class="wrap help-layout section" id="faq" aria-labelledby="faq-title">
       <h2 class="reveal" id="faq-title">Common <em>questions.</em></h2>
@@ -457,6 +458,14 @@
         <details id="languages">
           <summary>Can I check other languages?</summary>
           <p>Yes. <a href="#grammar-engine">Set up LanguageTool</a> for German, French, Spanish and more. Choose your writing language in <strong>Settings → Grammar</strong>. The app’s display language is a separate setting.</p>
+        </details>
+        <details id="grammarly-alternative">
+          <summary>Is TextWarden a private Grammarly alternative?</summary>
+          <p>Yes. TextWarden proofreads on your Mac by default instead of sending your writing to a cloud service. It is free and open source, needs no account or subscription, and checks English as you type in supported Mac apps. Add a local LanguageTool server for more languages.</p>
+        </details>
+        <details id="text-leaves-mac">
+          <summary>Does my text ever leave my Mac?</summary>
+          <p>Not by default. Harper and a locally installed LanguageTool server check your writing on your Mac, and Apple Intelligence runs on-device. Text only leaves your Mac if you choose a remote service, such as a remote LanguageTool server or a hosted AI provider. See <a href="#privacy">what each option sends</a>.</p>
         </details>
         <details id="browsers">
           <summary>How do I check text in my browser?</summary>
