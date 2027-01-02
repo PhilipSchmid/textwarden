@@ -849,7 +849,7 @@ class SlackContentParser: ContentParser {
         }
 
         let expectedErrorText = String(originalText[startStringIdx ..< endStringIdx])
-        Logger.debug("SlackContentParser: Expected error text: '\(expectedErrorText)'", category: Logger.analysis)
+        Logger.debug("SlackContentParser: Expected error text length: \(expectedErrorText.count)", category: Logger.analysis)
 
         // Calculate grapheme position for disambiguation when text appears multiple times
         let expectedGraphemePosition = originalText.distance(from: originalText.startIndex, to: startStringIdx)
@@ -858,7 +858,7 @@ class SlackContentParser: ContentParser {
         // Step 3: Find child elements and select with verification
         // CRITICAL: Slack ignores AXSelectedTextRange on root element, but child elements work!
         // Uses robust selection that tries ALL occurrences until one verifies correctly.
-        Logger.debug("SlackContentParser: Step 3 - Finding and selecting '\(expectedErrorText)' with verification", category: Logger.analysis)
+        Logger.debug("SlackContentParser: Step 3 - Finding and selecting \(expectedErrorText.count) characters with verification", category: Logger.analysis)
 
         // Collect all candidate child elements containing the target text
         var candidates: [(element: AXUIElement, text: String, offset: Int)] = []
@@ -901,7 +901,7 @@ class SlackContentParser: ContentParser {
             return .fallbackToPlainText
         }
 
-        Logger.debug("SlackContentParser: Step 3-4 complete - selection verified for '\(expectedErrorText)'", category: Logger.analysis)
+        Logger.debug("SlackContentParser: Step 3-4 complete - selection verified (\(expectedErrorText.count) characters)", category: Logger.analysis)
 
         // Step 5: Activate Slack and copy to get formatting (selection is valid)
         // CRITICAL: Activate Slack before Cmd+C, otherwise copy goes to wrong app
@@ -922,7 +922,7 @@ class SlackContentParser: ContentParser {
                 formatting = extractFormattingAtPosition(0, from: quillDelta)
             }
             if let fmt = formatting {
-                Logger.info("SlackContentParser: Extracted formatting: \(fmt)", category: Logger.analysis)
+                Logger.info("SlackContentParser: Extracted \(fmt.count) formatting attributes", category: Logger.analysis)
             }
         }
 
@@ -937,7 +937,7 @@ class SlackContentParser: ContentParser {
                 selectionStillValid = true
                 Logger.debug("SlackContentParser: Re-validation passed - selection still valid", category: Logger.analysis)
             } else {
-                Logger.debug("SlackContentParser: Selection changed after copy - got '\(reselectedText)' expected '\(expectedErrorText)'", category: Logger.analysis)
+                Logger.debug("SlackContentParser: Selection changed after copy (selected length: \(reselectedText.count), expected length: \(expectedErrorText.count))", category: Logger.analysis)
             }
         } else {
             Logger.debug("SlackContentParser: Could not read selection after copy (result: \(revalidateResult.rawValue))", category: Logger.analysis)
@@ -969,7 +969,7 @@ class SlackContentParser: ContentParser {
                 return .fallbackToPlainText
             }
 
-            Logger.debug("SlackContentParser: Re-selection verified: '\(reselectionResult.actualSelectedText)'", category: Logger.analysis)
+            Logger.debug("SlackContentParser: Re-selection verified (\(reselectionResult.actualSelectedText.count) characters)", category: Logger.analysis)
         }
 
         // Step 7: Write clipboard with suggestion
@@ -1156,7 +1156,7 @@ class SlackContentParser: ContentParser {
 
         // Step 3: Find the error text within an "insert":"..." value in the raw JSON
         guard let errorRange = findInsertValue(jsonEscapedError, in: quillDelta) else {
-            Logger.debug("SlackContentParser: Error text '\(errorText)' not found in Quill Delta JSON", category: Logger.analysis)
+            Logger.debug("SlackContentParser: Error text (\(errorText.count) characters) not found in Quill Delta JSON", category: Logger.analysis)
             return nil
         }
 
@@ -1481,11 +1481,11 @@ class SlackContentParser: ContentParser {
         }
 
         guard !occurrences.isEmpty else {
-            Logger.warning("SlackContentParser: Target text '\(targetText)' not found in child element", category: Logger.analysis)
+            Logger.warning("SlackContentParser: Target text (\(targetText.count) characters) not found in child element", category: Logger.analysis)
             return nil
         }
 
-        Logger.debug("SlackContentParser: Found \(occurrences.count) occurrence(s) of '\(targetText)' in child", category: Logger.analysis)
+        Logger.debug("SlackContentParser: Found \(occurrences.count) occurrence(s) of \(targetText.count)-character target in child", category: Logger.analysis)
 
         // Sort occurrences: if we have a preferred offset, try closest to it first
         var sortedOccurrences = occurrences
@@ -1520,7 +1520,7 @@ class SlackContentParser: ContentParser {
 
             if readResult == .success, let selectedText = selectedTextRef as? String {
                 if selectedText == targetText {
-                    Logger.debug("SlackContentParser: Selection VERIFIED on attempt \(index + 1) - '\(selectedText)'", category: Logger.analysis)
+                    Logger.debug("SlackContentParser: Selection VERIFIED on attempt \(index + 1) (\(selectedText.count) characters)", category: Logger.analysis)
                     return VerifiedSelectionResult(
                         success: true,
                         childElement: childElement,
@@ -1528,7 +1528,7 @@ class SlackContentParser: ContentParser {
                         actualSelectedText: selectedText
                     )
                 } else {
-                    Logger.debug("SlackContentParser: Attempt \(index + 1) selected wrong text: '\(selectedText)' (expected '\(targetText)')", category: Logger.analysis)
+                    Logger.debug("SlackContentParser: Attempt \(index + 1) selected wrong text (selected length: \(selectedText.count), expected length: \(targetText.count))", category: Logger.analysis)
                     // Continue to try next occurrence
                 }
             } else {
@@ -1537,7 +1537,7 @@ class SlackContentParser: ContentParser {
             }
         }
 
-        Logger.warning("SlackContentParser: All \(occurrences.count) selection attempts failed for '\(targetText)'", category: Logger.analysis)
+        Logger.warning("SlackContentParser: All \(occurrences.count) selection attempts failed for \(targetText.count)-character target", category: Logger.analysis)
         return nil
     }
 
@@ -1670,37 +1670,36 @@ class SlackContentParser: ContentParser {
     /// Parse a Slack embedded object (user mention, channel, emoji, date, etc.)
     /// Returns the type of object if recognized
     private func parseEmbeddedObject(_ object: [String: Any], at _: Int, operationIndex: Int) -> String? {
-        // Log the embedded object for debugging
-        Logger.debug("SlackContentParser: Op \(operationIndex) embedded object: \(object)", category: Logger.analysis)
+        Logger.debug("SlackContentParser: Op \(operationIndex) contains an embedded object with \(object.count) fields", category: Logger.analysis)
 
         // Check for user mention: {"insert": {"user": "U12345"}}
-        if let userId = object["user"] as? String {
-            Logger.info("SlackContentParser: Found user mention embed: \(userId)", category: Logger.analysis)
+        if object["user"] is String {
+            Logger.info("SlackContentParser: Found user mention embed", category: Logger.analysis)
             return "user"
         }
 
         // Check for channel reference: {"insert": {"channel": "C12345"}}
-        if let channelId = object["channel"] as? String {
-            Logger.info("SlackContentParser: Found channel embed: \(channelId)", category: Logger.analysis)
+        if object["channel"] is String {
+            Logger.info("SlackContentParser: Found channel embed", category: Logger.analysis)
             return "channel"
         }
 
         // Check for broadcast: {"insert": {"broadcast": "here"}} or "channel" or "everyone"
-        if let broadcast = object["broadcast"] as? String {
-            Logger.info("SlackContentParser: Found broadcast embed: @\(broadcast)", category: Logger.analysis)
+        if object["broadcast"] is String {
+            Logger.info("SlackContentParser: Found broadcast embed", category: Logger.analysis)
             return "broadcast"
         }
 
         // Check for emoji: {"insert": {"emoji": "smile"}}
-        if let emoji = object["emoji"] as? String {
-            Logger.debug("SlackContentParser: Found emoji embed: :\(emoji):", category: Logger.analysis)
+        if object["emoji"] is String {
+            Logger.debug("SlackContentParser: Found emoji embed", category: Logger.analysis)
             return "emoji"
         }
 
         // Check for Slack emoji: {"insert": {"slackemoji": {"text": ":smile:"}}}
         if let slackemoji = object["slackemoji"] as? [String: Any] {
             let text = slackemoji["text"] as? String ?? ""
-            Logger.debug("SlackContentParser: Found slackemoji embed: \(text)", category: Logger.analysis)
+            Logger.debug("SlackContentParser: Found slackemoji embed (\(text.count) characters)", category: Logger.analysis)
             return "emoji"
         }
 
@@ -1711,14 +1710,14 @@ class SlackContentParser: ContentParser {
         }
 
         // Check for link (URL card): {"insert": {"link": "https://..."}}
-        if let link = object["link"] as? String {
-            Logger.info("SlackContentParser: Found link embed: \(link)", category: Logger.analysis)
+        if object["link"] is String {
+            Logger.info("SlackContentParser: Found link embed", category: Logger.analysis)
             return "link"
         }
 
         // Check for usergroup: {"insert": {"usergroup": "S12345"}}
-        if let usergroup = object["usergroup"] as? String {
-            Logger.info("SlackContentParser: Found usergroup embed: \(usergroup)", category: Logger.analysis)
+        if object["usergroup"] is String {
+            Logger.info("SlackContentParser: Found usergroup embed", category: Logger.analysis)
             return "usergroup"
         }
 

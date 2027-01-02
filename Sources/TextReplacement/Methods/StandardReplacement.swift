@@ -36,7 +36,7 @@ struct StandardReplacement {
         moveCursorAfterReplacement(context)
 
         Logger.info(
-            "StandardReplacement: Successfully replaced '\(context.errorText)' with '\(context.replacement)'",
+            "StandardReplacement: Successfully replaced range \(context.resolvedRange.location)..<\(context.resolvedRange.location + context.resolvedRange.length) (source length: \(context.errorText.count), replacement length: \(context.replacement.count))",
             category: Logger.analysis
         )
 
