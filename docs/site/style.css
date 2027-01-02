@@ -253,8 +253,24 @@ kbd { font: .9em var(--mono); color: var(--ink); }
 .install { display: grid; justify-items: center; text-align: center; }
 .install-mascot { margin-bottom: 1rem; }
 .install .download { margin-top: 1.6rem; }
-.brew-install { min-width: 0; margin: 1.25rem 0 0; color: var(--muted); }
-.brew-install code { font: .875rem/1.6 var(--mono); overflow-wrap: anywhere; }
+.brew-install { position: relative; min-width: 0; margin-top: 1.5rem; color: var(--muted); }
+.brew-install a:hover { color: var(--accent); }
+.brew-command { display: flex; align-items: center; gap: .85rem; margin-top: .75rem; padding: .4rem .4rem .4rem 1rem; border: 1px solid var(--line); border-radius: .85rem; background: var(--surface); color: var(--ink); }
+.brew-command::before { content: "$"; color: var(--accent); font: 600 1rem var(--mono); user-select: none; }
+.brew-command code { padding-block: .6rem; font: .875rem/1.6 var(--mono); font-variant-ligatures: none; overflow-wrap: anywhere; text-align: left; user-select: all; }
+.brew-command button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: .55rem; background: #ffffff0d; color: var(--muted); }
+.brew-command button:hover, .brew-command button:focus-visible { background: #efca981a; color: var(--accent); }
+.brew-command button.copied { color: var(--book); }
+.brew-command button:not(.copied) .copy-check, .brew-command .copied g { display: none; }
+.brew-install [role="status"] { position: absolute; inset: calc(100% + .4rem) 0 auto; color: var(--book); font-size: .875rem; }
+@media (max-width: 26rem) {
+  .brew-command { gap: .5rem; padding-left: .75rem; }
+  .brew-command code { font-size: .8125rem; }
+}
+@media (max-width: 22rem) {
+  .brew-command { padding-left: .5rem; }
+  .brew-command::before { display: none; }
+}
 .install-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 4rem); margin: 3rem 0 0; padding: 0; list-style: none; text-align: left; counter-reset: step; }
 .install-steps li { border-top: 1px solid var(--line); padding-top: 1.2rem; counter-increment: step; }
 .install-steps li::before { content: counter(step, decimal-leading-zero); font: 600 .85rem var(--mono); color: var(--book); margin-right: .65rem; }

@@ -198,6 +198,30 @@ if (typeof viewer.showModal === "function") {
   });
 }
 
+const copyButton = document.querySelector(".brew-command button");
+if (copyButton) {
+  const command = document.querySelector(".brew-command code");
+  const feedback = document.querySelector(".brew-install [role=status]");
+  let reset;
+  copyButton.hidden = false;
+  copyButton.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(command.textContent);
+      copyButton.classList.add("copied");
+      feedback.textContent = "Copied!";
+    } catch {
+      window.getSelection()?.selectAllChildren(command);
+      copyButton.classList.remove("copied");
+      feedback.textContent = "Copy the selected command manually.";
+    }
+    clearTimeout(reset);
+    reset = setTimeout(() => {
+      copyButton.classList.remove("copied");
+      feedback.textContent = "";
+    }, 3000);
+  });
+}
+
 const hero = document.querySelector(".hero");
 const ribbon = hero.querySelector(".ink-ribbon");
 const trackPointer = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
