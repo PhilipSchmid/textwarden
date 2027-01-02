@@ -69,6 +69,36 @@ fi
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+
+# Punctuation and formatting survive the trip from commit text to the update feed.
+(
+    source "$(dirname "$0")/release.sh"
+    PROJECT_ROOT="$tmp/render"
+    mkdir -p "$PROJECT_ROOT"
+    printf '%s' '<rss><channel><title>Releases</title></channel></rss>' > "$PROJECT_ROOT/appcast.xml"
+    dmg="$PROJECT_ROOT/TextWarden.dmg"
+    touch "$dmg"
+    notes=$(cat <<'NOTES'
+## What's Changed
+- Render **examples** with `code` and <angle brackets>.
+- Preserve three consecutive apostrophes: '''
+NOTES
+)
+    update_appcast "1.2.3" "56" "$dmg" "example" "$notes" false release >/dev/null
+    python3 - "$PROJECT_ROOT/appcast.xml" <<'PYTHON'
+import sys
+import xml.etree.ElementTree as ET
+
+item = ET.parse(sys.argv[1]).find("./channel/item")
+assert item.findtext("title") == "1.2.3"
+description = item.findtext("description")
+assert "<b>examples</b>" in description and "<code>code</code>" in description
+assert "&lt;angle brackets&gt;" in description
+from html import unescape
+assert "three consecutive apostrophes: \'\'\'" in unescape(description)
+PYTHON
+)
+
 cat > "$tmp/sign_update" <<'SIGN'
 #!/bin/bash
 action=sparkle
