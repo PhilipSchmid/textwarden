@@ -95,6 +95,17 @@ final class SettingsSearchTests: XCTestCase {
         XCTAssertEqual(controller.selectedTab, .general)
     }
 
+    func testSketchPadThemeSearchPreservesLocalizedKeywords() {
+        let defaults = UserDefaults.standard
+        let previous = defaults.object(forKey: DisplayLanguage.preferenceKey)
+        defer { defaults.set(previous, forKey: DisplayLanguage.preferenceKey) }
+        defaults.set("de", forKey: DisplayLanguage.preferenceKey)
+        let items = SettingsSearchItem.catalog(preferences: .shared, words: [], writing: WritingConnection())
+        for term in ["hell", "Sketch Pad", DisplayLanguage.text("Sketch Pad")] {
+            XCTAssertTrue(SettingsSearchItem.matches(items, query: term).contains { $0.destination == "Settings theme" }, term)
+        }
+    }
+
     func testSketchPadFollowsAppThemeOnOpenAndReuse() async throws {
         try requireDesktopWindows()
         let preferences = UserPreferences.shared

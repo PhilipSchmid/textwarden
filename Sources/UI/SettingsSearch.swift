@@ -78,6 +78,9 @@ struct SettingsSearchItem: Identifiable, Hashable {
         let underlinesRequired = preferences.showUnderlines ? nil : "Show error underlines"
         let readabilityRequired = preferences.readabilityEnabled ? nil : "Enable Readability Analysis"
         let styleRequired = preferences.enableStyleChecking ? nil : "Enable AI Style Suggestions"
+        // Translate each catalog key before combining the search terms.
+        let themeKeywords = ["System Light Dark appearance mode", "Sketch Pad"]
+            .flatMap { [$0, DisplayLanguage.text($0)] }.joined(separator: " ")
         var items: [Self] = [
             .init(.general, "General", "Display language", "language interface translation macOS"),
             .init(.general, "Text checking", "TextWarden status", "global pause resume grammar checking spelling style suggestions " + PauseDuration.allCases.map(\.rawValue).joined(separator: " ")),
@@ -86,7 +89,7 @@ struct SettingsSearchItem: Identifiable, Hashable {
             .init(.appearance, "Suggestion Popover", "Popover position", UserPreferences.suggestionPositions.joined(separator: " ")),
             .init(.appearance, "Suggestion Popover", "Show on hover"),
             .init(.appearance, "Suggestion Popover", "Text size", "font size"),
-            .init(.appearance, "Color Scheme", "Settings theme", "System Light Dark appearance mode Sketch Pad"),
+            .init(.appearance, "Color Scheme", "Settings theme", themeKeywords),
             .init(.appearance, "Color Scheme", "Overlay theme", "System Light Dark popover indicator"),
             .init(.appearance, "Underlines", "Show error underlines"),
             .init(.appearance, "Underlines", "Thickness", "line width", prerequisite: underlinesRequired),
