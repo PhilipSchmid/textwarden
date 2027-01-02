@@ -6,13 +6,15 @@
   "permissions": [
     "activeTab",
     "scripting",
-    "nativeMessaging"
+    "nativeMessaging",
+    "storage"
   ],
   "background": {
     "service_worker": "background.js",
     "scripts": [
       "localization-data.js",
       "localization.js",
+      "pairing.js",
       "background.js"
     ]
   },

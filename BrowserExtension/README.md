@@ -4,7 +4,13 @@ Adds browser underlines and TextWarden’s native writing tools to Chrome, Brave
 
 ## Install
 
-Install the TextWarden release. TextWarden Dev does not register browser hosts or use the release’s browser connections. Open **Settings → Browser Extensions** and choose **Install Extension…** next to your browser. Connected browsers show **Manage Extension…**. The local connection is configured automatically.
+Install the TextWarden release. TextWarden Dev does not register browser hosts or use the release’s browser connections. Open **Settings → Browser Extensions** and choose **Install Extension…** next to your browser. Connected browsers show **Manage Extension…**. Safari connects automatically. For other browsers, pair each profile once.
+
+1. In the Mac app’s setup window, choose **Copy Pairing Code**.
+2. Open the TextWarden toolbar menu in that browser profile, paste the code under **Pair with this Mac**, and choose **Pair browser**.
+3. To disconnect that profile, open **Paired Mac** and choose **Forget this Mac**.
+
+If you’re upgrading from an earlier version, reload or reinstall the bundled extension as shown below before pairing.
 
 | Browser | Installation | Updates |
 | --- | --- | --- |

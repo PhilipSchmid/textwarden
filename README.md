@@ -146,7 +146,7 @@ In TextWarden, open **Settings → Browser Extensions** and choose **Install Ext
 - Firefox / Zen: Choose **Install in Firefox** or **Install in Zen** and approve the signed add-on. Development builds use a temporary add-on that must be reloaded after a browser restart.
 - Safari: Enable the bundled extension in Safari → Settings → Extensions. Signed, notarized builds need no Developer mode.
 
-Click the toolbar feather on a page to start checking. To draft from an instruction, [open AI Compose from the pill](docs/SCREENSHOTS.md#compose-in-firefox). The extension is bundled with the Mac app. See the [extension guide](BrowserExtension/README.md) for setup and privacy details.
+Except in Safari, choose **Copy Pairing Code** in the Mac app and paste it into the extension’s **Pair with this Mac** form once per browser profile. Click the toolbar feather on a page to start checking. To draft from an instruction, [open AI Compose from the pill](docs/SCREENSHOTS.md#compose-in-firefox). The extension is bundled with the Mac app. See the [extension guide](BrowserExtension/README.md) for setup and privacy details.
 
 ## How It Works
 
