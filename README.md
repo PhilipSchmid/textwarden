@@ -107,7 +107,7 @@ If you use Homebrew, you can skip the first two steps and run
 brew install --cask philipschmid/tap/textwarden
 ```
 
-Open TextWarden from Applications and grant Accessibility access. The [personal tap](https://github.com/PhilipSchmid/homebrew-tap) installs the same signed app. If Homebrew asks you to trust the cask, review it first. Use TextWarden’s built-in updater or disable automatic updates and run `brew upgrade --cask --greedy textwarden`.
+Open TextWarden from Applications and grant Accessibility access. The [personal tap](https://github.com/PhilipSchmid/homebrew-tap) installs the same signed app. If Homebrew asks you to trust the cask, review it first. Use TextWarden’s built-in updater or disable automatic updates and run `brew upgrade --cask textwarden`.
 
 The download works on both Intel and Apple Silicon Macs. To avoid overlapping suggestions, turn off the other app's built-in spelling and grammar checker when you use TextWarden there.
 
