@@ -253,6 +253,8 @@ kbd { font: .9em var(--mono); color: var(--ink); }
 .install { display: grid; justify-items: center; text-align: center; }
 .install-mascot { margin-bottom: 1rem; }
 .install .download { margin-top: 1.6rem; }
+.brew-install { min-width: 0; margin: 1.25rem 0 0; color: var(--muted); }
+.brew-install code { font: .875rem/1.6 var(--mono); overflow-wrap: anywhere; }
 .install-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 4rem); margin: 3rem 0 0; padding: 0; list-style: none; text-align: left; counter-reset: step; }
 .install-steps li { border-top: 1px solid var(--line); padding-top: 1.2rem; counter-increment: step; }
 .install-steps li::before { content: counter(step, decimal-leading-zero); font: 600 .85rem var(--mono); color: var(--book); margin-right: .65rem; }

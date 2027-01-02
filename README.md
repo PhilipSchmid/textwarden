@@ -101,6 +101,14 @@ Apple Intelligence features additionally require macOS 26, a supported Mac with 
 3. Choose **Open System Settings…** in onboarding and turn on TextWarden. The guide confirms access automatically. Return to onboarding and choose **Continue**.
 4. Start typing in a supported app.
 
+If you use Homebrew, you can skip the first two steps and run
+
+```sh
+brew install --cask philipschmid/tap/textwarden
+```
+
+Open TextWarden from Applications and grant Accessibility access. The [personal tap](https://github.com/PhilipSchmid/homebrew-tap) installs the same signed app. If Homebrew asks you to trust the cask, review it first. Use TextWarden’s built-in updater or disable automatic updates and run `brew upgrade --cask --greedy textwarden`.
+
 The download works on both Intel and Apple Silicon Macs. To avoid overlapping suggestions, turn off the other app's built-in spelling and grammar checker when you use TextWarden there.
 
 Choose **Preferences** from the TextWarden menu bar icon to open Settings. Press **⌘F** to find a setting by name, or select a page in the sidebar. See the [Configuration Guide](CONFIGURATION.md) for each control and the [Troubleshooting Guide](TROUBLESHOOTING.md) if the app, indicator, or underlines do not behave as expected.
