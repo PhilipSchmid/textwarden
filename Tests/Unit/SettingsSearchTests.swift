@@ -95,6 +95,51 @@ final class SettingsSearchTests: XCTestCase {
         XCTAssertEqual(controller.selectedTab, .general)
     }
 
+    func testSketchPadThemeSearchPreservesLocalizedKeywords() {
+        let defaults = UserDefaults.standard
+        let previous = defaults.object(forKey: DisplayLanguage.preferenceKey)
+        defer { defaults.set(previous, forKey: DisplayLanguage.preferenceKey) }
+        defaults.set("de", forKey: DisplayLanguage.preferenceKey)
+        let items = SettingsSearchItem.catalog(preferences: .shared, words: [], writing: WritingConnection())
+        for term in ["hell", "Sketch Pad", DisplayLanguage.text("Sketch Pad")] {
+            XCTAssertTrue(SettingsSearchItem.matches(items, query: term).contains { $0.destination == "Settings theme" }, term)
+        }
+    }
+
+    func testSketchPadFollowsAppThemeOnOpenAndReuse() async throws {
+        try requireDesktopWindows()
+        let preferences = UserPreferences.shared
+        let previousTheme = preferences.appTheme
+        let overlayTheme = preferences.overlayTheme
+        let previousAppearance = NSApp.appearance
+        let controller = SketchPadWindowController.shared
+        defer {
+            preferences.appTheme = previousTheme
+            controller.hideWindow()
+        }
+        preferences.appTheme = "Dark"
+        controller.showWindow()
+        let window = try XCTUnwrap(NSApp.windows.first { $0.toolbar?.identifier == "SketchPadToolbar" })
+        XCTAssertEqual(window.appearance?.name, .darkAqua)
+        for (theme, expected) in [("Light", NSAppearance.Name.aqua), ("System", nil)] as [(String, NSAppearance.Name?)] {
+            preferences.appTheme = theme
+            for _ in 0 ..< 100 where window.appearance?.name != expected {
+                try await Task.sleep(for: .milliseconds(5))
+            }
+            XCTAssertEqual(window.appearance?.name, expected)
+        }
+        controller.hideWindow()
+        preferences.appTheme = "Dark"
+        controller.showWindow()
+        for _ in 0 ..< 100 where window.appearance?.name != .darkAqua {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        XCTAssertTrue(window.isVisible)
+        XCTAssertEqual(window.appearance?.name, .darkAqua)
+        XCTAssertEqual(preferences.overlayTheme, overlayTheme)
+        XCTAssertEqual(NSApp.appearance, previousAppearance)
+    }
+
     func testSettingsThemeFollowsSelectionWithoutOverridingOverlays() async throws {
         let suite = "SettingsTheme-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
