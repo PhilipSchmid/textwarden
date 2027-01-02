@@ -148,15 +148,14 @@ final class GrammarEngineFFITests: XCTestCase {
     }
 
     func testAnalyzeText_ReportedTime_IsReasonable() {
-        // Given: Any text
-        let text = "This is a test sentence."
-
-        // When: Analyzing text
-        let result = GrammarEngine.shared.analyzeText(text)
-
-        // Then: Reported analysis time should be reasonable
-        XCTAssertGreaterThan(result.analysisTimeMs, 0, "Analysis time should be positive")
-        XCTAssertLessThan(result.analysisTimeMs, 10000, "Analysis time should be under 10 seconds")
+        // Rust reports whole milliseconds. A warm linter can finish in less than one.
+        for _ in 0 ..< 3 {
+            let start = DispatchTime.now().uptimeNanoseconds
+            let result = GrammarEngine.shared.analyzeText("This is a test sentence.")
+            let elapsed = DispatchTime.now().uptimeNanoseconds - start
+            XCTAssertLessThanOrEqual(result.analysisTimeMs, elapsed / 1_000_000 + 1)
+            XCTAssertLessThan(result.analysisTimeMs, 10000, "Analysis time should be under 10 seconds")
+        }
     }
 
     // MARK: - Memory Safety Tests
