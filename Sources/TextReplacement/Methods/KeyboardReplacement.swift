@@ -182,7 +182,7 @@ struct KeyboardReplacement {
                                 var itemTitleValue: CFTypeRef?
                                 if AXUIElementCopyAttributeValue(item, kAXTitleAttribute as CFString, &itemTitleValue) == .success,
                                    let itemTitle = itemTitleValue as? String,
-                                   itemTitle.lowercased().contains("paste")
+                                   ReplacementTextMatcher.isPasteCommand(itemTitle)
                                 {
                                     return item
                                 }

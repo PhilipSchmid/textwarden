@@ -7,6 +7,23 @@
 import XCTest
 
 final class ReplacementTextMatcherTests: XCTestCase {
+    func testOfficeSelectionUsesAnalyzedOccurrenceAfterEmoji() throws {
+        let source = "mistke 🐋 mistke"
+        let error = spellingError(start: 9, end: 15)
+        let range = try XCTUnwrap(ReplacementTextMatcher.officeRange(for: error, analyzed: source, live: source))
+        XCTAssertEqual(range.location, 10)
+        XCTAssertEqual(range.length, 6)
+        XCTAssertNil(ReplacementTextMatcher.officeRange(for: error, analyzed: source, live: "mistke"))
+        XCTAssertNil(ReplacementTextMatcher.officeRange(for: error, analyzed: source, live: "other 🐋 mistke"))
+    }
+
+    func testPasteMenuSkipsHistoryAndAlternateCommands() {
+        XCTAssertTrue(ReplacementTextMatcher.isPasteCommand("Paste"))
+        for title in ["Undo Paste", "Redo Paste", "Paste Special…", "Paste and Match Style"] {
+            XCTAssertFalse(ReplacementTextMatcher.isPasteCommand(title))
+        }
+    }
+
     func testStyleSelectionRequiresOneLiteralMatchWithUTF16Offsets() {
         let source = "😊 Begin here. Please proceed."
         let target = "Please proceed."
