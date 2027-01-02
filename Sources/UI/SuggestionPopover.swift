@@ -159,7 +159,29 @@ class SuggestionPopover: NSObject, ObservableObject {
 
     /// Source text for the on-demand simplification shown in this panel.
     @Published private var simplificationSource: String?
-    var isGeneratingSimplification: Bool { simplificationSource != nil }
+    enum SimplificationState: Equatable {
+        case idle, loading, unchanged, failed
+        case ready(String), unavailable(String)
+
+        var message: String? {
+            switch self {
+            case .idle, .loading, .ready: nil
+            case .unchanged: DisplayLanguage.formatted("No rewrite suggested")
+            case .failed: DisplayLanguage.formatted("Apple Intelligence could not complete this request. Please try again.")
+            case let .unavailable(reason): reason
+            }
+        }
+    }
+
+    var requestSimplification: (() -> Void)?
+    @Published private(set) var simplificationState: SimplificationState = .idle
+    @Published private(set) var styleContentWidth: CGFloat = 400
+    var maximumPanelHeight: CGFloat {
+        guard currentStyleSuggestion?.isReadabilitySuggestion == true else { return 400 }
+        return min(500, max(240, (styleAnchor?.window?.height ?? 540) - 40))
+    }
+
+    private var styleAnchor: (position: CGPoint, window: CGRect?)?
 
     /// Track regeneration count per suggestion (keyed by suggestion ID) - for logging only
     var regenerationCounts: [String: Int] = [:]
@@ -248,6 +270,8 @@ class SuggestionPopover: NSObject, ObservableObject {
         openedFromIndicator = false
 
         mode = .grammarError
+        requestSimplification = nil
+        simplificationState = .idle
         showingCopyFallback = false
         copyFallbackText = nil
         self.allErrors = allErrors
@@ -277,7 +301,16 @@ class SuggestionPopover: NSObject, ObservableObject {
     ///   - allSuggestions: All style suggestions for context
     ///   - position: Screen position for the popover
     ///   - constrainToWindow: Optional window frame to constrain popover positioning
-    func show(styleSuggestion suggestion: StyleSuggestionModel, allSuggestions: [StyleSuggestionModel], at position: CGPoint, constrainToWindow: CGRect? = nil, simplificationSource: String? = nil) {
+    func show(
+        styleSuggestion suggestion: StyleSuggestionModel,
+        allSuggestions: [StyleSuggestionModel],
+        at position: CGPoint,
+        constrainToWindow: CGRect? = nil,
+        simplification: SimplificationState = .idle,
+        simplificationSource: String? = nil
+    ) {
+        requestSimplification = nil
+        simplificationState = simplification
         Logger.debug("SuggestionPopover.show(styleSuggestion:) - showing style suggestion", category: Logger.ui)
 
         // Mark as hover-triggered - popover auto-hides when mouse leaves
@@ -296,6 +329,28 @@ class SuggestionPopover: NSObject, ObservableObject {
         currentIndex = 0
 
         showPanelAtPosition(position, constrainToWindow: constrainToWindow, simplificationSource: simplificationSource)
+    }
+
+    /// Keep the current panel and its tracking area while the model finishes. The final
+    /// content can need more space than the spinner, including when no rewrite was returned.
+    func finishSimplification(
+        for placeholder: StyleSuggestionModel,
+        state: SimplificationState,
+        suggestion: StyleSuggestionModel? = nil,
+        allSuggestions: [StyleSuggestionModel] = []
+    ) {
+        guard isVisible, simplificationState == .loading,
+              let current = currentStyleSuggestion, current.id == placeholder.id,
+              current.originalText == placeholder.originalText, let anchor = styleAnchor else { return }
+        simplificationState = state
+        if let suggestion {
+            simplificationSource = nil
+            currentStyleSuggestion = suggestion
+            allStyleSuggestions = allSuggestions
+            currentStyleIndex = allSuggestions.firstIndex(where: { $0.id == suggestion.id }) ?? 0
+        }
+        rebuildContentView()
+        positionPanel(at: anchor.position, constrainToWindow: anchor.window)
     }
 
     /// Show popover with style suggestion while keeping existing grammar errors for unified cycling
@@ -334,9 +389,12 @@ class SuggestionPopover: NSObject, ObservableObject {
             Logger.info("SuggestionPopover: Not showing - modal dialog is open", category: Logger.ui)
             return
         }
-        cancelHide()
         self.simplificationSource = simplificationSource
         if let active = Self.activePopover, active !== self { active.hide() }
+
+        cancelHide()
+        styleAnchor = mode == .styleSuggestion ? (position, constrainToWindow) : nil
+        styleContentWidth = min(400, max(320, (constrainToWindow?.width ?? 440) - 40))
 
         // Close other popovers first
         TextGenerationPopover.shared.hide()
@@ -405,6 +463,9 @@ class SuggestionPopover: NSObject, ObservableObject {
 
     /// Perform immediate hide
     private func performHide() {
+        requestSimplification = nil
+        simplificationState = .idle
+        styleAnchor = nil
         // Disable popover keyboard shortcuts so they don't intercept keypresses globally
         // (Tab should work normally in other apps when popover is hidden)
         if Self.activePopover === self || Self.activePopover == nil {
@@ -506,7 +567,7 @@ class SuggestionPopover: NSObject, ObservableObject {
         let fittingSize = hostingView.fittingSize
         let width = min(max(fittingSize.width, 300), 550)
         // Auto-scale height with reasonable max to prevent massive popovers
-        let height = min(fittingSize.height, 400)
+        let height = min(fittingSize.height, maximumPanelHeight)
 
         Logger.debug("Popover: Initial creation size: \(width) x \(height) (fitting: \(fittingSize))", category: Logger.ui)
 
@@ -798,7 +859,7 @@ class SuggestionPopover: NSObject, ObservableObject {
         // Step 4: Get the ACTUAL size SwiftUI wants
         let fittingSize = hostingView.fittingSize
         let width = min(max(fittingSize.width, 300), 550)
-        let height = min(fittingSize.height, 400)
+        let height = min(fittingSize.height, maximumPanelHeight)
 
         Logger.debug("Popover rebuildContentView: fittingSize=\(fittingSize), final=\(width)x\(height)", category: Logger.ui)
 
@@ -1209,7 +1270,10 @@ class SuggestionPopover: NSObject, ObservableObject {
         Logger.debug("Style popover: Regenerating suggestion \(suggestion.id), attempt \(currentCount + 1)", category: Logger.ui)
 
         Task { @MainActor in
-            if let newSuggestion = await onRegenerateStyleSuggestion?(suggestion) {
+            defer { isRegenerating = false }
+            if let newSuggestion = await onRegenerateStyleSuggestion?(suggestion),
+               currentStyleSuggestion?.id == suggestion.id, currentStyleSuggestion?.originalText == suggestion.originalText
+            {
                 // Replace current suggestion with new one in the list
                 if let index = allStyleSuggestions.firstIndex(where: { $0.id == suggestion.id }) {
                     allStyleSuggestions[index] = newSuggestion
@@ -1222,19 +1286,7 @@ class SuggestionPopover: NSObject, ObservableObject {
                     resizePanelToFitContent()
                 }
             }
-            isRegenerating = false
         }
-    }
-
-    func finishSimplification(id: String, suggestion: StyleSuggestionModel?, allSuggestions: [StyleSuggestionModel]) {
-        guard isVisible, isGeneratingSimplification, currentStyleSuggestion?.id == id else { return }
-        if let suggestion {
-            currentStyleSuggestion = suggestion
-            allStyleSuggestions = allSuggestions
-            currentStyleIndex = allSuggestions.firstIndex(where: { $0.id == suggestion.id }) ?? 0
-        }
-        simplificationSource = nil
-        resizePanelToFitContent()
     }
 
     /// Resize panel to fit current content without destroying the view
@@ -1256,7 +1308,7 @@ class SuggestionPopover: NSObject, ObservableObject {
         // Get the new size SwiftUI wants
         let fittingSize = hostingView.fittingSize
         let width = min(max(fittingSize.width, 300), 550)
-        let height = min(fittingSize.height, 400)
+        let height = min(fittingSize.height, maximumPanelHeight)
 
         // Calculate new position keeping TOP edge fixed
         let currentFrame = panel.frame
@@ -1270,6 +1322,9 @@ class SuggestionPopover: NSObject, ObservableObject {
         trackingView.frame = NSRect(x: 0, y: 0, width: width, height: height)
         hostingView.frame = NSRect(x: 0, y: 0, width: width, height: height)
 
+        if let anchor = styleAnchor {
+            positionPanel(at: anchor.position, constrainToWindow: anchor.window)
+        }
         Logger.debug("Popover: Resized to fit content - \(width) x \(height)", category: Logger.ui)
     }
 
@@ -1318,6 +1373,7 @@ class SuggestionPopover: NSObject, ObservableObject {
 
         // Reset loading state when switching suggestions
         simplificationSource = nil
+        simplificationState = .idle
 
         if allStyleSuggestions.isEmpty {
             hide()
@@ -1349,6 +1405,7 @@ class SuggestionPopover: NSObject, ObservableObject {
 
         // Reset loading state when showing new unified view
         simplificationSource = nil
+        simplificationState = .idle
 
         // Store open direction for positioning
         indicatorOpenDirection = openDirection
@@ -1708,8 +1765,9 @@ class PopoverTrackingView: NSView {
 
     override func mouseExited(with _: NSEvent) {
         Logger.trace("Popover: Mouse EXITED tracking view", category: Logger.ui)
-        popover?.onMouseExited?()
-        popover?.scheduleHide()
+        guard let popover, popover.panel === window, !popover.containsPoint(NSEvent.mouseLocation) else { return }
+        popover.onMouseExited?()
+        popover.scheduleHide()
     }
 }
 
@@ -1880,12 +1938,24 @@ struct StylePopoverContentView: View {
     /// Whether this is an info-only readability display (no AI suggestion available)
     private var isInfoOnlyMode: Bool {
         guard let suggestion = popover.currentStyleSuggestion else { return false }
-        return suggestion.isReadabilitySuggestion && suggestion.suggestedText.isEmpty && !popover.isGeneratingSimplification
+        return suggestion.isReadabilitySuggestion && suggestion.suggestedText.isEmpty && popover.simplificationState != .loading
     }
 
     /// Whether we're loading an AI simplification
     private var isLoadingSimplification: Bool {
-        popover.isGeneratingSimplification
+        popover.simplificationState == .loading
+    }
+
+    private func originalSentence(_ text: String) -> some View {
+        let quote = Text("\"\(text)\"")
+            .font(.system(size: baseTextSize, design: .default).italic())
+            .foregroundColor(colors.textPrimary.opacity(0.85))
+            .fixedSize(horizontal: false, vertical: true)
+        return ViewThatFits(in: .vertical) {
+            quote
+            ScrollView { quote }
+        }
+        .frame(maxHeight: 150)
     }
 
     @ViewBuilder
@@ -1921,12 +1991,7 @@ struct StylePopoverContentView: View {
                     if isLoadingSimplification {
                         // Loading state: show sentence with spinner
                         VStack(alignment: .leading, spacing: 8) {
-                            // The complex sentence (italic, with quotes)
-                            Text("\"\(suggestion.originalText)\"")
-                                .font(.system(size: baseTextSize, design: .default).italic())
-                                .foregroundColor(colors.textPrimary.opacity(0.85))
-                                .lineLimit(4)
-                                .fixedSize(horizontal: false, vertical: true)
+                            originalSentence(suggestion.originalText)
 
                             // Loading indicator
                             HStack(spacing: 8) {
@@ -1941,14 +2006,9 @@ struct StylePopoverContentView: View {
                         .accessibilityElement(children: .combine)
                         .accessibilityLabel("Generating simplification for: \(suggestion.originalText)")
                     } else if isInfoOnlyMode {
-                        // Info-only mode: show sentence with complexity info (AI not available)
+                        // Keep the explanation and tips even when the model has no rewrite.
                         VStack(alignment: .leading, spacing: 8) {
-                            // The complex sentence (italic, with quotes)
-                            Text("\"\(suggestion.originalText)\"")
-                                .font(.system(size: baseTextSize, design: .default).italic())
-                                .foregroundColor(colors.textPrimary.opacity(0.85))
-                                .lineLimit(4)
-                                .fixedSize(horizontal: false, vertical: true)
+                            originalSentence(suggestion.originalText)
 
                             // Explanation
                             Text(suggestion.explanation)
@@ -1966,25 +2026,27 @@ struct StylePopoverContentView: View {
                                 )
                             }
 
-                            // Tip - AI not available
-                            HStack(spacing: 6) {
-                                Image(systemName: "exclamationmark.triangle")
-                                    .font(.system(size: 12))
-                                    .foregroundColor(colors.textTertiary)
-                                Text("Apple Intelligence is required for simplification suggestions.")
+                            if case let .ready(provider) = popover.simplificationState {
+                                Button {
+                                    popover.requestSimplification?()
+                                } label: {
+                                    Label(DisplayLanguage.text("Rewrite") + " · " + provider, systemImage: "sparkles")
+                                }
+                            } else if let message = popover.simplificationState.message {
+                                Label(message, systemImage: popover.simplificationState == .unchanged ? "info.circle" : "exclamationmark.triangle")
                                     .font(.system(size: baseTextSize * 0.85))
-                                    .foregroundColor(colors.textTertiary)
+                                    .foregroundColor(colors.textSecondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.top, 4)
                             }
-                            .padding(.top, 4)
                         }
                         .accessibilityElement(children: .combine)
-                        .accessibilityLabel("Complex sentence: \(suggestion.originalText). \(suggestion.explanation)")
                     } else {
                         ViewThatFits(in: .vertical) {
                             comparison(for: suggestion)
                             ScrollView { comparison(for: suggestion) }
                         }
-                        .frame(maxHeight: 150)
+                        .frame(maxHeight: suggestion.isReadabilitySuggestion ? max(90, popover.maximumPanelHeight - 180) : 150)
 
                         if !suggestion.isReadabilitySuggestion {
                             Text(suggestion.explanation)
@@ -2132,7 +2194,7 @@ struct StylePopoverContentView: View {
         }
         .writingAssistantSurface(colors: colors)
         // Fixed width, vertical sizing to content
-        .frame(width: 400)
+        .frame(width: popover.styleContentWidth)
         .fixedSize(horizontal: false, vertical: true)
         .colorScheme(effectiveColorScheme)
     }

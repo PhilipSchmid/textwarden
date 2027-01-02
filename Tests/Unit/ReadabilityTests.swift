@@ -57,22 +57,41 @@ final class ReadabilityTests: XCTestCase {
         let frame = try XCTUnwrap(NSScreen.main).visibleFrame
         let position = CGPoint(x: frame.midX, y: frame.midY)
         for placeholder in [first, second] {
-            popover.show(styleSuggestion: placeholder, allSuggestions: [placeholder], at: position, simplificationSource: source)
+            popover.show(styleSuggestion: placeholder, allSuggestions: [placeholder], at: position, simplification: .loading, simplificationSource: source)
             XCTAssertTrue(popover.isVisible)
-            XCTAssertTrue(popover.isGeneratingSimplification)
+            XCTAssertEqual(popover.simplificationState, .loading)
         }
 
         let late = suggestion("result-1", first.originalText, at: first.originalStart, replacement: "First.")
-        popover.finishSimplification(id: first.id, suggestion: late, allSuggestions: [late])
+        popover.finishSimplification(for: first, state: .idle, suggestion: late, allSuggestions: [late])
         XCTAssertTrue(popover.isVisible)
-        XCTAssertTrue(popover.isGeneratingSimplification)
+        XCTAssertEqual(popover.simplificationState, .loading)
         XCTAssertEqual(popover.currentStyleSuggestion?.id, second.id)
         XCTAssertEqual(popover.allStyleSuggestions.map(\.id), [second.id])
 
         let ready = suggestion("result-2", second.originalText, at: second.originalStart, replacement: "Second.")
-        popover.finishSimplification(id: second.id, suggestion: ready, allSuggestions: [late, ready])
-        XCTAssertFalse(popover.isGeneratingSimplification)
+        popover.finishSimplification(for: second, state: .idle, suggestion: ready, allSuggestions: [late, ready])
+        XCTAssertEqual(popover.simplificationState, .idle)
         XCTAssertEqual(popover.currentStyleSuggestion?.suggestedText, "Second.")
+    }
+
+    func testLiteralLinksDoNotCreateClarityRewritesOrShiftFollowingRanges() throws {
+        let intro = "Please send us your thoughts and questions about the new plan by using this form"
+        let link = "https://www.example.com/documentation/internationalization-accessibility-configuration"
+        let next = "The administrative representatives continuously evaluate organizational responsibilities and operational requirements through complicated departmental procedures."
+        let text = "👋 \(intro): \(link). \(next)"
+        let result = try XCTUnwrap(calculator.analyzeForTargetAudience(text, targetAudience: .general))
+        let finding = try XCTUnwrap(result.complexSentences.first)
+        XCTAssertEqual(result.complexSentenceCount, 1)
+        XCTAssertEqual(finding.sentence, next)
+        XCTAssertEqual(finding.range, NSRange(location: text.count - next.count, length: next.count))
+        XCTAssertEqual(calculator.fleschReadingEaseForSentence("\(intro) \(link)"), calculator.fleschReadingEaseForSentence(intro))
+    }
+
+    func testComplexProseWithEmbeddedURLIsNotOfferedForWholeSentenceReplacement() throws {
+        let text = "Organizational representatives continuously evaluate operational requirements at https://example.org/guide before implementing complicated international procedures."
+        let analysis = try XCTUnwrap(calculator.analyzeForTargetAudience(text, targetAudience: .general))
+        XCTAssertTrue(analysis.complexSentences.isEmpty)
     }
 
     // MARK: - Syllable Counting Tests

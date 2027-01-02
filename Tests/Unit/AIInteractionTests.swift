@@ -13,6 +13,64 @@ final class AIInteractionTests: XCTestCase {
         .init(selectedText: text, surroundingText: nil, fullTextLength: text.count, cursorPosition: nil, source: .selection)
     }
 
+    func testSimplificationMessagesDistinguishNoRewriteFromFailureAndUnavailableModel() {
+        typealias State = SuggestionPopover.SimplificationState
+        XCTAssertNil(State.loading.message)
+        XCTAssertNil(State.idle.message)
+        XCTAssertEqual(State.unchanged.message, DisplayLanguage.formatted("No rewrite suggested"))
+        XCTAssertEqual(State.unavailable("Model is preparing").message, "Model is preparing")
+        XCTAssertEqual(State.failed.message, DisplayLanguage.formatted("Apple Intelligence could not complete this request. Please try again."))
+    }
+
+    @MainActor
+    func testReadabilityResultResizesWithoutClosingOrReplacingANewerHover() async throws {
+        try requireDesktopWindows()
+        let popover = SuggestionPopover()
+        defer { popover.hide() }
+        let screen = try XCTUnwrap(NSScreen.main).visibleFrame
+        let window = CGRect(x: screen.minX + 10, y: screen.minY + 10, width: 380, height: 640)
+        let point = CGPoint(x: window.midX, y: window.minY + 225)
+        let source = String(repeating: "This is a long sentence with many clauses and examples. ", count: 6)
+        func placeholder(_ text: String) -> StyleSuggestionModel {
+            StyleSuggestionModel(
+                id: "readability-0-0", originalStart: 0, originalEnd: text.count,
+                originalText: text, suggestedText: "", explanation: "This sentence may be too complex for General readers.",
+                confidence: 0, style: .default, isReadabilitySuggestion: true, readabilityScore: 0, targetAudience: "General"
+            )
+        }
+        let first = placeholder(source)
+        let second = placeholder("A second example. " + source)
+        popover.show(styleSuggestion: first, allSuggestions: [first], at: point, constrainToWindow: window, simplification: .loading)
+        popover.scheduleHide()
+        popover.show(styleSuggestion: second, allSuggestions: [second], at: point, constrainToWindow: window, simplification: .loading)
+        try await Task.sleep(for: .milliseconds(150))
+        let panel = try XCTUnwrap(popover.panel)
+        let loadingSize = panel.frame.size
+        popover.finishSimplification(for: first, state: .failed)
+        XCTAssertEqual(popover.simplificationState, .loading)
+        popover.finishSimplification(for: second, state: .unchanged)
+        try await Task.sleep(for: .seconds(1))
+        XCTAssertTrue(popover.isVisible)
+        XCTAssertTrue(popover.panel === panel)
+        XCTAssertEqual(popover.simplificationState.message, DisplayLanguage.formatted("No rewrite suggested"))
+        XCTAssertGreaterThan(panel.frame.height, loadingSize.height)
+        XCTAssertTrue(window.contains(panel.frame))
+        XCTAssertFalse(panel.frame.contains(point))
+        XCTAssertLessThanOrEqual(try XCTUnwrap(panel.contentView?.subviews.first).fittingSize.height, panel.frame.height + 1)
+
+        // Different sentences can occupy the same offset (and therefore have the same ID).
+        let completed = expectation(description: "Late retry completed")
+        popover.onRegenerateStyleSuggestion = { _ in
+            defer { completed.fulfill() }
+            return second
+        }
+        popover.regenerateStyleSuggestion()
+        popover.show(styleSuggestion: first, allSuggestions: [first], at: point, constrainToWindow: window, simplification: .loading)
+        await fulfillment(of: [completed], timeout: 2)
+        XCTAssertEqual(popover.currentStyleSuggestion?.originalText, first.originalText)
+        XCTAssertFalse(popover.isRegenerating)
+    }
+
     func testStyleDecodingKeepsOnlyCompleteSourceAnchoredSuggestions() throws {
         #if canImport(FoundationModels)
             guard #available(macOS 26.0, *) else { throw XCTSkip("Requires macOS 26") }

@@ -383,6 +383,24 @@ class TextMonitor: ObservableObject {
         // focus-recovery search here because it can select another editable field in the same
         // authentication window.
         let isProtected = isProtectedTextElement(axElement)
+        // Word can focus the page container before its text area exists. Keep the
+        // search inside that container and re-read focus on each bounded retry.
+        if !isProtected, bundleID == "com.microsoft.Word", WordContentParser.isPageContainer(axElement),
+           !WordContentParser.isDocumentElement(axElement)
+        {
+            if let page = WordContentParser.documentPage(in: axElement) {
+                monitorElement(page, retryAttempt: retryAttempt)
+            } else {
+                clearMonitoringAndHideOverlays()
+                if retryAttempt < maxAttempts, let context = currentContext {
+                    scheduleRetry(attempt: retryAttempt) { [weak self] in
+                        guard let self, currentContext == context else { return }
+                        monitorFocusedElement(in: appElement, retryAttempt: retryAttempt + 1)
+                    }
+                }
+            }
+            return
+        }
         if !isProtected, bundleID == MuseContentParser.hostBundleID {
             guard let editor = MuseContentParser.focusedEditor(from: axElement) else {
                 clearMonitoringAndHideOverlays()
@@ -623,7 +641,8 @@ class TextMonitor: ObservableObject {
         let bundleID = currentContext?.bundleIdentifier ?? "unknown"
         let isProtected = isProtectedTextElement(element)
         if !isProtected,
-           [MuseContentParser.hostBundleID, MimestreamContentParser.hostBundleID].contains(bundleID),
+           [MuseContentParser.hostBundleID, MimestreamContentParser.hostBundleID].contains(bundleID)
+           || (bundleID == "com.microsoft.Word" && WordContentParser.isPageContainer(element)),
            let context = currentContext
         {
             monitorFocusedElement(in: AXUIElementCreateApplication(context.processID))

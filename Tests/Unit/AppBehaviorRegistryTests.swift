@@ -5,6 +5,7 @@
 //  Unit tests for AppBehaviorRegistry and per-app behavior system.
 //
 
+import ApplicationServices
 @testable import TextWarden
 import XCTest
 
@@ -160,6 +161,28 @@ final class AppBehaviorRegistryTests: XCTestCase {
         XCTAssertTrue(behavior.knownQuirks.contains(.requiresFocusPasteReplacement))
         XCTAssertTrue(behavior.knownQuirks.contains(.hasFocusBounceProtection))
         XCTAssertFalse(behavior.knownQuirks.contains(.webBasedRendering), "Word is native, not web-based")
+    }
+
+    func testScrollMovementIncludesSmallMomentumDeltasButNotStationaryTouches() {
+        XCTAssertFalse(ScrollBehavior.hasMovement(deltaX: 0, deltaY: 0))
+        for delta: CGFloat in [-1, -0.25, 0.25, 1, 24] {
+            XCTAssertTrue(ScrollBehavior.hasMovement(deltaX: 0, deltaY: delta))
+            XCTAssertTrue(ScrollBehavior.hasMovement(deltaX: delta, deltaY: 0))
+        }
+    }
+
+    func testWordDetectsScrollFromPageGeometryWithoutAnotherWheelEvent() {
+        let behavior = WordBehavior()
+        XCTAssertTrue(behavior.knownQuirks.contains(.unreliableScrollEvents))
+        XCTAssertEqual(behavior.scrollBehavior.fallbackDetection, .periodicBoundsCheck(interval: TimingConstants.textValidationInterval))
+        let frame = CGRect(x: 340, y: -100, width: 900, height: 1200)
+        let page = AnalysisCoordinator.WordPageAnchor(element: AXUIElementCreateApplication(getpid()), frame: frame)
+        XCTAssertFalse(page.hasMoved(to: frame))
+        XCTAssertFalse(page.hasMoved(to: frame.offsetBy(dx: 0, dy: 0.01)))
+        XCTAssertTrue(page.hasMoved(to: frame.offsetBy(dx: 0, dy: -1)))
+        XCTAssertTrue(page.hasMoved(to: frame.offsetBy(dx: 30, dy: 0)))
+        XCTAssertTrue(page.hasMoved(to: frame.offsetBy(dx: 0, dy: -1200)))
+        XCTAssertTrue(page.hasMoved(to: frame.insetBy(dx: 12, dy: 12)))
     }
 
     func testWordUsesGraphemeIndices() {

@@ -32,33 +32,25 @@ enum TextPreprocessor {
 
     // MARK: - URL Exclusion
 
+    /// Measure prose without changing the original text used for document offsets.
+    private static let urlPattern = try? NSRegularExpression(pattern: #"(?:https?://|ftp://|www\.)\S+"#, options: .caseInsensitive)
+
+    static func removingURLs(from text: String) -> String {
+        guard text.contains("://") || text.localizedCaseInsensitiveContains("www."),
+              let urlPattern else { return text }
+        return urlPattern.stringByReplacingMatches(in: text, range: NSRange(text.startIndex..., in: text), withTemplate: " ")
+    }
+
     /// Exclude URLs from grammar checking
     static func excludeURLs(from text: String) -> [ExclusionRange] {
-        var ranges: [ExclusionRange] = []
-
-        // Match URLs: http://, https://, ftp://, www.
-        let patterns = [
-            "https?://[^\\s]+",
-            "ftp://[^\\s]+",
-            "www\\.[^\\s]+",
-        ]
-
-        for pattern in patterns {
-            if let regex = try? NSRegularExpression(pattern: pattern, options: []) {
-                let nsRange = NSRange(text.startIndex..., in: text)
-                let matches = regex.matches(in: text, options: [], range: nsRange)
-
-                for match in matches {
-                    if let range = Range(match.range, in: text) {
-                        let location = text.distance(from: text.startIndex, to: range.lowerBound)
-                        let length = text.distance(from: range.lowerBound, to: range.upperBound)
-                        ranges.append(ExclusionRange(location: location, length: length))
-                    }
-                }
-            }
+        guard let urlPattern else { return [] }
+        return urlPattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).compactMap { match in
+            guard let range = Range(match.range, in: text) else { return nil }
+            return ExclusionRange(
+                location: text.distance(from: text.startIndex, to: range.lowerBound),
+                length: text.distance(from: range.lowerBound, to: range.upperBound)
+            )
         }
-
-        return ranges
     }
 
     // MARK: - List Marker Exclusion

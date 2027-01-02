@@ -304,11 +304,10 @@ final class UnderlineStateManager {
             return false
         }
 
-        // Preserve hover index if still valid after removal
-        let hoveredReadabilityIndex = preserveIndexIfValid(
-            currentState.hoveredReadabilityIndex,
-            newCount: filteredUnderlines.count
-        )
+        // A removed underline must not transfer its highlight to the next sentence.
+        let hoveredReadabilityIndex = currentState.hoveredReadabilityUnderline.flatMap { hovered in
+            filteredUnderlines.firstIndex { $0.sentenceResult.range == hovered.sentenceResult.range }
+        }
 
         let newState = UnderlineState(
             grammarUnderlines: currentState.grammarUnderlines,

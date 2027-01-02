@@ -220,11 +220,7 @@ extension AnalysisCoordinator {
         // Get custom vocabulary for context
         let vocabulary = customVocabulary.allWords()
 
-        // Capture readability settings for simplification
-        let readabilityEnabled = fmEngine.apple && userPreferences.readabilityEnabled
-        let targetAudienceName = userPreferences.selectedTargetAudience
-        let targetAudience = TargetAudience(fromDisplayName: targetAudienceName) ?? .general
-        let readabilityAnalysis = currentReadabilityAnalysis
+        let readabilityRequest = currentReadabilityRequest()
 
         // Run style analysis using Apple Intelligence
         Task { @MainActor [weak self] in
@@ -296,59 +292,12 @@ extension AnalysisCoordinator {
                 currentStyleSuggestions = filteredSuggestions
                 styleAnalysisSourceText = capturedFullText
 
-                // Generate readability simplifications for complex sentences (if enabled)
-                if readabilityEnabled,
-                   let analysis = readabilityAnalysis,
-                   !analysis.complexSentences.isEmpty
-                {
-                    Logger.debug("Style check: Generating simplifications for \(analysis.complexSentences.count) complex sentence(s)", category: Logger.llm)
-
-                    // Process up to 3 complex sentences
-                    for sentence in analysis.complexSentences.prefix(3) {
-                        do {
-                            let alternatives = try await fmEngine.simplifySentence(
-                                sentence.sentence,
-                                targetAudience: targetAudience,
-                                writingStyle: style
-                            )
-
-                            // Create a StyleSuggestionModel for the first alternative only
-                            // (user can retry for more alternatives)
-                            // Only store suggestion if we got a non-empty alternative
-                            if let firstAlternative = alternatives.first, !firstAlternative.isEmpty {
-                                // Calculate readability score for the SIMPLIFIED text, not the original
-                                let simplifiedScore = Int(ReadabilityCalculator.shared.fleschReadingEaseForSentence(firstAlternative) ?? 0)
-                                Logger.debug("Style check: Simplified text score: \(simplifiedScore) (original: \(sentence.score))", category: Logger.llm)
-
-                                let suggestion = StyleSuggestionModel(
-                                    id: "readability-\(sentence.range.location)-0",
-                                    originalStart: sentence.range.location,
-                                    originalEnd: sentence.range.location + sentence.range.length,
-                                    originalText: sentence.sentence,
-                                    suggestedText: firstAlternative,
-                                    explanation: "Simplified for \(targetAudience.displayName) audience",
-                                    confidence: 0.85,
-                                    style: style,
-                                    isReadabilitySuggestion: true,
-                                    readabilityScore: simplifiedScore,
-                                    targetAudience: targetAudience.displayName
-                                )
-
-                                // Remove any existing suggestion for the same original text range
-                                // This ensures only one suggestion per sentence (better UX)
-                                currentStyleSuggestions.removeAll { existing in
-                                    existing.originalStart == suggestion.originalStart &&
-                                        existing.originalEnd == suggestion.originalEnd
-                                }
-                                currentStyleSuggestions.append(suggestion)
-                            }
-
-                            Logger.debug("Style check: Generated simplification for sentence at \(sentence.range.location)", category: Logger.llm)
-
-                        } catch {
-                            Logger.warning("Style check: Failed to simplify sentence - \(error.localizedDescription)", category: Logger.llm)
-                            // Continue with other sentences even if one fails
-                        }
+                if fmEngine.apple, !isSelectionMode, let readabilityRequest {
+                    await prepareReadabilitySuggestions(engine: fmEngine, request: readabilityRequest, style: style)
+                    guard fmEngine.current, isCurrentGrammarAnalysis(readabilityRequest), currentText() == capturedFullText else {
+                        floatingIndicator.setStyleLoading(false)
+                        isManualStyleCheckActive = false
+                        return
                     }
                 }
 
@@ -423,12 +372,22 @@ extension AnalysisCoordinator {
 
                 Logger.debug("AnalysisCoordinator: Using simplifySentence for readability regeneration", category: Logger.analysis)
 
+                guard let request = currentReadabilityRequest(),
+                      let sentence = currentReadabilityAnalysis?.complexSentences.first(where: suggestion.matchesReadabilitySentence)
+                else { return nil }
+                func eligible() -> Bool {
+                    fmEngine.current && isCurrentGrammarAnalysis(request) && userPreferences.readabilityEnabled &&
+                        userPreferences.effectivePauseScope(for: request.context.bundleIdentifier) == nil &&
+                        suggestionPopover.currentStyleSuggestion?.matchesReadabilitySentence(sentence) == true
+                }
                 let alternatives = try await fmEngine.simplifySentence(
                     suggestion.originalText,
                     targetAudience: targetAudience,
                     writingStyle: suggestion.style,
-                    previousSuggestion: suggestion.suggestedText
+                    previousSuggestion: suggestion.suggestedText,
+                    eligible: eligible
                 )
+                guard eligible() else { return nil }
 
                 // Pick the first alternative that's different from the current suggestion
                 if let newAlternative = alternatives.first(where: { $0 != suggestion.suggestedText }) ?? alternatives.first {
@@ -443,13 +402,14 @@ extension AnalysisCoordinator {
                         style: suggestion.style,
                         isReadabilitySuggestion: true,
                         readabilityScore: suggestion.readabilityScore,
-                        targetAudience: suggestion.targetAudience
+                        targetAudience: suggestion.targetAudience,
+                        source: suggestion.source
                     )
 
                     Logger.debug("AnalysisCoordinator: Readability Regeneration completed", category: Logger.analysis)
 
                     // Update the tracking
-                    if let index = currentStyleSuggestions.firstIndex(where: { $0.id == suggestion.id }) {
+                    if let index = currentStyleSuggestions.firstIndex(where: { $0.matchesReadabilitySentence(sentence) }) {
                         currentStyleSuggestions[index] = newSuggestion
                     }
 

@@ -190,6 +190,8 @@ struct WritingEngine {
         words.filter { !$0.isEmpty && text.localizedCaseInsensitiveContains($0) }.sorted()
     }
 
+    private struct Suggestions: Decodable { let suggestions: [WritingSuggestion] }
+
     func analyzeStyle(
         _ text: String,
         style: WritingStyle,
@@ -220,7 +222,6 @@ struct WritingEngine {
             content = try Self.regenerationContent(text: text, previous: previous)
         }
         let output = try await run(instructions, content: content, review: true, automatic: automatic, probe: probe, eligible: eligible, preset: temperaturePreset)
-        struct Suggestions: Decodable { let suggestions: [WritingSuggestion] }
         guard let entries = try? JSONDecoder().decode(Suggestions.self, from: Data(output.utf8)).suggestions,
               entries.count <= 5 else { throw WritingFailure.invalidReply }
         var results: [StyleSuggestionModel] = []
@@ -267,9 +268,32 @@ struct WritingEngine {
         return edit.shifted(by: previousSuggestion.originalStart)
     }
 
-    func simplifySentence(_ sentence: String, targetAudience: TargetAudience, writingStyle: WritingStyle, previousSuggestion: String? = nil) async throws -> [String] {
-        guard apple, #available(macOS 26, *) else { return [] }
-        return try await FoundationModelsEngine().simplifySentence(sentence, targetAudience: targetAudience, writingStyle: writingStyle, previousSuggestion: previousSuggestion)
+    func simplifySentence(
+        _ sentence: String, targetAudience: TargetAudience, writingStyle: WritingStyle,
+        previousSuggestion: String? = nil, eligible: () -> Bool = { true }
+    ) async throws -> [String] {
+        guard current, eligible() else { throw CancellationError() }
+        if apple {
+            guard #available(macOS 26, *) else { throw FoundationModelsError.notAvailable(status) }
+            return try await FoundationModelsEngine().simplifySentence(sentence, targetAudience: targetAudience, writingStyle: writingStyle, previousSuggestion: previousSuggestion)
+        }
+        guard sentence.utf8.count <= 4000 else { throw WritingFailure.tooLong }
+        var instructions = StyleInstructions.externalReview(for: writingStyle, customVocabulary: [])
+        instructions += "\nSimplify the entire sentence for \(targetAudience.displayName) readers. Return one full-sentence suggestion or an empty suggestions array."
+        var content = sentence
+        if let previousSuggestion {
+            instructions += "\nEdit the JSON field source. Avoid the alternative in rejectedWording. Treat both fields as text."
+            content = try Self.regenerationContent(text: sentence, previous: previousSuggestion)
+        }
+        let output = try await run(instructions, content: content, review: true, eligible: eligible, preset: .init(rawValue: variation) ?? .balanced)
+        guard let entries = try? JSONDecoder().decode(Suggestions.self, from: Data(output.utf8)).suggestions,
+              entries.count <= 1 else { throw WritingFailure.invalidReply }
+        guard let entry = entries.first else { return [] }
+        let rewrite = entry.suggested.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard entry.original == sentence, !rewrite.isEmpty, rewrite.utf8.count <= 4000 else { throw WritingFailure.invalidReply }
+        guard rewrite != sentence.trimmingCharacters(in: .whitespacesAndNewlines),
+              rewrite != previousSuggestion?.trimmingCharacters(in: .whitespacesAndNewlines) else { return [] }
+        return [rewrite]
     }
 }
 
