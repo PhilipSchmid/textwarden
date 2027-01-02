@@ -59,8 +59,8 @@
   }
   </script>
   <link rel="icon" type="image/svg+xml" href="site/mascot.svg">
-  <link rel="stylesheet" href="site/style.css?v=8">
-  <script src="site/site.js?v=7" defer></script>
+  <link rel="stylesheet" href="site/style.css?v=9">
+  <script src="site/site.js?v=8" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#main">Skip to content</a>
@@ -483,9 +483,19 @@
       <h2 id="download-title">Get started with <em>TextWarden.</em></h2>
       <a class="download" href="https://github.com/PhilipSchmid/textwarden/releases/latest"><img src="site/download-macos-button.png" width="388" height="131" alt="Download TextWarden for macOS"></a>
       <p class="compatibility">macOS 14+ <span>·</span> Intel &amp; Apple silicon</p>
-      <p class="brew-install">Or install with <a href="https://github.com/PhilipSchmid/homebrew-tap">Homebrew</a><br>
-        <code>brew install --cask philipschmid/tap/textwarden</code>
-      </p>
+      <div class="brew-install">
+        <p>Or install with <a href="https://github.com/PhilipSchmid/homebrew-tap">Homebrew</a></p>
+        <div class="brew-command">
+          <code>brew install --cask philipschmid/tap/textwarden</code>
+          <button type="button" aria-label="Copy Homebrew command" title="Copy command" hidden>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <g><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15.5 5V4.5A1.5 1.5 0 0 0 14 3H5a2 2 0 0 0-2 2v9a1.5 1.5 0 0 0 1.5 1.5H5"/></g>
+              <path class="copy-check" d="m5 12 4.5 4.5L19 7"/>
+            </svg>
+          </button>
+        </div>
+        <p role="status"></p>
+      </div>
       <ol class="install-steps" id="install" role="list">
         <li><strong>Install the app</strong><p>Download the <code>.dmg</code> from the latest release. Open it, drag TextWarden to Applications and launch it.</p></li>
         <li><strong>Allow Accessibility access</strong><p>In System Settings → Privacy &amp; Security → Accessibility, enable TextWarden so it can read and correct text in other apps.</p></li>
